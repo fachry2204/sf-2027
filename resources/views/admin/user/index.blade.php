@@ -80,8 +80,7 @@ User Management
                     <th>Email</th>
                     <th>Contact</th>
                     <th>Registration Date</th>
-                    <th>Status Profil</th>
-                    <th>Status Email</th>
+                    <th>Status</th>
                     <th>Fitur</th>
                     <th>Action</th>
                 </tr>
@@ -157,27 +156,21 @@ User Management
                             return data; // for sorting and type !== 'display'
                         }
                     },
-                    {
-                        render: function(data, type, row) {
-                        switch (row.profile.status) {
-                            case 'verified':
-                                return `<span class="badge bg-success">Verified</span>`;
-                            case 'pending':
-                                return `<span class="badge bg-warning">Pending</span>`;
-                            case 'blocked':
-                                return `<span class="badge bg-danger">Blocked</span>`;
-                            default:
-                                return `<span class="badge bg-grd-royal">Unknown</span>`;
-                        }
-                    }},
                     { render: function(data, type, row) {
                         const verified = Boolean(row.email_verified_at);
-                        const label = verified ? 'Sudah Verifikasi' : 'Belum Verifikasi';
-                        if (type !== 'display') return label;
-                        const badge = `<span class="badge ${verified ? 'bg-success' : 'bg-warning text-dark'}">${label}</span>`;
-                        if (verified || !canVerifyEmail) return badge;
+                        const label = verified ? 'Verified' : 'Belum Verifikasi';
+                        const profiles = {
+                            verified: ['Verified', 'bg-success'],
+                            pending: ['Pending', 'bg-warning text-dark'],
+                            blocked: ['Blocked', 'bg-danger']
+                        };
+                        const [profileLabel, profileColor] = profiles[row.profile.status] || ['Unknown', 'bg-secondary'];
+                        if (type !== 'display') return `Status Email: ${label}; Status Profil: ${profileLabel}`;
+                        const email = `<div class="d-flex flex-wrap align-items-center gap-1"><span class="small text-nowrap">Status Email:</span><span class="badge ${verified ? 'bg-success' : 'bg-warning text-dark'}">${label}</span></div>`;
+                        const profile = `<div class="d-flex flex-wrap align-items-center gap-1"><span class="small text-nowrap">Status Profil:</span><span class="badge ${profileColor}">${profileLabel}</span></div>`;
                         const action = verifyEmailUrl.replace(':id', encodeURIComponent(row.id));
-                        return `<div class="d-flex flex-wrap align-items-center gap-2">${badge}<form method="POST" action="${action}" class="m-0"><input type="hidden" name="_token" value="${verificationCsrf}"><input type="hidden" name="_method" value="PUT"><button type="submit" class="btn btn-sm btn-outline-primary">Verifikasi Email</button></form></div>`;
+                        const verification = verified || !canVerifyEmail ? '' : `<form method="POST" action="${action}" class="m-0"><input type="hidden" name="_token" value="${verificationCsrf}"><input type="hidden" name="_method" value="PUT"><button type="submit" class="btn btn-sm btn-outline-primary">Verifikasi Email</button></form>`;
+                        return `<div class="d-grid gap-1">${email}${profile}${verification}</div>`;
                     }},
                     { orderable: false, render: function(data, type, row) {
                         const features = [['feature_aggregator','Aggregator'],['feature_publishing','Publishing'],['feature_mcn','MCN'],['whitelabel_enabled','Whitelabel']];
