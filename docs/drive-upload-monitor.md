@@ -1,5 +1,13 @@
 # Status upload dan struktur arsip Google Drive
 
+## Memeriksa sisa file server
+
+Jalankan `drive:audit-local-media` untuk memeriksa file fisik dalam `storage/app/legacy-media` dan `storage/app/tracks`. Perintah hanya membaca file dan database, tanpa akses Drive, unggahan, penghapusan, perubahan pointer, atau penambahan antrean. Tidak memerlukan migrasi baru.
+
+Laporan membedakan file Published yang masih tercatat lokal, thumbnail yang sengaja tetap lokal, file lokal di luar cakupan Published, salinan yang cocok ukuran serta MD5 riwayat Published pada Drive, dan file tidak tercatat. Salinan dengan nama berbeda tetap bisa dikenali melalui checksum. File di luar kedua folder tidak diperiksa. Kegagalan baca menghentikan laporan dengan exit code gagal, bukan menyatakan pemeriksaan lengkap.
+
+Kategori checksum cocok hanya kandidat pemulihan, bukan bukti bahwa Drive saat ini dapat dibaca atau file aman dihapus. Satu file fisik dapat cocok dengan beberapa ID file yang memakai konten identik; laporan menampilkan seluruh ID. File tidak tercatat tidak otomatis diunggah karena pemilik rilisan dan jenis media belum diketahui. `drive:archive-released` tetap menangani file lokal Published yang sudah terdaftar.
+
 Tab Automation → Status Upload Google Drive menampilkan file lokal dan Drive yang terkait rilisan Published. Kartu dapat memfilter total, belum diunggah/antre, sedang diproses, sudah terverifikasi, dan gagal. File pada FTP atau penyimpanan lain ditampilkan sebagai jumlah terpisah; pemindahan ini menangani media pada VPS dan penataan arsip Drive.
 
 Thumbnail dikecualikan dari pengarsipan dan penghitung unggahan Drive. Thumbnail baru tetap dibuat di server. Thumbnail yang sudah berada di Drive dijadwalkan kembali ke server melalui `drive:restore-thumbnails` setiap lima menit, termasuk thumbnail rilisan yang statusnya sudah berubah. Job thumbnail lama juga memakai alur pemulihan, sehingga tidak menghapus thumbnail lokal. Worker mengunduh sumber ke temporary aplikasi, memverifikasi ukuran/MD5, membuat JPEG maksimal 300 × 300 piksel, lalu memperbarui pointer hanya setelah file lokal tersedia. Jika sumber thumbnail tidak tersedia, cover asli Drive atau cover lokal dicoba untuk membuat ulang thumbnail. Jika keduanya gagal, lokasi cloud dipertahankan dengan status thumbnail_restore_failed. Salinan cloud tidak dihapus oleh pemulihan ini. Detail rilisan menyebut thumbnail disimpan lokal atau pemulihannya masih menunggu/gagal; baris thumbnail tidak masuk total file yang harus diunggah ke Drive.
