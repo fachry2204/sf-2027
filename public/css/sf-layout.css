@@ -79,11 +79,6 @@ html[data-bs-theme] body.sf-app .sidebar-nav .sf-mode a[href][aria-current="true
 body.sf-app .sf-mode a:focus-visible { outline:2px solid #ff9629; outline-offset:2px; }
 @media (min-width:1199px) { body.toggled:not(.sidebar-hovered) .sf-mode { display:none; } }
 
-/* Older admin panels on the admin overview: readable in the light theme too. */
-html[data-bs-theme="light"] body.sf-app .ov-admin-panels .admin-catalog-period-form { background:#fff !important; border:1px solid var(--ref-line) !important; }
-html[data-bs-theme="light"] body.sf-app .ov-admin-panels .admin-catalog-period-form :is(label, span, select) { color:#111827 !important; -webkit-text-fill-color:#111827; }
-html[data-bs-theme="light"] body.sf-app .ov-admin-panels :is(.admin-chart-legend, .admin-chart-legend span, .admin-period, .admin-period i) { color:#374151 !important; -webkit-text-fill-color:#374151; opacity:1 !important; }
-html[data-bs-theme="light"] body.sf-app .ov-admin-panels :is(.apexcharts-xaxis-label, .apexcharts-yaxis-label) { fill:#4b5563 !important; }
 
 /* Active menu item: icon and label stay white (the light theme also sets a text fill colour). */
 html[data-bs-theme] body.sf-app .sidebar-nav .metismenu > li.mm-active > a:not(.has-arrow), html[data-bs-theme] body.sf-app .sidebar-nav .metismenu > li.mm-active > a:not(.has-arrow) *,

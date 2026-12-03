@@ -93,7 +93,7 @@ class OverviewPageTest extends TestCase
         $this->catalogue($this->user('LAIN'), 'Lagu Orang Lain', 'released', 7000);
 
         $this->actingAs($admin)->get('/admin')->assertOk()
-            ->assertSee('class="sf-mode"', false)->assertSee('Release Queue')->assertSee('8.234')
+            ->assertSee('class="sf-mode"', false)->assertDontSee('Release Queue')->assertDontSee('Recent Activity')->assertSee('8.234')
             ->assertSee('class="sf-search"', false)->assertSee('Administrative Tools')->assertDontSee('My Transactions');
         $this->get('/overview')->assertOk()
             ->assertSee('class="sf-mode"', false)->assertSee('1.234')->assertSee('My Transactions')
