@@ -103,7 +103,7 @@
                     <div class="ov-head">
                         <h2>{{ __('Latest Releases') }}</h2>
                         <nav class="ov-tabs" aria-label="{{ __('Filter releases') }}">
-                            @foreach (['all' => 'All Releases'] + array_map(fn ($status) => $status[0], $states) as $key => $label)
+                            @foreach (['all' => 'All Releases'] + array_map(fn ($status) => $status[0], \Illuminate\Support\Arr::except($states, ['revision', 'rejected'])) as $key => $label)
                                 @continue($releasedOnly && !in_array($key, ['all', 'released']))
                                 <a href="{{ route($platform ? 'admin.home' : 'home', $key === 'all' ? [] : ['releases' => $key]) }}#releases" @if($filter === $key) aria-current="true" @endif>{{ $label }}</a>
                             @endforeach

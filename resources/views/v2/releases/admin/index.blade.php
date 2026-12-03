@@ -11,13 +11,14 @@
     if (!request()->hasCookie(\App\Http\Middleware\SetLocale::COOKIE)) {
         app()->setLocale('id');
     }
+    // In the order the team works through them. Draft has its own button beside the exports.
     $sections = [
         'pending' => ['Pending', 'hourglass_empty'],
-        'revision' => ['Revision', 'redo'],
         'review' => ['Under Review', 'fact_check'],
         'uploading' => ['Uploading', 'cloud_upload'],
-        'rejected' => ['Rejected', 'cancel_presentation'],
         'released' => ['Published', 'published_with_changes'],
+        'revision' => ['Revision', 'redo'],
+        'rejected' => ['Rejected', 'cancel_presentation'],
         'all' => ['All Releases', 'all_inclusive'],
         'draft' => ['Draft', 'description'],
     ];
@@ -43,6 +44,11 @@
             @foreach ([3,6,4,9,14,8,20,12,26,16,34,22,40,28,18,32,14,24,10,18,8,12,5,8,3] as $bar)<i style="height:{{ $bar }}px"></i>@endforeach
         </div>
         <div class="rl-actions">
+            @if (isset($sections['draft']))
+                <button type="button" class="rl-draft-tab" role="tab" id="rl-tab-draft" data-status="draft" aria-controls="rl-panel-draft" aria-selected="{{ $active === 'draft' ? 'true' : 'false' }}">
+                    <span class="material-icons-outlined" aria-hidden="true">description</span><span>Draft (<span class="count">{{ $number($by_status['draft'] ?? 0) }}</span>)</span>
+                </button>
+            @endif
             <form action="{{ route('admin.releases.export.releases') }}" method="POST">
                 @csrf
                 <button type="submit" class="rl-outline"><span class="material-icons-outlined" aria-hidden="true">download</span>{{ __('Export Releases') }}</button>
@@ -67,7 +73,7 @@
     </section>
 
     <div class="rl-filters" role="tablist" aria-label="{{ __('Release Status') }}">
-        @foreach ($sections as $key => [$name, $icon])
+        @foreach (\Illuminate\Support\Arr::except($sections, 'draft') as $key => [$name, $icon])
             <button type="button" role="tab" id="rl-tab-{{ $key }}" data-status="{{ $key }}" aria-controls="rl-panel-{{ $key }}" aria-selected="{{ $key === $active ? 'true' : 'false' }}">
                 <span class="material-icons-outlined" aria-hidden="true">{{ $icon }}</span><span>{{ $name }} (<span class="count">{{ $number($by_status[$key] ?? 0) }}</span>)</span>
             </button>
@@ -212,7 +218,7 @@
             }, true);
 
             function open(status, remember) {
-                $('.rl-filters button').each(function () { this.setAttribute('aria-selected', this.dataset.status === status); });
+                $('.rl [data-status]').each(function () { this.setAttribute('aria-selected', this.dataset.status === status); });
                 $('.rl-panel').each(function () { this.hidden = this.id !== 'rl-panel-' + status; });
                 var existing = built[status];
                 build(status);
@@ -225,7 +231,7 @@
             }
             // The sidebar highlights by exact address, which misses once ?status= or ?q= is in it.
             $('#sidenav a[href="' + location.origin + location.pathname + '"]').parents('li').addClass('mm-active').parent('ul').addClass('mm-show');
-            $('.rl-filters').on('click', 'button', function () { open(this.dataset.status, true); });
+            $('.rl').on('click', '[data-status]', function () { open(this.dataset.status, true); });
             open(@json($active), false);
         });
     </script>

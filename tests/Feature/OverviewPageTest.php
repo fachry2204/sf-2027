@@ -140,6 +140,7 @@ class OverviewPageTest extends TestCase
 
         $this->actingAs($user)->get('/overview')->assertOk()
             ->assertSee('Pending')->assertSee('Under Review')->assertDontSee('Diproses')->assertDontSee('Didistribusikan');
+        $this->get('/overview')->assertSee('releases=uploading', false)->assertDontSee('releases=revision', false)->assertDontSee('releases=rejected', false);
         $this->get('/overview?releases=review')->assertSee('Lagu Diperiksa')->assertDontSee('Lagu Antre');
     }
 }

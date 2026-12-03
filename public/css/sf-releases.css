@@ -101,3 +101,9 @@ html[data-bs-theme] body.sf-app .rl div.dataTables_processing[style*="display: n
 
 /* The older light theme paints anything with "stat" in its class, and page headers, as white boxes. */
 html[data-bs-theme] body.sf-app div.rl header.rl-hero.rl-hero, html[data-bs-theme] body.sf-app div.rl section.rl-stats.rl-stats { background:transparent !important; border:0 !important; box-shadow:none !important; }
+
+/* Draft sits with the page actions; it still switches the table like the other statuses. */
+html[data-bs-theme] body.sf-app .rl .rl-actions .rl-draft-tab { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; padding:0 16px; border:1px dashed var(--ref-line) !important; border-radius:12px; background:var(--rl-surface) !important; color:var(--ref-text) !important; font:700 13px 'Plus Jakarta Sans',sans-serif; cursor:pointer; }
+html[data-bs-theme] body.sf-app .rl .rl-actions .rl-draft-tab:hover { border-color:#ff7900 !important; }
+html[data-bs-theme] body.sf-app .rl .rl-actions .rl-draft-tab[aria-selected="true"] { border-style:solid !important; border-color:transparent !important; background:var(--rl-gradient) !important; color:#fff !important; }
+.rl-draft-tab .material-icons-outlined { font-size:18px; }
