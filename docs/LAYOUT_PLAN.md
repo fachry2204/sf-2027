@@ -49,3 +49,10 @@ Menu pada mockup (Katalog Musik, Artis & Label, Distribusi, Verifikasi & QC, dan
 ## Rencana uji
 
 Menu per peran sama sebelum dan sesudah (customer, admin, tanpa permission); buka/tutup sidebar dan submenu; notifikasi, bahasa, tema, logout, impersonate; halaman utama customer dan admin di tema terang dan gelap; 1920, 1440, 1366, 1024, 768, 390, 360; database uji terpisah.
+
+## Implementasi
+
+Titik rollback: commit `de03a2a` di branch `ui-redesign` (tidak di-push).
+File: `public/css/sf-layout.css` (baru), `head-css`, `topbar`, `sidebar`, `id.json`, `tests/Feature/LayoutTest.php`.
+Berbeda dari rencana: aturan CSS lama tidak dipindahkan atau dihapus; file baru dimuat terakhir dan menimpanya.
+Modul disetujui pengguna dan di-commit.

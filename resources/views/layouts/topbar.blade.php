@@ -8,19 +8,16 @@
             @can('admin')
                 @can('view-releases')
                     <form class="sf-search" role="search" action="{{ route('v2.admin.release.index') }}" method="GET">
-                        <input type="search" name="q" value="{{ request()->routeIs('v2.admin.release.index') ? request()->query('q') : '' }}" placeholder="Cari…" aria-label="Cari rilis">
-                        <button type="submit" aria-label="Cari"><span class="material-icons-outlined" aria-hidden="true">search</span></button>
+                        <input type="search" name="q" value="{{ request()->routeIs('v2.admin.release.index') ? request()->query('q') : '' }}" placeholder="{{ __('Search releases…') }}" aria-label="{{ __('Search releases') }}">
+                        <button type="submit" aria-label="{{ __('Search releases') }}"><span class="material-icons-outlined" aria-hidden="true">search</span></button>
                     </form>
                 @endcan
             @endcan
         </div>
         <ul class="navbar-nav gap-1 nav-right-links align-items-center">
-            @include('layouts.locale-toggle')
-            <li class="nav-item">
-                <button type="button" id="mode-switcher" class="nav-link theme-switcher" title="Gunakan tema terang" aria-label="Gunakan tema terang" aria-pressed="false">
-                    <i class="material-icons-outlined" aria-hidden="true">dark_mode</i>
-                </button>
-            </li>
+            @if(env('FAQS_URL'))
+                <li class="nav-item"><a class="nav-link sf-help" href="{{ env('FAQS_URL') }}" target="_blank" rel="noopener" title="{{ __('Help') }}" aria-label="{{ __('Help') }}"><i class="material-icons-outlined" aria-hidden="true">help_outline</i></a></li>
+            @endif
             <li class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle dropdown-toggle-nocaret position-relative" data-bs-auto-close="outside" data-bs-toggle="dropdown" href="javascript:;">
                     <i class="material-icons-outlined">notifications</i>
@@ -80,7 +77,21 @@
                 </div>
                 
             </li>
-            <li class="nav-item"><a class="nav-link topbar-profile" href="{{ route('profile') }}" title="Profil saya"><span class="topbar-avatar">{{ strtoupper(substr(current_user()->full_name, 0, 1)) }}</span></a></li>
+            @include('layouts.locale-toggle')
+            <li class="nav-item">
+                <button type="button" id="mode-switcher" class="nav-link theme-switcher" title="Gunakan tema terang" aria-label="Gunakan tema terang" aria-pressed="false">
+                    <i class="material-icons-outlined" aria-hidden="true">dark_mode</i>
+                </button>
+            </li>
+            @php
+                $role = Gate::check('admin') ? current_user()->roles->first()?->name : (current_user()->profile?->is_company ? __('Company') : __('Individual'));
+            @endphp
+            <li class="nav-item">
+                <a class="nav-link topbar-profile" href="{{ route('profile') }}" title="{{ __('My Profile') }}">
+                    <span class="topbar-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr(current_user()->full_name, 0, 1)) }}</span>
+                    <span class="topbar-who"><strong>{{ current_user()->full_name }}</strong><small>{{ $role }}</small></span>
+                </a>
+            </li>
             <li class="nav-item"><form action="{{ route('logout') }}" method="POST" class="topbar-logout">@csrf<button type="submit" class="nav-link" title="Logout"><i class="material-icons-outlined">logout</i><span>Logout</span></button></form></li>
         </ul>
 

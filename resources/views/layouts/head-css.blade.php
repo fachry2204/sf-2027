@@ -438,3 +438,4 @@ html:not([data-bs-theme="light"]) .sf-app .earn-balance > a:hover {
 <link href="{{ URL::asset('build/css/light-theme-overrides.css') }}" rel="stylesheet">
 <link href="{{ URL::asset('build/css/dark-text-overrides.css') }}" rel="stylesheet">
 <link href="{{ URL::asset('build/css/sf-reference.css') }}" rel="stylesheet">
+<link href="{{ URL::asset('css/sf-layout.css') }}" rel="stylesheet">
