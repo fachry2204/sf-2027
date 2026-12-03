@@ -77,9 +77,9 @@
 
     <div class="ov-grid">
         <div class="ov-main">
-            <section class="ov-card">
+            <section class="ov-card ov-wave">
                 <div class="ov-head">
-                    <h2>{{ __('Streams & Royalty Performance') }}</h2>
+                    <div class="ov-name"><span class="material-icons-outlined" aria-hidden="true">bar_chart</span><div><h2>{{ __('Streams & Royalty Performance') }}</h2><p>{{ __('Monthly streaming and royalty trend') }}</p></div></div>
                     <div class="ov-tabs" role="group" aria-label="{{ __('Chart data') }}">
                         @if ($money)
                         <button type="button" data-chart="streams" aria-pressed="true">Streams</button>
@@ -158,24 +158,28 @@
 
         <div class="ov-side">
             @if ($showReleases)
-                <section class="ov-card">
-                    <div class="ov-head"><h2>{{ __('Distribution Status') }}</h2></div>
+                <section class="ov-card ov-wave">
+                    <div class="ov-head"><div class="ov-name"><span class="material-icons-outlined" aria-hidden="true">layers</span><div><h2>{{ __('Distribution Status') }}</h2><p>{{ __('Distribution progress of all releases') }}</p></div></div></div>
                     @php
-                        // A tilted pie with thickness: side layers are drawn first (back to front), then every top face.
+                        // A donut with thickness: side layers are drawn first (back to front), then every top face.
                         $total = $distribution->sum();
                         $angle = -M_PI / 2;
                         $slices = [];
+                        $point = fn ($a, $r) => round(100 + $r * cos($a), 3).' '.round(100 + $r * sin($a), 3);
                         foreach ($states as $key => [$label, $color]) {
                             if (!$total || !$distribution[$key]) continue;
                             $sweep = $distribution[$key] / $total * 2 * M_PI;
                             [$end, $middle] = [$angle + $sweep, $angle + $sweep / 2];
-                            $point = fn ($a) => round(100 + 90 * cos($a), 3).' '.round(66 + 56 * sin($a), 3);
+                            $stop = $angle + min($sweep, 2 * M_PI - .001); // a full ring needs two different end points
+                            $large = $sweep > M_PI ? 1 : 0;
+                            $percent = number_format($distribution[$key] / $total * 100, 1, ',', '.').'%';
                             $slices[$key] = [
-                                'path' => $distribution[$key] === $total ? 'M100 10a90 56 0 1 1 -.01 0Z' : 'M100 66L'.$point($angle).'A90 56 0 '.($sweep > M_PI ? 1 : 0).' 1 '.$point($end).'Z',
-                                'x' => round(cos($middle) * 9, 2), 'y' => round(sin($middle) * 6 - 9, 2), 'depth' => sin($middle),
+                                'path' => 'M'.$point($angle, 94).'A94 94 0 '.$large.' 1 '.$point($stop, 94).'L'.$point($stop, 58).'A58 58 0 '.$large.' 0 '.$point($angle, 58).'Z',
+                                'x' => round(cos($middle) * 6, 2), 'y' => round(sin($middle) * 6 - 3, 2), 'depth' => sin($middle),
                                 'color' => $color, 'side' => $statuses[$key][2],
-                                'at' => round(100 + 58 * cos($middle), 2).' '.round(66 + 36 * sin($middle), 2), // where its box points
-                                'text' => $label.': '.$number($distribution[$key]).' ('.number_format($distribution[$key] / $total * 100, 1, ',', '.').'%)',
+                                'at' => $point($middle, 76), // where its box and percentage sit
+                                'percent' => $sweep >= .5 ? $percent : null,
+                                'text' => $label.': '.$number($distribution[$key]).' ('.$percent.')',
                             ];
                             $angle = $end;
                         }
@@ -183,10 +187,15 @@
                     @endphp
                     <div class="ov-pie">
                         @if ($slices)
-                            <svg viewBox="0 0 200 146" role="group" aria-label="{{ __('Distribution Status') }}">
+                            <svg viewBox="-6 -8 212 224" role="group" aria-label="{{ __('Distribution Status') }}">
+                                <defs>
+                                    {{-- A rounded tube: soft shade at both rims, light running along the middle of the ring. --}}
+                                    <radialGradient id="ov-round" cx="100" cy="100" r="94" gradientUnits="userSpaceOnUse"><stop offset=".62" stop-color="#000" stop-opacity=".12"/><stop offset=".70" stop-color="#fff" stop-opacity=".16"/><stop offset=".82" stop-color="#fff" stop-opacity=".24"/><stop offset=".94" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></radialGradient>
+                                    <linearGradient id="ov-gloss" x1="30" y1="0" x2="130" y2="200" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient>
+                                </defs>
                                 @foreach ($backToFront as $key => $slice)
                                     <g class="ov-slice" data-slice="{{ $key }}" style="--x:{{ $slice['x'] }}px;--y:{{ $slice['y'] }}px" aria-hidden="true">
-                                        @for ($depth = 18; $depth > 0; $depth -= 1.5)
+                                        @for ($depth = 6; $depth > 0; $depth -= 1)
                                             <path d="{{ $slice['path'] }}" fill="{{ $slice['side'] }}" transform="translate(0 {{ $depth }})"/>
                                         @endfor
                                     </g>
@@ -194,8 +203,18 @@
                                 @foreach ($backToFront as $key => $slice)
                                     <g class="ov-slice" data-slice="{{ $key }}" data-at="{{ $slice['at'] }}" style="--x:{{ $slice['x'] }}px;--y:{{ $slice['y'] }}px">
                                         <path class="ov-top-face" d="{{ $slice['path'] }}" fill="{{ $slice['color'] }}" tabindex="0" role="img" aria-label="{{ $slice['text'] }}"/>
+                                        <path d="{{ $slice['path'] }}" fill="url(#ov-round)" pointer-events="none"/>
+                                        <path d="{{ $slice['path'] }}" fill="url(#ov-gloss)" pointer-events="none"/>
+                                        @if ($slice['percent'])
+                                            @php [$px, $py] = explode(' ', $slice['at']); @endphp
+                                            <text class="ov-percent {{ in_array($key, ['pending', 'revision']) ? 'dark' : '' }}" x="{{ $px }}" y="{{ $py + 4 }}" aria-hidden="true">{{ $slice['percent'] }}</text>
+                                        @endif
                                     </g>
                                 @endforeach
+                                <circle class="ov-hole" cx="100" cy="100" r="58.5"/>
+                                <text class="ov-note" x="100" y="84" aria-hidden="true">♫</text>
+                                <text class="ov-total" x="100" y="110">{{ $number($total) }}</text>
+                                <text class="ov-total-label" x="100" y="128">{{ __('Total Releases') }}</text>
                             </svg>
                         @else
                             <p class="ov-empty">{{ __('No releases yet.') }}</p>
@@ -206,7 +225,6 @@
                             @endforeach
                         </ul>
                         <div class="ov-tip" aria-hidden="true" hidden><i></i><span></span><strong></strong><small></small></div>
-                        <p class="ov-pie-total">{{ __('Active Releases') }}<strong>{{ $number($distribution['released']) }}</strong></p>
                     </div>
                 </section>
             @endif
@@ -296,30 +314,37 @@ html[data-bs-theme] body.sf-app .ov-banner :is(strong, span, p, li) { color:#fff
 .ov-icon.orange { background:#ed3024; } .ov-icon.pink { background:#db2777; } .ov-icon.violet { background:#7c3aed; } .ov-icon.green { background:#16a34a; } .ov-icon.amber { background:#d97706; } .ov-icon.blue { background:#2563eb; }
 .ov-grid { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:16px; align-items:start; }
 .ov-main, .ov-side { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; min-width:0; }
-/* Columns with a front, a top and a side face. --d is the thickness. */
-.ov-bars { --d:12px; position:relative; display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:10px; padding-top:18px; }
-.ov-axis { position:relative; height:260px; min-width:34px; font-size:11px; }
+/* Rounded glossy columns, each with its figure in a bubble. Many or long figures scroll inside the card. */
+.ov-bars { display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:10px; padding-top:6px; }
+.ov-axis { position:relative; height:260px; margin-top:44px; min-width:34px; font-size:11px; }
 .ov-axis span { position:absolute; right:0; transform:translateY(50%); white-space:nowrap; }
 .ov-axis span:first-child { position:static; visibility:hidden; transform:none; display:block; height:0; }
-.ov-plot { position:relative; display:flex; align-items:flex-end; height:260px; padding-right:var(--d); border-bottom:1px solid var(--ref-line); }
-.ov-plot > hr { position:absolute; left:0; right:0; margin:0; border:0; border-top:1px solid var(--ref-line); opacity:.8; }
-.ov-column { flex:1; display:flex; justify-content:center; align-items:flex-end; height:100%; min-width:0; }
-.ov-bar { position:relative; width:min(48px,55%); background:var(--c); cursor:pointer; outline:none; transition:transform .18s ease-out; filter:drop-shadow(0 8px 6px rgba(15,23,42,.28)); }
-.ov-bar::before, .ov-bar::after { content:''; position:absolute; background:var(--c); }
-.ov-bar::before { left:0; bottom:100%; width:100%; height:var(--d); transform-origin:bottom; transform:skewX(-45deg); filter:brightness(1.25); }
-.ov-bar::after { left:100%; top:0; width:var(--d); height:100%; transform-origin:left; transform:skewY(-45deg); filter:brightness(.68); }
-.ov-bar:hover, .ov-bar:focus-visible { transform:translateY(-7px); }
-.ov-bar:focus-visible { box-shadow:inset 0 0 0 2px #fff; }
-.ov-bar[data-empty] { visibility:hidden; }
-html[data-bs-theme="dark"] .ov-bar { filter:drop-shadow(0 0 7px rgba(255,255,255,.22)); }
-.ov-months { grid-column:2; display:flex; padding:6px var(--d) 0 0; font-size:11px; } .ov-months span { flex:1; text-align:center; min-width:0; }
-.ov-bars .ov-tip { grid-template-columns:auto; text-align:center; transform:translate(-50%,-100%); }
-@media (max-width:575px) { .ov-bars { --d:7px; column-gap:6px; } .ov-axis, .ov-months { font-size:9px; } }
+.ov-scroll { overflow-x:auto; overflow-y:hidden; padding-bottom:4px; }
+.ov-plot { position:relative; display:flex; align-items:flex-end; height:260px; margin-top:44px; border-bottom:1px solid var(--ref-line); }
+.ov-plot > hr { position:absolute; left:0; right:0; margin:0; border:0; border-top:1px dashed var(--ref-line); opacity:.9; }
+.ov-column { position:relative; flex:1; display:flex; justify-content:center; align-items:flex-end; height:100%; min-width:0; }
+.ov-bar { position:relative; width:min(64px,68%); min-height:6px; border-radius:12px 12px 6px 6px; background:linear-gradient(180deg,var(--c) 0%,var(--c) 45%,var(--c2) 100%); box-shadow:inset 0 2px 1px rgba(255,255,255,.55), inset 3px 0 6px rgba(255,255,255,.22), inset -5px -4px 10px rgba(0,0,0,.16), 0 10px 16px -4px var(--glow); cursor:pointer; outline:none; transition:transform .18s ease-out; }
+/* The soft wave across the lower half. */
+.ov-bar::after { content:''; position:absolute; inset:0; border-radius:inherit; background:rgba(255,255,255,.16); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 62C22 74 38 54 58 50S88 40 100 38V100H0Z'/%3E%3C/svg%3E") 0 0 / 100% 100%; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 62C22 74 38 54 58 50S88 40 100 38V100H0Z'/%3E%3C/svg%3E") 0 0 / 100% 100%; }
+.ov-value { position:absolute; left:50%; bottom:calc(100% + 11px); transform:translateX(-50%); padding:5px 9px; border-radius:10px; background:var(--tag); color:#fff; font-size:12px; font-weight:800; line-height:1.3; white-space:nowrap; box-shadow:0 6px 12px -3px var(--glow); }
+.ov-value::after { content:''; position:absolute; top:100%; left:50%; margin-left:-5px; border:5px solid transparent; border-top-color:var(--tag); border-bottom:0; }
+html[data-bs-theme] body.sf-app .ov .ov-bars span.ov-value { color:#fff !important; -webkit-text-fill-color:#fff; }
+.ov-bar:hover, .ov-bar:focus-visible { transform:translateY(-7px); filter:brightness(1.07); }
+.ov-bar:focus-visible { outline:2px solid var(--ref-text); outline-offset:2px; }
+.ov-bar[data-empty] { min-height:2px; box-shadow:none; }
+html[data-bs-theme="dark"] .ov-bar { box-shadow:inset 0 2px 1px rgba(255,255,255,.45), inset -5px -4px 10px rgba(0,0,0,.2), 0 0 14px rgba(255,255,255,.18); }
+.ov-months { display:flex; padding-top:8px; font-size:11px; font-weight:600; } .ov-months span { flex:1; text-align:center; min-width:0; }
+@media (max-width:575px) { .ov-bars { column-gap:6px; } .ov-axis, .ov-months { font-size:9px; } .ov-value { font-size:10px; padding:4px 6px; } }
 @media (prefers-reduced-motion:reduce) { .ov-bar { transition:none; } }
 .ov-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
 /* The light theme tints anything with "head" in its class; this row is not a table header. */
 html[data-bs-theme] body.sf-app .ov .ov-card div.ov-head.ov-head.ov-head.ov-head.ov-head { background:transparent !important; border:0 !important; }
 .ov-head h2 { margin:0; font-size:17px; font-weight:800; }
+.ov-name { display:flex; align-items:center; gap:12px; min-width:0; }
+.ov-name > .material-icons-outlined { display:grid; place-items:center; flex:0 0 44px; height:44px; border-radius:12px; border:1px solid var(--ref-line); box-shadow:0 6px 14px rgba(255,150,41,.2); color:#ff9629 !important; font-size:25px; }
+.ov-name p { margin:2px 0 0; font-size:12px; color:var(--sf-muted); }
+.ov-wave { position:relative; overflow:hidden; isolation:isolate; }
+.ov-wave::after { content:''; position:absolute; left:0; right:0; bottom:0; height:90px; z-index:-1; pointer-events:none; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 90' preserveAspectRatio='none'%3E%3Cpath fill='%23ff9629' fill-opacity='.09' d='M0 90C90 88 150 80 220 50S330 8 400 30V90Z'/%3E%3C/svg%3E") 0 0 / 100% 100%; }
 .ov-tabs { display:flex; flex-wrap:wrap; gap:4px; padding:4px; border-radius:99px; background:var(--ref-bg); }
 .ov-tabs > * { min-height:32px; display:inline-flex; align-items:center; padding:0 14px; border:0; border-radius:99px; background:none; color:var(--ref-text) !important; font-size:12px; font-weight:700; }
 html[data-bs-theme] body.sf-app .ov-tabs > :is([aria-pressed="true"], [aria-current="true"]) { background:#d62a1f !important; color:#fff !important; }
@@ -343,12 +368,21 @@ html[data-bs-theme] body.sf-app .ov .ov-tabs > a[href]:not([aria-current="true"]
 @keyframes ov-spin { to { transform:rotate(360deg); } }
 @media (prefers-reduced-motion:reduce) { .ov-loading::before { animation-duration:2.4s; } }
 .ov-empty { margin:0; padding:24px 0; text-align:center; color:var(--sf-muted); list-style:none; justify-content:center; }
-.ov-pie svg { display:block; width:min(100%,250px); height:auto; margin:6px auto 14px; overflow:visible; filter:drop-shadow(0 10px 10px rgba(15,23,42,.3)); }
+.ov-pie svg { display:block; width:min(100%,270px); height:auto; margin:6px auto 14px; overflow:visible; filter:drop-shadow(0 12px 14px rgba(15,23,42,.18)); }
 /* On the dark theme the pie sits in a soft white light instead. */
 html[data-bs-theme="dark"] .ov-pie svg { filter:drop-shadow(0 0 8px rgba(255,255,255,.35)) drop-shadow(0 8px 18px rgba(255,255,255,.18)); }
 .ov-slice { transition:transform .18s ease-out; }
-.ov-top-face { stroke:rgba(255,255,255,.55); stroke-width:.8; cursor:pointer; outline:none; }
+.ov-top-face { cursor:pointer; outline:none; }
+/* Brighter than the badge colours so the ring reads as glossy; the legend dots match. */
+.ov-top-face, .ov-pie li i { filter:brightness(1.12) saturate(1.2); }
+.ov-slice > path:not([class]):not([pointer-events]) { filter:brightness(1.3); }
 .ov-top-face:focus-visible { stroke:#fff; stroke-width:2.5; }
+.ov-pie svg text { text-anchor:middle; font-weight:800; pointer-events:none; }
+.ov-pie svg .ov-percent:not(.dark) { paint-order:stroke; stroke:rgba(0,0,0,.28); stroke-width:2px; }
+.ov-percent { fill:#fff; font-size:12px; } .ov-percent.dark { fill:#1f1300; }
+.ov-hole { fill:var(--ref-card); filter:drop-shadow(0 1px 4px rgba(15,23,42,.22)); }
+.ov-note { fill:#ff9629; font-size:26px; } .ov-total { fill:var(--ref-text); font-size:25px; }
+.ov-pie svg .ov-total-label { fill:var(--sf-muted); font-size:11px; font-weight:600; }
 /* Pointing at a slice, or at its name below, lifts the whole piece with its thickness. */
 .ov-pie:has([data-slice="pending"]:hover) .ov-slice[data-slice="pending"], .ov-pie:has([data-slice="pending"]:focus-within) .ov-slice[data-slice="pending"],
 .ov-pie:has([data-slice="revision"]:hover) .ov-slice[data-slice="revision"], .ov-pie:has([data-slice="revision"]:focus-within) .ov-slice[data-slice="revision"],
@@ -363,10 +397,10 @@ html[data-bs-theme="dark"] .ov-pie svg { filter:drop-shadow(0 0 8px rgba(255,255
 .ov-tip strong { grid-column:2; font-size:18px; font-weight:800; } .ov-tip small { grid-column:2; color:var(--sf-muted); font-size:11px; }
 .ov-bars .ov-tip strong, .ov-bars .ov-tip small { grid-column:1; }
 .ov-pie ul { margin:0; padding:0; list-style:none; font-size:13px; }
-.ov-pie li { display:grid; grid-template-columns:10px minmax(0,1fr) auto 52px; align-items:center; gap:10px; padding:6px 8px; border-radius:8px; }
+.ov-pie li { display:grid; grid-template-columns:12px minmax(0,1fr) auto 62px; align-items:center; gap:10px; padding:7px 8px; border-radius:8px; border-top:1px solid var(--ref-line); }
+.ov-pie li:first-child { border-top:0; }
 .ov-pie li:hover { background:var(--ref-bg); }
-.ov-pie li i { width:10px; height:10px; border-radius:50%; } .ov-pie li span { color:var(--sf-muted); text-align:right; }
-.ov-pie-total { display:flex; justify-content:space-between; margin:8px 0 0; padding:10px 8px 0; border-top:1px solid var(--ref-line); font-size:13px; font-weight:700; }
+.ov-pie li i { width:12px; height:12px; border-radius:50%; box-shadow:inset 0 1px 1px rgba(255,255,255,.5); } .ov-pie li span { padding:3px 8px; border-radius:99px; background:var(--ref-bg); font-size:12px; text-align:center; }
 @media (prefers-reduced-motion:reduce) { .ov-slice { transition:none; } }
 .ov-actions { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:8px; }
 .ov-actions a { display:grid; justify-items:center; align-content:center; gap:5px; min-height:68px; padding:8px 4px; border:1px solid var(--ref-line); border-radius:12px; color:var(--ref-text) !important; font-size:11px; line-height:1.3; font-weight:700; text-align:center; text-decoration:none; overflow-wrap:anywhere; } .ov-actions .material-icons-outlined { font-size:20px; }
@@ -395,7 +429,13 @@ document.addEventListener('DOMContentLoaded', function () {
     var chart = JSON.parse(document.getElementById('ov-data').textContent);
     // Real figures everywhere, written the same way as on the cards; never shortened.
     var full = function (value) { return value == null ? '' : Math.round(value).toLocaleString('id-ID'); };
-    var colors = { streams: '#ff9629', tracks: '#8b5cf6', releases: '#22c55e', revenue: '#38bdf8' };
+    // top, bottom, bubble (dark enough for white text), glow
+    var colors = {
+        streams: ['#ff6a14', '#ff9629', '#c9480a', 'rgba(255,122,30,.45)'],
+        tracks: ['#7c3aed', '#a78bfa', '#6d28d9', 'rgba(139,92,246,.45)'],
+        releases: ['#16a34a', '#4ade80', '#15803d', 'rgba(34,197,94,.45)'],
+        revenue: ['#0284c7', '#38bdf8', '#0369a1', 'rgba(56,189,248,.45)']
+    };
     var holder = document.getElementById('ov-chart');
 
     function el(tag, className, content) {
@@ -411,8 +451,10 @@ document.addEventListener('DOMContentLoaded', function () {
         var magnitude = Math.pow(10, Math.floor(Math.log10(highest / 4 || 1)));
         var step = Math.max(1, [1, 2, 2.5, 5, 10].map(function (m) { return m * magnitude; }).find(function (v) { return v * 4 >= highest; }));
         var top = step * 4;
-        var axis = el('div', 'ov-axis'), plot = el('div', 'ov-plot'), months = el('div', 'ov-months'), tip = el('div', 'ov-tip');
-        tip.hidden = true;
+        var axis = el('div', 'ov-axis'), plot = el('div', 'ov-plot'), months = el('div', 'ov-months');
+        var scroll = el('div', 'ov-scroll'), track = el('div');
+        // Room for the longest figure in every column, so bubbles never overlap.
+        track.style.minWidth = values.length * (Math.max.apply(null, values.map(function (v) { return full(v).length; })) * 7 + 20) + 'px';
         axis.append(el('span', '', full(top)));
         for (var i = 0; i <= 4; i++) {
             var mark = el('span', '', full(step * i)), line = el('hr');
@@ -422,27 +464,22 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         values.forEach(function (value, index) {
             var column = el('div', 'ov-column'), bar = el('div', 'ov-bar');
-            bar.style.setProperty('--c', colors[kind]);
+            ['--c', '--c2', '--tag', '--glow'].forEach(function (name, i) { column.style.setProperty(name, colors[kind][i]); });
             bar.style.height = (value / top * 100) + '%';
             if (!value) bar.dataset.empty = '';
             bar.tabIndex = 0;
             bar.setAttribute('role', 'img');
             bar.setAttribute('aria-label', chart.labels[index] + ': ' + full(value) + ' ' + chart.names[kind]);
-            var show = function () {
-                tip.replaceChildren(el('span', '', chart.labels[index]), el('strong', '', full(value)), el('small', '', chart.names[kind]));
-                tip.hidden = false;
-                var box = holder.getBoundingClientRect(), at = bar.getBoundingClientRect();
-                var half = tip.offsetWidth / 2;
-                tip.style.left = Math.min(Math.max(half, at.left - box.left + at.width / 2), box.width - half) + 'px';
-                tip.style.top = Math.max(tip.offsetHeight, at.top - box.top - 18) + 'px';
-            };
-            var hide = function () { tip.hidden = true; };
-            bar.addEventListener('pointerenter', show); bar.addEventListener('focus', show);
-            bar.addEventListener('pointerleave', hide); bar.addEventListener('blur', hide);
+            var tag = el('span', 'ov-value', full(value));
+            tag.setAttribute('aria-hidden', 'true');
+            bar.append(tag);
             column.append(bar); plot.append(column);
             months.append(el('span', '', chart.labels[index]));
         });
-        holder.replaceChildren(axis, plot, months, tip);
+        track.append(plot, months);
+        scroll.append(track);
+        holder.replaceChildren(axis, scroll);
+        scroll.scrollLeft = scroll.scrollWidth; // the newest month is in view
     }
     draw(document.querySelector('[data-chart][aria-pressed="true"]')?.dataset.chart || 'tracks');
     document.querySelectorAll('[data-chart]').forEach(function (button) {

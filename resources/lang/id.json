@@ -1060,5 +1060,8 @@
     "No releases here yet.": "Belum ada rilis di sini.",
     "Showing _START_ to _END_ of _TOTAL_ releases": "Menampilkan _START_ sampai _END_ dari _TOTAL_ rilis",
     "Showing 0 releases": "Menampilkan 0 rilis",
-    "(filtered from _MAX_)": "(disaring dari _MAX_)"
+    "(filtered from _MAX_)": "(disaring dari _MAX_)",
+    "Monthly streaming and royalty trend": "Tren performa streaming dan royalti per bulan",
+    "Distribution progress of all releases": "Status proses distribusi seluruh rilis",
+    "Total Releases": "Total Rilis"
 }

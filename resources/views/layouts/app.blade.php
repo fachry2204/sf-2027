@@ -18,7 +18,7 @@
     @include('layouts.head-css')
     @vite('resources/js/soundfresh.js')
 </head>
-<body class="sf-app">
+<body @class(['sf-app', 'ds-skin' => request()->is('admin/releases/contract*', 'admin/releases/reporting*', 'admin/releases/transaction*') || Route::is('v2.admin.release.show')])>
 
     @include('layouts.topbar')
 
