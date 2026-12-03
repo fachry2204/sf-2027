@@ -65,6 +65,10 @@ class HomeController extends Controller
         $newReleases = $months->map(fn ($row) => $releases()->whereYear('created_at', Carbon::parse($row->month)->year)
             ->whereMonth('created_at', Carbon::parse($row->month)->month)->count());
 
+        $newTracks = $months->map(fn ($row) => $own(Track::query())
+            ->when($releasedOnly, fn ($q) => $q->whereHas('releases', fn ($r) => $r->where('status', 'released')))
+            ->whereYear('created_at', Carbon::parse($row->month)->year)->whereMonth('created_at', Carbon::parse($row->month)->month)->count());
+
         // Change between the two newest months of report data, not a guess about "today".
         $change = function (string $key) use ($months) {
             if ($months->count() < 2) {
@@ -127,7 +131,8 @@ class HomeController extends Controller
             'streams' => $months->map(fn ($row) => (int) $row->streams),
             'revenue' => $months->map(fn ($row) => round($row->revenue)),
             'releases' => $newReleases,
-            'names' => ['streams' => 'Streams', 'revenue' => __('Royalty (Rp)'), 'releases' => __('New releases')],
+            'tracks' => $newTracks,
+            'names' => ['streams' => 'Streams', 'revenue' => __('Royalty (Rp)'), 'releases' => __('New releases'), 'tracks' => __('New tracks')],
         ];
         $tasks = [
             'review' => $platform && !$releasedOnly && $showReleases ? (int) $byStatus->get('pending', 0) + (int) $byStatus->get('review', 0) : 0,

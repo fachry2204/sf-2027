@@ -27,7 +27,7 @@
         if (current_user()->profile->feature_aggregator) $actions[] = ['upload', __('Upload Release'), route('v2.release.create')];
         $actions[] = ['person', __('My Profile'), route('profile')];
         $actions[] = ['description', __('Contracts'), route('profile.contracts')];
-        $actions[] = ['payments', __('Earnings'), route('home.earnings')];
+        $actions[] = ['payments', __('Royalty'), route('home.earnings')];
     }
 @endphp
 
@@ -86,12 +86,13 @@
                     <h2>{{ __('Streams & Royalty Performance') }}</h2>
                     <div class="ov-tabs" role="group" aria-label="{{ __('Chart data') }}">
                         <button type="button" data-chart="streams" aria-pressed="true">Streams</button>
-                        <button type="button" data-chart="revenue" aria-pressed="false">{{ __('Royalty') }}</button>
+                        <button type="button" data-chart="tracks" aria-pressed="false">Track</button>
                         <button type="button" data-chart="releases" aria-pressed="false">{{ __('Catalogue') }}</button>
+                        <button type="button" data-chart="revenue" aria-pressed="false">{{ __('Royalty') }}</button>
                     </div>
                 </div>
                 @if (count($chart['labels']))
-                    <div id="ov-chart"></div>
+                    <div id="ov-chart" class="ov-bars" role="group" aria-label="{{ __('Streams & Royalty Performance') }}"></div>
                 @else
                     <p class="ov-empty">{{ __('No streaming data is available yet.') }}</p>
                 @endif
@@ -295,15 +296,29 @@ html[data-bs-theme] body.sf-app .ov-banner :is(strong, span, p, li) { color:#fff
 .ov-icon.orange { background:#ea580c; } .ov-icon.pink { background:#db2777; } .ov-icon.violet { background:#7c3aed; } .ov-icon.green { background:#16a34a; } .ov-icon.amber { background:#d97706; } .ov-icon.blue { background:#2563eb; }
 .ov-grid { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:16px; align-items:start; }
 .ov-main, .ov-side { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; min-width:0; }
-/* Chart text and hover boxes follow the theme, also after it is switched without a reload. */
-html[data-bs-theme] body.sf-app .ov .apexcharts-tooltip.apexcharts-active { opacity:1; }
-html[data-bs-theme] body.sf-app .ov .apexcharts-tooltip { background:var(--ref-card) !important; border:1px solid var(--ref-line) !important; color:var(--ref-text) !important; box-shadow:0 10px 24px rgba(0,0,0,.28); }
-html[data-bs-theme] body.sf-app .ov .apexcharts-tooltip-title { background:var(--sf-hover) !important; border-bottom:1px solid var(--ref-line) !important; color:var(--ref-text) !important; }
-html[data-bs-theme] body.sf-app .ov .apexcharts-tooltip :is(span, div) { color:var(--ref-text) !important; -webkit-text-fill-color:var(--ref-text); }
-html[data-bs-theme] body.sf-app .ov .apexcharts-tooltip .apexcharts-tooltip-marker { -webkit-text-fill-color:currentColor; color:inherit !important; }
-html[data-bs-theme] body.sf-app .ov :is(.apexcharts-xaxis-label, .apexcharts-yaxis-label) { fill:var(--ref-text) !important; }
-#ov-chart { overflow:hidden; } /* the hidden chart tooltip otherwise widens narrow screens */
+/* Columns with a front, a top and a side face. --d is the thickness. */
+.ov-bars { --d:12px; position:relative; display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:10px; padding-top:18px; }
+.ov-axis { position:relative; height:260px; min-width:34px; font-size:11px; }
+.ov-axis span { position:absolute; right:0; transform:translateY(50%); white-space:nowrap; }
+.ov-axis span:first-child { position:static; visibility:hidden; transform:none; display:block; height:0; }
+.ov-plot { position:relative; display:flex; align-items:flex-end; height:260px; padding-right:var(--d); border-bottom:1px solid var(--ref-line); }
+.ov-plot > hr { position:absolute; left:0; right:0; margin:0; border:0; border-top:1px solid var(--ref-line); opacity:.8; }
+.ov-column { flex:1; display:flex; justify-content:center; align-items:flex-end; height:100%; min-width:0; }
+.ov-bar { position:relative; width:min(48px,55%); background:var(--c); cursor:pointer; outline:none; transition:transform .18s ease-out; filter:drop-shadow(0 8px 6px rgba(15,23,42,.28)); }
+.ov-bar::before, .ov-bar::after { content:''; position:absolute; background:var(--c); }
+.ov-bar::before { left:0; bottom:100%; width:100%; height:var(--d); transform-origin:bottom; transform:skewX(-45deg); filter:brightness(1.25); }
+.ov-bar::after { left:100%; top:0; width:var(--d); height:100%; transform-origin:left; transform:skewY(-45deg); filter:brightness(.68); }
+.ov-bar:hover, .ov-bar:focus-visible { transform:translateY(-7px); }
+.ov-bar:focus-visible { box-shadow:inset 0 0 0 2px #fff; }
+.ov-bar[data-empty] { visibility:hidden; }
+html[data-bs-theme="dark"] .ov-bar { filter:drop-shadow(0 0 7px rgba(255,255,255,.22)); }
+.ov-months { grid-column:2; display:flex; padding:6px var(--d) 0 0; font-size:11px; } .ov-months span { flex:1; text-align:center; min-width:0; }
+.ov-bars .ov-tip { grid-template-columns:auto; text-align:center; transform:translate(-50%,-100%); }
+@media (max-width:575px) { .ov-bars { --d:7px; column-gap:6px; } .ov-axis, .ov-months { font-size:9px; } }
+@media (prefers-reduced-motion:reduce) { .ov-bar { transition:none; } }
 .ov-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+/* The light theme tints anything with "head" in its class; this row is not a table header. */
+html[data-bs-theme] body.sf-app .ov .ov-card div.ov-head.ov-head.ov-head.ov-head.ov-head { background:transparent !important; border:0 !important; }
 .ov-head h2 { margin:0; font-size:17px; font-weight:800; }
 .ov-tabs { display:flex; flex-wrap:wrap; gap:4px; padding:4px; border-radius:99px; background:var(--ref-bg); }
 .ov-tabs > * { min-height:32px; display:inline-flex; align-items:center; padding:0 14px; border:0; border-radius:99px; background:none; color:var(--ref-text) !important; font-size:12px; font-weight:700; }
@@ -346,6 +361,7 @@ html[data-bs-theme="dark"] .ov-pie svg { filter:drop-shadow(0 0 8px rgba(255,255
 .ov-tip[hidden] { display:none; }
 .ov-tip i { width:10px; height:10px; border-radius:50%; }
 .ov-tip strong { grid-column:2; font-size:18px; font-weight:800; } .ov-tip small { grid-column:2; color:var(--sf-muted); font-size:11px; }
+.ov-bars .ov-tip strong, .ov-bars .ov-tip small { grid-column:1; }
 .ov-pie ul { margin:0; padding:0; list-style:none; font-size:13px; }
 .ov-pie li { display:grid; grid-template-columns:10px minmax(0,1fr) auto 52px; align-items:center; gap:10px; padding:6px 8px; border-radius:8px; }
 .ov-pie li:hover { background:var(--ref-bg); }
@@ -367,43 +383,66 @@ html[data-bs-theme] body.sf-app .ov .ov-actions a.primary[href] span { border-co
 html[data-bs-theme] body.sf-app .ov .ov-tabs > a[href][aria-current="true"]:not(.btn):not(.nav-link):not([class*="button"]):not([class*="badge"]) { background:#c2410c !important; color:#fff !important; -webkit-text-fill-color:#fff; }
 html[data-bs-theme="light"] body.sf-app .ov .ov-link[class] { color:#b93c06 !important; -webkit-text-fill-color:#b93c06; }
 html[data-bs-theme="light"] body.sf-app .ov-announcement > .material-icons-outlined { color:#b93c06 !important; }
-.ov .apexcharts-legend-text { color:var(--ref-text) !important; }
 @media (max-width:575px) { .ov-banner > * { max-width:100%; } .ov-banner::after { opacity:.25; } }
 @media (max-width:1199px) { .ov-top, .ov-grid { grid-template-columns:minmax(0,1fr); } }
 </style>
 @endpush
 
 @push('script')
-<script src="{{ URL::asset('build/plugins/apexchart/apexcharts.min.js') }}"></script>
 <script type="application/json" id="ov-data">@json($chart)</script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     var chart = JSON.parse(document.getElementById('ov-data').textContent);
-    var text = getComputedStyle(document.querySelector('.ov')).color;
     // Real figures everywhere, written the same way as on the cards; never shortened.
     var full = function (value) { return value == null ? '' : Math.round(value).toLocaleString('id-ID'); };
+    var colors = { streams: '#ff7900', tracks: '#8b5cf6', releases: '#22c55e', revenue: '#38bdf8' };
+    var holder = document.getElementById('ov-chart');
 
-    function options(kind) {
-        var both = kind === 'streams';
-        var series = both
-            ? [{ name: chart.names.streams, type: 'column', data: chart.streams }, { name: chart.names.revenue, type: 'line', data: chart.revenue }]
-            : [{ name: chart.names[kind], type: 'column', data: chart[kind] }];
-        return {
-            chart: { type: 'line', height: 300, toolbar: { show: false }, foreColor: text, animations: { enabled: false } },
-            series: series, colors: kind === 'revenue' ? ['#38bdf8'] : ['#ff7900', '#38bdf8'], labels: chart.labels,
-            stroke: { width: both ? [0, 3] : [0] }, markers: { size: both ? [0, 4] : 0 },
-            plotOptions: { bar: { borderRadius: 6, columnWidth: '55%' } }, dataLabels: { enabled: false },
-            yaxis: both ? [{ labels: { formatter: full } }, { opposite: true, labels: { formatter: full } }] : { labels: { formatter: full } },
-            grid: { borderColor: 'rgba(128,128,128,.18)' }, legend: { position: 'top', horizontalAlign: 'right', labels: { colors: text } }, xaxis: { type: 'category', tooltip: { enabled: false }, labels: { rotate: 0, hideOverlappingLabels: true, trim: false } }, tooltip: { shared: true, intersect: false, y: { formatter: full } }
-        };
+    function el(tag, className, content) {
+        var node = document.createElement(tag);
+        if (className) node.className = className;
+        if (content !== undefined) node.textContent = content;
+        return node;
     }
-
-    var holder = document.getElementById('ov-chart'), current;
+    // One series per tab, each on its own scale rounded up to a clean figure.
     function draw(kind) {
         if (!holder) return;
-        if (current) current.destroy();
-        current = new ApexCharts(holder, options(kind));
-        current.render();
+        var values = chart[kind].map(Number), highest = Math.max.apply(null, values.concat(1));
+        var magnitude = Math.pow(10, Math.floor(Math.log10(highest / 4 || 1)));
+        var step = Math.max(1, [1, 2, 2.5, 5, 10].map(function (m) { return m * magnitude; }).find(function (v) { return v * 4 >= highest; }));
+        var top = step * 4;
+        var axis = el('div', 'ov-axis'), plot = el('div', 'ov-plot'), months = el('div', 'ov-months'), tip = el('div', 'ov-tip');
+        tip.hidden = true;
+        axis.append(el('span', '', full(top)));
+        for (var i = 0; i <= 4; i++) {
+            var mark = el('span', '', full(step * i)), line = el('hr');
+            mark.style.bottom = line.style.bottom = (i * 25) + '%';
+            axis.append(mark);
+            if (i) plot.append(line);
+        }
+        values.forEach(function (value, index) {
+            var column = el('div', 'ov-column'), bar = el('div', 'ov-bar');
+            bar.style.setProperty('--c', colors[kind]);
+            bar.style.height = (value / top * 100) + '%';
+            if (!value) bar.dataset.empty = '';
+            bar.tabIndex = 0;
+            bar.setAttribute('role', 'img');
+            bar.setAttribute('aria-label', chart.labels[index] + ': ' + full(value) + ' ' + chart.names[kind]);
+            var show = function () {
+                tip.replaceChildren(el('span', '', chart.labels[index]), el('strong', '', full(value)), el('small', '', chart.names[kind]));
+                tip.hidden = false;
+                var box = holder.getBoundingClientRect(), at = bar.getBoundingClientRect();
+                var half = tip.offsetWidth / 2;
+                tip.style.left = Math.min(Math.max(half, at.left - box.left + at.width / 2), box.width - half) + 'px';
+                tip.style.top = Math.max(tip.offsetHeight, at.top - box.top - 18) + 'px';
+            };
+            var hide = function () { tip.hidden = true; };
+            bar.addEventListener('pointerenter', show); bar.addEventListener('focus', show);
+            bar.addEventListener('pointerleave', hide); bar.addEventListener('blur', hide);
+            column.append(bar); plot.append(column);
+            months.append(el('span', '', chart.labels[index]));
+        });
+        holder.replaceChildren(axis, plot, months, tip);
     }
     draw('streams');
     document.querySelectorAll('[data-chart]').forEach(function (button) {

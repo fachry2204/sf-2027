@@ -57,7 +57,8 @@ body.sf-app .top-header .badge-notify { background:#c81e1e !important; }
 
 /* Search: the pill is the only box; the field inside has none of its own. */
 html[data-bs-theme] body.sf-app .top-header .sf-search { position:relative; overflow:visible; }
-html[data-bs-theme] body.sf-app .top-header .sf-search input[type="search"] { border:0 !important; outline:0 !important; box-shadow:none !important; background:transparent !important; color:var(--ref-text) !important; padding:0 18px; }
+/* Needs this many selectors to beat the light theme's rule for every input. */
+html[data-bs-theme] body.sf-app .top-header form.sf-search input[type="search"][name="q"][role="combobox"] { border:0 !important; outline:0 !important; box-shadow:none !important; background:transparent !important; color:var(--ref-text) !important; padding:0 18px; }
 html[data-bs-theme] body.sf-app .top-header .sf-search button { border-radius:0 999px 999px 0; }
 html[data-bs-theme] body.sf-app .top-header .sf-search button:focus-visible { outline:2px solid #ff7900; outline-offset:-3px; }
 body.sf-app .sf-suggest { position:absolute; top:calc(100% + 8px); left:0; right:0; z-index:20; max-height:min(420px,70vh); overflow-y:auto; margin:0; padding:6px; list-style:none; border:1px solid var(--ref-line); border-radius:16px; background:var(--ref-card); box-shadow:0 16px 40px rgba(0,0,0,.28); }
