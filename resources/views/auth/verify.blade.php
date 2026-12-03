@@ -46,35 +46,35 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
 <style>
 .ev { min-height:100vh; display:grid; place-items:center; padding:72px 16px 32px; background:linear-gradient(rgba(8,8,8,.35),rgba(8,8,8,.62)), url('{{ asset('images/soundfresh-verification-bg.webp') }}') center/cover fixed, #080808; font-family:'Inter',sans-serif; }
-.ev-panel { width:100%; max-width:740px; padding:40px 48px; text-align:center; color:#d1d5db; background:rgba(10,10,12,.94); border:1px solid rgba(255,121,0,.75); border-radius:28px; box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 40px rgba(255,121,0,.18); font-size:15px; line-height:1.65; }
+.ev-panel { width:100%; max-width:740px; padding:40px 48px; text-align:center; color:#d1d5db; background:rgba(10,10,12,.94); border:1px solid rgba(255,150,41,.75); border-radius:28px; box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 40px rgba(255,150,41,.18); font-size:15px; line-height:1.65; }
 .ev-panel p { margin:0 auto 14px; max-width:56ch; }
 .ev-logo { width:210px; max-width:70%; height:auto; margin-bottom:22px; }
-.ev-icon { display:grid; place-items:center; width:76px; height:76px; margin:0 auto 14px; border-radius:50%; background:rgba(255,121,0,.14); color:#ffaa35; font-size:40px; }
+.ev-icon { display:grid; place-items:center; width:76px; height:76px; margin:0 auto 14px; border-radius:50%; background:rgba(255,150,41,.14); color:#ff9629; font-size:40px; }
 .ev h1 { margin:0 0 10px; color:#fff; font:800 clamp(26px,5vw,34px)/1.2 'Plus Jakarta Sans',sans-serif; }
 .ev strong { color:#fff; }
-.ev .ev-email { display:inline-flex; align-items:center; gap:10px; max-width:100%; margin-bottom:18px; padding:10px 16px; border:1px solid #ff7900; border-radius:22px; background:#24170d; color:#fff; font-weight:600; }
+.ev .ev-email { display:inline-flex; align-items:center; gap:10px; max-width:100%; margin-bottom:18px; padding:10px 16px; border:1px solid #ff9629; border-radius:22px; background:#24170d; color:#fff; font-weight:600; }
 .ev-email span:last-child { min-width:0; overflow-wrap:anywhere; }
-.ev-email .material-icons-outlined, .ev-help .material-icons-outlined { color:#ff9a3d; font-size:20px; flex:0 0 auto; }
+.ev-email .material-icons-outlined, .ev-help .material-icons-outlined { color:#ff9629; font-size:20px; flex:0 0 auto; }
 .ev-help { margin:6px 0 18px; padding:18px 22px; text-align:left; border:1px solid #2a3242; border-radius:18px; background:#151923; }
 .ev-help h2 { display:flex; align-items:center; gap:10px; margin:0 0 10px; color:#fff; font:700 16px 'Plus Jakarta Sans',sans-serif; }
 .ev-help h2 .material-icons-outlined { color:#60a5fa; }
 .ev-help ul { margin:0; padding:0; list-style:none; }
 .ev-help li { display:flex; gap:10px; padding:4px 0; }
-.ev-help li .material-icons-outlined { color:#ff9a3d; margin-top:2px; }
+.ev-help li .material-icons-outlined { color:#ff9629; margin-top:2px; }
 .ev .ev-status:empty { display:none; }
 .ev .ev-status { max-width:none; padding:11px 14px; border-radius:12px; border:1px solid rgba(96,165,250,.45); background:rgba(96,165,250,.1); color:#dbeafe; font-weight:500; }
 .ev .ev-status.success { border-color:rgba(52,211,153,.5); background:rgba(52,211,153,.12); color:#a7f3d0; }
 .ev .ev-status.error { border-color:rgba(248,113,113,.5); background:rgba(248,113,113,.12); color:#fecaca; }
 .ev-status.success::before { content:'✓ '; } .ev-status.error::before { content:'! '; font-weight:800; }
 .ev button { display:inline-flex; align-items:center; justify-content:center; gap:10px; cursor:pointer; }
-.ev-button { width:100%; min-height:52px; padding:10px 18px; border:0; border-radius:14px; background:linear-gradient(110deg,#ffaa00 0%,#ff7900 55%,#f44324 100%); color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.45); font:700 16px 'Plus Jakarta Sans',sans-serif; transition:filter .2s,transform .1s; }
+.ev-button { width:100%; min-height:52px; padding:10px 18px; border:0; border-radius:14px; background:linear-gradient(110deg,#ed3024 0%,#ed3024 45%,#ff9629 160%); color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.45); font:700 16px 'Plus Jakarta Sans',sans-serif; transition:filter .2s,transform .1s; }
 .ev-button:hover:not(:disabled) { filter:brightness(1.08); } .ev-button:active:not(:disabled) { transform:translateY(1px); }
 .ev-button:disabled { opacity:.55; cursor:not-allowed; }
 .ev-button.busy .material-icons-outlined { animation:ev-spin 1s linear infinite; }
 @keyframes ev-spin { to { transform:rotate(360deg); } }
 .ev-logout { margin-top:18px; padding-top:14px; border-top:1px solid rgba(255,255,255,.12); }
-.ev-logout button { min-height:44px; padding:0 18px; border:0; border-radius:10px; background:none; color:#ff9a3d; font-weight:600; }
-.ev button:focus-visible { outline:2px solid #ffaa35; outline-offset:2px; }
+.ev-logout button { min-height:44px; padding:0 18px; border:0; border-radius:10px; background:none; color:#ff9629; font-weight:600; }
+.ev button:focus-visible { outline:2px solid #ff9629; outline-offset:2px; }
 @media (max-width:767px) { .ev { align-items:start; } .ev-panel { padding:26px 18px; border-radius:22px; font-size:14px; } .ev-logo { width:170px; } .ev-icon { width:60px; height:60px; font-size:32px; } }
 @media (min-width:768px) and (max-height:900px) { .ev { padding:28px 16px; } .ev-panel { padding:20px 40px; font-size:14px; line-height:1.55; } .ev-panel p { margin-bottom:9px; } .ev-logo { width:170px; margin-bottom:8px; } .ev-icon { width:50px; height:50px; margin-bottom:8px; font-size:28px; } .ev h1 { font-size:28px; margin-bottom:4px; } .ev .ev-email { margin-bottom:10px; padding:7px 18px; } .ev-help { margin:2px 0 12px; padding:12px 18px; } .ev-help h2 { margin-bottom:4px; } .ev-help li { padding:1px 0; } .ev-button { min-height:46px; } .ev-logout { margin-top:10px; padding-top:6px; } }
 @media (prefers-reduced-motion:reduce) { .ev-button, .ev-button .material-icons-outlined { transition:none; animation:none !important; } }

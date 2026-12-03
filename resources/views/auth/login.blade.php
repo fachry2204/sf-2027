@@ -105,8 +105,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
 <style>
 :root { --font-heading:'Plus Jakarta Sans','Noto Sans',sans-serif; --font-body:Inter,'Noto Sans',sans-serif;
-    --lg-orange:#ff7900; --lg-text:#171717; --lg-muted:#6b7280; --lg-border:#e5e7eb; --lg-dark:#090909;
-    --lg-gradient:linear-gradient(110deg,#ff8a00 0%,#ff4b1f 100%); }
+    --lg-orange:#ff9629; --lg-text:#171717; --lg-muted:#6b7280; --lg-border:#e5e7eb; --lg-dark:#090909;
+    --lg-gradient:linear-gradient(110deg,#ed3024 0%,#ed3024 45%,#ff9629 160%); }
 body.soundfresh-login { margin:0; background:#f5f7fa; font-family:var(--font-body); overflow-x:hidden; }
 .lg-page, .lg-page * { box-sizing:border-box; }
 
@@ -135,7 +135,7 @@ body.soundfresh-login { margin:0; background:#f5f7fa; font-family:var(--font-bod
 .lg-card form { text-align:left; }
 .lg-field { margin-bottom:16px; }
 .lg-input { display:flex; align-items:center; gap:12px; height:56px; padding:0 18px; border:1.5px solid var(--lg-border); border-radius:15px; background:#fff; transition:border-color .18s, box-shadow .18s; }
-.lg-input:focus-within { border-color:var(--lg-orange); box-shadow:0 0 0 3px rgba(255,121,0,.2); }
+.lg-input:focus-within { border-color:var(--lg-orange); box-shadow:0 0 0 3px rgba(255,150,41,.2); }
 .lg-invalid { border-color:#dc2626; }
 .lg-input > span { font-size:22px; color:var(--lg-muted); }
 .soundfresh-login .lg-input input { flex:1; min-width:0; width:auto; height:100%; margin:0; padding:0; border:0; outline:0; background:transparent; color:var(--lg-text); font-family:var(--font-body); font-size:16px; -webkit-text-fill-color:var(--lg-text); text-align:left !important; text-indent:0 !important; direction:ltr; }
@@ -151,8 +151,8 @@ body.soundfresh-login { margin:0; background:#f5f7fa; font-family:var(--font-bod
 .lg-options input:checked { background:var(--lg-orange); }
 .lg-options input:checked::after { transform:translateX(20px); }
 @media (prefers-reduced-motion:reduce) { .lg-options input, .lg-options input::after { transition:none; } }
-.lg-card a:not(.lg-brand) { color:#d35400; font-weight:600; text-decoration:none; }
-/* White on the brand gradient is below WCAG AA (about 2.4-3.4:1); used as specified by the owner. */
+.lg-card a:not(.lg-brand) { color:#d62a1f; font-weight:600; text-decoration:none; }
+/* Official brand gradient; the red end sits behind the label so white stays readable. */
 .lg-submit { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; height:62px; border:0; border-radius:16px; background:var(--lg-gradient); color:#fff; font-family:var(--font-heading); font-size:19px; font-weight:700; cursor:pointer; box-shadow:0 10px 22px rgba(255,75,31,.24); transition:filter .18s, transform .12s; }
 .lg-submit:hover { filter:brightness(1.07); }
 .lg-submit:active { transform:translateY(2px) scale(.995); }
@@ -175,12 +175,12 @@ body.soundfresh-login { margin:0; background:#f5f7fa; font-family:var(--font-bod
 .lg-modal-actions { display:flex; flex-direction:column; align-items:center; gap:12px; }
 .lg-modal-actions form { width:100%; }
 .lg-modal-primary { width:100%; min-height:48px; border:0; border-radius:14px; background:var(--lg-gradient); color:#fff; font-family:var(--font-heading); font-size:16px; font-weight:700; cursor:pointer; }
-.lg-modal a { color:#c2410c; font-weight:600; font-size:14px; text-decoration:none; }
+.lg-modal a { color:#d62a1f; font-weight:600; font-size:14px; text-decoration:none; }
 .lg-modal :focus-visible { outline:3px solid var(--lg-orange); outline-offset:2px; }
 @media (prefers-reduced-motion:reduce) { .lg-modal[open] { animation:none; } }
 
 .lg-modal-close { position:absolute; top:10px; right:10px; display:grid; place-items:center; width:44px; height:44px; border:0; border-radius:12px; background:transparent; color:#4b5563; cursor:pointer; }
-.lg-modal-icon-brand { background:#fff1e3; color:#c2410c; }
+.lg-modal-icon-brand { background:#fff1e3; color:#d62a1f; }
 .soundfresh-login .lg-input input#forgot-email { border:0 !important; box-shadow:none !important; }
 .soundfresh-login .lg-input input#forgot-email::placeholder { color:var(--lg-muted) !important; -webkit-text-fill-color:var(--lg-muted); opacity:1; }
 .lg-modal .lg-input { text-align:left; height:54px; }

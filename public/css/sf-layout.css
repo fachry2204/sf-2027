@@ -3,14 +3,14 @@
 html[data-bs-theme] body.sf-app { --ref-bg:#08080a; --ref-card:#0d0d0f; --ref-line:#222226; --ref-text:#f4f4f5; --sf-muted:#a1a1aa; --sf-hover:#1b1b1f; }
 html[data-bs-theme="light"] body.sf-app { --ref-bg:#f6f7f9; --ref-card:#fff; --ref-line:#e8eaee; --ref-text:#111827; --sf-muted:#5b6472; --sf-hover:#f3f4f6; }
 /* Dark enough for white text. */
-html[data-bs-theme] body.sf-app { --sf-active:linear-gradient(90deg,#c2410c,#9a3412); }
+html[data-bs-theme] body.sf-app { --sf-active:linear-gradient(90deg,#ed3024 0%,#ed3024 45%,#ff9629 160%); }
 
 /* Sidebar */
 html[data-bs-theme] body.sf-app .sidebar-nav, html[data-bs-theme] body.sf-app .sidebar-header { background:var(--ref-card) !important; }
 html[data-bs-theme] body.sf-app .sidebar-nav .menu-label { color:var(--sf-muted) !important; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:14px 12px 6px; }
 html[data-bs-theme] body.sf-app .sidebar-nav .metismenu a { min-height:44px; padding:8px 12px; margin:1px 0; font-weight:500; }
 html[data-bs-theme] body.sf-app .sidebar-nav .metismenu a:hover { background:var(--sf-hover) !important; }
-html[data-bs-theme] body.sf-app .sidebar-nav .metismenu a:focus-visible { outline:2px solid #ff7900; outline-offset:-2px; }
+html[data-bs-theme] body.sf-app .sidebar-nav .metismenu a:focus-visible { outline:2px solid #ff9629; outline-offset:-2px; }
 html[data-bs-theme] body.sf-app .sidebar-nav .metismenu ul { background:transparent !important; margin-left:28px; border-left:1px solid var(--ref-line); }
 html[data-bs-theme] body.sf-app .sidebar-nav .metismenu ul li { padding-left:12px !important; position:relative; }
 html[data-bs-theme] body.sf-app .sidebar-nav .metismenu ul li::before { content:''; position:absolute; left:0; top:22px; width:9px; height:1px; background:var(--ref-line); }
@@ -22,7 +22,7 @@ html[data-bs-theme] body.sf-app .sidebar-nav .metismenu li li.mm-active > a * { 
 html[data-bs-theme] body.sf-app .sidebar-nav .metismenu > li.mm-active > a.has-arrow { background:var(--sf-hover) !important; color:var(--ref-text) !important; }
 html[data-bs-theme] body.sf-app .sidebar-nav .metismenu > li.mm-active > a.has-arrow * { color:var(--ref-text) !important; }
 
-body.sf-app .sf-brand-card { margin:20px 4px 90px; padding:16px; border-radius:16px; background:linear-gradient(135deg,#c2410c,#9a3412); color:#fff; }
+body.sf-app .sf-brand-card { margin:20px 4px 90px; padding:16px; border-radius:16px; background:linear-gradient(135deg,#ed3024 0%,#ed3024 45%,#ff9629 160%); color:#fff; }
 body.sf-app .sf-brand-card strong { display:block; font-size:15px; font-weight:800; letter-spacing:.02em; color:#fff !important; }
 body.sf-app .sf-brand-card span { display:block; font-size:12px; color:#fff !important; }
 body.sf-app .sf-brand-card small { display:block; margin-top:8px; font-size:11px; color:#ffedd5 !important; }
@@ -60,7 +60,7 @@ html[data-bs-theme] body.sf-app .top-header .sf-search { position:relative; over
 /* Needs this many selectors to beat the light theme's rule for every input. */
 html[data-bs-theme] body.sf-app .top-header form.sf-search input[type="search"][name="q"][role="combobox"] { border:0 !important; outline:0 !important; box-shadow:none !important; background:transparent !important; color:var(--ref-text) !important; padding:0 18px; }
 html[data-bs-theme] body.sf-app .top-header .sf-search button { border-radius:0 999px 999px 0; }
-html[data-bs-theme] body.sf-app .top-header .sf-search button:focus-visible { outline:2px solid #ff7900; outline-offset:-3px; }
+html[data-bs-theme] body.sf-app .top-header .sf-search button:focus-visible { outline:2px solid #ff9629; outline-offset:-3px; }
 body.sf-app .sf-suggest { position:absolute; top:calc(100% + 8px); left:0; right:0; z-index:20; max-height:min(420px,70vh); overflow-y:auto; margin:0; padding:6px; list-style:none; border:1px solid var(--ref-line); border-radius:16px; background:var(--ref-card); box-shadow:0 16px 40px rgba(0,0,0,.28); }
 body.sf-app .sf-suggest[hidden] { display:none; }
 html[data-bs-theme] body.sf-app .sf-suggest li a { display:block; padding:9px 12px; border-radius:10px; color:var(--ref-text) !important; -webkit-text-fill-color:currentColor; text-decoration:none; }
@@ -69,14 +69,14 @@ body.sf-app .sf-suggest strong { display:block; font-size:13px; color:var(--ref-
 body.sf-app .sf-suggest small { display:block; font-size:11px; color:var(--sf-muted) !important; -webkit-text-fill-color:currentColor; }
 
 /* The light theme paints anything with "card" in its class white; the brand card stays orange. */
-html[data-bs-theme] body.sf-app .sidebar-nav div.sf-brand-card { background:linear-gradient(135deg,#c2410c,#9a3412) !important; border:0 !important; }
+html[data-bs-theme] body.sf-app .sidebar-nav div.sf-brand-card { background:linear-gradient(135deg,#ed3024 0%,#ed3024 45%,#ff9629 160%) !important; border:0 !important; }
 html[data-bs-theme] body.sf-app .sidebar-nav div.sf-brand-card :is(strong, span, small) { color:#fff !important; -webkit-text-fill-color:#fff; }
 
 /* Switch between a staff member's admin work and their own music. */
 body.sf-app .sf-mode { display:flex; gap:4px; margin:0 4px 8px; padding:4px; border:1px solid var(--ref-line); border-radius:99px; background:var(--ref-bg); }
 html[data-bs-theme] body.sf-app .sidebar-nav .sf-mode a[href] { flex:1; display:grid; place-items:center; min-height:36px; border-radius:99px; color:var(--ref-text) !important; -webkit-text-fill-color:currentColor; font-size:13px; font-weight:700; text-decoration:none; }
-html[data-bs-theme] body.sf-app .sidebar-nav .sf-mode a[href][aria-current="true"] { background:#c2410c !important; color:#fff !important; -webkit-text-fill-color:#fff; }
-body.sf-app .sf-mode a:focus-visible { outline:2px solid #ff7900; outline-offset:2px; }
+html[data-bs-theme] body.sf-app .sidebar-nav .sf-mode a[href][aria-current="true"] { background:#d62a1f !important; color:#fff !important; -webkit-text-fill-color:#fff; }
+body.sf-app .sf-mode a:focus-visible { outline:2px solid #ff9629; outline-offset:2px; }
 @media (min-width:1199px) { body.toggled:not(.sidebar-hovered) .sf-mode { display:none; } }
 
 /* Older admin panels on the admin overview: readable in the light theme too. */
@@ -84,3 +84,8 @@ html[data-bs-theme="light"] body.sf-app .ov-admin-panels .admin-catalog-period-f
 html[data-bs-theme="light"] body.sf-app .ov-admin-panels .admin-catalog-period-form :is(label, span, select) { color:#111827 !important; -webkit-text-fill-color:#111827; }
 html[data-bs-theme="light"] body.sf-app .ov-admin-panels :is(.admin-chart-legend, .admin-chart-legend span, .admin-period, .admin-period i) { color:#374151 !important; -webkit-text-fill-color:#374151; opacity:1 !important; }
 html[data-bs-theme="light"] body.sf-app .ov-admin-panels :is(.apexcharts-xaxis-label, .apexcharts-yaxis-label) { fill:#4b5563 !important; }
+
+/* Active menu item: icon and label stay white (the light theme also sets a text fill colour). */
+html[data-bs-theme] body.sf-app .sidebar-nav .metismenu > li.mm-active > a:not(.has-arrow), html[data-bs-theme] body.sf-app .sidebar-nav .metismenu > li.mm-active > a:not(.has-arrow) *,
+html[data-bs-theme] body.sf-app .sidebar-nav .metismenu li li.mm-active > a, html[data-bs-theme] body.sf-app .sidebar-nav .metismenu li li.mm-active > a * { -webkit-text-fill-color:#fff !important; }
+

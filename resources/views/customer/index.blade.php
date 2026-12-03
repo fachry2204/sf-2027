@@ -262,7 +262,7 @@ html[data-bs-theme] body.sf-app .main-wrapper .main-content:has(.ov) { max-width
 .ov-card { background:var(--ref-card); border:1px solid var(--ref-line); border-radius:18px; padding:18px; box-shadow:0 8px 24px rgba(0,0,0,.05); min-width:0; }
 .ov-top { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:16px; align-items:center; margin-bottom:16px; }
 .ov-welcome p { margin:0; color:var(--sf-muted); font-size:15px; } .ov-welcome h1 { margin:2px 0 6px; font-size:clamp(22px,2.4vw,32px); font-weight:800; overflow-wrap:anywhere; }
-.ov-banner { position:relative; overflow:hidden; min-height:128px; padding:18px 22px; border-radius:18px; color:#fff; background:linear-gradient(90deg,#9a3412,#c2410c); }
+.ov-banner { position:relative; overflow:hidden; min-height:128px; padding:18px 22px; border-radius:18px; color:#fff; background:linear-gradient(90deg,#ed3024 0%,#ed3024 45%,#ff9629 160%); }
 html[data-bs-theme] body.sf-app .ov-banner :is(strong, span, p, li) { color:#fff !important; }
 .ov-banner strong { display:block; font-size:20px; } .ov-banner strong span { font-weight:400; }
 .ov-banner p { margin:4px 0 12px; color:#fff; }
@@ -275,7 +275,7 @@ html[data-bs-theme] body.sf-app .ov-banner :is(strong, span, p, li) { color:#fff
 .ov-banner li i { font-size:18px; }
 .ov-banner li i.ov-tiktok { color:#fff !important; text-shadow:-1.5px -1px 0 #25f4ee, 1.5px 1px 0 #fe2c55; }
 .ov-announcement { display:flex; align-items:center; gap:12px; margin-bottom:16px; padding:12px 18px; } .ov-announcement strong { flex:1; }
-.ov-announcement > .material-icons-outlined { color:#ff7900; }
+.ov-announcement > .material-icons-outlined { color:#ff9629; }
 /* Five cards: one row when there is room, otherwise 3+2 (four cards: 2+2), never a lone card. */
 .ov { container-type:inline-size; }
 .ov-kpis { display:flex; flex-wrap:wrap; gap:14px; margin-bottom:16px; } .ov-kpis > .ov-kpi { flex:1 1 30%; }
@@ -293,7 +293,7 @@ html[data-bs-theme] body.sf-app .ov-banner :is(strong, span, p, li) { color:#fff
 .ov-kpi strong { display:block; font-size:clamp(13px,10.5cqi,23px); font-weight:800; line-height:1.35; white-space:nowrap; }
 .ov-kpi small { font-size:11px; color:var(--sf-muted) !important; } .ov-kpi small.up { color:#16a34a !important; } .ov-kpi small.down { color:#ef4444 !important; }
 .ov-icon { display:grid !important; place-items:center; flex:0 0 46px; width:46px; height:46px; border-radius:12px; color:#fff !important; font-size:24px !important; }
-.ov-icon.orange { background:#ea580c; } .ov-icon.pink { background:#db2777; } .ov-icon.violet { background:#7c3aed; } .ov-icon.green { background:#16a34a; } .ov-icon.amber { background:#d97706; } .ov-icon.blue { background:#2563eb; }
+.ov-icon.orange { background:#ed3024; } .ov-icon.pink { background:#db2777; } .ov-icon.violet { background:#7c3aed; } .ov-icon.green { background:#16a34a; } .ov-icon.amber { background:#d97706; } .ov-icon.blue { background:#2563eb; }
 .ov-grid { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:16px; align-items:start; }
 .ov-main, .ov-side { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; min-width:0; }
 /* Columns with a front, a top and a side face. --d is the thickness. */
@@ -322,7 +322,7 @@ html[data-bs-theme] body.sf-app .ov .ov-card div.ov-head.ov-head.ov-head.ov-head
 .ov-head h2 { margin:0; font-size:17px; font-weight:800; }
 .ov-tabs { display:flex; flex-wrap:wrap; gap:4px; padding:4px; border-radius:99px; background:var(--ref-bg); }
 .ov-tabs > * { min-height:32px; display:inline-flex; align-items:center; padding:0 14px; border:0; border-radius:99px; background:none; color:var(--ref-text) !important; font-size:12px; font-weight:700; }
-html[data-bs-theme] body.sf-app .ov-tabs > :is([aria-pressed="true"], [aria-current="true"]) { background:#c2410c !important; color:#fff !important; }
+html[data-bs-theme] body.sf-app .ov-tabs > :is([aria-pressed="true"], [aria-current="true"]) { background:#d62a1f !important; color:#fff !important; }
 /* Keeps the hidden column label inside the scroll area; otherwise it widens the whole page on phones. */
 .ov .table-responsive { position:relative; }
 .ov-table { --bs-table-bg:transparent; --bs-table-color:var(--ref-text); font-size:13px; }
@@ -336,10 +336,10 @@ html[data-bs-theme] body.sf-app .ov .ov-table span.ov-status.{{ $key }} { backgr
 @endforeach
 html[data-bs-theme] body.sf-app .ov .ov-tabs > a[href]:not([aria-current="true"]):not(.btn):not(.nav-link):not([class*="button"]):not([class*="badge"]) { color:var(--ref-text) !important; -webkit-text-fill-color:var(--ref-text); }
 .ov-open { display:grid; place-items:center; width:36px; height:36px; color:var(--ref-text) !important; }
-.ov-link { border:0; background:none; padding:0; color:#ea580c !important; font-size:13px; font-weight:700; }
+.ov-link { border:0; background:none; padding:0; color:#ed3024 !important; font-size:13px; font-weight:700; }
 .ov-more { margin:12px 0 0; text-align:right; }
 .ov-loading { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; min-height:320px; color:var(--sf-muted); font-size:13px; }
-.ov-loading::before { content:''; width:38px; height:38px; border:4px solid var(--ref-line); border-top-color:#ff7900; border-radius:50%; animation:ov-spin .8s linear infinite; }
+.ov-loading::before { content:''; width:38px; height:38px; border:4px solid var(--ref-line); border-top-color:#ff9629; border-radius:50%; animation:ov-spin .8s linear infinite; }
 @keyframes ov-spin { to { transform:rotate(360deg); } }
 @media (prefers-reduced-motion:reduce) { .ov-loading::before { animation-duration:2.4s; } }
 .ov-empty { margin:0; padding:24px 0; text-align:center; color:var(--sf-muted); list-style:none; justify-content:center; }
@@ -370,19 +370,19 @@ html[data-bs-theme="dark"] .ov-pie svg { filter:drop-shadow(0 0 8px rgba(255,255
 @media (prefers-reduced-motion:reduce) { .ov-slice { transition:none; } }
 .ov-actions { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:8px; }
 .ov-actions a { display:grid; justify-items:center; align-content:center; gap:5px; min-height:68px; padding:8px 4px; border:1px solid var(--ref-line); border-radius:12px; color:var(--ref-text) !important; font-size:11px; line-height:1.3; font-weight:700; text-align:center; text-decoration:none; overflow-wrap:anywhere; } .ov-actions .material-icons-outlined { font-size:20px; }
-.ov-actions a:hover { border-color:#ff7900; } 
+.ov-actions a:hover { border-color:#ff9629; } 
 /* The light theme recolours every plain link, so this has to be more specific than that rule. */
 html[data-bs-theme] body.sf-app .ov .ov-actions a.primary[href]:not(.btn):not(.nav-link):not([class*="button"]):not([class*="badge"]),
-html[data-bs-theme] body.sf-app .ov .ov-actions a.primary[href] span { border-color:#c2410c; background:#c2410c !important; color:#fff !important; -webkit-text-fill-color:#fff; }
+html[data-bs-theme] body.sf-app .ov .ov-actions a.primary[href] span { border-color:#d62a1f; background:#d62a1f !important; color:#fff !important; -webkit-text-fill-color:#fff; }
 .ov-feed { margin:0; padding:0; list-style:none; }
 .ov-feed li { display:flex; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--ref-line); font-size:13px; } .ov-feed li:first-child { border-top:0; }
 .ov-feed .ov-icon { flex-basis:36px; width:36px; height:36px; font-size:19px !important; }
 .ov-feed a { color:var(--ref-text) !important; font-weight:700; } .ov-feed small { display:block; color:var(--sf-muted) !important; }
-.ov a:focus-visible, .ov button:focus-visible { outline:2px solid #ff7900; outline-offset:2px; }
+.ov a:focus-visible, .ov button:focus-visible { outline:2px solid #ff9629; outline-offset:2px; }
 /* The light theme repaints plain links and anything with "card" in its class; these are more specific. */
-html[data-bs-theme] body.sf-app .ov .ov-tabs > a[href][aria-current="true"]:not(.btn):not(.nav-link):not([class*="button"]):not([class*="badge"]) { background:#c2410c !important; color:#fff !important; -webkit-text-fill-color:#fff; }
-html[data-bs-theme="light"] body.sf-app .ov .ov-link[class] { color:#b93c06 !important; -webkit-text-fill-color:#b93c06; }
-html[data-bs-theme="light"] body.sf-app .ov-announcement > .material-icons-outlined { color:#b93c06 !important; }
+html[data-bs-theme] body.sf-app .ov .ov-tabs > a[href][aria-current="true"]:not(.btn):not(.nav-link):not([class*="button"]):not([class*="badge"]) { background:#d62a1f !important; color:#fff !important; -webkit-text-fill-color:#fff; }
+html[data-bs-theme="light"] body.sf-app .ov .ov-link[class] { color:#c9261b !important; -webkit-text-fill-color:#c9261b; }
+html[data-bs-theme="light"] body.sf-app .ov-announcement > .material-icons-outlined { color:#c9261b !important; }
 @media (max-width:575px) { .ov-banner > * { max-width:100%; } .ov-banner::after { opacity:.25; } }
 @media (max-width:1199px) { .ov-top, .ov-grid { grid-template-columns:minmax(0,1fr); } }
 </style>
@@ -395,7 +395,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var chart = JSON.parse(document.getElementById('ov-data').textContent);
     // Real figures everywhere, written the same way as on the cards; never shortened.
     var full = function (value) { return value == null ? '' : Math.round(value).toLocaleString('id-ID'); };
-    var colors = { streams: '#ff7900', tracks: '#8b5cf6', releases: '#22c55e', revenue: '#38bdf8' };
+    var colors = { streams: '#ff9629', tracks: '#8b5cf6', releases: '#22c55e', revenue: '#38bdf8' };
     var holder = document.getElementById('ov-chart');
 
     function el(tag, className, content) {
