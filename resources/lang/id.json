@@ -1063,5 +1063,12 @@
     "(filtered from _MAX_)": "(disaring dari _MAX_)",
     "Monthly streaming and royalty trend": "Tren performa streaming dan royalti per bulan",
     "Distribution progress of all releases": "Status proses distribusi seluruh rilis",
-    "Total Releases": "Total Rilis"
+    "Total Releases": "Total Rilis",
+    "Month range": "Rentang Bulan",
+    "All time": "Semua waktu",
+    "Click to choose months": "Klik untuk memilih bulan",
+    "From month": "Dari bulan",
+    "To month": "Sampai bulan",
+    "Apply": "Terapkan",
+    "Last 6 months": "6 bulan terakhir"
 }

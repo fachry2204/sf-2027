@@ -86,6 +86,31 @@ class OverviewPageTest extends TestCase
         $this->assertSame(17 + 18 + 19, $chart['streams']->last());
     }
 
+    public function test_a_month_range_limits_the_figures_and_the_chart(): void
+    {
+        $user = $this->user('RENTANG');
+        foreach (['2026-01-01' => 100, '2026-03-01' => 200, '2026-05-01' => 400] as $month => $streams) {
+            DB::table('report_aggregate_monthly')->insert(['profileid' => $user->profile->id, 'reporting_month' => '2026-06-01', 'sales_month' => $month, 'quantity' => $streams, 'client_rupiah_exact' => 1]);
+        }
+        Release::create(['profileid' => $user->profile->id, 'title' => 'Lagu Lama', 'type' => 'single', 'status' => 'released'])->forceFill(['created_at' => '2025-05-10'])->save();
+
+        $page = $this->actingAs($user)->get('/overview?from=2026-03&to=2026-01')->assertOk()
+            ->assertSee('Rentang Bulan')->assertDontSee('Estimasi Royalti')->assertDontSee('Lagu Lama');
+        $this->assertSame([100, 0, 200], $page->viewData('chart')['streams']->all());
+        $this->assertSame(0, $page->viewData('distribution')->sum());
+
+        // Rubbish in the address is ignored, not an error: the usual view, with "all time" on offer.
+        $usual = $this->get('/overview?from=abc&to[]=1')->assertOk()->assertSee('6 bulan terakhir')->assertSee('?range=all', false);
+        $this->assertSame(700, $usual->viewData('chart')['streams']->sum());
+
+        // All time reaches back to the oldest record (May 2025), one column per month.
+        DB::table('report_aggregate_monthly')->insert(['profileid' => $user->profile->id, 'reporting_month' => '2026-06-01', 'sales_month' => '2024-01-01', 'quantity' => 9, 'client_rupiah_exact' => 1]);
+        $all = $this->get('/overview?range=all')->assertOk()->assertSee('Lagu Lama')->viewData('chart');
+        $this->assertSame(9, $all['streams']->first());
+        $this->assertSame(709, $all['streams']->sum());
+        $this->assertGreaterThan(24, $all['labels']->count());
+    }
+
     public function test_a_staff_member_with_music_has_two_separate_workspaces(): void
     {
         $admin = $this->user('BOS', ['view-reporting', 'view-releases', 'view-releases-all']);

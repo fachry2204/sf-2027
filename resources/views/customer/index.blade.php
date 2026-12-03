@@ -56,14 +56,16 @@
         </section>
     @endif
 
-    <section class="ov-kpis{{ count($cards) === 4 ? ' four' : '' }}" aria-label="{{ $platform ? __('Platform summary') : __('Your summary') }}">
+    <section class="ov-kpis{{ count($cards) === 3 ? ' four' : '' }}" aria-label="{{ $platform ? __('Platform summary') : __('Your summary') }}">
         @foreach ($cards as $card)
             <article class="ov-card ov-kpi">
                 <span class="ov-icon {{ $card['tone'] }} material-icons-outlined" aria-hidden="true">{{ $card['icon'] }}</span>
                 <div>
                     <h2>{{ $card['label'] }}</h2>
                     <strong>{{ !empty($card['money']) ? 'Rp' : '' }}{{ $number($card['value']) }}</strong>
-                    @if (array_key_exists('added', $card))
+                    @if ($range['from'])
+                        <small>{{ $range['label'] }}</small>
+                    @elseif (array_key_exists('added', $card))
                         <small class="{{ $card['added'] ? 'up' : '' }}">+{{ $number($card['added']) }} {{ __('(last 7 days)') }}</small>
                     @elseif ($card['change'] !== null)
                         <small class="{{ $card['change'] >= 0 ? 'up' : 'down' }}">{{ $card['change'] >= 0 ? '↑ +' : '↓ ' }}{{ number_format($card['change'], 1, ',', '.') }}% {{ __('vs previous month') }}</small>
@@ -73,6 +75,23 @@
                 </div>
             </article>
         @endforeach
+        <details class="ov-card ov-kpi ov-range">
+            <summary>
+                <span class="ov-icon pink material-icons-outlined" aria-hidden="true">date_range</span>
+                <div>
+                    <h2>{{ __('Month range') }}</h2>
+                    <strong>{{ $range['label'] }}</strong>
+                    <small>{{ __('Click to choose months') }}</small>
+                </div>
+            </summary>
+            <form method="get" action="{{ url()->current() }}">
+                <label>{{ __('From month') }}<input type="month" name="from" value="{{ $range['from'] }}" required></label>
+                <label>{{ __('To month') }}<input type="month" name="to" value="{{ $range['to'] }}" required></label>
+                <button type="submit">{{ __('Apply') }}</button>
+                <a class="ov-link" href="{{ url()->current() }}?range=all" @if ($range['all']) aria-current="true" @endif>{{ __('All time') }}</a>
+                @if ($range['from'] || $range['all'])<a class="ov-link" href="{{ url()->current() }}">{{ __('Last 6 months') }}</a>@endif
+            </form>
+        </details>
     </section>
 
     <div class="ov-grid">
@@ -105,7 +124,7 @@
                         <nav class="ov-tabs" aria-label="{{ __('Filter releases') }}">
                             @foreach (['all' => 'All Releases'] + array_map(fn ($status) => $status[0], \Illuminate\Support\Arr::except($states, ['revision', 'rejected'])) as $key => $label)
                                 @continue($releasedOnly && !in_array($key, ['all', 'released']))
-                                <a href="{{ route($platform ? 'admin.home' : 'home', $key === 'all' ? [] : ['releases' => $key]) }}#releases" @if($filter === $key) aria-current="true" @endif>{{ $label }}</a>
+                                <a href="{{ route($platform ? 'admin.home' : 'home', array_filter(['releases' => $key === 'all' ? null : $key, 'from' => $range['from'], 'to' => $range['to'], 'range' => $range['all'] ? 'all' : null])) }}#releases" @if($filter === $key) aria-current="true" @endif>{{ $label }}</a>
                             @endforeach
                         </nav>
                     </div>
@@ -310,6 +329,17 @@ html[data-bs-theme] body.sf-app .ov-banner :is(strong, span, p, li) { color:#fff
 /* A number never breaks across lines: it shrinks with its card instead. */
 .ov-kpi strong { display:block; font-size:clamp(13px,10.5cqi,23px); font-weight:800; line-height:1.35; white-space:nowrap; }
 .ov-kpi small { font-size:11px; color:var(--sf-muted) !important; } .ov-kpi small.up { color:#16a34a !important; } .ov-kpi small.down { color:#ef4444 !important; }
+/* The month range card opens its form below itself. */
+.ov-kpis > .ov-range { display:block; position:relative; }
+.ov-range summary { display:flex; align-items:center; gap:inherit; column-gap:10px; list-style:none; cursor:pointer; } .ov-range summary::-webkit-details-marker { display:none; }
+.ov-range summary > div { flex:1; min-width:0; container-type:inline-size; }
+html[data-bs-theme] body.sf-app .ov .ov-range strong { font-size:clamp(12px,8.5cqi,18px); white-space:normal; }
+.ov-range form { position:absolute; z-index:20; top:calc(100% + 6px); right:0; display:grid; gap:10px; width:230px; max-width:80vw; padding:14px; border:1px solid var(--ref-line); border-radius:14px; background:var(--ref-card); box-shadow:0 14px 30px rgba(0,0,0,.28); }
+.ov-range label { display:grid; gap:4px; margin:0; font-size:12px; font-weight:700; }
+.ov-range input { min-height:40px; padding:6px 10px; border:1px solid var(--ref-line); border-radius:10px; background:var(--ref-bg); color:var(--ref-text); }
+html[data-bs-theme="dark"] .ov-range input { color-scheme:dark; }
+.ov-range form a { min-height:32px; display:flex; align-items:center; justify-content:center; }
+.ov-range button { min-height:40px; border:0; border-radius:10px; background:#d62a1f; color:#fff; font-weight:700; }
 .ov-icon { display:grid !important; place-items:center; flex:0 0 46px; width:46px; height:46px; border-radius:12px; color:#fff !important; font-size:24px !important; }
 .ov-icon.orange { background:#ed3024; } .ov-icon.pink { background:#db2777; } .ov-icon.violet { background:#7c3aed; } .ov-icon.green { background:#16a34a; } .ov-icon.amber { background:#d97706; } .ov-icon.blue { background:#2563eb; }
 .ov-grid { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:16px; align-items:start; }
