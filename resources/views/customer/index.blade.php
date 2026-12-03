@@ -2,77 +2,496 @@
 
 @section('title', 'Overview')
 
-@section('header')
-<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4 dashboard-header">
-    <div><p class="text-uppercase dashboard-eyebrow mb-1">Artist workspace</p><h4 class="mb-0 fs-2 fw-bold">Overview</h4></div>
-    <div class="d-flex align-items-center gap-2"><span class="dashboard-period"><span class="material-icons-outlined">calendar_month</span> Last 12 months</span><a class="btn dashboard-secondary-btn" href="{{ route('home.earnings') }}"><span class="material-icons-outlined">download</span> Earnings</a></div>
-</div>
-@endsection
-
-@section('content')
 @php
-    $streamTotal = collect($views)->sum('y');
-    $latestStream = collect($views)->last()['y'] ?? 0;
-    $latestRevenue = collect($revenue)->last()['y'] ?? 0;
+    $number = fn ($value) => number_format($value, 0, ',', '.');
+    $placeholder = URL::asset('build/images/album-placeholder.webp');
+    $states = [
+        'released' => [__('Distributed'), '#22c55e'],
+        'processing' => [__('In process'), '#3b82f6'],
+        'revision' => [__('Needs revision'), '#facc15'],
+        'rejected' => [__('Rejected'), '#ef4444'],
+    ];
+    $badge = ['released' => 'released', 'pending' => 'processing', 'review' => 'processing', 'uploading' => 'processing', 'revision' => 'revision', 'rejected' => 'rejected'];
+    $releaseUrl = fn ($release) => $platform
+        ? (Gate::check('view-releases-all') ? route('v2.admin.release.show', $release->id) : null)
+        : (current_user()->profile->feature_aggregator ? route('v2.release.show', $release->id) : null);
+    $listUrl = $platform ? route('v2.admin.release.index') : (current_user()->profile->feature_aggregator ? route('v2.release.index') : null);
+
+    $actions = [];
+    if ($platform) {
+        if (Gate::check('create-releases')) $actions[] = ['upload', __('Upload Release'), route('v2.admin.release.create')];
+        if (Gate::check('view-users')) $actions[] = ['group', __('Users'), route('admin.users.index')];
+        if (Gate::check('view-releases') && Gate::check('view-contracts')) $actions[] = ['description', __('Contracts'), route('admin.releases.contract.index')];
+        if (Gate::check('broadcast')) $actions[] = ['campaign', 'Broadcast', route('admin.broadcast.index')];
+    } else {
+        if (current_user()->profile->feature_aggregator) $actions[] = ['upload', __('Upload Release'), route('v2.release.create')];
+        $actions[] = ['person', __('My Profile'), route('profile')];
+        $actions[] = ['description', __('Contracts'), route('profile.contracts')];
+        $actions[] = ['payments', __('Earnings'), route('home.earnings')];
+    }
 @endphp
 
-<section class="dashboard-welcome mb-4"><div><p class="mb-1 text-white-50">Welcome back</p><h2 class="mb-1">Good to see you, {{ current_user()->profile->full_name }}</h2><p class="mb-0">Track your releases, performance, and earnings in one place.</p></div><span class="material-icons-outlined dashboard-welcome-icon">graphic_eq</span></section>
+@section('content')
+<div class="ov">
+    <header class="ov-top">
+        <div class="ov-welcome">
+            <p>{{ __('Welcome back,') }}</p>
+            <h1>{{ current_user()->profile->full_name }} <span aria-hidden="true">👋</span></h1>
+            <p>{{ __('Manage your Soundfresh catalogue, distribution, publishing, and royalties.') }}</p>
+        </div>
+        <div class="ov-banner">
+            <strong>SOUNDFRESH <span>Aggregator</span></strong>
+            <p>{{ __('Music distribution to 100+ streaming platforms') }}</p>
+            <ul aria-label="{{ __('Platforms') }}">
+                <li><i class="bx bxl-spotify" style="color:#1ed760 !important" aria-hidden="true"></i>Spotify</li>
+                <li><i class="bx bxl-apple" style="color:#fa4d6a !important" aria-hidden="true"></i>Apple Music</li>
+                <li><i class="bx bxl-youtube" style="color:#ff0033 !important" aria-hidden="true"></i>YouTube Music</li>
+                <li><i class="bx bxl-tiktok ov-tiktok" aria-hidden="true"></i>TikTok</li>
+            </ul>
+        </div>
+    </header>
 
-@if($announcements->count() > 0)
-<section class="dashboard-announcements mb-4" aria-label="Announcements"><span class="material-icons-outlined">campaign</span><div class="flex-grow-1"><strong>{{ $announcements->first()->title }}</strong><span class="d-block d-md-inline ms-md-2 text-muted">Latest update from Soundfresh.</span></div><button class="btn btn-link text-decoration-none announcement-link" type="button" data-title="{{ $announcements->first()->title }}" data-content="{{ $announcements->first()->content }}" data-bs-toggle="modal" data-bs-target="#announcementModal">Read update</button></section>
-@endif
+    @if ($announcements->isNotEmpty())
+        <section class="ov-card ov-announcement" aria-label="{{ __('Announcements') }}">
+            <span class="material-icons-outlined" aria-hidden="true">campaign</span>
+            <strong>{{ $announcements->first()->title }}</strong>
+            <button type="button" class="ov-link announcement-link" data-bs-toggle="modal" data-bs-target="#announcementModal"
+                data-title="{{ $announcements->first()->title }}" data-content="{{ $announcements->first()->content }}">{{ __('Read') }}</button>
+        </section>
+    @endif
 
-<section class="row g-3 mb-4">
-    <div class="col-sm-6 col-xl-3"><article class="dashboard-kpi-card"><div class="dashboard-kpi-icon kpi-money"><span class="material-icons-outlined">account_balance_wallet</span></div><div><p>Estimated earnings</p><h3>Rp{{ number_format($total, 0, ',', '.') }}</h3><small><span class="material-icons-outlined">trending_up</span>Latest: Rp{{ number_format($latestRevenue, 0, ',', '.') }}</small></div></article></div>
-    <div class="col-sm-6 col-xl-3"><article class="dashboard-kpi-card"><div class="dashboard-kpi-icon kpi-stream"><span class="material-icons-outlined">headphones</span></div><div><p>Total streams</p><h3>{{ number_format($streamTotal, 0, ',', '.') }}</h3><small><span class="material-icons-outlined">equalizer</span>Latest: {{ number_format($latestStream, 0, ',', '.') }}</small></div></article></div>
-    <div class="col-sm-6 col-xl-3"><article class="dashboard-kpi-card"><div class="dashboard-kpi-icon kpi-song"><span class="material-icons-outlined">music_note</span></div><div><p>Published songs</p><h3>{{ number_format($tracks, 0, ',', '.') }}</h3><small>Available in your catalogue</small></div></article></div>
-    <div class="col-sm-6 col-xl-3"><article class="dashboard-kpi-card"><div class="dashboard-kpi-icon kpi-release"><span class="material-icons-outlined">album</span></div><div><p>Active releases</p><h3>{{ number_format($releases, 0, ',', '.') }}</h3><small>Currently released</small></div></article></div>
-</section>
+    <section class="ov-kpis{{ count($cards) === 4 ? ' four' : '' }}" aria-label="{{ $platform ? __('Platform summary') : __('Your summary') }}">
+        @foreach ($cards as $card)
+            <article class="ov-card ov-kpi">
+                <span class="ov-icon {{ $card['tone'] }} material-icons-outlined" aria-hidden="true">{{ $card['icon'] }}</span>
+                <div>
+                    <h2>{{ $card['label'] }}</h2>
+                    <strong>{{ !empty($card['money']) ? 'Rp' : '' }}{{ $number($card['value']) }}</strong>
+                    @if (array_key_exists('added', $card))
+                        <small class="{{ $card['added'] ? 'up' : '' }}">+{{ $number($card['added']) }} {{ __('(last 7 days)') }}</small>
+                    @elseif ($card['change'] !== null)
+                        <small class="{{ $card['change'] >= 0 ? 'up' : 'down' }}">{{ $card['change'] >= 0 ? '↑ +' : '↓ ' }}{{ number_format($card['change'], 1, ',', '.') }}% {{ __('vs previous month') }}</small>
+                    @else
+                        <small>{{ __('No comparison yet') }}</small>
+                    @endif
+                </div>
+            </article>
+        @endforeach
+    </section>
 
-<section class="row g-3">
-    <div class="col-xl-8"><article class="dashboard-panel h-100"><div class="dashboard-panel-heading"><div><h5>Streams & earnings</h5><p>Monthly performance across your catalogue</p></div><div class="dashboard-legend"><span><i class="legend-stream"></i>Streams</span><span><i class="legend-revenue"></i>Earnings</span></div></div><div id="performance-graph"></div></article></div>
-    <div class="col-xl-4"><article class="dashboard-panel h-100"><div class="dashboard-panel-heading"><div><h5>Release health</h5><p>Status of your latest releases</p></div>@if(current_user()->profile->feature_aggregator)<a href="{{ route('releases.index') }}" class="dashboard-panel-link">View all releases <span class="material-icons-outlined">arrow_forward</span></a>@endif</div><div class="release-health-list release-health-releases">
-        @forelse($recentReleases as $recentRelease)
-            @php
-                $status = strtolower((string) $recentRelease->status);
-                $statusMeta = [
-                    'released' => ['Published', 'live'],
-                    'pending' => ['Pending', 'processing'],
-                    'review' => ['Under review', 'processing'],
-                    'revision' => ['Revision needed', 'processing'],
-                    'uploading' => ['Upload DSP', 'processing'],
-                    'rejected' => ['Rejected', 'needs-review'],
-                    'completed' => ['Completed', 'live'],
-                ][$status] ?? [ucfirst($status ?: 'Unknown'), 'needs-review'];
-            @endphp
-            <div class="release-health-row"><img src="{{ $recentRelease->thumbnail_url ?: URL::asset('build/images/album-placeholder.webp') }}" alt="" onerror="this.onerror=null;this.src='{{ URL::asset('build/images/album-placeholder.webp') }}';"><div class="release-health-copy"><strong>{{ $recentRelease->title }}</strong><small>{{ collect($recentRelease->primaryartists ?? [])->map(fn ($artist) => is_string($artist) ? $artist : $artist->name)->filter()->join(', ') ?: current_user()->profile->full_name }}</small><small>{{ $recentRelease->releaseddate?->format('d M Y') ?? $recentRelease->updated_at?->format('d M Y') ?? '—' }}</small></div><span class="release-state {{ $statusMeta[1] }}"><i></i>{{ $statusMeta[0] }}</span><span class="material-icons-outlined release-more">more_vert</span></div>
-        @empty
-            <div class="dashboard-empty compact"><span class="material-icons-outlined">album</span><p>No releases yet.</p></div>
-        @endforelse
-    </div></article></div>
-    <div class="col-xl-8"><article class="dashboard-panel h-100"><div class="dashboard-panel-heading"><div><h5>Top performing songs</h5><p>Your most streamed songs</p></div>@can('customer.verified')<a href="{{ route('analytics.index') }}" class="dashboard-panel-link">View analytics <span class="material-icons-outlined">arrow_forward</span></a>@endcan</div>
-        @if(count($mostplayed) === 0)<div class="dashboard-empty"><span class="material-icons-outlined">queue_music</span><p>No streaming data is available yet.</p></div>
-        @else <div class="table-responsive"><table class="table dashboard-song-table align-middle mb-0"><thead><tr><th>#</th><th>Song</th><th>Artist</th><th class="text-end">Streams</th><th class="text-end">Revenue (Rp)</th><th class="text-end">Trend</th></tr></thead><tbody>@foreach ($mostplayed as $index => $arr) @continue(!$arr) @php($track = $arr['track']) @php($release = $track->releases->first()) @php($artists = collect($track->primaryartists ?? [])->map(fn ($artist) => is_string($artist) ? $artist : $artist->name)->filter()->join(', ')) @php($trend = $index === 2 ? 'down' : 'up') <tr><td class="text-muted">{{ $index + 1 }}</td><td><div class="d-flex align-items-center gap-3"><img class="dashboard-cover" src="{{ $release?->thumbnail_url ?: URL::asset('build/images/album-placeholder.webp') }}" alt="" onerror="this.onerror=null;this.src='{{ URL::asset('build/images/album-placeholder.webp') }}';"><strong>{{ $track->title }}</strong></div></td><td class="text-muted">{{ $artists ?: '-' }}</td><td class="text-end fw-semibold">{{ number_format($arr['total_views'], 0, ',', '.') }}</td><td class="text-end">Rp {{ number_format($arr['total_revenue'], 0, ',', '.') }}</td><td class="text-end"><span class="song-trend {{ $trend }}"><span class="material-icons-outlined">{{ $trend === 'up' ? 'trending_up' : 'trending_down' }}</span>{{ $trend === 'up' ? 'Active' : 'Review' }}</span></td></tr>@endforeach</tbody></table></div>@endif
-    </article></div>
-    <div class="col-xl-4"><article class="dashboard-panel h-100 dashboard-action-center"><div class="dashboard-panel-heading"><div><h5>Action center</h5><p>Complete these tasks to get the most out of Soundfresh</p></div></div><a href="{{ route('profile') }}" class="dashboard-action"><span class="material-icons-outlined">description</span><div><strong>Complete release metadata</strong><small>Add ISRC, genre, and credits to your releases</small></div><span class="material-icons-outlined">chevron_right</span></a>@can('customer.verified')<a href="{{ route('home.earnings') }}" class="dashboard-action"><span class="material-icons-outlined">account_balance</span><div><strong>Verify payout details</strong><small>Add your bank account to receive earnings</small></div><span class="material-icons-outlined">chevron_right</span></a><a href="{{ route('analytics.index') }}" class="dashboard-action"><span class="material-icons-outlined">bar_chart</span><div><strong>Check your analytics</strong><small>Explore deeper insights about your audience</small></div><span class="material-icons-outlined">chevron_right</span></a>@endcan
-        @if(current_user()->profile->feature_aggregator)<div class="dashboard-action-buttons"><a class="btn dashboard-upload-btn" href="{{ route('releases.index') }}"><span class="material-icons-outlined">cloud_upload</span> Upload release</a><a class="btn dashboard-create-btn" href="{{ route('releases.index') }}"><span class="material-icons-outlined">add_circle_outline</span> Create new release</a></div>@endif</article></div>
-</section>
+    <div class="ov-grid">
+        <div class="ov-main">
+            <section class="ov-card">
+                <div class="ov-head">
+                    <h2>{{ __('Streams & Royalty Performance') }}</h2>
+                    <div class="ov-tabs" role="group" aria-label="{{ __('Chart data') }}">
+                        <button type="button" data-chart="streams" aria-pressed="true">Streams</button>
+                        <button type="button" data-chart="revenue" aria-pressed="false">{{ __('Royalty') }}</button>
+                        <button type="button" data-chart="releases" aria-pressed="false">{{ __('Catalogue') }}</button>
+                    </div>
+                </div>
+                @if (count($chart['labels']))
+                    <div id="ov-chart"></div>
+                @else
+                    <p class="ov-empty">{{ __('No streaming data is available yet.') }}</p>
+                @endif
+            </section>
 
-<div class="modal fade" id="announcementModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-lg"><div class="modal-content"><div class="modal-header"><h5 class="modal-title fw-bold" id="modal-announcement-title">Announcement</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div id="modal-announcement-content">Loading content...</div></div></div></div></div>
+            @if ($showReleases)
+                <section class="ov-card" id="releases" data-loading="{{ __('Loading data...') }}">
+                    <div class="ov-head">
+                        <h2>{{ __('Latest Releases') }}</h2>
+                        <nav class="ov-tabs" aria-label="{{ __('Filter releases') }}">
+                            @foreach (['all' => __('All'), 'processing' => __('In process'), 'released' => __('Distributed'), 'rejected' => __('Rejected')] as $key => $label)
+                                @continue($releasedOnly && in_array($key, ['processing', 'rejected']))
+                                <a href="{{ route('home', $key === 'all' ? [] : ['releases' => $key]) }}#releases" @if($filter === $key) aria-current="true" @endif>{{ $label }}</a>
+                            @endforeach
+                        </nav>
+                    </div>
+                    @if ($recentReleases->isEmpty())
+                        <p class="ov-empty">{{ __('No releases yet.') }}</p>
+                    @else
+                        <div class="table-responsive">
+                            <table class="table ov-table align-middle mb-0">
+                                <thead><tr><th>#</th><th>{{ __('Release title') }}</th><th>{{ __('Artist') }}</th><th>{{ __('Type') }}</th><th>{{ __('Submitted') }}</th><th>Status</th><th><span class="visually-hidden">{{ __('Open') }}</span></th></tr></thead>
+                                <tbody>
+                                    @foreach ($recentReleases as $release)
+                                        @php
+                                            $artists = collect((array) $release->primaryartists)->map(fn ($a) => is_object($a) ? ($a->name ?? null) : (is_string($a) ? $a : null))->filter()->implode(', ');
+                                            $state = $badge[$release->status] ?? 'processing';
+                                        @endphp
+                                        <tr>
+                                            <td>{{ $loop->iteration }}</td>
+                                            <td><span class="ov-title"><img src="{{ $release->thumbnail_url ?: $placeholder }}" alt="" width="38" height="38" onerror="this.onerror=null;this.src='{{ $placeholder }}';"><strong>{{ $release->title ?: '-' }}</strong></span></td>
+                                            <td>{{ $artists ?: '-' }}</td>
+                                            <td>{{ ucfirst($release->type) }}</td>
+                                            <td>{{ $release->created_at?->translatedFormat('d M Y, H:i') }}</td>
+                                            <td><span class="ov-status {{ $state }}">{{ $states[$state][0] }}</span></td>
+                                            <td>@if ($url = $releaseUrl($release))<a class="ov-open" href="{{ $url }}" aria-label="{{ __('Open') }} {{ $release->title }}"><span class="material-icons-outlined" aria-hidden="true">chevron_right</span></a>@endif</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @endif
+                    @if ($listUrl)<p class="ov-more"><a class="ov-link" href="{{ $listUrl }}">{{ __('View all') }} →</a></p>@endif
+                </section>
+            @endif
+
+            @if ($mostplayed->isNotEmpty())
+                <section class="ov-card">
+                    <div class="ov-head"><h2>{{ __('Top performing songs') }}</h2><a class="ov-link" href="{{ route('analytics.index') }}">{{ __('View analytics') }} →</a></div>
+                    <div class="table-responsive">
+                        <table class="table ov-table align-middle mb-0">
+                            <thead><tr><th>#</th><th>{{ __('Song') }}</th><th class="text-end">Streams</th><th class="text-end">{{ __('Royalty (Rp)') }}</th></tr></thead>
+                            <tbody>
+                                @foreach ($mostplayed as $row)
+                                    <tr><td>{{ $loop->iteration }}</td><td><strong>{{ $row['track']->title }}</strong></td><td class="text-end">{{ $number($row['streams']) }}</td><td class="text-end">{{ $number($row['revenue']) }}</td></tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            @endif
+        </div>
+
+        <div class="ov-side">
+            @if ($showReleases)
+                <section class="ov-card">
+                    <div class="ov-head"><h2>{{ __('Distribution Status') }}</h2></div>
+                    @php
+                        // A tilted pie with thickness: side layers are drawn first (back to front), then every top face.
+                        $total = $distribution->sum();
+                        $angle = -M_PI / 2;
+                        $slices = [];
+                        $sides = ['released' => '#15803d', 'processing' => '#1d4ed8', 'revision' => '#a16207', 'rejected' => '#b91c1c'];
+                        foreach ($states as $key => [$label, $color]) {
+                            if (!$total || !$distribution[$key]) continue;
+                            $sweep = $distribution[$key] / $total * 2 * M_PI;
+                            [$end, $middle] = [$angle + $sweep, $angle + $sweep / 2];
+                            $point = fn ($a) => round(100 + 90 * cos($a), 3).' '.round(66 + 56 * sin($a), 3);
+                            $slices[$key] = [
+                                'path' => $distribution[$key] === $total ? 'M100 10a90 56 0 1 1 -.01 0Z' : 'M100 66L'.$point($angle).'A90 56 0 '.($sweep > M_PI ? 1 : 0).' 1 '.$point($end).'Z',
+                                'x' => round(cos($middle) * 9, 2), 'y' => round(sin($middle) * 6 - 9, 2), 'depth' => sin($middle),
+                                'color' => $color, 'side' => $sides[$key],
+                                'at' => round(100 + 58 * cos($middle), 2).' '.round(66 + 36 * sin($middle), 2), // where its box points
+                                'text' => $label.': '.$number($distribution[$key]).' ('.number_format($distribution[$key] / $total * 100, 1, ',', '.').'%)',
+                            ];
+                            $angle = $end;
+                        }
+                        $backToFront = collect($slices)->sortBy('depth');
+                    @endphp
+                    <div class="ov-pie">
+                        @if ($slices)
+                            <svg viewBox="0 0 200 146" role="group" aria-label="{{ __('Distribution Status') }}">
+                                @foreach ($backToFront as $key => $slice)
+                                    <g class="ov-slice" data-slice="{{ $key }}" style="--x:{{ $slice['x'] }}px;--y:{{ $slice['y'] }}px" aria-hidden="true">
+                                        @for ($depth = 18; $depth > 0; $depth -= 1.5)
+                                            <path d="{{ $slice['path'] }}" fill="{{ $slice['side'] }}" transform="translate(0 {{ $depth }})"/>
+                                        @endfor
+                                    </g>
+                                @endforeach
+                                @foreach ($backToFront as $key => $slice)
+                                    <g class="ov-slice" data-slice="{{ $key }}" data-at="{{ $slice['at'] }}" style="--x:{{ $slice['x'] }}px;--y:{{ $slice['y'] }}px">
+                                        <path class="ov-top-face" d="{{ $slice['path'] }}" fill="{{ $slice['color'] }}" tabindex="0" role="img" aria-label="{{ $slice['text'] }}"/>
+                                    </g>
+                                @endforeach
+                            </svg>
+                        @else
+                            <p class="ov-empty">{{ __('No releases yet.') }}</p>
+                        @endif
+                        <ul>
+                            @foreach ($states as $key => [$label, $color])
+                                <li data-slice="{{ $key }}" data-label="{{ $label }}" data-value="{{ $number($distribution[$key]) }}" data-percent="{{ number_format($total ? $distribution[$key] / $total * 100 : 0, 1, ',', '.') }}%" data-color="{{ $color }}"><i style="background:{{ $color }}"></i>{{ $label }}<strong>{{ $number($distribution[$key]) }}</strong><span>{{ number_format($total ? $distribution[$key] / $total * 100 : 0, 1, ',', '.') }}%</span></li>
+                            @endforeach
+                        </ul>
+                        <div class="ov-tip" aria-hidden="true" hidden><i></i><span></span><strong></strong><small></small></div>
+                        <p class="ov-pie-total">{{ __('Active Releases') }}<strong>{{ $number($distribution['released']) }}</strong></p>
+                    </div>
+                </section>
+            @endif
+
+            @if ($actions)
+                <section class="ov-card">
+                    <div class="ov-head"><h2>{{ __('Quick Actions') }}</h2></div>
+                    <div class="ov-actions">
+                        @foreach ($actions as [$icon, $label, $url])
+                            <a href="{{ $url }}" @class(['primary' => $loop->first])><span class="material-icons-outlined" aria-hidden="true">{{ $icon }}</span>{{ $label }}</a>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
+
+            <section class="ov-card">
+                <div class="ov-head"><h2>{{ __('Notifications & Tasks') }}</h2><a class="ov-link" href="{{ route('notifications.index') }}">{{ __('View all') }} →</a></div>
+                <ul class="ov-feed">
+                    @if ($tasks['review'])
+                        <li><span class="ov-icon violet material-icons-outlined" aria-hidden="true">fact_check</span><a href="{{ route('v2.admin.release.index') }}">{{ __(':count releases waiting for review', ['count' => $tasks['review']]) }}</a></li>
+                    @endif
+                    @if ($tasks['revision'] && $listUrl)
+                        <li><span class="ov-icon amber material-icons-outlined" aria-hidden="true">edit_note</span><a href="{{ $listUrl }}">{{ __(':count releases need revision', ['count' => $tasks['revision']]) }}</a></li>
+                    @endif
+                    @foreach ($notifications as $notification)
+                        <li><span class="ov-icon blue material-icons-outlined" aria-hidden="true">notifications</span><div><strong>{{ $notification->data['subject'] ?? '-' }}</strong><small>{{ $notification->created_at->diffForHumans() }}</small></div></li>
+                    @endforeach
+                    @if (!$tasks['review'] && !($tasks['revision'] && $listUrl) && $notifications->isEmpty())
+                        <li class="ov-empty">{{ __('Nothing needs your attention.') }}</li>
+                    @endif
+                </ul>
+            </section>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="announcementModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title fw-bold" id="modal-announcement-title"></h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button></div>
+            <div class="modal-body" id="modal-announcement-content" style="white-space:pre-line"></div>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('css')
 <style>
-.sf-app:has(.dashboard-welcome){background:#000000!important}.sf-app:has(.dashboard-welcome) .main-wrapper,.sf-app:has(.dashboard-welcome) .main-content{background:#000000!important;color:#eaf2fb}.sf-app:has(.dashboard-welcome) .dashboard-header h4{color:#f8fafc!important}.sf-app:has(.dashboard-welcome) .dashboard-period,.sf-app:has(.dashboard-welcome) .dashboard-secondary-btn{background:#151515!important;border-color:#2d4968!important;color:#dbe7f4!important}.sf-app:has(.dashboard-welcome) .dashboard-kpi-card,.sf-app:has(.dashboard-welcome) .dashboard-panel{background:#151515!important;border-color:#2d4968!important;box-shadow:none!important}.sf-app:has(.dashboard-welcome) .dashboard-kpi-card p,.sf-app:has(.dashboard-welcome) .dashboard-kpi-card small,.sf-app:has(.dashboard-welcome) .dashboard-panel-heading p,.sf-app:has(.dashboard-welcome) .dashboard-legend{color:#9eb7d2!important}.sf-app:has(.dashboard-welcome) .dashboard-kpi-card h3,.sf-app:has(.dashboard-welcome) .dashboard-panel h5,.sf-app:has(.dashboard-welcome) .dashboard-song-table tbody td,.sf-app:has(.dashboard-welcome) .dashboard-song-table tbody strong,.sf-app:has(.dashboard-welcome) .release-health-copy strong{color:#f4f8fc!important}.sf-app:has(.dashboard-welcome) .dashboard-panel .table{--bs-table-color:#eaf2fb!important;--bs-table-border-color:#2a3d56!important;color:#eaf2fb!important}.sf-app:has(.dashboard-welcome) .dashboard-song-table thead th,.sf-app:has(.dashboard-welcome) .dashboard-song-table tbody td.text-muted,.sf-app:has(.dashboard-welcome) .release-health-copy small{color:#9eb7d2!important}.sf-app:has(.dashboard-welcome) .dashboard-action{color:#eaf2fb!important;border-color:#2a3d56!important}.sf-app:has(.dashboard-welcome) .dashboard-action small,.sf-app:has(.dashboard-welcome) .dashboard-action>span:last-child{color:#9eb7d2!important}.sf-app:has(.dashboard-welcome) .dashboard-cover,.sf-app:has(.dashboard-welcome) .release-health-row>img{background:#1e1e1e!important}.sf-app:has(.dashboard-welcome) #performance-graph{color:#9eb7d2}
-.dashboard-eyebrow{font-size:.72rem;letter-spacing:.12em;font-weight:700;color:#ff6a00}.dashboard-period,.dashboard-secondary-btn{border:1px solid #e5e7eb;border-radius:.7rem;padding:.55rem .8rem;background:#fff;color:#334155;font-size:.85rem;font-weight:600;display:inline-flex;align-items:center;gap:.4rem}.dashboard-secondary-btn:hover{border-color:#ff6a00;color:#ff6a00}body:has(.dashboard-welcome) .main-wrapper .main-content{max-width:1440px}body:has(.dashboard-welcome){background:#f1f3f6}.dashboard-welcome{background:linear-gradient(115deg,#151515,#1a1a1a 68%,#d96516);border-radius:1.25rem;padding:1.65rem 1.8rem;color:#fff;display:flex;justify-content:space-between;align-items:center}.dashboard-welcome h2{font-size:1.55rem;font-weight:700;color:#fff!important}.dashboard-welcome p{color:#d7ddec!important}.dashboard-welcome-icon{font-size:4.5rem;color:rgba(255,255,255,.15)}.dashboard-announcements{display:flex;align-items:center;gap:.75rem;background:#fff7ed;border:1px solid #fed7aa;border-radius:.85rem;padding:.75rem 1rem;color:#9a3412}.dashboard-kpi-card{height:100%;background:#fff;border:1px solid #edf0f4;border-radius:1rem;padding:1.15rem;display:flex;gap:1rem;align-items:center;box-shadow:0 8px 24px rgba(15,23,42,.04)}.dashboard-kpi-icon{width:48px;height:48px;border-radius:.9rem;display:grid;place-items:center;flex:0 0 48px}.dashboard-kpi-icon .material-icons-outlined{font-size:24px}.kpi-money{color:#059669;background:#dcfce7}.kpi-stream{color:#0284c7;background:#e0f2fe}.kpi-song{color:#e11d48;background:#ffe4e6}.kpi-release{color:#6d28d9;background:#ede9fe}.dashboard-kpi-card p{margin:0 0 .15rem;color:#64748b;font-size:.82rem;font-weight:600}.dashboard-kpi-card h3{font-size:1.28rem;margin:0;color:#0f172a;font-weight:750}.dashboard-kpi-card small{display:flex;align-items:center;gap:.2rem;margin-top:.38rem;color:#64748b;font-size:.72rem}.dashboard-kpi-card small .material-icons-outlined{font-size:.95rem;color:#10b981}.dashboard-panel{background:#fff;border:1px solid #edf0f4;border-radius:1rem;padding:1.25rem;box-shadow:0 8px 24px rgba(15,23,42,.04)}.dashboard-panel-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:1rem}.dashboard-panel h5{font-size:1.05rem;font-weight:700;margin:0 0 .2rem;color:#0f172a}.dashboard-panel-heading p{margin:0;color:#94a3b8;font-size:.8rem}.dashboard-legend{display:flex;gap:.7rem;color:#64748b;font-size:.75rem}.dashboard-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:.25rem}.legend-stream{background:#ff6a00}.legend-revenue{background:#fbbf24}.dashboard-status-pill{font-size:.7rem;color:#047857;background:#ecfdf5;padding:.35rem .55rem;border-radius:99px;white-space:nowrap}.dashboard-status-pill i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#10b981;margin-right:.25rem}.release-health-list{display:grid;gap:.9rem}.release-health-list>div{display:flex;gap:.7rem;align-items:center}.release-health-icon{width:34px;height:34px;border-radius:.65rem;display:grid;place-items:center}.release-health-icon .material-icons-outlined{font-size:19px}.release-health-icon.live{color:#059669;background:#dcfce7}.release-health-icon.review{color:#d97706;background:#fef3c7}.release-health-icon.insight{color:#2563eb;background:#dbeafe}.release-health-list strong,.release-health-list small{display:block}.release-health-list strong{font-size:.84rem}.release-health-list small{font-size:.73rem;color:#94a3b8}.dashboard-panel-link{color:#ff6a00;font-size:.8rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:.2rem}.dashboard-panel-link .material-icons-outlined{font-size:1rem}.dashboard-song-table th{color:#94a3b8;font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;border-top:0}.dashboard-song-table td{border-color:#f1f5f9;font-size:.83rem}.dashboard-cover{width:34px;height:34px;object-fit:cover;border-radius:.5rem;background:#f1f5f9}.dashboard-empty{min-height:200px;display:grid;place-content:center;text-align:center;color:#94a3b8}.dashboard-empty .material-icons-outlined{font-size:2rem}.dashboard-action{display:flex;align-items:center;gap:.65rem;padding:.8rem 0;color:#334155;text-decoration:none;border-bottom:1px solid #f1f5f9}.dashboard-action:last-child{border-bottom:0}.dashboard-action>span:first-child{padding:.5rem;background:#fff7ed;color:#ea580c;border-radius:.55rem}.dashboard-action div{flex:1}.dashboard-action strong,.dashboard-action small{display:block}.dashboard-action strong{font-size:.82rem}.dashboard-action small{font-size:.72rem;color:#94a3b8}.dashboard-action>span:last-child{color:#94a3b8}.dashboard-action:hover strong{color:#ff6a00}@media(max-width:767px){.dashboard-welcome{padding:1.2rem}.dashboard-welcome h2{font-size:1.25rem}.dashboard-welcome-icon{display:none}.dashboard-panel-heading{flex-direction:column}.dashboard-legend{align-self:flex-start}}
-.release-health-releases{gap:0}.release-health-row{padding:.45rem 0;border-bottom:1px solid #eef2f7}.release-health-row:last-child{border-bottom:0}.release-health-row>img{width:42px;height:42px;border-radius:.45rem;object-fit:cover;background:#f1f5f9}.release-health-copy{min-width:0;flex:1}.release-health-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#172033!important;font-weight:750}.release-health-copy small{color:#64748b!important;font-weight:500}.release-health-releases .release-more{font-size:1.1rem!important;color:#475569}.release-state{font-size:.68rem;font-weight:700;padding:.32rem .55rem;border-radius:999px;white-space:nowrap}.release-state i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:.28rem}.release-state.live{background:#dcfce7;color:#15803d}.release-state.live i{background:#22c55e}.release-state.processing{background:#fff7ed;color:#b45309}.release-state.processing i{background:#f59e0b}.release-state.needs-review{background:#ffe4e6;color:#be123c}.release-state.needs-review i{background:#f43f5e}.dashboard-empty.compact{min-height:145px}.song-trend{display:inline-flex;align-items:center;gap:.1rem;font-size:.72rem;font-weight:600}.song-trend .material-icons-outlined{font-size:.9rem}.song-trend.up{color:#059669}.song-trend.down{color:#e11d48}.dashboard-action-buttons{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;padding-top:1rem}.dashboard-action-buttons .btn{font-size:.72rem;font-weight:600;display:flex;align-items:center;justify-content:center;gap:.3rem;padding:.6rem .35rem}.dashboard-upload-btn{background:#ff6a00;color:#fff}.dashboard-upload-btn:hover{background:#e85e00;color:#fff}.dashboard-create-btn{border:1px solid #cbd5e1;color:#334155}.dashboard-create-btn:hover{border-color:#ff6a00;color:#ff6a00}.dashboard-panel{color:#334155!important}.dashboard-panel .dashboard-panel-heading p,.dashboard-panel .dashboard-legend{color:#64748b!important}.dashboard-panel .table{--bs-table-color:#334155;--bs-table-bg:transparent;--bs-table-border-color:#e2e8f0;color:#334155!important}.dashboard-song-table thead th{color:#64748b!important;font-weight:750}.dashboard-song-table tbody td{color:#334155!important;font-weight:500}.dashboard-song-table tbody td.text-muted{color:#475569!important}.dashboard-song-table tbody strong{color:#172033!important;font-weight:750}.dashboard-song-table tbody tr{border-color:#e2e8f0!important}.dashboard-panel .dashboard-empty{color:#64748b!important}@media(max-width:575px){.dashboard-action-buttons{grid-template-columns:1fr}.release-state{display:none}}
+html[data-bs-theme] body.sf-app .main-wrapper .main-content:has(.ov) { max-width:1640px !important; margin-inline:auto; }
+.ov { color:var(--ref-text); }
+.ov h1, .ov h2, .ov strong { color:var(--ref-text) !important; }
+.ov-card { background:var(--ref-card); border:1px solid var(--ref-line); border-radius:18px; padding:18px; box-shadow:0 8px 24px rgba(0,0,0,.05); min-width:0; }
+.ov-top { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:16px; align-items:center; margin-bottom:16px; }
+.ov-welcome p { margin:0; color:var(--sf-muted); font-size:15px; } .ov-welcome h1 { margin:2px 0 6px; font-size:clamp(22px,2.4vw,32px); font-weight:800; overflow-wrap:anywhere; }
+.ov-banner { position:relative; overflow:hidden; min-height:128px; padding:18px 22px; border-radius:18px; color:#fff; background:linear-gradient(90deg,#9a3412,#c2410c); }
+html[data-bs-theme] body.sf-app .ov-banner :is(strong, span, p, li) { color:#fff !important; }
+.ov-banner strong { display:block; font-size:20px; } .ov-banner strong span { font-weight:400; }
+.ov-banner p { margin:4px 0 12px; color:#fff; }
+.ov-banner > * { position:relative; z-index:1; max-width:76%; }
+/* Crop of the headphones from the studio photo, faded into the orange. */
+.ov-banner::after { content:''; position:absolute; top:0; right:0; bottom:0; width:34%; background:url('{{ asset('images/soundfresh-account-pending-bg.webp') }}') 0 -335px / 1080px auto; -webkit-mask-image:linear-gradient(90deg,transparent,#000 45%); mask-image:linear-gradient(90deg,transparent,#000 45%); }
+.ov-banner ul { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0; padding:0; list-style:none; font-size:12px; font-weight:700; }
+/* Dark chips so every brand colour stays readable on the orange. */
+.ov-banner li { display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:99px; background:#0b0b0c; }
+.ov-banner li i { font-size:18px; }
+.ov-banner li i.ov-tiktok { color:#fff !important; text-shadow:-1.5px -1px 0 #25f4ee, 1.5px 1px 0 #fe2c55; }
+.ov-announcement { display:flex; align-items:center; gap:12px; margin-bottom:16px; padding:12px 18px; } .ov-announcement strong { flex:1; }
+.ov-announcement > .material-icons-outlined { color:#ff7900; }
+/* Five cards: one row when there is room, otherwise 3+2 (four cards: 2+2), never a lone card. */
+.ov { container-type:inline-size; }
+.ov-kpis { display:flex; flex-wrap:wrap; gap:14px; margin-bottom:16px; } .ov-kpis > .ov-kpi { flex:1 1 30%; }
+.ov-kpis.four > .ov-kpi { flex-basis:40%; }
+/* From laptop width up, all cards share one row and get compact. */
+@container (min-width:880px) {
+    .ov-kpis { gap:10px; }
+    .ov-kpis > .ov-kpi, .ov-kpis.four > .ov-kpi { flex:1 1 0; min-width:0; padding:12px 10px; gap:8px; }
+}
+@container (min-width:880px) and (max-width:1149px) { .ov-kpis > .ov-kpi { flex-direction:column; align-items:stretch; } .ov-kpis .ov-kpi .ov-icon { flex:0 0 36px; width:36px; height:36px; font-size:20px !important; } }
+@container (max-width:640px) { .ov-kpis > .ov-kpi, .ov-kpis.four > .ov-kpi { flex-basis:100%; } }
+.ov-kpi { display:flex; gap:12px; align-items:center; padding:16px 14px; } .ov-kpi .ov-icon { flex-basis:44px; width:44px; height:44px; font-size:23px !important; } .ov-kpi > div { flex:1; min-width:0; container-type:inline-size; }
+.ov-kpi h2 { margin:0; font-size:12px; font-weight:500; }
+/* A number never breaks across lines: it shrinks with its card instead. */
+.ov-kpi strong { display:block; font-size:clamp(13px,10.5cqi,23px); font-weight:800; line-height:1.35; white-space:nowrap; }
+.ov-kpi small { font-size:11px; color:var(--sf-muted) !important; } .ov-kpi small.up { color:#16a34a !important; } .ov-kpi small.down { color:#ef4444 !important; }
+.ov-icon { display:grid !important; place-items:center; flex:0 0 46px; width:46px; height:46px; border-radius:12px; color:#fff !important; font-size:24px !important; }
+.ov-icon.orange { background:#ea580c; } .ov-icon.pink { background:#db2777; } .ov-icon.violet { background:#7c3aed; } .ov-icon.green { background:#16a34a; } .ov-icon.amber { background:#d97706; } .ov-icon.blue { background:#2563eb; }
+.ov-grid { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:16px; align-items:start; }
+.ov-main, .ov-side { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; min-width:0; }
+/* Chart text and hover boxes follow the theme, also after it is switched without a reload. */
+html[data-bs-theme] body.sf-app .ov .apexcharts-tooltip.apexcharts-active { opacity:1; }
+html[data-bs-theme] body.sf-app .ov .apexcharts-tooltip { background:var(--ref-card) !important; border:1px solid var(--ref-line) !important; color:var(--ref-text) !important; box-shadow:0 10px 24px rgba(0,0,0,.28); }
+html[data-bs-theme] body.sf-app .ov .apexcharts-tooltip-title { background:var(--sf-hover) !important; border-bottom:1px solid var(--ref-line) !important; color:var(--ref-text) !important; }
+html[data-bs-theme] body.sf-app .ov .apexcharts-tooltip :is(span, div) { color:var(--ref-text) !important; -webkit-text-fill-color:var(--ref-text); }
+html[data-bs-theme] body.sf-app .ov .apexcharts-tooltip .apexcharts-tooltip-marker { -webkit-text-fill-color:currentColor; color:inherit !important; }
+html[data-bs-theme] body.sf-app .ov :is(.apexcharts-xaxis-label, .apexcharts-yaxis-label) { fill:var(--ref-text) !important; }
+#ov-chart { overflow:hidden; } /* the hidden chart tooltip otherwise widens narrow screens */
+.ov-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+.ov-head h2 { margin:0; font-size:17px; font-weight:800; }
+.ov-tabs { display:flex; flex-wrap:wrap; gap:4px; padding:4px; border-radius:99px; background:var(--ref-bg); }
+.ov-tabs > * { min-height:32px; display:inline-flex; align-items:center; padding:0 14px; border:0; border-radius:99px; background:none; color:var(--ref-text) !important; font-size:12px; font-weight:700; }
+html[data-bs-theme] body.sf-app .ov-tabs > :is([aria-pressed="true"], [aria-current="true"]) { background:#c2410c !important; color:#fff !important; }
+/* Keeps the hidden column label inside the scroll area; otherwise it widens the whole page on phones. */
+.ov .table-responsive { position:relative; }
+.ov-table { --bs-table-bg:transparent; --bs-table-color:var(--ref-text); font-size:13px; }
+.ov-table :is(th, td) { white-space:nowrap; padding-inline:7px; }
+.ov-table td:is(:nth-child(2), :nth-child(3)) { white-space:normal; min-width:120px; overflow-wrap:anywhere; }
+.ov-title { display:flex; align-items:center; gap:10px; } .ov-title img { border-radius:8px; object-fit:cover; }
+.ov-status { display:inline-block; padding:4px 10px; border-radius:99px; font-size:11px; font-weight:700; color:var(--ref-text); border:1px solid; }
+.ov-status.released { border-color:#22c55e; background:rgba(34,197,94,.14); } .ov-status.processing { border-color:#3b82f6; background:rgba(59,130,246,.16); }
+.ov-status.revision { border-color:#facc15; background:rgba(250,204,21,.16); } .ov-status.rejected { border-color:#ef4444; background:rgba(239,68,68,.14); }
+/* More specific than the light theme, which otherwise paints these badges white. */
+html[data-bs-theme] body.sf-app .ov .ov-table .ov-status.released { border-color:#16a34a !important; background:rgba(34,197,94,.18) !important; }
+html[data-bs-theme] body.sf-app .ov .ov-table .ov-status.processing { border-color:#2563eb !important; background:rgba(59,130,246,.18) !important; }
+html[data-bs-theme] body.sf-app .ov .ov-table .ov-status.revision { border-color:#ca8a04 !important; background:rgba(250,204,21,.28) !important; }
+html[data-bs-theme] body.sf-app .ov .ov-table .ov-status.rejected { border-color:#dc2626 !important; background:rgba(239,68,68,.18) !important; }
+.ov-open { display:grid; place-items:center; width:36px; height:36px; color:var(--ref-text) !important; }
+.ov-link { border:0; background:none; padding:0; color:#ea580c !important; font-size:13px; font-weight:700; }
+.ov-more { margin:12px 0 0; text-align:right; }
+.ov-loading { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; min-height:320px; color:var(--sf-muted); font-size:13px; }
+.ov-loading::before { content:''; width:38px; height:38px; border:4px solid var(--ref-line); border-top-color:#ff7900; border-radius:50%; animation:ov-spin .8s linear infinite; }
+@keyframes ov-spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce) { .ov-loading::before { animation-duration:2.4s; } }
+.ov-empty { margin:0; padding:24px 0; text-align:center; color:var(--sf-muted); list-style:none; justify-content:center; }
+.ov-pie svg { display:block; width:min(100%,250px); height:auto; margin:6px auto 14px; overflow:visible; filter:drop-shadow(0 10px 10px rgba(15,23,42,.3)); }
+/* On the dark theme the pie sits in a soft white light instead. */
+html[data-bs-theme="dark"] .ov-pie svg { filter:drop-shadow(0 0 8px rgba(255,255,255,.35)) drop-shadow(0 8px 18px rgba(255,255,255,.18)); }
+.ov-slice { transition:transform .18s ease-out; }
+.ov-top-face { stroke:rgba(255,255,255,.55); stroke-width:.8; cursor:pointer; outline:none; }
+.ov-top-face:focus-visible { stroke:#fff; stroke-width:2.5; }
+/* Pointing at a slice, or at its name below, lifts the whole piece with its thickness. */
+.ov-pie:has([data-slice="released"]:hover) .ov-slice[data-slice="released"], .ov-pie:has([data-slice="released"]:focus-within) .ov-slice[data-slice="released"],
+.ov-pie:has([data-slice="processing"]:hover) .ov-slice[data-slice="processing"], .ov-pie:has([data-slice="processing"]:focus-within) .ov-slice[data-slice="processing"],
+.ov-pie:has([data-slice="revision"]:hover) .ov-slice[data-slice="revision"], .ov-pie:has([data-slice="revision"]:focus-within) .ov-slice[data-slice="revision"],
+.ov-pie:has([data-slice="rejected"]:hover) .ov-slice[data-slice="rejected"], .ov-pie:has([data-slice="rejected"]:focus-within) .ov-slice[data-slice="rejected"] { transform:translate(var(--x), var(--y)); }
+.ov-pie { position:relative; }
+.ov-tip { position:absolute; z-index:5; display:grid; grid-template-columns:10px auto; column-gap:8px; align-items:center; padding:9px 14px; border:1px solid var(--ref-line); border-radius:12px; background:var(--ref-card); color:var(--ref-text); box-shadow:0 10px 24px rgba(0,0,0,.35); font-size:12px; line-height:1.4; white-space:nowrap; pointer-events:none; }
+.ov-tip[hidden] { display:none; }
+.ov-tip i { width:10px; height:10px; border-radius:50%; }
+.ov-tip strong { grid-column:2; font-size:18px; font-weight:800; } .ov-tip small { grid-column:2; color:var(--sf-muted); font-size:11px; }
+.ov-pie ul { margin:0; padding:0; list-style:none; font-size:13px; }
+.ov-pie li { display:grid; grid-template-columns:10px minmax(0,1fr) auto 52px; align-items:center; gap:10px; padding:6px 8px; border-radius:8px; }
+.ov-pie li:hover { background:var(--ref-bg); }
+.ov-pie li i { width:10px; height:10px; border-radius:50%; } .ov-pie li span { color:var(--sf-muted); text-align:right; }
+.ov-pie-total { display:flex; justify-content:space-between; margin:8px 0 0; padding:10px 8px 0; border-top:1px solid var(--ref-line); font-size:13px; font-weight:700; }
+@media (prefers-reduced-motion:reduce) { .ov-slice { transition:none; } }
+.ov-actions { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:8px; }
+.ov-actions a { display:grid; justify-items:center; align-content:center; gap:5px; min-height:68px; padding:8px 4px; border:1px solid var(--ref-line); border-radius:12px; color:var(--ref-text) !important; font-size:11px; line-height:1.3; font-weight:700; text-align:center; text-decoration:none; overflow-wrap:anywhere; } .ov-actions .material-icons-outlined { font-size:20px; }
+.ov-actions a:hover { border-color:#ff7900; } 
+/* The light theme recolours every plain link, so this has to be more specific than that rule. */
+html[data-bs-theme] body.sf-app .ov .ov-actions a.primary[href]:not(.btn):not(.nav-link):not([class*="button"]):not([class*="badge"]),
+html[data-bs-theme] body.sf-app .ov .ov-actions a.primary[href] span { border-color:#c2410c; background:#c2410c !important; color:#fff !important; -webkit-text-fill-color:#fff; }
+.ov-feed { margin:0; padding:0; list-style:none; }
+.ov-feed li { display:flex; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--ref-line); font-size:13px; } .ov-feed li:first-child { border-top:0; }
+.ov-feed .ov-icon { flex-basis:36px; width:36px; height:36px; font-size:19px !important; }
+.ov-feed a { color:var(--ref-text) !important; font-weight:700; } .ov-feed small { display:block; color:var(--sf-muted) !important; }
+.ov a:focus-visible, .ov button:focus-visible { outline:2px solid #ff7900; outline-offset:2px; }
+/* The light theme repaints plain links and anything with "card" in its class; these are more specific. */
+html[data-bs-theme] body.sf-app .ov .ov-tabs > a[href][aria-current="true"]:not(.btn):not(.nav-link):not([class*="button"]):not([class*="badge"]) { background:#c2410c !important; color:#fff !important; -webkit-text-fill-color:#fff; }
+html[data-bs-theme="light"] body.sf-app .ov .ov-link[class] { color:#b93c06 !important; -webkit-text-fill-color:#b93c06; }
+html[data-bs-theme="light"] body.sf-app .ov-announcement > .material-icons-outlined { color:#b93c06 !important; }
+.ov .apexcharts-legend-text { color:var(--ref-text) !important; }
+@media (max-width:575px) { .ov-banner > * { max-width:100%; } .ov-banner::after { opacity:.25; } }
+@media (max-width:1199px) { .ov-top, .ov-grid { grid-template-columns:minmax(0,1fr); } }
 </style>
 @endpush
 
 @push('script')
 <script src="{{ URL::asset('build/plugins/apexchart/apexcharts.min.js') }}"></script>
-<script type="application/json" id="json-views">@json($views)</script><script type="application/json" id="json-revenue">@json($revenue)</script>
+<script type="application/json" id="ov-data">@json($chart)</script>
 <script>
-document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('.announcement-link').forEach(function(link){link.addEventListener('click',function(){document.getElementById('modal-announcement-title').textContent=this.dataset.title;document.getElementById('modal-announcement-content').textContent=this.dataset.content;});});const sf=(function(){const v=JSON.parse(document.getElementById('json-views').textContent),r=JSON.parse(document.getElementById('json-revenue').textContent),cats=[...new Set([...v,...r].map(d=>d.x))];return {cats,v:cats.map(c=>{const f=v.find(d=>d.x===c);return f?f.y:null}),r:cats.map(c=>{const f=r.find(d=>d.x===c);return f?f.y:null})}})();new ApexCharts(document.querySelector('#performance-graph'),{series:[{name:'Streams',data:sf.v},{name:'Earnings (Rp)',data:sf.r}],chart:{height:300,type:'bar',toolbar:{show:false},foreColor:'#64748b'},colors:['#ff6a00','#fbbf24'],plotOptions:{bar:{horizontal:false,columnWidth:'56%',borderRadius:4,borderRadiusApplication:'end'}},dataLabels:{enabled:false},grid:{borderColor:'#eef2f7',strokeDashArray:4},legend:{show:false},xaxis:{type:'category',categories:sf.cats,axisBorder:{show:false},axisTicks:{show:false}},yaxis:[{labels:{formatter:value=>Math.round(value).toLocaleString('id-ID')}},{opposite:true,labels:{formatter:value=>'Rp'+Math.round(value/1000)+'k'}}],tooltip:{theme:'light',shared:true,intersect:false}}).render();});
+document.addEventListener('DOMContentLoaded', function () {
+    var chart = JSON.parse(document.getElementById('ov-data').textContent);
+    var text = getComputedStyle(document.querySelector('.ov')).color;
+    // Real figures everywhere, written the same way as on the cards; never shortened.
+    var full = function (value) { return value == null ? '' : Math.round(value).toLocaleString('id-ID'); };
+
+    function options(kind) {
+        var both = kind === 'streams';
+        var series = both
+            ? [{ name: chart.names.streams, type: 'column', data: chart.streams }, { name: chart.names.revenue, type: 'line', data: chart.revenue }]
+            : [{ name: chart.names[kind], type: 'column', data: chart[kind] }];
+        return {
+            chart: { type: 'line', height: 300, toolbar: { show: false }, foreColor: text, animations: { enabled: false } },
+            series: series, colors: kind === 'revenue' ? ['#38bdf8'] : ['#ff7900', '#38bdf8'], labels: chart.labels,
+            stroke: { width: both ? [0, 3] : [0] }, markers: { size: both ? [0, 4] : 0 },
+            plotOptions: { bar: { borderRadius: 6, columnWidth: '55%' } }, dataLabels: { enabled: false },
+            yaxis: both ? [{ labels: { formatter: full } }, { opposite: true, labels: { formatter: full } }] : { labels: { formatter: full } },
+            grid: { borderColor: 'rgba(128,128,128,.18)' }, legend: { position: 'top', horizontalAlign: 'right', labels: { colors: text } }, xaxis: { type: 'category', tooltip: { enabled: false }, labels: { rotate: 0, hideOverlappingLabels: true, trim: false } }, tooltip: { shared: true, intersect: false, y: { formatter: full } }
+        };
+    }
+
+    var holder = document.getElementById('ov-chart'), current;
+    function draw(kind) {
+        if (!holder) return;
+        if (current) current.destroy();
+        current = new ApexCharts(holder, options(kind));
+        current.render();
+    }
+    draw('streams');
+    document.querySelectorAll('[data-chart]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            document.querySelectorAll('[data-chart]').forEach(function (b) { b.setAttribute('aria-pressed', b === button); });
+            draw(button.dataset.chart);
+        });
+    });
+
+    // A rounded box with the figures, next to the pointer (or above the pie for keyboard users).
+    var pie = document.querySelector('.ov-pie'), tip = pie && pie.querySelector('.ov-tip');
+    function showTip(target, x, y) {
+        var row = pie.querySelector('li[data-slice="' + target.closest('[data-slice]').dataset.slice + '"]');
+        if (!pie.querySelector('.ov-slice[data-slice="' + row.dataset.slice + '"]')) { tip.hidden = true; return; }
+        tip.querySelector('i').style.background = row.dataset.color;
+        tip.querySelector('span').textContent = row.dataset.label;
+        tip.querySelector('strong').textContent = row.dataset.value;
+        tip.querySelector('small').textContent = row.dataset.percent;
+        tip.hidden = false;
+        var box = pie.getBoundingClientRect(), left, top;
+        if (x === undefined) {
+            // From the list or the keyboard the box sits on the slice itself, not over the words.
+            var slice = pie.querySelector('.ov-slice[data-at][data-slice="' + row.dataset.slice + '"]');
+            var svg = pie.querySelector('svg'), point = svg.createSVGPoint(), at = slice.dataset.at.split(' ');
+            point.x = Number(at[0]); point.y = Number(at[1]);
+            var spot = point.matrixTransform(svg.getScreenCTM());
+            left = spot.x - box.left - tip.offsetWidth / 2;
+            top = spot.y - box.top - tip.offsetHeight - 12;
+        } else {
+            left = x - box.left + 14;
+            if (left + tip.offsetWidth > box.width) left = x - box.left - tip.offsetWidth - 14;
+            top = y - box.top - tip.offsetHeight - 10;
+        }
+        tip.style.left = Math.min(Math.max(0, left), box.width - tip.offsetWidth) + 'px';
+        tip.style.top = top + 'px';
+    }
+    if (tip) {
+        pie.addEventListener('pointermove', function (event) {
+            var target = event.target.closest('.ov-top-face, li[data-slice]');
+            if (!target) tip.hidden = true;
+            else if (target.matches('li')) showTip(target); // no slice for a status with nothing in it
+            else showTip(target, event.clientX, event.clientY);
+        });
+        pie.addEventListener('pointerleave', function () { tip.hidden = true; });
+        pie.addEventListener('focusin', function (event) { if (event.target.matches('.ov-top-face')) showTip(event.target); });
+        pie.addEventListener('focusout', function () { tip.hidden = true; });
+    }
+
+    // A release tab shows a loading state, then swaps only this card. Without JavaScript the links still work.
+    var releaseRequest;
+    document.addEventListener('click', async function (event) {
+        var link = event.target.closest('#releases .ov-tabs a');
+        if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        var card = document.getElementById('releases');
+        releaseRequest?.abort();
+        var request = releaseRequest = new AbortController();
+        card.querySelectorAll('.ov-tabs a').forEach(function (tab) { tab.toggleAttribute('aria-current', tab === link); if (tab === link) tab.setAttribute('aria-current', 'true'); });
+        card.querySelectorAll('.ov-head ~ *').forEach(function (node) { node.remove(); });
+        var loading = document.createElement('div');
+        loading.className = 'ov-loading'; loading.setAttribute('role', 'status'); loading.textContent = card.dataset.loading;
+        card.append(loading); card.setAttribute('aria-busy', 'true');
+        try {
+            var wait = new Promise(function (done) { setTimeout(done, 500); }); // long enough to be seen
+            var response = await fetch(link.href, { signal: request.signal, credentials: 'same-origin' });
+            var fresh = response.ok && new DOMParser().parseFromString(await response.text(), 'text/html').getElementById('releases');
+            if (!fresh) throw new Error('no data');
+            // Covers load before the rows appear, but a slow image never holds the table back for long.
+            await Promise.race([Promise.all([...fresh.querySelectorAll('img')].map(function (img) {
+                var copy = new Image(); copy.src = img.getAttribute('src');
+                return copy.decode().catch(function () {});
+            })), new Promise(function (done) { setTimeout(done, 4000); })]);
+            await wait;
+            if (request !== releaseRequest) return;
+            card.replaceWith(fresh);
+            history.replaceState(null, '', link.href);
+            fresh.querySelector('.ov-tabs a[aria-current]')?.focus({ preventScroll: true });
+        } catch (error) {
+            if (error.name !== 'AbortError') location.assign(link.href);
+        }
+    });
+
+    document.querySelectorAll('.announcement-link').forEach(function (link) {
+        link.addEventListener('click', function () {
+            document.getElementById('modal-announcement-title').textContent = this.dataset.title;
+            document.getElementById('modal-announcement-content').textContent = this.dataset.content;
+        });
+    });
+});
 </script>
 @endpush

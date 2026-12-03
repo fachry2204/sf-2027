@@ -29,7 +29,7 @@ class LayoutTest extends TestCase
             ->assertSeeInOrder(['topbar-profile', 'topbar-logout'], false)
             ->assertSee('topbar-who', false)
             ->assertSee('My Contracts')->assertSee('My Transactions')
-            ->assertDontSee('Administrative Tools')->assertDontSee('sf-search', false);
+            ->assertDontSee('Administrative Tools')->assertDontSee('class="sf-search"', false);
     }
 
     public function test_admin_menu_still_follows_permissions(): void

@@ -3,7 +3,7 @@
 html[data-bs-theme] body.sf-app { --ref-bg:#08080a; --ref-card:#0d0d0f; --ref-line:#222226; --ref-text:#f4f4f5; --sf-muted:#a1a1aa; --sf-hover:#1b1b1f; }
 html[data-bs-theme="light"] body.sf-app { --ref-bg:#f6f7f9; --ref-card:#fff; --ref-line:#e8eaee; --ref-text:#111827; --sf-muted:#5b6472; --sf-hover:#f3f4f6; }
 /* Dark enough for white text. */
-html[data-bs-theme] body.sf-app { --sf-active:linear-gradient(90deg,#d9480f,#c2410c); }
+html[data-bs-theme] body.sf-app { --sf-active:linear-gradient(90deg,#c2410c,#9a3412); }
 
 /* Sidebar */
 html[data-bs-theme] body.sf-app .sidebar-nav, html[data-bs-theme] body.sf-app .sidebar-header { background:var(--ref-card) !important; }
@@ -47,3 +47,26 @@ body.sf-app .topbar-who small { color:var(--sf-muted) !important; font-size:11px
     html[data-bs-theme] body.sf-app .top-header .topbar-profile { padding-left:0 !important; border-left:0; }
     body.sf-app .top-header .sf-help { display:none; }
 }
+
+/* Light theme: every frame is lifted off the page. */
+html[data-bs-theme="light"] body.sf-app :is(.card, .ov-card, .dashboard-kpi-card, .dashboard-panel, .admin-panel, .admin-metric-card, .earn-card, .earn-summary-grid > article, .user-table-shell) {
+    box-shadow:0 1px 3px rgba(15,23,42,.08), 0 10px 28px rgba(15,23,42,.10) !important;
+}
+body.sf-app .sf-brand-card :is(strong, span, small) { -webkit-text-fill-color:currentColor; }
+body.sf-app .top-header .badge-notify { background:#c81e1e !important; }
+
+/* Search: the pill is the only box; the field inside has none of its own. */
+html[data-bs-theme] body.sf-app .top-header .sf-search { position:relative; overflow:visible; }
+html[data-bs-theme] body.sf-app .top-header .sf-search input[type="search"] { border:0 !important; outline:0 !important; box-shadow:none !important; background:transparent !important; color:var(--ref-text) !important; padding:0 18px; }
+html[data-bs-theme] body.sf-app .top-header .sf-search button { border-radius:0 999px 999px 0; }
+html[data-bs-theme] body.sf-app .top-header .sf-search button:focus-visible { outline:2px solid #ff7900; outline-offset:-3px; }
+body.sf-app .sf-suggest { position:absolute; top:calc(100% + 8px); left:0; right:0; z-index:20; max-height:min(420px,70vh); overflow-y:auto; margin:0; padding:6px; list-style:none; border:1px solid var(--ref-line); border-radius:16px; background:var(--ref-card); box-shadow:0 16px 40px rgba(0,0,0,.28); }
+body.sf-app .sf-suggest[hidden] { display:none; }
+html[data-bs-theme] body.sf-app .sf-suggest li a { display:block; padding:9px 12px; border-radius:10px; color:var(--ref-text) !important; -webkit-text-fill-color:currentColor; text-decoration:none; }
+html[data-bs-theme] body.sf-app .sf-suggest li a:hover, html[data-bs-theme] body.sf-app .sf-suggest li[aria-selected="true"] a { background:var(--sf-hover) !important; }
+body.sf-app .sf-suggest strong { display:block; font-size:13px; color:var(--ref-text) !important; -webkit-text-fill-color:currentColor; }
+body.sf-app .sf-suggest small { display:block; font-size:11px; color:var(--sf-muted) !important; -webkit-text-fill-color:currentColor; }
+
+/* The light theme paints anything with "card" in its class white; the brand card stays orange. */
+html[data-bs-theme] body.sf-app .sidebar-nav div.sf-brand-card { background:linear-gradient(135deg,#c2410c,#9a3412) !important; border:0 !important; }
+html[data-bs-theme] body.sf-app .sidebar-nav div.sf-brand-card :is(strong, span, small) { color:#fff !important; -webkit-text-fill-color:#fff; }

@@ -36,91 +36,108 @@ class HomeController extends Controller
         $this->middleware('auth');
     }
 
-    public function index()
+    /**
+     * Overview. Staff with reporting access see platform figures; everyone else only their own.
+     */
+    public function index(Request $request)
     {
-        // Counts
-        $total      = DB::table('report_aggregate_monthly')->where('profileid', current_user()->profile->id)->sum('client_rupiah_exact');
-        $tracks     = Track::where('profileid', current_user()->profile->id)->count();
-        $releases   = Release::where('profileid', current_user()->profile->id)->where('status', 'released')->count();
+        // This page reads in Indonesian until the visitor picks a language.
+        if (!$request->hasCookie(\App\Http\Middleware\SetLocale::COOKIE)) {
+            App::setLocale('id');
+        }
 
-        // Stats
-        $views      = DB::table('report_aggregate_monthly')
-            ->select(
-                DB::raw('YEAR(sales_month) as year'),
-                DB::raw('MONTH(sales_month) as month'),
-                DB::raw('SUM(quantity) as views'),
-            )
-            ->where('profileid', current_user()->profile->id)
-            ->groupBy('sales_month')
-            ->orderBy('sales_month', 'desc')
-            ->limit(12)
-            ->get()
-            ->sortBy(function ($row) {
-                return $row->year . '-' . str_pad($row->month, 2, '0', STR_PAD_LEFT);
-            })
-            ->values()
-            ->map(function ($row) {
-                return [
-                    'x' => Carbon::parse($row->year . '-' . $row->month . '-01')->locale('id_ID')->isoFormat('MMMM YYYY'),
-                    'y' => round($row->views),
-                ];
-            });
+        $user = current_user();
+        $platform = Gate::check('admin') && Gate::check('view-reporting');
+        $profileId = $user->profile->id;
+        $own = fn ($query) => $query->when(!$platform, fn ($q) => $q->where('profileid', $profileId));
+        // Staff without view-releases-all never see unreleased work; without view-releases, no release list at all.
+        $showReleases = !$platform || Gate::check('view-releases');
+        $releasedOnly = $platform && !Gate::check('view-releases-all');
+        $releases = fn () => $own(Release::query())->when($releasedOnly, fn ($q) => $q->where('status', 'released'));
+        $reports = fn () => $own(DB::table('report_aggregate_monthly'));
 
-        $revenue    = DB::table('report_aggregate_monthly')
-            ->select(
-                DB::raw('YEAR(reporting_month) as year'),
-                DB::raw('MONTH(reporting_month) as month'),
-                DB::raw('SUM(client_rupiah_exact) as client_rupiah_exact'),
-            )
-            ->where('profileid', current_user()->profile->id)
-            ->groupBy('reporting_month')
-            ->orderBy('reporting_month', 'desc')
-            ->limit(12)
-            ->get()
-            ->sortBy(function ($row) {
-                return $row->year . '-' . str_pad($row->month, 2, '0', STR_PAD_LEFT);
-            })
-            ->values()
-            ->map(function ($row) {
-                return [
-                    'x' => Carbon::parse($row->year . '-' . $row->month . '-01')->locale('id_ID')->isoFormat('MMMM YYYY'),
-                    'y' => round($row->client_rupiah_exact),
-                ];
-            });
+        // Last six sales months that have data, oldest first. Report dates can fall on any day, so group by month.
+        $months = $reports()
+            ->selectRaw("DATE_FORMAT(sales_month, '%Y-%m-01') as month, SUM(quantity) as streams, SUM(client_rupiah_exact) as revenue")
+            ->groupByRaw("DATE_FORMAT(sales_month, '%Y-%m-01')")->orderByDesc('month')->limit(6)->get()->reverse()->values();
+        $labels = $months->map(fn ($row) => Carbon::parse($row->month)->locale(app()->getLocale())->isoFormat('MMM YYYY'));
+        $released = $releases()->where('status', 'released');
+        $newReleases = $months->map(fn ($row) => $releases()->whereYear('created_at', Carbon::parse($row->month)->year)
+            ->whereMonth('created_at', Carbon::parse($row->month)->month)->count());
 
-        
-        $mostplayed = DB::table('report_aggregate_tracks')->where('profileid', current_user()->profile->id)
-            ->selectRaw('trackid, SUM(quantity) as quantity, SUM(client_rupiah_exact) as client_revenue')
-            ->groupBy('trackid')
-            ->orderBy('quantity', 'desc')
-            ->limit(5)
-            ->get()
-            ->map(function ($row) {
-                $track = Track::where('id', $row->trackid)->where('profileid', current_user()->profile->id)->first();
-                if($track) {
-                    return [
-                        'track' => $track,
-                        'total_views' => $row->quantity,
-                        'total_revenue' => $row->client_revenue,
-                    ];
-                }
-            });
+        // Change between the two newest months of report data, not a guess about "today".
+        $change = function (string $key) use ($months) {
+            if ($months->count() < 2) {
+                return null;
+            }
+            $previous = (float) $months[$months->count() - 2]->$key;
 
-        $recentReleases = Release::where('profileid', current_user()->profile->id)
-            ->whereNotIn('status', ['draft'])
-            ->orderByDesc('updated_at')
-            ->limit(3)
-            ->get();
+            return $previous > 0 ? ((float) $months->last()->$key - $previous) / $previous * 100 : null;
+        };
+        $week = now()->subDays(7);
 
-        // Get active announcements (where current date is between start_date and end_date)
+        $cards = [
+            ['label' => __('Total Catalogue'), 'icon' => 'music_note', 'tone' => 'orange',
+                'value' => $own(Track::query())->count(), 'added' => $own(Track::query())->where('created_at', '>=', $week)->count()],
+        ];
+        if ($platform && Gate::check('view-users')) {
+            $artists = fn () => DB::table('user_profiles')->where('status', 'verified');
+            $cards[] = ['label' => __('Total Artists'), 'icon' => 'group', 'tone' => 'violet',
+                'value' => $artists()->count(), 'added' => $artists()->where('created_at', '>=', $week)->count()];
+        }
+        $cards[] = ['label' => __('Active Releases'), 'icon' => 'album', 'tone' => 'blue',
+            'value' => (clone $released)->count(), 'added' => (clone $released)->where('verified_at', '>=', $week)->count()];
+        $cards[] = ['label' => __('Total Streams'), 'icon' => 'headphones', 'tone' => 'green',
+            'value' => (int) $reports()->sum('quantity'), 'change' => $change('streams')];
+        $cards[] = ['label' => __('Estimated Royalty'), 'icon' => 'paid', 'tone' => 'pink', 'money' => true,
+            'value' => (float) $reports()->sum('client_rupiah_exact'), 'change' => $change('revenue')];
+
+        $groups = [
+            'released' => ['released'],
+            'processing' => ['pending', 'review', 'uploading'],
+            'revision' => ['revision'],
+            'rejected' => ['rejected'],
+        ];
+        $byStatus = $releases()->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
+        $distribution = collect($groups)->map(fn ($statuses) => (int) $byStatus->only($statuses)->sum());
+
+        $filter = in_array($request->query('releases'), ['processing', 'released', 'rejected'], true) ? $request->query('releases') : 'all';
+        $recentReleases = $showReleases
+            ? $releases()->with('thumbnail')->where('status', '!=', 'draft')
+                ->when($filter !== 'all', fn ($q) => $q->whereIn('status', $groups[$filter]))
+                ->latest('created_at')->limit(10)->get()
+            : collect();
+
+        // The song ranking belongs to one catalogue, so it is only shown on a person's own figures.
+        $mostplayed = $platform ? collect() : DB::table('report_aggregate_tracks')->where('profileid', $profileId)
+            ->selectRaw('trackid, SUM(quantity) as quantity, SUM(client_rupiah_exact) as revenue')
+            ->groupBy('trackid')->orderByDesc('quantity')->limit(5)->get()
+            ->map(fn ($row) => ($track = Track::where('id', $row->trackid)->where('profileid', $profileId)->first())
+                ? ['track' => $track, 'streams' => $row->quantity, 'revenue' => $row->revenue] : null)
+            ->filter()->values();
+
+        // Active announcements (current date between start_date and end_date)
         $announcements = Announcement::whereDate('start_date', '<=', Carbon::today())
             ->whereDate('end_date', '>=', Carbon::today())
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return view('customer.index', compact('total', 'tracks', 'releases', 'views', 'revenue', 'mostplayed', 'recentReleases', 'announcements'));
+        $chart = [
+            'labels' => $labels,
+            'streams' => $months->map(fn ($row) => (int) $row->streams),
+            'revenue' => $months->map(fn ($row) => round($row->revenue)),
+            'releases' => $newReleases,
+            'names' => ['streams' => 'Streams', 'revenue' => __('Royalty (Rp)'), 'releases' => __('New releases')],
+        ];
+        $tasks = [
+            'review' => $platform && !$releasedOnly && $showReleases ? (int) $byStatus->get('pending', 0) + (int) $byStatus->get('review', 0) : 0,
+            'revision' => $showReleases && !$releasedOnly ? (int) $byStatus->get('revision', 0) : 0,
+        ];
+        $notifications = $user->notifications()->limit(3)->get();
+
+        return view('customer.index', compact('platform', 'showReleases', 'releasedOnly', 'cards', 'chart', 'distribution', 'filter', 'recentReleases', 'mostplayed', 'announcements', 'tasks', 'notifications'));
     }
-    
+
     public function pending(Request $request)
     {
         $dest = null;

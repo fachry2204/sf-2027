@@ -7,9 +7,13 @@
         <div class="topbar-spacer">
             @can('admin')
                 @can('view-releases')
-                    <form class="sf-search" role="search" action="{{ route('v2.admin.release.index') }}" method="GET">
-                        <input type="search" name="q" value="{{ request()->routeIs('v2.admin.release.index') ? request()->query('q') : '' }}" placeholder="{{ __('Search releases…') }}" aria-label="{{ __('Search releases') }}">
+                    <form class="sf-search" role="search" action="{{ route('v2.admin.release.index') }}" method="GET"
+                        data-suggest="{{ route('admin.releases.get_data', 'all') }}"
+                        data-open="{{ auth()->user()->can('view-releases-all') ? route('v2.admin.release.show', ':id') : '' }}"
+                        data-empty="{{ __('No matching releases') }}" data-all="{{ __('See all results') }}">
+                        <input type="search" name="q" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="sf-suggest" value="{{ request()->routeIs('v2.admin.release.index') ? request()->query('q') : '' }}" placeholder="{{ __('Search releases…') }}" aria-label="{{ __('Search releases') }}">
                         <button type="submit" aria-label="{{ __('Search releases') }}"><span class="material-icons-outlined" aria-hidden="true">search</span></button>
+                    <ul id="sf-suggest" class="sf-suggest" role="listbox" hidden></ul>
                     </form>
                 @endcan
             @endcan
@@ -116,6 +120,71 @@
 
 @push('script')
     <script>
+        // Live release suggestions, from the same endpoint (and permissions) as the release table.
+        (function () {
+            var form = document.querySelector('.sf-search[data-suggest]');
+            if (!form) return;
+            var input = form.querySelector('input'), list = form.querySelector('.sf-suggest');
+            var timer, request, active = -1;
+
+            function close() { list.hidden = true; list.replaceChildren(); active = -1; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); }
+            function item(href, title, detail) {
+                var li = document.createElement('li'), a = document.createElement('a'), strong = document.createElement('strong');
+                li.setAttribute('role', 'option'); li.id = 'sf-option-' + list.children.length;
+                a.href = href; a.tabIndex = -1; strong.textContent = title; a.append(strong);
+                if (detail) { var small = document.createElement('small'); small.textContent = detail; a.append(small); }
+                li.append(a); list.append(li);
+            }
+            function names(value) {
+                if (typeof value === 'string') { try { value = JSON.parse(value); } catch (e) { return value; } }
+                return [].concat(value || []).map(function (artist) { return typeof artist === 'string' ? artist : artist && artist.name; }).filter(Boolean).join(', ');
+            }
+            function results(term) { return form.action + '?q=' + encodeURIComponent(term); }
+
+            async function search(term) {
+                request?.abort();
+                request = new AbortController();
+                var query = new URLSearchParams({ 'search[value]': term, start: 0, length: 6, 'order[0][column]': 6, 'order[0][dir]': 'desc' });
+                try {
+                    var response = await fetch(form.dataset.suggest + '?' + query, { headers: { Accept: 'application/json' }, signal: request.signal });
+                    if (!response.ok) return close();
+                    var rows = (await response.json()).data || [];
+                } catch (e) { return; }
+                if (input.value.trim() !== term) return;
+                close();
+                rows.forEach(function (row) {
+                    var title = row.title || '-';
+                    item(form.dataset.open ? form.dataset.open.replace(':id', row.id) : results(title), title, [names(row.primaryartists), (row.fullname || '').trim(), row.type, row.status].filter(Boolean).join(' · '));
+                });
+                if (rows.length) item(results(term), form.dataset.all);
+                else item(results(term), form.dataset.empty);
+                list.hidden = false; input.setAttribute('aria-expanded', 'true');
+            }
+
+            input.addEventListener('input', function () {
+                clearTimeout(timer);
+                var term = input.value.trim();
+                if (term.length < 2) { request?.abort(); return close(); }
+                timer = setTimeout(function () { search(term); }, 250);
+            });
+            input.addEventListener('keydown', function (event) {
+                var options = list.children;
+                if (event.key === 'Escape') return close();
+                if (list.hidden || !options.length) return;
+                if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    active = (active + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
+                    [].forEach.call(options, function (option, i) { option.setAttribute('aria-selected', i === active); });
+                    input.setAttribute('aria-activedescendant', options[active].id);
+                    options[active].scrollIntoView({ block: 'nearest' });
+                } else if (event.key === 'Enter' && active >= 0) {
+                    event.preventDefault();
+                    options[active].querySelector('a').click();
+                }
+            });
+            document.addEventListener('click', function (event) { if (!form.contains(event.target)) close(); });
+        })();
+
         var notifications = {{ current_user()->unreadNotifications->count() }};
         $(document).ready(function() {
             notifyListCheck();
