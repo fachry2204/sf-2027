@@ -438,7 +438,7 @@ html:not([data-bs-theme="light"]) .sf-app .earn-balance > a:hover {
 <link href="{{ URL::asset('css/light-theme-overrides.css') }}" rel="stylesheet">
 <link href="{{ URL::asset('css/dark-text-overrides.css') }}" rel="stylesheet">
 <link href="{{ URL::asset('css/sf-reference.css') }}" rel="stylesheet">
-<link href="{{ URL::asset('css/sf-layout.css') }}" rel="stylesheet">
+<link href="{{ URL::asset('css/sf-layout.css') }}?v={{ filemtime(public_path('css/sf-layout.css')) }}" rel="stylesheet">
 <link href="{{ URL::asset('css/sf-tokens.css') }}" rel="stylesheet">
 <link href="{{ URL::asset('css/sf-components.css') }}" rel="stylesheet">
 <script src="{{ asset('js/sf-picker.js') }}?v={{ filemtime(public_path('js/sf-picker.js')) }}" defer></script>
