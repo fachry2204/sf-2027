@@ -34,11 +34,19 @@ class ReleasePageController extends Controller
      */
     public function index()
     {
-        $by_type = Release::selectRaw('type, COUNT(*) as count')->groupBy('type')->pluck('count', 'type');
-        $by_type['tracks'] = Track::count();
+        // Limited viewers (e.g. Partner) only ever count what they may see: published releases.
+        $limited = !auth()->user()->can('view-releases-all');
 
-        $by_status = Release::selectRaw('status, COUNT(*) as count')->groupBy('status')->pluck('count', 'status');
-        $by_status['all'] = Release::count();
+        // The cards say "released", so drafts and unfinished releases are not counted in them.
+        $by_type = Release::where('status', 'released')->selectRaw('type, COUNT(*) as count')->groupBy('type')->pluck('count', 'type');
+        $by_type['tracks'] = $limited
+            ? Track::whereHas('releases', fn ($query) => $query->where('status', 'released'))->count()
+            : Track::count();
+
+        $by_status = Release::when($limited, fn ($query) => $query->where('status', 'released'))
+            ->selectRaw('status, COUNT(*) as count')->groupBy('status')->pluck('count', 'status');
+        // "All Releases" lists everything except drafts, which have their own tab.
+        $by_status['all'] = $by_status->except('draft')->sum();
 
         return view('v2.releases.admin.index', compact('by_status', 'by_type'));
     }

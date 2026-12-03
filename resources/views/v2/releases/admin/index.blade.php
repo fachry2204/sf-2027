@@ -5,477 +5,228 @@
 @section('title')
     {{ __('All Releases') }}
 @endsection
-@section('header')
-    <div class="d-flex flex-row align-items-center justify-content-between mb-5">
-        <h4 class="mb-0 fs-2">{{ __('All Releases') }}</h4>
-        <div class="d-flex gap-2">
-            <form action="{{ route('admin.releases.export.releases') }}" method="POST" class="d-inline">
+
+@php
+    // This page reads in Indonesian until the visitor picks a language.
+    if (!request()->hasCookie(\App\Http\Middleware\SetLocale::COOKIE)) {
+        app()->setLocale('id');
+    }
+    $sections = [
+        'pending' => ['Pending', 'hourglass_empty'],
+        'revision' => ['Revision', 'redo'],
+        'review' => ['Under Review', 'fact_check'],
+        'uploading' => ['Uploading', 'cloud_upload'],
+        'rejected' => ['Rejected', 'cancel_presentation'],
+        'released' => ['Published', 'published_with_changes'],
+        'all' => ['All Releases', 'all_inclusive'],
+        'draft' => ['Draft', 'description'],
+    ];
+    $canViewAll = auth()->user()->can('view-releases-all');
+    // Limited viewers (e.g. Partner) only see published releases.
+    if (!$canViewAll) {
+        $sections = ['released' => $sections['released']];
+    }
+    $active = array_key_exists((string) request('status'), $sections) ? request('status')
+        : (request()->filled('q') && isset($sections['all']) ? 'all' : array_key_first($sections));
+    $number = fn ($value) => number_format($value, 0, ',', '.');
+@endphp
+
+@section('content')
+<div class="rl">
+    <header class="rl-hero">
+        <div class="rl-intro">
+            <nav aria-label="breadcrumb"><ol class="rl-crumbs"><li>Workspace</li><li>Aggregator</li><li aria-current="page">All Releases</li></ol></nav>
+            <h1>{{ __('All Releases') }}</h1>
+            <p>{{ __('Manage every Soundfresh music release easily, in one place.') }}</p>
+        </div>
+        <div class="rl-wave" aria-hidden="true">
+            @foreach ([3,6,4,9,14,8,20,12,26,16,34,22,40,28,18,32,14,24,10,18,8,12,5,8,3] as $bar)<i style="height:{{ $bar }}px"></i>@endforeach
+        </div>
+        <div class="rl-actions">
+            <form action="{{ route('admin.releases.export.releases') }}" method="POST">
                 @csrf
-                <button type="submit" class="btn btn-outline-secondary btn-sm">
-                    <i class="material-icons-outlined material-symbols-outlined me-1"
-                        style="font-size: 16px; vertical-align: middle;">download</i>
-                    {{ __('Export Releases') }}
-                </button>
+                <button type="submit" class="rl-outline"><span class="material-icons-outlined" aria-hidden="true">download</span>{{ __('Export Releases') }}</button>
             </form>
-            <form action="{{ route('admin.releases.export.tracks') }}" method="POST" class="d-inline">
+            <form action="{{ route('admin.releases.export.tracks') }}" method="POST">
                 @csrf
-                <button type="submit" class="btn btn-outline-secondary btn-sm">
-                    <i class="material-icons-outlined material-symbols-outlined me-1"
-                        style="font-size: 16px; vertical-align: middle;">download</i>
-                    {{ __('Export Tracks') }}
-                </button>
+                <button type="submit" class="rl-outline"><span class="material-icons-outlined" aria-hidden="true">download</span>{{ __('Export Tracks') }}</button>
             </form>
             @can('create-releases')
-                <a href="{{ route('v2.admin.release.create') }}" class="btn btn-primary btn-sm">{{ __('Create Release for User') }}</a>
+                <a href="{{ route('v2.admin.release.create') }}" class="rl-primary"><span class="material-icons-outlined" aria-hidden="true">person_add</span>{{ __('Create Release for User') }}</a>
             @endcan
         </div>
+    </header>
+
+    <section class="rl-stats" aria-label="{{ __('Release summary') }}">
+        @foreach ([['album', __('Albums Released'), $by_type['album'] ?? 0], ['library_music', __('Singles Released'), $by_type['single'] ?? 0], ['music_note', __('Total Tracks'), $by_type['tracks'] ?? 0]] as [$icon, $label, $value])
+            <article class="rl-box rl-stat">
+                <span class="rl-icon material-icons-outlined" aria-hidden="true">{{ $icon }}</span>
+                <div><strong>{{ $number($value) }}</strong><span>{{ $label }}</span></div>
+            </article>
+        @endforeach
+    </section>
+
+    <div class="rl-filters" role="tablist" aria-label="{{ __('Release Status') }}">
+        @foreach ($sections as $key => [$name, $icon])
+            <button type="button" role="tab" id="rl-tab-{{ $key }}" data-status="{{ $key }}" aria-controls="rl-panel-{{ $key }}" aria-selected="{{ $key === $active ? 'true' : 'false' }}">
+                <span class="material-icons-outlined" aria-hidden="true">{{ $icon }}</span><span>{{ $name }} (<span class="count">{{ $number($by_status[$key] ?? 0) }}</span>)</span>
+            </button>
+        @endforeach
     </div>
+
+    @foreach ($sections as $key => $section)
+        <section class="rl-box rl-panel" role="tabpanel" id="rl-panel-{{ $key }}" aria-labelledby="rl-tab-{{ $key }}" @if($key !== $active) hidden @endif>
+            <div class="rl-error" role="alert" hidden>
+                <span class="material-icons-outlined" aria-hidden="true">error_outline</span>
+                <p>{{ __('The release data could not be loaded.') }}</p>
+                <button type="button" class="rl-outline">{{ __('Try again') }}</button>
+            </div>
+            <table class="table albums" id="{{ $key }}" style="width:100%">
+                <thead>
+                    <tr>
+                        <th>{{ __('Album') }}</th>
+                        <th>{{ __('Number of Tracks') }}</th>
+                        <th>{{ __('Release Status') }}</th>
+                        <th>{{ __('Release Date') }}</th>
+                        <th>{{ __('Uploaded By') }}</th>
+                        <th>{{ __('Aggregator') }}</th>
+                        <th>{{ __('Uploaded At') }}</th>
+                        @if (in_array($key, ['released', 'all']))
+                            <th>{{ __('Verified At') }}</th>
+                            <th>{{ __('Contract Expiry Date') }}</th>
+                        @endif
+                        <th>{{ __('Action') }}</th>
+                    </tr>
+                </thead>
+            </table>
+        </section>
+    @endforeach
+</div>
 @endsection
-@section('content')
+
+@push('css')
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="{{ URL::asset('build/plugins/datatable/css/dataTables.bootstrap5.min.css') }}" rel="stylesheet">
+    <link href="{{ URL::asset('css/sf-releases.css') }}" rel="stylesheet">
+    <style>.rl-hero::after { background-image:url('{{ asset('images/soundfresh-account-pending-bg.webp') }}'); }</style>
+@endpush
+
+@push('script')
+    <script src="{{ URL::asset('build/plugins/datatable/js/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ URL::asset('build/plugins/datatable/js/dataTables.bootstrap5.min.js') }}"></script>
     @php
-        $sections = [
-            'pending' => [
-                'name' => 'Pending',
-                'icon' => 'hourglass_empty',
-                'count' => isset($by_status['pending']) ? $by_status['pending'] : 0
+        $config = [
+            'source' => route('admin.releases.get_data', ':status'),
+            'view' => $canViewAll ? route('v2.admin.release.show', ':id') : null,
+            'edit' => auth()->user()->can('edit-releases') ? route('v2.admin.release.edit', ':id') : null,
+            'placeholder' => '/build/images/album-placeholder.webp',
+            'text' => [
+                'untitled' => __('Untitled Album'), 'view' => __('View'), 'edit' => __('Edit'), 'more' => __('More actions'),
+                'search' => __('Search releases...'), 'show' => __('Show'), 'entries' => __('entries'),
+                'empty' => __('No releases here yet.'), 'none' => __('No matching releases'), 'loading' => __('Loading data...'),
+                'info' => __('Showing _START_ to _END_ of _TOTAL_ releases'), 'infoEmpty' => __('Showing 0 releases'), 'filtered' => __('(filtered from _MAX_)'),
+                'previous' => __('Previous'), 'next' => __('Next'),
             ],
-            'revision' => [
-                'name' => 'Revision',
-                'icon' => 'redo',
-                'count' => isset($by_status['revision']) ? $by_status['revision'] : 0
-            ],
-            'review' => [
-                'name' => 'Under Review',
-                'icon' => 'overview',
-                'count' => isset($by_status['review']) ? $by_status['review'] : 0
-            ],
-            'uploading' => [
-                'name' => 'Uploading',
-                'icon' => 'arrow_upload_progress',
-                'count' => isset($by_status['uploading']) ? $by_status['uploading'] : 0
-            ],
-            'rejected' => [
-                'name' => 'Rejected',
-                'icon' => 'cancel_presentation',
-                'count' => isset($by_status['rejected']) ? $by_status['rejected'] : 0
-            ],
-            'released' => [
-                'name' => 'Published',
-                'icon' => 'published_with_changes',
-                'count' => isset($by_status['released']) ? $by_status['released'] : 0
-            ],
-            'all' => [
-                'name' => 'All Releases',
-                'icon' => 'all_inclusive',
-                'count' => isset($by_status['all']) ? $by_status['all'] : 0
-            ],
-            'draft' => [
-                'name' => 'Draft',
-                'icon' => 'description',
-                'count' => isset($by_status['draft']) ? $by_status['draft'] : 0
-            ]
+            'badges' => array_map(fn ($status) => $status[0], config('release-status')),
         ];
-
-        // Limited viewers (e.g. Partner) only see published releases.
-        if (!auth()->user()->can('view-releases-all')) {
-            $sections = ['released' => $sections['released']];
-        }
     @endphp
+    <script type="application/json" id="rl-config">@json($config)</script>
+    <script>
+        $(function () {
+            var config = JSON.parse(document.getElementById('rl-config').textContent), text = config.text;
+            var locale = document.documentElement.lang === 'id' ? 'id-ID' : 'default';
+            $.fn.dataTable.ext.errMode = 'none';
 
-    <div class="row g-3 mb-4">
-        <div class="col-12 col-md-4">
-            <div class="card rounded-4">
-                <div class="card-body">
-                    <div class="d-flex align-items-center justify-content-between gap-3">
-                        <div
-                            class="wh-48 d-flex bg-danger text-danger bg-opacity-10 align-items-center justify-content-center rounded-circle">
-                            <span class="material-icons-outlined">album</span>
-                        </div>
-                        <div class="">
-                            <h4 class="mb-0">{{ $by_type['album'] ?? 0 }}</h4>
-                            <p class="mb-0">{{ __('Albums Released') }}</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-md-4">
-            <div class="card rounded-4">
-                <div class="card-body">
-                    <div class="d-flex align-items-center justify-content-between gap-3">
-                        <div
-                            class="wh-48 d-flex bg-info text-info bg-opacity-10 align-items-center justify-content-center rounded-circle">
-                            <span class="material-icons-outlined">library_music</span>
-                        </div>
-                        <div class="">
-                            <h4 class="mb-0">{{ $by_type['single'] ?? 0 }}</h4>
-                            <p class="mb-0">{{ __('Singles Released') }}</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-md-4">
-            <div class="card rounded-4">
-                <div class="card-body">
-                    <div class="d-flex align-items-center justify-content-between gap-3">
-                        <div
-                            class="wh-48 d-flex bg-success text-success bg-opacity-10 align-items-center justify-content-center rounded-circle">
-                            <span class="material-icons-outlined">music_note</span>
-                        </div>
-                        <div class="">
-                            <h4 class="mb-0">{{ $by_type['tracks'] ?? 0 }}</h4>
-                            <p class="mb-0">{{ __('Total Tracks') }}</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <ul class="nav nav-pills mb-4">
-        @foreach ($sections as $key => $section)
-            <li class="nav-item">
-                @if ($loop->first)
-                    <a class="nav-link active" data-bs-toggle="pill" href="#tabs-{{ $key }}" role="tab" aria-selected="true">
-                @else
-                        <a class="nav-link" data-bs-toggle="pill" href="#tabs-{{ $key }}" role="tab" aria-selected="false"
-                            tabindex="-1">
-                    @endif
-                        <div class="d-flex align-items-center">
-                            <div class="tab-icon"><i
-                                    class="material-icons-outlined material-symbols-outlined me-1">{{ $section['icon'] }}</i>
-                            </div>
-                            <div class="tab-title">{{ $section['name'] }} (<span class="count">{{ $section['count'] }}</span>)
-                            </div>
-                        </div>
-                    </a>
-            </li>
-        @endforeach
-    </ul>
-    <div class="tab-content" id="tab-content">
-        @foreach ($sections as $key => $section)
-            @if ($loop->first)
-                <div class="tab-pane fade show active" id="tabs-{{ $key }}" role="tabpanel">
-            @else
-                    <div class="tab-pane fade" id="tabs-{{ $key }}" role="tabpanel">
-                @endif
-                    <table class="table albums table-striped" id="{{ $key }}" style="width: 100%">
-                        <thead>
-                            <tr>
-                                <th>{{ __('Album') }}</th>
-                                <th>{{ __('Number of Tracks') }}</th>
-                                <th>{{ __('Release Status') }}</th>
-                                <th>{{ __('Release Date') }}</th>
-                                <th>{{ __('Uploaded By') }}</th>
-                                <th>{{ __('Aggregator') }}</th>
-                                <th>{{ __('Uploaded At') }}</th>
-                                @if (in_array($key, ['released', 'all']))
-                                    <th>{{ __('Verified At') }}</th>
-                                    <th>{{ __('Contract Expiry Date') }}</th>
-                                @endif
-                                <th>{{ __('Action') }}</th>
-                            </tr>
-                        </thead>
-                    </table>
-                </div>
-        @endforeach
-        </div>
-@endsection
-    @push('css')
-        <link href="{{ URL::asset('build/plugins/datatable/css/dataTables.bootstrap5.min.css') }}" rel="stylesheet" />
-        <style>
-            .release-type {
-                cursor: pointer;
+            // Titles and names are typed by users: everything goes into the page as text.
+            function escape(value) {
+                return String(value ?? '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+            }
+            function plain(data) { return data ? escape(data) : '-'; }
+            function date(data, type) {
+                if (type !== 'display') return data;
+                return data ? escape(new Date(data).toLocaleDateString(locale, { month: 'long', day: 'numeric', year: 'numeric' })) : '-';
+            }
+            function album(data, type, row) {
+                var first = row.primaryartists && row.primaryartists[0];
+                var artist = first ? (first.name ?? first) : '-';
+                return '<div class="rl-album"><img src="' + escape(row.thumbnail_url || config.placeholder) + '" width="48" height="48" alt="" loading="lazy">'
+                    + '<div><strong>' + escape(row.title ?? text.untitled) + '</strong><span>' + escape(artist) + '</span></div></div>';
+            }
+            function badge(data, type, row) {
+                return '<span class="rl-pill rl-' + escape(row.status) + '">' + escape(config.badges[row.status] ?? row.status) + '</span>';
+            }
+            function actions(id) {
+                var html = '<div class="rl-row-actions">';
+                if (config.view) html += '<a href="' + config.view.replace(':id', Number(id)) + '" title="' + escape(text.view) + '" aria-label="' + escape(text.view) + '"><span class="material-icons-outlined" aria-hidden="true">visibility</span></a>';
+                if (config.edit) html += '<div class="dropdown"><button type="button" data-bs-toggle="dropdown" data-bs-popper-config=\'{"strategy":"fixed"}\' aria-expanded="false" title="' + escape(text.more) + '" aria-label="' + escape(text.more) + '"><span class="material-icons-outlined" aria-hidden="true">more_horiz</span></button>'
+                    + '<div class="dropdown-menu dropdown-menu-end"><a class="dropdown-item" href="' + config.edit.replace(':id', Number(id)) + '">' + escape(text.edit) + '</a></div></div>';
+                return html + '</div>';
+            }
+            function columns(status) {
+                var list = [
+                    { data: null, render: album },
+                    { data: 'tracknum', render: plain },
+                    { data: null, render: badge },
+                    { data: 'releaseon', render: date },
+                    { data: 'fullname', defaultContent: '-', render: plain },
+                    { data: 'aggregator', defaultContent: '-', render: plain },
+                    { data: 'created_at', render: date },
+                ];
+                if (status === 'released' || status === 'all') list.push({ data: 'verified_at', render: date }, { data: 'contract_expired_at', render: date });
+                list.push({ data: 'id', orderable: false, searchable: false, render: actions });
+                return list;
             }
 
-            img.cover {
-                object-fit: cover
-            }
-
-            .release-type {
-                transition: background-color 0.3s, color 0.3s;
-            }
-
-            .release-type:hover {
-                background-color: #f5f5f5;
-                color: black;
-            }
-
-            .albums td {
-                vertical-align: middle;
-                width: fit-content;
-            }
-
-            .albums td .actions {
-                display: flex;
-                flex-wrap: wrap;
-                justify-content: end;
-            }
-
-            .albums td .actions a {
-                flex: 1 1 45%;
-                box-sizing: border-box;
-                padding: 10px;
-                margin: 0px 5px;
-            }
-
-            @media (max-width: 768px) {
-                #albums td .actions a {
-                    flex: 1 1 100%;
-                }
-            }
-        </style>
-    @endpush
-    @push('script')
-        <script src="{{ URL::asset('build/plugins/datatable/js/jquery.dataTables.min.js') }}"></script>
-        <script src="{{ URL::asset('build/plugins/datatable/js/dataTables.bootstrap5.min.js') }}"></script>
-        <script>
-            const L = {
-                untitledAlbum: @json(__('Untitled Album')),
-                view: @json(__('View')),
-            };
-
-            function badge_release(status) {
-                if (status == 'pending') {
-                    return `@include('components.badge-release', ['status' => 'pending'])`;
-                } else if (status == 'revision') {
-                    return `@include('components.badge-release', ['status' => 'revision'])`;
-                } else if (status == 'review') {
-                    return `@include('components.badge-release', ['status' => 'review'])`;
-                } else if (status == 'uploading') {
-                    return `@include('components.badge-release', ['status' => 'uploading'])`;
-                } else if (status == 'released') {
-                    return `@include('components.badge-release', ['status' => 'released'])`;
-                } else if (status == 'rejected') {
-                    return `@include('components.badge-release', ['status' => 'rejected'])`;
-                } else if (status == 'draft') {
-                    return `@include('components.badge-release', ['status' => 'draft'])`;
-                } else {
-                    return `<span class="badge bg-secondary">${status}</span>`;
-                }
-            }
-
-            $(document).ready(function () {
-                // A top-bar search should land on the tab that holds every release, not on Pending.
-                if (new URLSearchParams(location.search).get('q')) { $('.nav-pills a[href="#tabs-all"]').tab('show'); }
-                $('.release-type').click(function () {
-                    window.location.href = $(this).data('link');
-                });
-
-                // Initialize DataTable (only for the tabs rendered for this user)
-                @json(array_keys($sections)).forEach(element => {
-                    let url = "{{ route('admin.releases.get_data', ':status') }}".replace(':status', element);
-                    let columns = [
-                        {
-                            render: function (data, type, row) {
-                                var cover = "/build/images/album-placeholder.webp";
-                                if (row.thumbnail_url) {
-                                    cover = row.thumbnail_url;
-                                }
-
-                                var artist = '-';
-                                if (row.primaryartists?.[0]) {
-                                    artist = row.primaryartists?.[0]?.name ?? (row.primaryartists?.[0]?.name ?? row.primaryartists?.[0]);
-                                }
-
-                                var title = row.title ?? L.untitledAlbum
-
-                                return `
-                                        <div class="d-flex flex-row align-items-center">
-                                            <img class="cover" src="${cover}" width="50" height="50" loading="lazy" onerror="this.onerror=null;this.src='/build/images/album-placeholder.webp';">
-                                            <div class="ms-3">
-                                                <p class="fw-bold mb-1">${title}</p>
-                                                <p class="text-muted mb-0">${artist}</p>
-                                            </div>
-                                        </div>
-                                    `;
-                            }
+            // A table is built the first time its tab is opened.
+            var built = {};
+            function build(status) {
+                if (built[status]) return built[status];
+                var panel = $('#rl-panel-' + status), error = panel.find('.rl-error');
+                var table = panel.find('table')
+                    .on('preXhr.dt', function () { error.prop('hidden', true); panel.attr('aria-busy', 'true'); })
+                    .on('xhr.dt', function (event, settings, json) { panel.attr('aria-busy', 'false'); if (!json || json.success === false) error.prop('hidden', false); })
+                    .on('error.dt', function () { panel.attr('aria-busy', 'false'); error.prop('hidden', false); })
+                    .DataTable({
+                        processing: true, serverSide: true, autoWidth: false,
+                        ajax: config.source.replace(':status', status),
+                        search: { search: new URLSearchParams(location.search).get('q') || '' },
+                        pageLength: 10, lengthChange: true, searchDelay: 350,
+                        order: [6, 'desc'],
+                        columns: columns(status),
+                        dom: '<"rl-tools"lf>r<"rl-scroll"t><"rl-foot"ip>',
+                        language: {
+                            lengthMenu: text.show + ' _MENU_ ' + text.entries, search: '', searchPlaceholder: text.search,
+                            emptyTable: text.empty, zeroRecords: text.none, info: text.info, infoEmpty: text.infoEmpty, infoFiltered: text.filtered,
+                            processing: '<span class="rl-spinner" aria-hidden="true"></span>' + escape(text.loading), loadingRecords: '',
+                            paginate: { previous: text.previous, next: text.next },
                         },
-                        { data: "tracknum" },
-                        {
-                            render: function (data, type, row) {
-                                return badge_release(row.status);
-                            }
-                        },
-                        {
-                            data: "releaseon",
-                            render: {
-                                display: function (data, type, row) {
-                                    return data ? new Date(data).toLocaleString(document.documentElement.lang === 'id' ? 'id-ID' : 'default', { month: 'long', day: 'numeric', year: 'numeric' }) : '-';
-
-                                },
-                                sort: function (data, type, row) {
-                                    return data;
-                                }
-                            }
-                        },
-                        {
-                            data: "fullname",
-                            defaultContent: "-",
-                            render: function (data, type, row) {
-                                return data;
-                            }
-                        },
-                        {
-                            data: "aggregator",
-                            defaultContent: "-",
-                            render: function (data, type, row) {
-                                return data;
-                            }
-                        },
-                        {
-                            data: "created_at",
-                            render: {
-                                display: function (data, type, row) {
-                                    return data ? new Date(data).toLocaleString(document.documentElement.lang === 'id' ? 'id-ID' : 'default', { month: 'long', day: 'numeric', year: 'numeric' }) : '-';
-
-                                },
-                                sort: function (data, type, row) {
-                                    return data;
-                                }
-                            }
-                        },
-                        {
-                            data: "id",
-                            render: function (data, type, row) {
-                                var link = "{{ route('v2.admin.release.show', ':id') }}".replace(':id', data);
-                                return `<div class="actions"><a href="${link}" class="btn btn-sm btn-outline-primary">${L.view}</a>`;
-                            }
-                        }
-                    ];
-                    if (['released', 'all'].includes(element)) {
-                        columns = [
-                            {
-                                render: function (data, type, row) {
-                                    var cover = "/build/images/album-placeholder.webp";
-                                    if (row.thumbnail_url) {
-                                        cover = row.thumbnail_url;
-                                    }
-
-                                    var artist = '-';
-                                    if (row.primaryartists?.[0]) {
-                                        artist = row.primaryartists?.[0]?.name ?? (row.primaryartists?.[0]?.name ?? row.primaryartists?.[0]);
-                                    }
-
-                                    var title = row.title ?? L.untitledAlbum
-
-                                    return `
-                                            <div class="d-flex flex-row align-items-center">
-                                                <img class="cover" src="${cover}" width="50" height="50" loading="lazy" onerror="this.onerror=null;this.src='/build/images/album-placeholder.webp';">
-                                                <div class="ms-3">
-                                                    <p class="fw-bold mb-1">${title}</p>
-                                                    <p class="text-muted mb-0">${artist}</p>
-                                                </div>
-                                            </div>
-                                        `;
-                                }
-                            },
-                            { data: "tracknum" },
-                            {
-                                render: function (data, type, row) {
-                                    return badge_release(row.status);
-                                }
-                            },
-                            {
-                                data: "releaseon",
-                                render: {
-                                    display: function (data, type, row) {
-                                        return data ? new Date(data).toLocaleString(document.documentElement.lang === 'id' ? 'id-ID' : 'default', { month: 'long', day: 'numeric', year: 'numeric' }) : '-';
-
-                                    },
-                                    sort: function (data, type, row) {
-                                        return data;
-                                    }
-                                }
-                            },
-                            {
-                                data: "fullname",
-                                defaultContent: "-",
-                                render: function (data, type, row) {
-                                    return data;
-                                }
-                            },
-                            {
-                                data: "aggregator",
-                                defaultContent: "-",
-                                render: function (data, type, row) {
-                                    return data;
-                                }
-                            },
-                            {
-                                data: "created_at",
-                                render: {
-                                    display: function (data, type, row) {
-                                        return data ? new Date(data).toLocaleString(document.documentElement.lang === 'id' ? 'id-ID' : 'default', { month: 'long', day: 'numeric', year: 'numeric' }) : '-';
-
-                                    },
-                                    sort: function (data, type, row) {
-                                        return data;
-                                    }
-                                }
-                            },
-                            {
-                                data: "verified_at",
-                                render: {
-                                    display: function (data, type, row) {
-                                        return data ? new Date(data).toLocaleString(document.documentElement.lang === 'id' ? 'id-ID' : 'default', { month: 'long', day: 'numeric', year: 'numeric' }) : '-';
-
-                                    },
-                                    sort: function (data, type, row) {
-                                        return data;
-                                    }
-                                }
-                            },
-                            {
-                                data: "contract_expired_at",
-                                render: {
-                                    display: function (data, type, row) {
-                                        return data ? new Date(data).toLocaleString(document.documentElement.lang === 'id' ? 'id-ID' : 'default', { month: 'long', day: 'numeric', year: 'numeric' }) : '-';
-
-                                    },
-                                    sort: function (data, type, row) {
-                                        return data;
-                                    }
-                                }
-                            },
-                            {
-                                data: "id",
-                                render: function (data, type, row) {
-                                    var link = "{{ route('v2.admin.release.show', ':id') }}".replace(':id', data);
-                                    return `<div class="actions"><a href="${link}" class="btn btn-sm btn-outline-primary">${L.view}</a>`;
-                                }
-                            }
-                        ];
-
-                    }
-
-                    $('#' + element).DataTable({
-                        processing: true,
-                        serverSide: true, search: { search: new URLSearchParams(location.search).get('q') || '' },
-                        ajax: url,
-                        responsive: true,
-                        pageLength: 10,
-                        lengthChange: true,
-                        columnDefs: [
-                            { responsivePriority: 1, targets: 0 },
-                            {
-                                responsivePriority: 2, targets: -1,
-                                orderable: false,
-                                searchable: false
-                            },
-                            {
-                                responsivePriority: 3,
-                                targets: ['released', 'all'].includes(element) ? -4 : -2,
-                            },
-                        ],
-                        order: [
-                            6,
-                            'desc'
-                        ],
-                        columns,
                     });
-                });
-            });
-        </script>
-    @endpush
+                panel.find('.dataTables_filter input').attr('aria-label', text.search);
+                error.find('button').on('click', function () { table.ajax.reload(); });
+                return (built[status] = table);
+            }
+            // A missing cover falls back to the placeholder.
+            document.querySelector('.rl').addEventListener('error', function (event) {
+                var image = event.target;
+                if (image.tagName === 'IMG' && !image.src.endsWith(config.placeholder)) image.src = config.placeholder;
+            }, true);
+
+            function open(status, remember) {
+                $('.rl-filters button').each(function () { this.setAttribute('aria-selected', this.dataset.status === status); });
+                $('.rl-panel').each(function () { this.hidden = this.id !== 'rl-panel-' + status; });
+                var existing = built[status];
+                build(status);
+                if (existing) existing.ajax.reload(null, false);
+                if (remember) {
+                    var url = new URL(location.href);
+                    url.searchParams.set('status', status);
+                    history.replaceState(null, '', url);
+                }
+            }
+            // The sidebar highlights by exact address, which misses once ?status= or ?q= is in it.
+            $('#sidenav a[href="' + location.origin + location.pathname + '"]').parents('li').addClass('mm-active').parent('ul').addClass('mm-show');
+            $('.rl-filters').on('click', 'button', function () { open(this.dataset.status, true); });
+            open(@json($active), false);
+        });
+    </script>
+@endpush

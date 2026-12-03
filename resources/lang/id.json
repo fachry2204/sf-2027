@@ -1048,5 +1048,17 @@
     "See all results": "Lihat semua hasil",
     "Loading data...": "Memuat data...",
     "New tracks": "Track baru",
-    "Workspace": "Ruang kerja"
+    "Workspace": "Ruang kerja",
+    "Manage every Soundfresh music release easily, in one place.": "Kelola seluruh rilis musik Soundfresh dengan mudah dan terpusat.",
+    "Release summary": "Ringkasan rilis",
+    "The release data could not be loaded.": "Data rilis gagal dimuat.",
+    "Try again": "Coba lagi",
+    "More actions": "Aksi lainnya",
+    "Search releases...": "Cari rilis...",
+    "Show": "Tampilkan",
+    "entries": "data",
+    "No releases here yet.": "Belum ada rilis di sini.",
+    "Showing _START_ to _END_ of _TOTAL_ releases": "Menampilkan _START_ sampai _END_ dari _TOTAL_ rilis",
+    "Showing 0 releases": "Menampilkan 0 rilis",
+    "(filtered from _MAX_)": "(disaring dari _MAX_)"
 }

@@ -5,13 +5,9 @@
 @php
     $number = fn ($value) => number_format($value, 0, ',', '.');
     $placeholder = URL::asset('build/images/album-placeholder.webp');
-    $states = [
-        'released' => [__('Distributed'), '#22c55e'],
-        'processing' => [__('In process'), '#3b82f6'],
-        'revision' => [__('Needs revision'), '#facc15'],
-        'rejected' => [__('Rejected'), '#ef4444'],
-    ];
-    $badge = ['released' => 'released', 'pending' => 'processing', 'review' => 'processing', 'uploading' => 'processing', 'revision' => 'revision', 'rejected' => 'rejected'];
+    // The same names and colours as the release list.
+    $statuses = config('release-status');
+    $states = collect($statuses)->except('draft')->map(fn ($status) => [$status[0], $status[1]])->all();
     $releaseUrl = fn ($release) => $platform
         ? (Gate::check('view-releases-all') ? route('v2.admin.release.show', $release->id) : null)
         : (current_user()->profile?->feature_aggregator ? route('v2.release.show', $release->id) : null);
@@ -107,8 +103,8 @@
                     <div class="ov-head">
                         <h2>{{ __('Latest Releases') }}</h2>
                         <nav class="ov-tabs" aria-label="{{ __('Filter releases') }}">
-                            @foreach (['all' => __('All'), 'processing' => __('In process'), 'released' => __('Distributed'), 'rejected' => __('Rejected')] as $key => $label)
-                                @continue($releasedOnly && in_array($key, ['processing', 'rejected']))
+                            @foreach (['all' => 'All Releases'] + array_map(fn ($status) => $status[0], $states) as $key => $label)
+                                @continue($releasedOnly && !in_array($key, ['all', 'released']))
                                 <a href="{{ route($platform ? 'admin.home' : 'home', $key === 'all' ? [] : ['releases' => $key]) }}#releases" @if($filter === $key) aria-current="true" @endif>{{ $label }}</a>
                             @endforeach
                         </nav>
@@ -123,7 +119,7 @@
                                     @foreach ($recentReleases as $release)
                                         @php
                                             $artists = collect((array) $release->primaryartists)->map(fn ($a) => is_object($a) ? ($a->name ?? null) : (is_string($a) ? $a : null))->filter()->implode(', ');
-                                            $state = $badge[$release->status] ?? 'processing';
+                                            $state = array_key_exists($release->status, $statuses) ? $release->status : 'draft';
                                         @endphp
                                         <tr>
                                             <td>{{ $loop->iteration }}</td>
@@ -131,7 +127,7 @@
                                             <td>{{ $artists ?: '-' }}</td>
                                             <td>{{ ucfirst($release->type) }}</td>
                                             <td>{{ $release->created_at?->translatedFormat('d M Y, H:i') }}</td>
-                                            <td><span class="ov-status {{ $state }}">{{ $states[$state][0] }}</span></td>
+                                            <td><span class="ov-status {{ $state }}">{{ $statuses[$state][0] }}</span></td>
                                             <td>@if ($url = $releaseUrl($release))<a class="ov-open" href="{{ $url }}" aria-label="{{ __('Open') }} {{ $release->title }}"><span class="material-icons-outlined" aria-hidden="true">chevron_right</span></a>@endif</td>
                                         </tr>
                                     @endforeach
@@ -169,7 +165,6 @@
                         $total = $distribution->sum();
                         $angle = -M_PI / 2;
                         $slices = [];
-                        $sides = ['released' => '#15803d', 'processing' => '#1d4ed8', 'revision' => '#a16207', 'rejected' => '#b91c1c'];
                         foreach ($states as $key => [$label, $color]) {
                             if (!$total || !$distribution[$key]) continue;
                             $sweep = $distribution[$key] / $total * 2 * M_PI;
@@ -178,7 +173,7 @@
                             $slices[$key] = [
                                 'path' => $distribution[$key] === $total ? 'M100 10a90 56 0 1 1 -.01 0Z' : 'M100 66L'.$point($angle).'A90 56 0 '.($sweep > M_PI ? 1 : 0).' 1 '.$point($end).'Z',
                                 'x' => round(cos($middle) * 9, 2), 'y' => round(sin($middle) * 6 - 9, 2), 'depth' => sin($middle),
-                                'color' => $color, 'side' => $sides[$key],
+                                'color' => $color, 'side' => $statuses[$key][2],
                                 'at' => round(100 + 58 * cos($middle), 2).' '.round(66 + 36 * sin($middle), 2), // where its box points
                                 'text' => $label.': '.$number($distribution[$key]).' ('.number_format($distribution[$key] / $total * 100, 1, ',', '.').'%)',
                             ];
@@ -334,14 +329,12 @@ html[data-bs-theme] body.sf-app .ov-tabs > :is([aria-pressed="true"], [aria-curr
 .ov-table :is(th, td) { white-space:nowrap; padding-inline:7px; }
 .ov-table td:is(:nth-child(2), :nth-child(3)) { white-space:normal; min-width:120px; overflow-wrap:anywhere; }
 .ov-title { display:flex; align-items:center; gap:10px; } .ov-title img { border-radius:8px; object-fit:cover; }
-.ov-status { display:inline-block; padding:4px 10px; border-radius:99px; font-size:11px; font-weight:700; color:var(--ref-text); border:1px solid; }
-.ov-status.released { border-color:#22c55e; background:rgba(34,197,94,.14); } .ov-status.processing { border-color:#3b82f6; background:rgba(59,130,246,.16); }
-.ov-status.revision { border-color:#facc15; background:rgba(250,204,21,.16); } .ov-status.rejected { border-color:#ef4444; background:rgba(239,68,68,.14); }
-/* More specific than the light theme, which otherwise paints these badges white. */
-html[data-bs-theme] body.sf-app .ov .ov-table .ov-status.released { border-color:#16a34a !important; background:rgba(34,197,94,.18) !important; }
-html[data-bs-theme] body.sf-app .ov .ov-table .ov-status.processing { border-color:#2563eb !important; background:rgba(59,130,246,.18) !important; }
-html[data-bs-theme] body.sf-app .ov .ov-table .ov-status.revision { border-color:#ca8a04 !important; background:rgba(250,204,21,.28) !important; }
-html[data-bs-theme] body.sf-app .ov .ov-table .ov-status.rejected { border-color:#dc2626 !important; background:rgba(239,68,68,.18) !important; }
+.ov-status { display:inline-block; padding:5px 12px; border-radius:8px; font-size:11px; font-weight:700; white-space:nowrap; }
+{{-- Higher specificity than the light theme, which otherwise paints these white. --}}
+@foreach (config('release-status') as $key => [$label, $color])
+html[data-bs-theme] body.sf-app .ov .ov-table span.ov-status.{{ $key }} { background:{{ $color }} !important; border:0 !important; color:{{ in_array($key, ['pending', 'revision']) ? '#1f1300' : '#fff' }} !important; -webkit-text-fill-color:currentColor; }
+@endforeach
+html[data-bs-theme] body.sf-app .ov .ov-tabs > a[href]:not([aria-current="true"]):not(.btn):not(.nav-link):not([class*="button"]):not([class*="badge"]) { color:var(--ref-text) !important; -webkit-text-fill-color:var(--ref-text); }
 .ov-open { display:grid; place-items:center; width:36px; height:36px; color:var(--ref-text) !important; }
 .ov-link { border:0; background:none; padding:0; color:#ea580c !important; font-size:13px; font-weight:700; }
 .ov-more { margin:12px 0 0; text-align:right; }
@@ -357,10 +350,12 @@ html[data-bs-theme="dark"] .ov-pie svg { filter:drop-shadow(0 0 8px rgba(255,255
 .ov-top-face { stroke:rgba(255,255,255,.55); stroke-width:.8; cursor:pointer; outline:none; }
 .ov-top-face:focus-visible { stroke:#fff; stroke-width:2.5; }
 /* Pointing at a slice, or at its name below, lifts the whole piece with its thickness. */
-.ov-pie:has([data-slice="released"]:hover) .ov-slice[data-slice="released"], .ov-pie:has([data-slice="released"]:focus-within) .ov-slice[data-slice="released"],
-.ov-pie:has([data-slice="processing"]:hover) .ov-slice[data-slice="processing"], .ov-pie:has([data-slice="processing"]:focus-within) .ov-slice[data-slice="processing"],
+.ov-pie:has([data-slice="pending"]:hover) .ov-slice[data-slice="pending"], .ov-pie:has([data-slice="pending"]:focus-within) .ov-slice[data-slice="pending"],
 .ov-pie:has([data-slice="revision"]:hover) .ov-slice[data-slice="revision"], .ov-pie:has([data-slice="revision"]:focus-within) .ov-slice[data-slice="revision"],
-.ov-pie:has([data-slice="rejected"]:hover) .ov-slice[data-slice="rejected"], .ov-pie:has([data-slice="rejected"]:focus-within) .ov-slice[data-slice="rejected"] { transform:translate(var(--x), var(--y)); }
+.ov-pie:has([data-slice="review"]:hover) .ov-slice[data-slice="review"], .ov-pie:has([data-slice="review"]:focus-within) .ov-slice[data-slice="review"],
+.ov-pie:has([data-slice="uploading"]:hover) .ov-slice[data-slice="uploading"], .ov-pie:has([data-slice="uploading"]:focus-within) .ov-slice[data-slice="uploading"],
+.ov-pie:has([data-slice="rejected"]:hover) .ov-slice[data-slice="rejected"], .ov-pie:has([data-slice="rejected"]:focus-within) .ov-slice[data-slice="rejected"],
+.ov-pie:has([data-slice="released"]:hover) .ov-slice[data-slice="released"], .ov-pie:has([data-slice="released"]:focus-within) .ov-slice[data-slice="released"] { transform:translate(var(--x), var(--y)); }
 .ov-pie { position:relative; }
 .ov-tip { position:absolute; z-index:5; display:grid; grid-template-columns:10px auto; column-gap:8px; align-items:center; padding:9px 14px; border:1px solid var(--ref-line); border-radius:12px; background:var(--ref-card); color:var(--ref-text); box-shadow:0 10px 24px rgba(0,0,0,.35); font-size:12px; line-height:1.4; white-space:nowrap; pointer-events:none; }
 .ov-tip[hidden] { display:none; }

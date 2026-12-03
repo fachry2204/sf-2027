@@ -73,19 +73,15 @@ class OverviewData
                 'value' => (float) $reports()->sum('client_rupiah_exact'), 'change' => $change('revenue')];
         }
 
-        $groups = [
-            'released' => ['released'],
-            'processing' => ['pending', 'review', 'uploading'],
-            'revision' => ['revision'],
-            'rejected' => ['rejected'],
-        ];
         $byStatus = $releases()->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
-        $distribution = collect($groups)->map(fn ($statuses) => (int) $byStatus->only($statuses)->sum());
+        // Same statuses as the release list; drafts are not in distribution yet.
+        $statuses = array_keys(\Illuminate\Support\Arr::except(config('release-status'), 'draft'));
+        $distribution = collect($statuses)->mapWithKeys(fn ($status) => [$status => (int) $byStatus->get($status, 0)]);
 
-        $filter = in_array($request->query('releases'), ['processing', 'released', 'rejected'], true) ? $request->query('releases') : 'all';
+        $filter = in_array($request->query('releases'), $statuses, true) ? $request->query('releases') : 'all';
         $recentReleases = $showReleases
             ? $releases()->with('thumbnail')->where('status', '!=', 'draft')
-                ->when($filter !== 'all', fn ($q) => $q->whereIn('status', $groups[$filter]))
+                ->when($filter !== 'all', fn ($q) => $q->where('status', $filter))
                 ->latest('created_at')->limit(10)->get()
             : collect();
 

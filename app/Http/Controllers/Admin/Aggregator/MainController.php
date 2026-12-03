@@ -80,7 +80,10 @@ class MainController extends Controller
     public function exportReleases()
     {
         try {
-            $results = Release::with('profile')->get()->map(function ($row) {
+            // Limited viewers export only what they may see.
+            $results = Release::with('profile')
+                ->when(!auth()->user()->can('view-releases-all'), fn ($query) => $query->where('status', 'released'))
+                ->get()->map(function ($row) {
                 $primaryArtists = $this->implodeArtists($row->primaryartists);
 
                 return [
@@ -160,7 +163,12 @@ class MainController extends Controller
     public function exportTracks()
     {
         try {
-            $results = Track::with(['profile', 'releases'])->get()->map(function ($row) {
+            // Limited viewers export only tracks of published releases, and only those releases.
+            $limited = !auth()->user()->can('view-releases-all');
+            $published = fn ($query) => $query->where('status', 'released');
+            $results = Track::with(['profile', 'releases' => fn ($query) => $query->when($limited, $published)])
+                ->when($limited, fn ($query) => $query->whereHas('releases', $published))
+                ->get()->map(function ($row) {
                 $primaryArtists = $this->implodeArtists($row->primaryartists);
                 $featuredArtists = $this->implodeArtists($row->featuredartists);
 
@@ -661,8 +669,9 @@ class MainController extends Controller
             }
 
             // Sorting
-            $columns = ['title', 'type', 'status', 'releaseon', 'fullname', 'aggregator', 'created_at'];
-            $orderColumn = $columns[(int) $request->input('order.0.column', 1)] ?? $columns[1];
+            // Same order as the columns of the release table.
+            $columns = ['title', 'tracknum', 'status', 'releaseon', 'fullname', 'aggregator', 'created_at', 'verified_at', 'contract_expired_at'];
+            $orderColumn = $columns[(int) $request->input('order.0.column', 6)] ?? 'created_at';
             $orderDir = (strtolower((string) $request->input('order.0.dir')) === 'asc' ? 'asc' : 'desc');
             $query->orderBy($orderColumn, $orderDir);
 

@@ -131,4 +131,15 @@ class OverviewPageTest extends TestCase
 
         $this->actingAs($admin)->get('/admin')->assertOk()->assertDontSee('class="sf-mode"', false);
     }
+
+    public function test_statuses_are_named_as_on_the_release_list_and_filter_one_by_one(): void
+    {
+        $user = $this->user('STATUS');
+        $this->catalogue($user, 'Lagu Antre', 'pending', 1);
+        Release::create(['profileid' => $user->profile->id, 'title' => 'Lagu Diperiksa', 'type' => 'single', 'status' => 'review']);
+
+        $this->actingAs($user)->get('/overview')->assertOk()
+            ->assertSee('Pending')->assertSee('Under Review')->assertDontSee('Diproses')->assertDontSee('Didistribusikan');
+        $this->get('/overview?releases=review')->assertSee('Lagu Diperiksa')->assertDontSee('Lagu Antre');
+    }
 }

@@ -124,6 +124,7 @@
     <script>
         // Live release suggestions, from the same endpoint (and permissions) as the release table.
         (function () {
+            var statusNames = @json(array_map(fn ($status) => $status[0], config('release-status')));
             var form = document.querySelector('.sf-search[data-suggest]');
             if (!form) return;
             var input = form.querySelector('input'), list = form.querySelector('.sf-suggest');
@@ -156,7 +157,7 @@
                 close();
                 rows.forEach(function (row) {
                     var title = row.title || '-';
-                    item(form.dataset.open ? form.dataset.open.replace(':id', row.id) : results(title), title, [names(row.primaryartists), (row.fullname || '').trim(), row.type, row.status].filter(Boolean).join(' · '));
+                    item(form.dataset.open ? form.dataset.open.replace(':id', row.id) : results(title), title, [names(row.primaryartists), (row.fullname || '').trim(), row.type, statusNames[row.status] || row.status].filter(Boolean).join(' · '));
                 });
                 if (rows.length) item(results(term), form.dataset.all);
                 else item(results(term), form.dataset.empty);
