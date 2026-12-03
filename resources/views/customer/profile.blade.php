@@ -3,7 +3,10 @@
 @section('title', 'Profil saya')
 
 @section('header')
-<div class="profile-page-heading"><div><p>Workspace <span>/</span> Profil saya</p><h4>Profil saya</h4></div><a href="#profile-verification" class="profile-edit-link">Kelola profil</a></div>
+<div class="ds pf-top">
+    <div><p>Workspace <span aria-hidden="true">/</span> Profil saya</p><h1>Profil saya</h1></div>
+    <a href="#profile-verification" class="ds-btn">Kelola profil</a>
+</div>
 @endsection
 
 @section('content')
@@ -19,18 +22,81 @@
     $uploadedDocuments = $profile->identities()->latest()->get();
 @endphp
 
-<section class="profile-hero-card">
-    <div class="profile-identity"><div class="profile-avatar">{{ strtoupper(mb_substr($profile->firstname ?: 'S', 0, 1).mb_substr($profile->lastname ?: 'F', 0, 1)) }}</div><div><h2>{{ $fullName }}</h2><p><span class="material-icons-outlined">person</span>{{ $profile->is_company ? ($profile->companyname ?: 'Akun perusahaan') : 'Akun individu' }}</p><span class="profile-verification {{ $verified ? 'is-verified' : 'is-pending' }}"><span class="material-icons-outlined">{{ $verified ? 'verified' : 'schedule' }}</span>{{ $verified ? 'Terverifikasi' : 'Menunggu verifikasi' }}</span></div></div>
-    <div class="profile-completeness"><div><strong>Kelengkapan profil</strong><b>{{ $completion }}%</b></div><div class="profile-progress"><span style="width:{{ $completion }}%"></span></div><p>Lengkapi data untuk membuka seluruh fitur Soundfresh.</p></div>
-    <a href="#profile-verification" class="profile-edit-button"><span class="material-icons-outlined">edit</span>Edit profil</a>
-</section>
+@php
+    $pill = fn (string $color, string $text) => ['--pill:'.$color.';--pill-text:'.($color === '#facc15' ? '#1f1300' : '#fff'), $text];
+    [$stateStyle, $stateText] = match ($profile->status) {
+        'verified' => $pill('#15803d', 'Terverifikasi'),
+        'blocked' => $pill('#b91c1c', 'Diblokir'),
+        'needs_revision' => $pill('#1d4ed8', 'Perlu revisi'),
+        default => $pill('#facc15', 'Menunggu verifikasi'),
+    };
+    $empty = 'Belum diisi';
+    $groups = [
+        ['mail', 'Informasi kontak', 'Untuk komunikasi penting dari Soundfresh.', [
+            'Email' => $user->email ?: $empty, 'Nomor handphone' => $profile->phone ?: $empty, 'NIK' => $mask($profile->ktp_num),
+            ($profile->is_company ? 'NPWP perusahaan' : 'NPWP pribadi') => $mask($taxNumber),
+        ]],
+        ['location_on', 'Alamat', 'Digunakan untuk administrasi dan kebutuhan pajak.', [
+            'Negara' => $profile->country === 'ID' ? 'Indonesia' : ($profile->country ?: $empty),
+            'Provinsi' => $profile->provinsi ?: $profile->state ?: $empty, 'Kota' => $profile->kota ?: $profile->city ?: $empty,
+            'Kecamatan' => $profile->kecamatan ?: $empty, 'Kode pos' => $profile->zip ?: $empty,
+            'Alamat lengkap' => collect([$profile->address1, $profile->address2])->filter()->join(', ') ?: $empty,
+        ]],
+        ['account_balance', 'Rekening payout', 'Digunakan untuk menerima pembayaran royalti Anda.', [
+            'Nama bank' => $profile->bankname ?: $empty, 'Cabang bank' => $profile->bankbranch ?: $empty,
+            'Nomor rekening' => $mask($profile->accountnumber), 'Nama pemilik rekening' => $profile->accountname ?: $empty,
+        ]],
+    ];
+    $checks = [
+        ['Identitas akun', $verified, $verified ? 'Data identitas telah diverifikasi.' : 'Menunggu proses verifikasi.', $verified ? 'Terverifikasi' : 'Diproses', 'schedule'],
+        ['Rekening payout', filled($profile->accountnumber), filled($profile->accountnumber) ? 'Data rekening sudah tersedia.' : 'Tambahkan rekening untuk menerima payout.', filled($profile->accountnumber) ? 'Siap' : 'Perlu diisi', 'schedule'],
+        ['Data pajak', filled($taxNumber), filled($taxNumber) ? 'Nomor pajak sudah dicatat.' : 'Lengkapi NPWP untuk kebutuhan payout.', filled($taxNumber) ? 'Tersedia' : 'Perlu diisi', 'warning_amber'],
+    ];
+@endphp
 
-<section class="row g-3 profile-summary-grid">
-    <div class="col-lg-6"><article class="profile-info-card h-100"><header><span class="profile-card-icon contact material-icons-outlined">mail</span><div><h5>Informasi kontak</h5><p>Untuk komunikasi penting dari Soundfresh.</p></div></header><dl class="profile-detail-list"><div><dt>Email</dt><dd>{{ $user->email ?: 'Belum diisi' }}</dd></div><div><dt>Nomor handphone</dt><dd>{{ $profile->phone ?: 'Belum diisi' }}</dd></div><div><dt>NIK</dt><dd>{{ $mask($profile->ktp_num) }}</dd></div><div><dt>{{ $profile->is_company ? 'NPWP perusahaan' : 'NPWP pribadi' }}</dt><dd>{{ $mask($taxNumber) }}</dd></div></dl></article></div>
-    <div class="col-lg-6"><article class="profile-info-card h-100"><header><span class="profile-card-icon address material-icons-outlined">location_on</span><div><h5>Alamat</h5><p>Digunakan untuk administrasi dan kebutuhan pajak.</p></div></header><dl class="profile-detail-list"><div><dt>Negara</dt><dd>{{ $profile->country === 'ID' ? 'Indonesia' : ($profile->country ?: 'Belum diisi') }}</dd></div><div><dt>Provinsi</dt><dd>{{ $profile->provinsi ?: $profile->state ?: 'Belum diisi' }}</dd></div><div><dt>Kota</dt><dd>{{ $profile->kota ?: $profile->city ?: 'Belum diisi' }}</dd></div><div><dt>Kecamatan</dt><dd>{{ $profile->kecamatan ?: 'Belum diisi' }}</dd></div><div><dt>Kode pos</dt><dd>{{ $profile->zip ?: 'Belum diisi' }}</dd></div><div><dt>Alamat lengkap</dt><dd>{{ collect([$profile->address1, $profile->address2])->filter()->join(', ') ?: 'Belum diisi' }}</dd></div></dl></article></div>
-    <div class="col-lg-6"><article class="profile-info-card h-100"><header><span class="profile-card-icon bank material-icons-outlined">account_balance</span><div><h5>Rekening payout</h5><p>Digunakan untuk menerima pembayaran royalti Anda.</p></div></header><dl class="profile-detail-list"><div><dt>Nama bank</dt><dd>{{ $profile->bankname ?: 'Belum diisi' }}</dd></div><div><dt>Cabang bank</dt><dd>{{ $profile->bankbranch ?: 'Belum diisi' }}</dd></div><div><dt>Nomor rekening</dt><dd>{{ $mask($profile->accountnumber) }}</dd></div><div><dt>Nama pemilik rekening</dt><dd>{{ $profile->accountname ?: 'Belum diisi' }}</dd></div></dl></article></div>
-    <div class="col-lg-6"><article class="profile-info-card h-100"><header><span class="profile-card-icon status material-icons-outlined">verified_user</span><div><h5>Status akun</h5><p>Pantau kelengkapan verifikasi akun Anda.</p></div></header><div class="profile-status-list"><div><span class="material-icons-outlined {{ $verified ? 'good' : 'waiting' }}">{{ $verified ? 'check_circle' : 'schedule' }}</span><div><strong>Identitas akun</strong><small>{{ $verified ? 'Data identitas telah diverifikasi.' : 'Menunggu proses verifikasi.' }}</small></div><em class="{{ $verified ? 'good' : 'waiting' }}">{{ $verified ? 'Terverifikasi' : 'Diproses' }}</em></div><div><span class="material-icons-outlined {{ filled($profile->accountnumber) ? 'good' : 'waiting' }}">{{ filled($profile->accountnumber) ? 'check_circle' : 'schedule' }}</span><div><strong>Rekening payout</strong><small>{{ filled($profile->accountnumber) ? 'Data rekening sudah tersedia.' : 'Tambahkan rekening untuk menerima payout.' }}</small></div><em class="{{ filled($profile->accountnumber) ? 'good' : 'waiting' }}">{{ filled($profile->accountnumber) ? 'Siap' : 'Perlu diisi' }}</em></div><div><span class="material-icons-outlined {{ filled($taxNumber) ? 'good' : 'waiting' }}">{{ filled($taxNumber) ? 'check_circle' : 'warning_amber' }}</span><div><strong>Data pajak</strong><small>{{ filled($taxNumber) ? 'Nomor pajak sudah dicatat.' : 'Lengkapi NPWP untuk kebutuhan payout.' }}</small></div><em class="{{ filled($taxNumber) ? 'good' : 'waiting' }}">{{ filled($taxNumber) ? 'Tersedia' : 'Perlu diisi' }}</em></div></div></article></div>
-</section>
+<div class="ds pf">
+    <section class="ds-tile pf-hero">
+        <div class="pf-who">
+            <span class="ds-orb pf-avatar" aria-hidden="true">{{ strtoupper(mb_substr($profile->firstname ?: 'S', 0, 1).mb_substr($profile->lastname ?: 'F', 0, 1)) }}</span>
+            <div>
+                <h2>{{ $fullName }}</h2>
+                <p>{{ $profile->is_company ? ($profile->companyname ?: 'Akun perusahaan') : 'Akun individu' }}</p>
+                <span class="ds-pill" style="{{ $stateStyle }}">{{ $stateText }}</span>
+            </div>
+        </div>
+        <div class="pf-progress">
+            <div><strong>Kelengkapan profil</strong><strong>{{ $completion }}%</strong></div>
+            <div class="pf-bar" role="progressbar" aria-label="Kelengkapan profil" aria-valuenow="{{ $completion }}" aria-valuemin="0" aria-valuemax="100"><span style="width:{{ $completion }}%"></span></div>
+            <p>Lengkapi data untuk membuka seluruh fitur Soundfresh.</p>
+        </div>
+        <a href="#profile-verification" class="ds-btn ds-primary"><span class="material-icons-outlined" aria-hidden="true">edit</span>Edit profil</a>
+    </section>
+
+    <div class="pf-grid">
+        @foreach ($groups as [$icon, $name, $lead, $rows])
+            <section class="ds-tile">
+                <div class="pf-group"><span class="ds-orb material-icons-outlined" aria-hidden="true">{{ $icon }}</span><div><h3>{{ $name }}</h3><p>{{ $lead }}</p></div></div>
+                <dl>
+                    @foreach ($rows as $label => $value)
+                        <div><dt>{{ $label }}</dt><dd>{{ $value }}</dd></div>
+                    @endforeach
+                </dl>
+            </section>
+        @endforeach
+        <section class="ds-tile">
+            <div class="pf-group"><span class="ds-orb material-icons-outlined" aria-hidden="true">verified_user</span><div><h3>Status akun</h3><p>Pantau kelengkapan verifikasi akun Anda.</p></div></div>
+            <ul>
+                @foreach ($checks as [$name, $done, $note, $label, $waitIcon])
+                    <li>
+                        <span class="material-icons-outlined {{ $done ? 'pf-done' : 'pf-wait' }}" aria-hidden="true">{{ $done ? 'check_circle' : $waitIcon }}</span>
+                        <div><strong>{{ $name }}</strong><small>{{ $note }}</small></div>
+                        <span class="ds-pill" style="{{ '--pill:'.($done ? '#15803d' : '#facc15').';--pill-text:'.($done ? '#fff' : '#1f1300') }}">{{ $label }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    </div>
+</div>
 
 <details id="profile-verification" class="profile-legacy-details"><summary><span class="material-icons-outlined">folder_shared</span><span><strong>Dokumen verifikasi dan kontrak</strong><small>Kontrak yang telah dibuat serta dokumen pendukung akun.</small></span><span class="material-icons-outlined arrow">expand_more</span></summary><div class="profile-contract-content"><h5>Kontrak saya</h5><p>Semua perjanjian tersedia pada halaman kontrak.</p><a class="btn btn-outline-primary mb-3" href="{{ route('profile.contracts') }}">Lihat kontrak saya</a><h5 class="profile-uploaded-title">Dokumen yang telah diunggah</h5><p>File verifikasi yang tersimpan pada akun Anda.</p><div class="profile-contract-list">@forelse($uploadedDocuments as $document)<a href="{{ $document->url }}" target="_blank" class="profile-contract-row"><span class="material-icons-outlined">{{ str_contains((string) $document->mime_type, 'pdf') ? 'picture_as_pdf' : 'image' }}</span><div><strong>{{ $identitymap[$document->type] ?? ucfirst($document->type ?: 'Dokumen verifikasi') }}</strong><small>{{ $document->original_name ?: 'Dokumen diunggah' }}</small></div><span class="profile-contract-open">Buka <span class="material-icons-outlined">open_in_new</span></span></a>@empty<div class="profile-contract-empty"><span class="material-icons-outlined">upload_file</span><div><strong>Belum ada dokumen diunggah</strong><small>Dokumen yang Anda unggah akan muncul di sini.</small></div></div>@endforelse</div></div></details>
 @endsection
@@ -93,5 +159,29 @@ html:not([data-bs-theme="light"]) body.sf-app .profile-completeness p,
 html:not([data-bs-theme="light"]) body.sf-app .profile-status-list small {
     color: #a3a3a3 !important;
 }
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+.pf-top { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom:18px; }
+.pf-top p { margin:0 0 4px; font-size:12px; color:var(--ds-text-2); } .pf-top h1 { margin:0; font-size:30px; font-weight:800; padding-left:14px; border-left:5px solid var(--ds-orange); }
+.pf { display:grid; gap:16px; margin-bottom:16px; min-width:0; }
+.pf-hero { display:flex; flex-wrap:wrap; align-items:center; gap:24px; }
+.pf-who { display:flex; flex:1 1 260px; align-items:center; gap:16px; min-width:0; } .pf-who > div { min-width:0; }
+.pf-avatar { flex-basis:68px; width:68px; height:68px; border-radius:50%; font:800 22px var(--ds-font-title); }
+.pf-who h2 { margin:0; font-size:20px; font-weight:800; overflow-wrap:anywhere; } .pf-who p { margin:2px 0 8px; color:var(--ds-text-2); font-size:13px; }
+.pf-progress { flex:1 1 260px; } .pf-progress > div:first-child { display:flex; justify-content:space-between; font-size:13px; } .pf-progress p { margin:8px 0 0; font-size:12px; color:var(--ds-text-2); }
+.pf-bar { height:10px; margin-top:8px; overflow:hidden; border-radius:99px; background:var(--ds-muted-surface); box-shadow:var(--ds-inset); } .pf-bar span { display:block; height:100%; border-radius:99px; background:var(--ds-gradient); }
+.pf-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); gap:16px; }
+.pf-group { display:flex; gap:14px; align-items:center; margin-bottom:14px; } .pf-group h3 { margin:0; font-size:16px; font-weight:700; } .pf-group p { margin:0; font-size:12px; color:var(--ds-text-2); }
+.pf-group .ds-orb { font-size:24px; }
+.pf dl, .pf ul { margin:0; padding:0; list-style:none; }
+.pf dl > div { display:grid; grid-template-columns:minmax(0,160px) minmax(0,1fr); gap:12px; padding:10px 0; border-top:1px solid var(--ds-line); font-size:13px; }
+.pf dt { color:var(--ds-text-2); font-weight:500; } .pf dd { margin:0; color:var(--ds-text); font-weight:600; overflow-wrap:anywhere; }
+.pf li { display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--ds-line); }
+.pf li > div { flex:1; min-width:0; } .pf li strong { display:block; font-size:13px; } .pf li small { color:var(--ds-text-2); font-size:12px; }
+.pf-done { color:#16a34a; } .pf-wait { color:#d97706; }
+@media (max-width:575px) { .pf dl > div { grid-template-columns:minmax(0,1fr); gap:2px; } .pf-hero > .ds-btn { width:100%; } }
+/* The documents and contracts section keeps its behaviour and takes the shared surface. */
+html[data-bs-theme] body.sf-app :is(.profile-legacy-details,#_) { border:1px solid var(--ds-line) !important; border-radius:var(--ds-r-lg) !important; background:var(--ds-surface) !important; box-shadow:var(--ds-e2) !important; }
 </style>
 @endpush

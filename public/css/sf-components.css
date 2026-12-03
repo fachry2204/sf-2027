@@ -69,3 +69,16 @@ html[data-bs-theme] body.sf-app :is(.ds-sheet .modal-header,#_),html[data-bs-the
 .ds :is(a,button,input,select,textarea):focus-visible, .ds-sheet button:focus-visible { outline:2px solid var(--ds-orange) !important; outline-offset:2px; }
 @media (max-width:575px) { .ds-tabs { flex-wrap:nowrap !important; overflow-x:auto; } .ds-btn, .ds-tab { min-height:44px; } }
 @media (prefers-reduced-motion:reduce) { .ds * , .ds-sheet * { transition:none !important; animation-duration:2.4s !important; } }
+
+/* ---- Pilot: Overview and All Releases take the shared surfaces, tabs and motion. ---- */
+html[data-bs-theme] body.sf-app :is(.ov-card,#_), html[data-bs-theme] body.sf-app :is(.rl-box,#_) { border:1px solid var(--ds-line) !important; border-radius:var(--ds-r-lg) !important; background:var(--ds-sheen) !important; box-shadow:var(--ds-e2),var(--ds-highlight) !important; transition:transform var(--ds-fast),box-shadow var(--ds-fast),border-color var(--ds-fast); }
+/* Only small summary tiles lift: moving a whole table or chart under the pointer gets in the way. */
+html[data-bs-theme] body.sf-app :is(.ov-kpi,#_):hover, html[data-bs-theme] body.sf-app :is(.rl-stat,#_):hover { transform:translateY(-2px); border-color:var(--ds-line-strong) !important; box-shadow:var(--ds-e3),var(--ds-highlight) !important; }
+html[data-bs-theme] body.sf-app :is(.ov-tabs,#_) { border:1px solid var(--ds-line); border-radius:var(--ds-r-lg); background:var(--ds-muted-surface) !important; box-shadow:var(--ds-inset); }
+html[data-bs-theme] body.sf-app :is(.ov-tabs,#_) > [aria-pressed="true"], html[data-bs-theme] body.sf-app :is(.ov-tabs,#_) > [aria-current="true"] { background:var(--ds-gradient) !important; color:#fff !important; -webkit-text-fill-color:#fff; box-shadow:0 6px 14px rgba(237,48,36,.32),inset 0 1px 0 rgba(255,255,255,.3); }
+html[data-bs-theme] body.sf-app :is(.rl-filters,#_) button { box-shadow:var(--ds-e1),var(--ds-highlight); transition:transform var(--ds-fast),box-shadow var(--ds-fast); }
+html[data-bs-theme] body.sf-app :is(.rl-filters,#_) button:hover { transform:translateY(-1px); box-shadow:var(--ds-e3); }
+html[data-bs-theme] body.sf-app :is(.rl-filters,#_) button[aria-selected="true"] { box-shadow:0 8px 18px rgba(237,48,36,.32),inset 0 1px 0 rgba(255,255,255,.3) !important; }
+html[data-bs-theme] body.sf-app :is(.ov-actions,#_) a { box-shadow:var(--ds-e1),var(--ds-highlight); transition:transform var(--ds-fast),box-shadow var(--ds-fast); }
+html[data-bs-theme] body.sf-app :is(.ov-actions,#_) a:hover { transform:translateY(-2px); box-shadow:var(--ds-e3); }
+@media (prefers-reduced-motion:reduce) { .ov-kpi, .rl-stat, .rl-filters button, .ov-actions a { transition:none !important; } .ov-kpi:hover, .rl-stat:hover { transform:none !important; } }
