@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SoundFresh Aggregator — Dashboard Mockup</title>
+<style>
+  /* Theme tokens. Dark = black base, light = warm white. Orange is the only brand accent. */
+  :root{
+    --brand:#ff6a00; --brand-deep:#c2410c; --brand-soft:#ff8a3d;
+    --ok:#22c55e; --warn:#fbbf24; --bad:#ef4444; --violet:#8b5cf6; --sky:#38bdf8;
+  }
+  .dark{
+    --bg:#000; --side:#0a0a0a; --card:#0c0c0c; --card2:#111; --line:#1f1f1f; --line2:#2a2a2a;
+    --text:#f5f5f5; --line-royalty:#ffffff; --muted:#9a9a9a; --chip:#161616; --input:#0c0c0c; --shadow:0 10px 30px rgba(0,0,0,.6);
+  }
+  .light{
+    --bg:#f5f4f2; --side:#ffffff; --card:#ffffff; --card2:#fbfaf8; --line:#ebe6e0; --line2:#dcd6cf;
+    --text:#111827; --line-royalty:#f59e0b; --muted:#64748b; --chip:#f4f2ef; --input:#ffffff; --shadow:0 8px 24px rgba(15,23,42,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);width:1600px;height:1020px;overflow:hidden}
+  .app{display:grid;grid-template-columns:266px 1fr;height:100%}
+
+  /* Sidebar */
+  aside{background:var(--side);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:4px}
+  .brand{display:flex;align-items:center;gap:10px;padding:4px 6px 18px}
+  .brand-ring{width:34px;height:34px;border-radius:50%;border:3px solid var(--brand);position:relative;flex:0 0 34px}
+  .brand-ring:after{content:"";position:absolute;left:50%;top:-3px;width:9px;height:9px;border-radius:50%;background:var(--brand);transform:translateX(-50%)}
+  .brand b{display:block;font-size:20px;font-weight:900;letter-spacing:-.01em;color:var(--brand);line-height:1}
+  .brand small{display:block;font-size:12px;color:var(--text);margin-top:2px;font-weight:600}
+  .section{font-size:11px;letter-spacing:.12em;color:var(--muted);font-weight:700;padding:14px 10px 8px;text-transform:uppercase}
+  .nav{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;font-size:14px;font-weight:600;color:var(--text)}
+  .nav .ic{width:20px;height:20px;border-radius:6px;background:var(--muted);opacity:.55}
+  .nav .chev{margin-left:auto;color:var(--muted);font-size:12px}
+  .nav.active{background:var(--brand);color:#0a0a0a}
+  .nav.active .ic{background:#0a0a0a;opacity:1}
+  .sub{padding:4px 0 4px 44px;display:grid;gap:6px;font-size:13px;color:var(--muted)}
+  .badge{margin-left:auto;background:var(--brand);color:#0a0a0a;font-size:11px;font-weight:800;border-radius:7px;padding:2px 7px}
+  .promo{margin-top:auto;border-radius:16px;padding:16px;background:linear-gradient(135deg,#ff7a1a,#ff6a00 55%,#c2410c);color:#0a0a0a;position:relative;overflow:hidden}
+  .promo b{font-size:18px;display:block;font-weight:900}
+  .promo span{font-size:13px;font-weight:700}
+  .promo small{display:block;font-size:12px;margin-top:6px;font-weight:600;opacity:.85}
+
+  /* Main */
+  main{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+  .topbar{display:flex;align-items:center;gap:16px;padding:16px 26px;border-bottom:1px solid var(--line);background:var(--side)}
+  .search{flex:1;max-width:620px;display:flex;align-items:center;gap:10px;height:44px;border-radius:12px;background:var(--input);border:1px solid var(--line2);padding:0 14px;color:var(--muted);font-size:14px}
+  .search .mag{margin-left:auto;width:18px;height:18px;border-radius:50%;border:2px solid var(--muted);position:relative}
+  .iconbtn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--chip);border:1px solid var(--line);color:var(--text);font-size:13px;font-weight:700;position:relative}
+  .iconbtn .dot{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--brand)}
+  .me{display:flex;align-items:center;gap:10px}
+  .avatar{width:40px;height:40px;border-radius:50%;background:var(--brand);color:#0a0a0a;display:grid;place-items:center;font-weight:900}
+  .me b{display:block;font-size:14px}.me small{font-size:12px;color:var(--muted)}
+
+  .content{padding:16px 24px;display:grid;gap:14px;overflow:hidden}
+  .hero-row{display:grid;grid-template-columns:1fr 1.25fr;gap:18px;align-items:stretch}
+  .greet small{font-size:16px;color:var(--muted);font-weight:500}
+  .greet h1{margin:4px 0 6px;font-size:34px;font-weight:900;letter-spacing:-.02em}
+  .greet p{margin:0;color:var(--muted);font-size:14px}
+  .banner{border-radius:18px;padding:18px 22px;background:linear-gradient(100deg,#0a0a0a 0%,#1a0d05 55%,#4a1a00 100%);border:1px solid #2b1608;position:relative;overflow:hidden;color:#fff}
+  .light .banner{background:linear-gradient(100deg,#fff4ec,#ffd9bd);border-color:#ffd0ac;color:#111}
+  .banner h3{margin:0;font-size:22px;font-weight:900}
+  .banner h3 span{color:var(--brand)}
+  .banner p{margin:4px 0 10px;font-size:14px;opacity:.9}
+  .plats{display:flex;gap:16px;font-size:13px;font-weight:700;opacity:.95;flex-wrap:wrap}
+  .banner .wave{position:absolute;right:18px;top:12px;width:170px;height:110px;border-radius:14px;background:radial-gradient(circle at 60% 40%,#ff6a00 0,#7c2d12 45%,transparent 70%);opacity:.9}
+
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;gap:14px;align-items:flex-start;box-shadow:var(--shadow)}
+  .kpi .ic{width:46px;height:46px;border-radius:14px;flex:0 0 46px;display:grid;place-items:center;color:#0a0a0a;font-weight:900;font-size:16px}
+  .kpi small{font-size:13px;color:var(--muted);font-weight:600}
+  .kpi strong{display:block;font-size:26px;font-weight:900;margin-top:2px;letter-spacing:-.01em}
+  .kpi .delta{font-size:12px;font-weight:700;color:var(--ok);margin-top:4px}
+  .kpi .delta.neu{color:var(--muted)}
+
+  .grid-main{display:grid;grid-template-columns:1.9fr 1fr;gap:18px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 18px;box-shadow:var(--shadow);min-width:0}
+  .ph{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .ph h2{margin:0;font-size:18px;font-weight:800}
+  .seg{display:inline-flex;background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:3px}
+  .seg span{font-size:13px;font-weight:700;padding:7px 14px;border-radius:9px;color:var(--muted)}
+  .seg span.on{background:var(--brand);color:#0a0a0a}
+  .legend{display:flex;gap:18px;font-size:13px;color:var(--muted);font-weight:600;margin:6px 0 4px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  .donut-wrap{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center}
+  .legend-list{display:grid;gap:10px;font-size:14px}
+  .legend-list div{display:flex;align-items:center;gap:8px}
+  .legend-list b{margin-left:auto}
+  .legend-list em{font-style:normal;color:var(--muted);width:70px;text-align:right}
+  .qa{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .qa div{border:1px solid var(--line2);border-radius:14px;padding:14px 10px;display:grid;justify-items:center;gap:8px;text-align:center;font-size:12px;font-weight:700;color:var(--text);background:var(--card2)}
+  .qa div i{width:36px;height:36px;border-radius:12px;background:var(--chip);display:grid;place-items:center;font-style:normal;font-size:20px}
+  .qa div.primary{background:var(--brand);color:#0a0a0a;border-color:var(--brand)}
+  .qa div.primary i{background:rgba(255,255,255,.28)}
+
+  .grid-bottom{display:grid;grid-template-columns:1.9fr 1fr;gap:18px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{font-size:12px;color:var(--muted);font-weight:700;text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+  td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .thumb{width:34px;height:34px;border-radius:10px;display:inline-block;vertical-align:middle;margin-right:10px}
+  .pill{display:inline-block;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(34,197,94,.14);color:#4ade80}
+  .light .pill{color:#15803d}
+  .notif{display:grid;gap:10px}
+  .n{display:flex;gap:12px;align-items:flex-start}
+  .n .ic{width:38px;height:38px;border-radius:12px;flex:0 0 38px;display:grid;place-items:center;font-weight:900;color:#0a0a0a}
+  .n b{display:block;font-size:14px}
+  .n small{font-size:12px;color:var(--muted)}
+  .n time{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+</style>
+</head>
+<body class="dark" id="body">
+<div class="app">
+  <aside>
+    <div class="brand"><div class="brand-ring"></div><div><b>SOUNDFRESH</b><small>Aggregator</small></div></div>
+    <div class="section">Dashboard</div>
+    <div class="nav active"><span class="ic"></span>Overview</div>
+    <div class="nav"><span class="ic"></span>Katalog Musik<span class="chev">⌄</span></div>
+    <div class="sub"><span>Single</span><span>Album / EP</span><span>Kompilasi</span></div>
+    <div class="nav"><span class="ic"></span>Artis &amp; Label<span class="chev">⌄</span></div>
+    <div class="nav"><span class="ic"></span>Distribusi<span class="chev">⌄</span></div>
+    <div class="nav"><span class="ic"></span>Publishing<span class="chev">⌄</span></div>
+    <div class="nav"><span class="ic"></span>Royalti &amp; Laporan<span class="chev">⌄</span></div>
+    <div class="nav"><span class="ic"></span>Verifikasi &amp; QC<span class="badge">12</span></div>
+    <div class="nav"><span class="ic"></span>Manajemen Rilis</div>
+    <div class="nav"><span class="ic"></span>Tools &amp; Integrasi<span class="chev">⌄</span></div>
+    <div class="nav"><span class="ic"></span>Pengaturan</div>
+    <div class="promo"><b>SOUNDFRESH</b><span>Aggregator</span><small>Distribusi Musik · Publishing · Royalti</small></div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div class="iconbtn">☰</div>
+      <div class="search">Cari artis, rilis, ISRC, atau UPC…<span class="mag"></span></div>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:12px">
+        <div class="iconbtn">🔔<span class="dot"></span></div>
+        <div class="iconbtn">?</div>
+        <div class="iconbtn" style="width:auto;padding:0 12px">EN</div>
+        <div class="me"><div class="avatar">F</div><div><b>Fachry Hidayat</b><small>Super Admin</small></div></div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="hero-row">
+        <div class="greet">
+          <small>Selamat datang kembali,</small>
+          <h1>FACHRY HIDAYAT 👋</h1>
+          <p>Kelola katalog, distribusi, publishing, dan royalti Soundfresh Aggregator.</p>
+        </div>
+        <div class="banner">
+          <div class="wave"></div>
+          <h3>SOUNDFRESH <span>Aggregator</span></h3>
+          <p>Distribusi Musik ke 100+ Platform Streaming</p>
+          <div class="plats"><span>● Spotify</span><span>Apple Music</span><span>▶ YouTube Music</span><span>TikTok</span><span>dan lainnya…</span></div>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><div class="ic" style="background:#ff8a3d">♪</div><div><small>Total Katalog</small><strong>400</strong><div class="delta">↑ +32 <span class="neu">(7 hari terakhir)</span></div></div></div>
+        <div class="kpi"><div class="ic" style="background:#8b5cf6;color:#fff">◎</div><div><small>Total Artis</small><strong>287</strong><div class="delta">↑ +18</div></div></div>
+        <div class="kpi"><div class="ic" style="background:#ff7a1a">▣</div><div><small>Rilis Aktif</small><strong>356</strong><div class="delta">↑ +26</div></div></div>
+        <div class="kpi"><div class="ic" style="background:#22c55e">◐</div><div><small>Total Streams</small><strong>2.853.526</strong><div class="delta">↑ +14,2%</div></div></div>
+        <div class="kpi"><div class="ic" style="background:#fbbf24">≡</div><div><small>Estimasi Royalti</small><strong>Rp18.124.349</strong><div class="delta">↑ +8,7%</div></div></div>
+      </div>
+
+      <div class="grid-main">
+        <div class="panel">
+          <div class="ph"><h2>Performa Streams &amp; Royalti</h2><div class="seg"><span class="on">Streams</span><span>Royalti</span><span>Katalog</span></div></div>
+          <div class="legend"><span><i style="background:var(--brand)"></i>Streams</span><span><i style="background:var(--card);border:2px solid var(--line-royalty);box-sizing:border-box"></i>Royalti (Rp)</span></div>
+          <svg viewBox="0 0 760 260" width="100%" height="262" style="display:block">
+            <g stroke="var(--line)" stroke-width="1">
+              <line x1="40" y1="20" x2="720" y2="20"/><line x1="40" y1="70" x2="720" y2="70"/><line x1="40" y1="120" x2="720" y2="120"/><line x1="40" y1="170" x2="720" y2="170"/><line x1="40" y1="220" x2="720" y2="220"/>
+            </g>
+            <g fill="var(--muted)" font-size="12"><text x="0" y="24">500K</text><text x="0" y="74">400K</text><text x="0" y="124">300K</text><text x="0" y="174">200K</text><text x="0" y="224">100K</text><text x="18" y="256">0</text></g>
+            <g fill="var(--brand)">
+              <rect x="60" y="112" width="34" height="108" rx="6"/><rect x="118" y="80" width="34" height="140" rx="6"/><rect x="176" y="100" width="34" height="120" rx="6"/><rect x="234" y="120" width="34" height="100" rx="6"/><rect x="292" y="118" width="34" height="102" rx="6"/><rect x="350" y="100" width="34" height="120" rx="6"/><rect x="408" y="60" width="34" height="160" rx="6"/><rect x="466" y="104" width="34" height="116" rx="6"/><rect x="524" y="150" width="34" height="70" rx="6"/><rect x="582" y="116" width="34" height="104" rx="6"/><rect x="640" y="114" width="34" height="106" rx="6"/><rect x="698" y="84" width="34" height="136" rx="6" opacity="0"/>
+            </g>
+            <polyline fill="none" stroke="var(--line-royalty)" stroke-width="3" points="77,206 135,190 193,178 251,170 309,166 367,150 425,130 483,122 541,146 599,134 657,122"/>
+            <g fill="var(--card)" stroke="var(--line-royalty)" stroke-width="2.5"><circle cx="77" cy="206" r="4"/><circle cx="135" cy="190" r="4"/><circle cx="193" cy="178" r="4"/><circle cx="251" cy="170" r="4"/><circle cx="309" cy="166" r="4"/><circle cx="367" cy="150" r="4"/><circle cx="425" cy="130" r="4"/><circle cx="483" cy="122" r="4"/><circle cx="541" cy="146" r="4"/><circle cx="599" cy="134" r="4"/><circle cx="657" cy="122" r="4"/></g>
+            <g fill="var(--muted)" font-size="12" text-anchor="middle"><text x="77" y="252">Jan 26</text><text x="135" y="252">Feb</text><text x="193" y="252">Mar</text><text x="251" y="252">Apr</text><text x="309" y="252">Mei</text><text x="367" y="252">Jun</text><text x="425" y="252">Jul</text><text x="483" y="252">Agt</text><text x="541" y="252">Sep</text><text x="599" y="252">Okt</text><text x="657" y="252">Des</text></g>
+          </svg>
+        </div>
+
+        <div style="display:grid;gap:18px">
+          <div class="panel">
+            <div class="ph"><h2>Status Distribusi</h2></div>
+            <div class="donut-wrap">
+              <svg viewBox="0 0 150 150" width="150" height="150">
+                <circle cx="75" cy="75" r="58" fill="none" stroke="var(--ok)" stroke-width="18" stroke-dasharray="312 365" transform="rotate(-90 75 75)"/>
+                <circle cx="75" cy="75" r="58" fill="none" stroke="var(--brand)" stroke-width="18" stroke-dasharray="18 365" stroke-dashoffset="-312" transform="rotate(-90 75 75)"/>
+                <circle cx="75" cy="75" r="58" fill="none" stroke="var(--warn)" stroke-width="18" stroke-dasharray="12 365" stroke-dashoffset="-330" transform="rotate(-90 75 75)"/>
+                <circle cx="75" cy="75" r="58" fill="none" stroke="var(--bad)" stroke-width="18" stroke-dasharray="6 365" stroke-dashoffset="-342" transform="rotate(-90 75 75)"/>
+                <text x="75" y="72" text-anchor="middle" font-size="20" font-weight="900" fill="var(--text)">356</text>
+                <text x="75" y="92" text-anchor="middle" font-size="12" fill="var(--muted)">Rilis Aktif</text>
+              </svg>
+              <div class="legend-list">
+                <div><span style="width:10px;height:10px;border-radius:50%;background:var(--ok)"></span>Terkirim<b>320</b><em>(89,9%)</em></div>
+                <div><span style="width:10px;height:10px;border-radius:50%;background:var(--brand)"></span>Proses<b>18</b><em>(5,1%)</em></div>
+                <div><span style="width:10px;height:10px;border-radius:50%;background:var(--warn)"></span>Perlu Perbaikan<b>12</b><em>(3,4%)</em></div>
+                <div><span style="width:10px;height:10px;border-radius:50%;background:var(--bad)"></span>Ditolak<b>6</b><em>(1,6%)</em></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="ph"><h2>Aksi Cepat</h2></div>
+            <div class="qa">
+              <div class="primary"><i>↥</i>Unggah Rilis</div>
+              <div><i>＋</i>Tambah Artis</div>
+              <div><i>▤</i>Buat Kontrak</div>
+              <div><i>📣</i>Kampanye Rilis</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-bottom">
+        <div class="panel">
+          <div class="ph"><h2>Rilis Terbaru</h2><div class="seg"><span class="on">Semua</span><span>Diproses</span><span>Didistribusikan</span><span>Ditolak</span></div></div>
+          <table>
+            <thead><tr><th>#</th><th>Judul Rilis</th><th>Artis</th><th>Tipe</th><th>Tanggal Submit</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td><span class="thumb" style="background:linear-gradient(135deg,#fb923c,#f43f5e)"></span>Cigarettes Out The Window</td><td>reyebiriks</td><td>Single</td><td>08 Jan 2026, 10:24</td><td><span class="pill">Didistribusikan</span></td><td>⋮</td></tr>
+              <tr><td>2</td><td><span class="thumb" style="background:linear-gradient(135deg,#0e7490,#0b1220)"></span>Dont Hurt Me</td><td>reyebiriks</td><td>Single</td><td>18 Des 2025, 14:05</td><td><span class="pill">Didistribusikan</span></td><td>⋮</td></tr>
+              <tr><td>3</td><td><span class="thumb" style="background:linear-gradient(135deg,#1e293b,#000)"></span>Geceler</td><td>reyebiriks, Twinzy, Tory</td><td>Single</td><td>01 Agu 2025, 09:12</td><td><span class="pill">Didistribusikan</span></td><td>⋮</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <div class="ph"><h2>Notifikasi &amp; Tugas</h2><span style="color:var(--brand);font-weight:700;font-size:13px">Lihat Semua →</span></div>
+          <div class="notif">
+            <div class="n"><div class="ic" style="background:#8b5cf6;color:#fff">✓</div><div><b>12 rilis menunggu verifikasi metadata</b><small>QC / Quality Control</small></div><time>5 menit lalu</time></div>
+            <div class="n"><div class="ic" style="background:var(--brand)">↑</div><div><b>6 rilis perlu perbaikan (revisi)</b><small>Metadata / Cover Art / Audio</small></div><time>32 menit lalu</time></div>
+            <div class="n"><div class="ic" style="background:var(--sky)">▤</div><div><b>Laporan royalti bulan Nov 2026 siap diunduh</b><small>Laporan &amp; Royalti</small></div><time>1 jam lalu</time></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+  // Preview switch: ?theme=light|dark
+  var t=new URLSearchParams(location.search).get('theme')||'dark';
+  document.getElementById('body').className=t;
+</script>
+</body>
+</html>

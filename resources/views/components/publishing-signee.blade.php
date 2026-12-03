@@ -14,7 +14,9 @@
                 'publishing' => $signee->publishing,
                 'allowEdit' => false,
                 'allowGenerateContract' => false,
-                'resendRoute' => null
+                'resendRoute' => null,
+                // A signing songwriter has no part in the publisher's licensing terms.
+                'showSyncLicense' => false,
             ])
 
             @if($displayAgreement)
@@ -49,10 +51,15 @@
                         @if(!$signee->signature)
                             <div class="text-muted">None Provided</div>
                         @else
+                            @php
+                                $signatureUrl = $signee->signing_round_id
+                                    ? route('v2.sign.publishing.signature', $signee->token)
+                                    : route('sign.publishing.songwriter.documents.show', ['token' => $signee->token, 'file' => $signee->signature, 'hash' => sha1($signee->signature->id . '|' . $signee->signature->updated_at)]);
+                            @endphp
                             <div class="mt-2">
-                                <a href="{{ route('sign.publishing.songwriter.documents.show', ['token' => $signee->token, 'file' => $signee->signature, 'hash' => sha1($signee->signature->id . '|' . $signee->signature->updated_at)]) }}" target="_blank" class="d-inline-block border rounded-3 p-2 bg-white">
+                                <a href="{{ $signatureUrl }}" target="_blank" class="d-inline-block border rounded-3 p-2 bg-white">
                                     @if(Str::startsWith($signee->signature->mime_type, 'image/'))
-                                        <img src="{{ route('sign.publishing.songwriter.documents.show', ['token' => $signee->token, 'file' => $signee->signature, 'hash' => sha1($signee->signature->id . '|' . $signee->signature->updated_at)]) }}" alt="Signature" style="max-height: 150px; max-width: 100%; display: block; object-fit: contain;">
+                                        <img src="{{ $signatureUrl }}" alt="Signature" style="max-height: 150px; max-width: 100%; display: block; object-fit: contain;">
                                     @else
                                         <div class="document flex-column justify-content-end rounded-4" style="border: 2px solid #FF8C00">
                                             <div class="d-flex flex-grow-1">

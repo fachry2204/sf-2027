@@ -55,7 +55,7 @@ class PublishingController extends Controller
         $publishing = Publishing::where('profileid', current_user()->profile->id)->findOrFail($id);
         $releases = current_user()->profile->releases->where('status', 'released');
 
-        return view('customer.publishing.create', compact('publishing', 'releases'));
+        return view('customer.publishing.wizard', compact('publishing'));
     }
 
     public function store(StorePublishingRequest $request)

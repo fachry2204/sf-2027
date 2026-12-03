@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -120,7 +121,7 @@ class HomeController extends Controller
         return view('customer.index', compact('total', 'tracks', 'releases', 'views', 'revenue', 'mostplayed', 'recentReleases', 'announcements'));
     }
     
-    public function pending()
+    public function pending(Request $request)
     {
         $dest = null;
 
@@ -134,6 +135,10 @@ class HomeController extends Controller
 
         // If user is not admin or verified customer but is a customer, redirect here
         elseif(Gate::check('customer')) {
+            // This page reads in Indonesian until the visitor picks a language.
+            if (!$request->hasCookie(\App\Http\Middleware\SetLocale::COOKIE)) {
+                App::setLocale('id');
+            }
             $dest = view('customer.pending');
         }
 

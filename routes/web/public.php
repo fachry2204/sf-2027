@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\FileController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\RegionController;
 
@@ -23,6 +24,16 @@ Route::middleware([NoCacheMiddleware::class])->group(function () {
     Auth::routes(['verify' => true]);
 });
 
+// Throttle the public registration POST (OWASP A04). Registered last so it
+// shadows the Auth::routes() POST with the same URI.
+Route::post('register', [RegisterController::class, 'register'])
+    ->middleware('throttle:10,1')
+    ->name('register');
+
+Route::post('register/check-identity', [RegisterController::class, 'checkIdentity'])
+    ->middleware('throttle:30,1,identity')
+    ->name('register.check-identity');
+
 // Routes for regions queries
 Route::prefix('regions')->group(function () {
     Route::get('provinces', [RegionController::class, 'provinces'])->name('regions.provinces');
@@ -32,6 +43,11 @@ Route::prefix('regions')->group(function () {
 
 // Terms and conditions page
 Route::get('terms-and-conditions', [RegisterController::class, 'tnc'])->name('register.tnc');
+
+// UI language switch — public so the guest (auth) layout can offer it too.
+Route::post('locale', [LocaleController::class, 'update'])
+    ->middleware('throttle:30,1')
+    ->name('locale.update');
 
 // Authenticated and email verified routes
 Route::middleware(['auth','verified'])->group(function () {

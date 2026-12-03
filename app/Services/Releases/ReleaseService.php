@@ -50,58 +50,36 @@ class ReleaseService
         // Merge chunks
         $filepath = FileService::chunkMerge($filename, $total_chunks, $hash);
 
-        try {
-            // The browser validation improves feedback, but this server-side check is
-            // authoritative and protects uploads that bypass the client.
-            $maxFileSize = 200 * 1024 * 1024;
-            $fileSize = filesize($filepath);
-            if ($fileSize === false || $fileSize > $maxFileSize) {
-                throw new \RuntimeException('File size must not exceed 200 MB.');
-            }
+        // Validation using getID3
+        $getID3 = new \getID3();
+        $getID3->setOption(array('encoding' => 'UTF-8'));
+        $fileInfo = $getID3->analyze($filepath);
 
-            // Validation using getID3
-            $getID3 = new \getID3();
-            $getID3->setOption(array('encoding' => 'UTF-8'));
-            $fileInfo = $getID3->analyze($filepath);
-
-            // Check file format (wav or flac)
-            $allowedFormats = ['wav', 'flac'];
-            $format = strtolower($fileInfo['fileformat'] ?? '');
-            if (!in_array($format, $allowedFormats, true)) {
-                throw new InvalidFileFormatException($fileInfo['fileformat'] ?? 'unknown', $allowedFormats);
-            }
-
-            // Check bits per sample (16 or 24)
-            $allowedBitDepths = [16, 24];
-            $bitDepth = $fileInfo['audio']['bits_per_sample'] ?? null;
-            if (!in_array((int) $bitDepth, $allowedBitDepths, true)) {
-                throw new InvalidAudioBitDepthException($bitDepth, $allowedBitDepths);
-            }
-
-            // Sample rate must be from 44.1 kHz through 96 kHz.
-            $sampleRate = (int) ($fileInfo['audio']['sample_rate'] ?? 0);
-            if ($sampleRate < 44100 || $sampleRate > 96000) {
-                throw new \RuntimeException(
-                    'Invalid audio sample rate: ' . ($sampleRate ?: 'unknown') . ' Hz. Supported range is 44.1 kHz to 96 kHz.'
-                );
-            }
-
-            // Check duration
-            if (!isset($fileInfo['playtime_seconds'])) {
-                throw new ErrorCheckingMediaDurationException;
-            }
-
-            // Check duration if type is trimmed
-            if ($type == 'trimmed' && $fileInfo['playtime_seconds'] > 59) {
-                throw new InvalidMediaDurationException($fileInfo['playtime_seconds'], 59);
-            }
-
-            return true;
-        } catch (\Throwable $exception) {
-            // A rejected upload must not remain available as a temporary asset.
-            FileFacade::delete($filepath);
-            throw $exception;
+        // Check file format (wav or flac)
+        $allowedFormats = ['wav', 'flac'];
+        $format = strtolower($fileInfo['fileformat'] ?? '');
+        if (!in_array($format, $allowedFormats)) {
+            throw new InvalidFileFormatException($fileInfo['fileformat'] ?? 'unknown', $allowedFormats);
         }
+
+        // Check bits per sample (16 or 24)
+        $allowedBitDepths = [16, 24];
+        $bitDepth = $fileInfo['audio']['bits_per_sample'] ?? null;
+        if (!in_array($bitDepth, $allowedBitDepths)) {
+            throw new InvalidAudioBitDepthException($bitDepth, $allowedBitDepths);
+        }
+
+        // Check duration
+        if (!isset($fileInfo['playtime_seconds'])) {
+            throw new ErrorCheckingMediaDurationException;
+        }
+
+        // Check duration if type is trimmed
+        if ($type == 'trimmed' && floor($fileInfo['playtime_seconds']) > 59) {
+            throw new InvalidMediaDurationException($fileInfo['playtime_seconds'], 59);
+        }
+
+        return true;
     }
 
     public function store(Release $release, $profileid, $status, $data, $aggregator = null)
@@ -197,13 +175,8 @@ class ReleaseService
                 FileService::store($cover, $release, $release->profile, 'thumbnail', 'thumbnails');
             }
 
-            // A release-level IPL is required whenever the release or one of its tracks is non-original.
-            $hasNonOriginalTrack = collect($tracks)->contains(
-                fn ($track) => (int) ($track['version'] ?? 1) !== 1
-            );
-
-            // Delete IPL only when the release and every submitted track are Original.
-            if ($release->version == 1 && !$hasNonOriginalTrack) {
+            // Delete ipl if version is changed to original
+            if ($release->version == 1) {
                 if ($release->ipl) {
                     $release->ipl->delete();
                 }
@@ -404,8 +377,7 @@ class ReleaseService
             if (!$release->cover) {
                 $validator->errors()->add('cover', 'Cover art is required');
             }
-            $hasNonOriginalTrack = $release->tracks()->where('version', '!=', 1)->exists();
-            if (($release->version != 1 || $hasNonOriginalTrack) && !$release->ipl) {
+            if ($release->version != 1 && !$release->ipl) {
                 $validator->errors()->add('ipl', 'Music Usage License (IPL) is required for non-original versions');
             }
         });
@@ -439,7 +411,7 @@ class ReleaseService
             );
 
             // Manually validate full and trimmed track
-            $validator->after(function ($validator) use ($track, $release) {
+            $validator->after(function ($validator) use ($track) {
 
                 if (!$track->full_exists) {
                     $validator->errors()->add('full_song', 'Full song is required');
@@ -447,10 +419,6 @@ class ReleaseService
 
                 if (!$track->trimmed_exists) {
                     $validator->errors()->add('trimmed_song', 'TikTok ref is required');
-                }
-
-                if ($release->released && blank($track->isrc)) {
-                    $validator->errors()->add('isrc', 'ISRC is required when the release has already been released.');
                 }
 
                 if ($track->instrumental == 1) {
@@ -489,7 +457,7 @@ class ReleaseService
         });
 
         // Send notification to admin
-        $admins = User::getByPermission('manage-releases-status');
+        $admins = User::getByNotificationCategory('aggregator');
         Notification::send($admins, new Submission($release));
 
         // Notify user

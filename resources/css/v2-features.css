@@ -1,0 +1,9 @@
+/* V2 islands inherit the existing SoundFresh shell and brand. */
+#react-root .sf-step-pending {
+    background-color: #e2e8f0;
+    color: #334155;
+}
+html[data-bs-theme="dark"] #react-root .sf-step-pending {
+    background-color: #26354a;
+    color: #dce6f2;
+}

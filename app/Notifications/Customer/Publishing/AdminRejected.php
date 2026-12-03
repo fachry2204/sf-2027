@@ -6,6 +6,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Traits\Localizable;
 
 use App\Notifications\Channels\DatabaseChannel;
 use App\Services\WhatsAppService;
@@ -13,7 +14,7 @@ use App\Models\Publishing\Publishing;
 
 class AdminRejected extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, Localizable;
 
     protected $publishing;
     protected $subject;
@@ -25,14 +26,18 @@ class AdminRejected extends Notification implements ShouldQueue
      */
     public function __construct(Publishing $publishing)
     {
-        $this->publishing = $publishing;
-        $this->subject = __('Publishing Request Rejected');
-        $this->content = [
-            'Your publishing request with title "' . $publishing->title . '" has been rejected by the administrator.',
-            'Reason: ' . $publishing->reason,
-            'Thank you',
-        ];
-        $this->link = route('publishing.show', $publishing->id);
+        // Built in the default language (fallback_locale; app.locale is overwritten by
+        // SetLocale): the UI language belongs to whoever acted, not the recipient (DI-6).
+        $this->withLocale(config('app.fallback_locale'), function () use ($publishing) {
+            $this->publishing = $publishing;
+            $this->subject = __('Publishing Request Rejected');
+            $this->content = [
+                'Your publishing request with title "' . $publishing->title . '" has been rejected by the administrator.',
+                'Reason: ' . $publishing->reason,
+                'Thank you',
+            ];
+            $this->link = route('publishing.show', $publishing->id);
+        });
     }
 
     public function via(object $notifiable): array

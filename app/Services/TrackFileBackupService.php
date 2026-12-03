@@ -209,7 +209,7 @@ class TrackFileBackupService
 
     protected function alertAdmins(File $file, int $attempts, string $message): void
     {
-        $admins = User::getByPermission('manage-releases-status');
+        $admins = User::getByNotificationCategory('system');
 
         if ($admins->isEmpty()) {
             return;

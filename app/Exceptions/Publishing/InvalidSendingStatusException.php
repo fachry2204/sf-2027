@@ -6,8 +6,8 @@ use Exception;
 
 class InvalidSendingStatusException extends Exception
 {
-    public function __construct($message = "Cannot send notification for request with status other than 'pending'.")
+    public function __construct($message = null)
     {
-        parent::__construct($message);
+        parent::__construct($message ?? __("Cannot send notification for request with status other than 'pending'."));
     }
 }

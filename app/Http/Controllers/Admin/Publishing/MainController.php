@@ -15,6 +15,7 @@ use App\Models\Publishing\Signee;
 
 use App\Services\ContractService;
 use App\Services\Publishing\PublishingService;
+use App\V2\Domains\Publishing\Services\SyncLicenseService;
 
 class MainController extends Controller
 {
@@ -41,7 +42,7 @@ class MainController extends Controller
         return view('admin.publishing.create', compact('publishing', 'songwriters'));
     }
 
-    public function show($id)
+    public function show($id, SyncLicenseService $sync)
     {
         $publishing = Publishing::with([
             'requestor',
@@ -53,7 +54,9 @@ class MainController extends Controller
             'nuon.file',
         ])->findOrFail($id);
 
-        return view('admin.publishing.show', compact('publishing'));
+        $syncLocked = $sync->isLocked((int) $publishing->profileid);
+
+        return view('admin.publishing.show', compact('publishing', 'syncLocked'));
     }
 
     public function store(StorePublishingRequest $request)
@@ -80,7 +83,13 @@ class MainController extends Controller
         try {
             // Get records with certain status
             $query = Publishing::query();
-            if ($status != 'all') {
+            if (in_array($status, ['process_upload', 'uploading'], true)) {
+                // v2 admin-only stages live inside status `review`.
+                $query = $query->where('publishings.status', 'review')->where('publishings.review_stage', $status);
+            } elseif ($status === 'review') {
+                // Staged rows have their own tabs.
+                $query = $query->where('publishings.status', 'review')->whereNull('publishings.review_stage');
+            } elseif ($status != 'all') {
                 $query = $query->where('publishings.status', $status);
             } else {
                 $query = $query->where('publishings.status', '!=', 'draft');
@@ -98,6 +107,7 @@ class MainController extends Controller
                     'publishings.created_at as created_at',
                     'publishings.contract_expired_at as contract_expired_at',
                     'publishings.status as status',
+                    'publishings.review_stage as review_stage',
                     DB::raw("CONCAT_WS(' ', user_profiles.firstname, user_profiles.lastname) AS fullname")
                 )
                 ->leftJoin('user_profiles', 'user_profiles.id', '=', 'publishings.profileid');
@@ -113,17 +123,19 @@ class MainController extends Controller
 
             // Sorting
             $columns = ['title', 'status', 'due_date', 'finished_at', 'fullname', 'created_at', 'contract_expired_at'];
-            $orderColumn = $columns[$request->input('order.0.column')];
-            $orderDir = $request->input('order.0.dir');
+            $orderColumn = $columns[(int) $request->input('order.0.column', 1)] ?? $columns[1];
+            $orderDir = (strtolower((string) $request->input('order.0.dir')) === 'asc' ? 'asc' : 'desc');
             $query->orderBy($orderColumn, $orderDir);
 
             // Pagination
             $recordsFiltered = $query->get()->count();
 
             $data = $query
-                ->skip($request->input('start'))
-                ->take($request->input('length'))
-                ->get();
+                ->skip((int) $request->input('start', 0))
+                ->take((int) $request->input('length', 10))
+                ->get()
+                // Hidden on the model so customer endpoints never expose it; this is the admin listing.
+                ->each->makeVisible('review_stage');
 
             return response()->json([
                 "draw" => intval($request->input('draw')),
@@ -181,6 +193,7 @@ class MainController extends Controller
     public function approve($id, Request $request)
     {
         $publishing = Publishing::findOrFail($id);
+
         $context = [];
 
         try {
@@ -230,6 +243,7 @@ class MainController extends Controller
     public function reject($id, Request $request)
     {
         $publishing = Publishing::findOrFail($id);
+
         $context = [];
 
         try {

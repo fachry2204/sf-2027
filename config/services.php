@@ -14,6 +14,10 @@ return [
     |
     */
 
+    'whatsapp' => [
+        'url' => env('WHATSAPP_API_URL'),
+    ],
+
     'postmark' => [
         'token' => env('POSTMARK_TOKEN'),
     ],

@@ -6,6 +6,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Traits\Localizable;
 
 use App\Notifications\Channels\DatabaseChannel;
 
@@ -13,7 +14,7 @@ use App\Services\WhatsAppService;
 
 class Rejected extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, Localizable;
 
     protected $publishing;
     protected $subject;
@@ -27,16 +28,20 @@ class Rejected extends Notification implements ShouldQueue
         \App\Models\Publishing\Publishing $publishing
     )
     {
-        $this->publishing = $publishing;
-        $this->subject = __('Publishing Rejected');
-        $this->content = [
-            'Publishing request with title "' . $publishing->title . '" by user ' . $publishing->requestor->full_name . ' has been rejected by a signee.',
-            $publishing->rejector->full_name . ' (' . $publishing->rejector->email . '): ' . $publishing->reason,
-            'Thank you',
-        ];
+        // Built in the default language (fallback_locale; app.locale is overwritten by
+        // SetLocale): the UI language belongs to whoever acted, not the recipient (DI-6).
+        $this->withLocale(config('app.fallback_locale'), function () use ($publishing) {
+            $this->publishing = $publishing;
+            $this->subject = __('Publishing Rejected');
+            $this->content = [
+                'Publishing request with title "' . $publishing->title . '" by user ' . $publishing->requestor->full_name . ' has been rejected by a signee.',
+                $publishing->rejector->full_name . ' (' . $publishing->rejector->email . '): ' . $publishing->reason,
+                'Thank you',
+            ];
 
-        $this->link = route('admin.publishing.show', $publishing->id);
+            $this->link = route('admin.publishing.show', $publishing->id);
 
+        });
     }
 
     public function via(object $notifiable): array

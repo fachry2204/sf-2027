@@ -28,6 +28,15 @@ class HomeController extends Controller
         $reviewCount = $canViewAllReleases ? Release::where('status', 'review')->count() : 0;
         $uploadingCount = $canViewAllReleases ? Release::where('status', 'uploading')->count() : 0;
         $totalTracks = Track::count();
+        // Distribution donut: drafts are not in distribution yet; limited viewers only see released.
+        $byStatus = Release::when(!$canViewAllReleases, fn ($query) => $query->where('status', 'released'))
+            ->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
+        $distribution = [
+            'Dirilis' => (int) $byStatus->get('released', 0),
+            'Proses' => (int) ($byStatus->get('pending', 0) + $byStatus->get('review', 0) + $byStatus->get('uploading', 0)),
+            'Perlu perbaikan' => (int) $byStatus->get('revision', 0),
+            'Ditolak' => (int) $byStatus->get('rejected', 0),
+        ];
         $publishedTracks = Track::whereHas('releases', fn ($query) => $query->where('status', 'released'))->count();
         $publishedReleases = Release::where('status', 'released')->count();
         $publishedAlbums = Release::where('status', 'released')->where('type', 'album')->count();
@@ -105,7 +114,7 @@ class HomeController extends Controller
 
         return view('admin.index', compact(
             'pendingReleases', 'countAlbums', 'countSingles', 'pendingCount', 'reviewCount', 'uploadingCount', 'totalTracks',
-            'publishedTracks', 'publishedReleases', 'publishedAlbums', 'catalogPeriod', 'catalogPeriodMeta', 'catalogLabels', 'catalogTracks', 'catalogReleases', 'catalogAlbums', 'catalogTotals', 'recentActivity', 'statisticReleases', 'trendLabels', 'trendSubmitted', 'trendPublished', 'canViewAllReleases'
+            'publishedTracks', 'publishedReleases', 'publishedAlbums', 'catalogPeriod', 'catalogPeriodMeta', 'catalogLabels', 'catalogTracks', 'catalogReleases', 'catalogAlbums', 'catalogTotals', 'recentActivity', 'statisticReleases', 'trendLabels', 'trendSubmitted', 'trendPublished', 'canViewAllReleases', 'distribution'
         ));
     }
 

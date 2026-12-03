@@ -13,9 +13,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File as FileFacade;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
 
+use App\Models\User\Profile;
 use App\Models\User\User;
 use App\Models\File;
+
+use App\Notifications\Admin\User\Registered as AdminUserRegistered;
 
 use App\Services\FileService;
 
@@ -48,18 +52,55 @@ class RegisterController extends Controller
         return view('auth.tnc');
     }
 
+    /** Early warning for the wizard; register() repeats the same check. */
+    public function checkIdentity(Request $request)
+    {
+        $data = $request->validate([
+            'registrationtype'  => 'required|in:personal,company',
+            'email'             => 'nullable|email|max:50',
+            'ktp_num'           => 'nullable|string|max:50',
+            'npwppersonal_num'  => 'nullable|string|max:50',
+            'npwpcompany_num'   => 'nullable|string|max:50',
+            'nibcompany_num'    => 'nullable|string|max:50',
+        ]);
+
+        $errors = $this->identityErrors($data);
+        if (! empty($data['email']) && $this->emailTaken($data['email'])) {
+            $errors = ['email' => ['Email ini sudah terdaftar. Silakan masuk atau gunakan email lain.']] + $errors;
+        }
+
+        return response()->json(['success' => ! $errors, 'errors' => (object) $errors], $errors ? 422 : 200);
+    }
+
+    /** Staff and partner accounts may have no profile; registering must never overwrite their password. */
+    private function emailTaken(string $email): bool
+    {
+        $user = User::where('email', $email)->first();
+
+        return $user && ($user->profile || $user->roles()->exists());
+    }
+
+    private function identityErrors(array $data): array
+    {
+        $type = $data['registrationtype'];
+
+        return Profile::identityDuplicates(
+            $type,
+            $data['ktp_num'] ?? null,
+            $data[$type === 'company' ? 'npwpcompany_num' : 'npwppersonal_num'] ?? null,
+            $data['nibcompany_num'] ?? null,
+        );
+    }
+
     public function register(RegisterRequest $request)
     {
         try {
-            // Get user if exists
-            $user = User::where('email', $request->email)->first();
-
             // Additional validation
             try {
                 if (!validateSignature($request->signature)) {
                     throw new \Exception('The signature is invalid.');
                 }
-                if ($user && $user->profile) {
+                if ($this->emailTaken($request->email)) {
                     throw new \Exception('The email address has already been taken.');
                 }
             } catch (\Exception $e) {
@@ -70,8 +111,14 @@ class RegisterController extends Controller
                 ], 422);
             }
 
+            $duplicates = $this->identityErrors($request->only('registrationtype', 'ktp_num', 'npwppersonal_num', 'npwpcompany_num', 'nibcompany_num'));
+            if ($duplicates) {
+                return response()->json(['success' => false, 'errors' => $duplicates], 422);
+            }
+
             // Process registration, use transaction
-            DB::transaction(function () use ($request) {
+            $registered = null;
+            DB::transaction(function () use ($request, &$registered) {
 
                 // Create user 
                 $user = User::updateOrCreate(
@@ -109,7 +156,7 @@ class RegisterController extends Controller
                     'accountname' => $request->bankaccountname,
                     'accountnumber' => $request->bankaccountnumber,
                     'feature_aggregator' => 1,
-                    'feature_publishing' => 1,
+                    'feature_publishing' => $request->registrationtype === 'company' ? 0 : 1,
                     'feature_mcn' => 0,
 
                     'nibcompany_num' => $request->nibcompany_num,
@@ -133,10 +180,19 @@ class RegisterController extends Controller
 
                 // Login user
                 Auth::login($profile->user);
+                $registered = $profile->user;
 
                 // Log
                 Log::info('User ' . $profile->user->email . ' has registered as User ID' . $user->id);
             });
+
+            // Notify admins after the transaction commits, so a rollback never alerts them.
+            if ($registered) {
+                Notification::send(
+                    User::getByNotificationCategory('registration'),
+                    new AdminUserRegistered($registered)
+                );
+            }
 
             // Return on success
             return response()->json([

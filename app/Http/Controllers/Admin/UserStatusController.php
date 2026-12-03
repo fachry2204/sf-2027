@@ -9,11 +9,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 use App\Models\User\User;
+use App\Notifications\Customer\Profile\StatusChanged;
 
 class UserStatusController extends Controller
 {
-    public function __construct()
-    {
+    public function __construct(
+        private \App\Services\ProfileRevisionService $profileRevisionService
+    ) {
         // Middleware are set on the routes
     }
 
@@ -38,15 +40,43 @@ class UserStatusController extends Controller
                 // Update profile
                 $user->profile->status      = 'verified';
                 $user->profile->reason      = null;
+                $user->profile->revision_items = null;
                 $user->profile->delete_by   = null;
                 $user->profile->save();
             });
+
+            StatusChanged::tell($user, StatusChanged::VERIFIED);
 
             // Log
             Log::info('User ID ' . $id . ' has been verified by Admin ID ' . auth()->user()->id);
 
             // Return
             return redirect()->back()->with('success', 'User ID ' . $id . ' has been verified.');
+        }
+        catch( \Illuminate\Database\Eloquent\ModelNotFoundException $e ) {
+            Log::warning($e->getMessage(), ['stack' => $e->getTraceAsString()]);
+            return redirect()->route('admin.users.index')->withErrors($e->getMessage());
+        }
+        catch (\Throwable $th) {
+            Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
+            return redirect()->back()->withErrors($th->getMessage());
+        }
+    }
+
+    public function revision(string $id, \App\Http\Requests\Admin\SendBackForRevisionRequest $request)
+    {
+        try {
+            // Get user
+            $user = User::findOrFail($id);
+
+            // Delegate to the service (eligibility + write + notify).
+            $this->profileRevisionService->sendBackForRevision($user, $request->items, $request->reason);
+
+            // Log
+            Log::info('User ID ' . $id . ' has been sent back for revision by Admin ID ' . auth()->user()->id);
+
+            // Return
+            return redirect()->route('admin.users.show', $id)->with('success', 'User ID ' . $id . ' has been sent back for revision.');
         }
         catch( \Illuminate\Database\Eloquent\ModelNotFoundException $e ) {
             Log::warning($e->getMessage(), ['stack' => $e->getTraceAsString()]);
@@ -155,7 +185,7 @@ class UserStatusController extends Controller
                 $user->profile->save();
             });
 
-            // Send notification
+            StatusChanged::tell($user, StatusChanged::BLOCKED, $request->reason);
 
             // Log
             Log::info('User ID ' . $id . ' has been blocked by Admin ID ' . auth()->user()->id);
@@ -199,7 +229,7 @@ class UserStatusController extends Controller
                 $user->profile->save();
             });
 
-            // Send notification
+            StatusChanged::tell($user, StatusChanged::UNBLOCKED, $request->reason);
 
             // Log
             Log::info('User ID ' . $id . ' has been unblocked by Admin ID ' . auth()->user()->id);
@@ -280,6 +310,9 @@ class UserStatusController extends Controller
             $user = User::findOrFail($id);
             if($user->profile->feature_publishing) {
                 throw new \Exception("User ID " . $id . " is already a publisher");
+            }
+            if($user->profile->is_company) {
+                throw new \Exception("Company profiles cannot be publishers.");
             }
 
             DB::transaction(function () use ($user) {

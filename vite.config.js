@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import fs from 'fs-extra';
 import vue from '@vitejs/plugin-vue';
+import react from '@vitejs/plugin-react';
 
 const folder = {
     src: "resources/", // source files
@@ -25,15 +26,18 @@ export default defineConfig({
                         return 'icons/' + css.name;
                     }
                 },
-                entryFileNames: 'js/' + `[name]` + `.js`,
+                entryFileNames: 'js/[name]-[hash].js',
+                chunkFileNames: 'js/[name]-[hash].js',
             },
         },
     },
     plugins: [
         vue(),
+        react(),
         laravel({
             input: [
                 'resources/js/soundfresh.js',
+                'resources/react/main.tsx',
                 'resources/sass/main.scss',
                 'resources/sass/dark-theme.scss',
                 'resources/sass/responsive.scss',

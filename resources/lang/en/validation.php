@@ -79,6 +79,7 @@ return [
         'status'                => 'Status',
 
         'tracks'                => 'Tracks',
+        'sample'                => 'Spotify Song Link',
 
         'songwriters.*.name'       => 'Songwriter #:position Name',
         'songwriters.*.role'       => 'Songwriter #:position Role',

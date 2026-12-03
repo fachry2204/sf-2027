@@ -77,16 +77,16 @@ class LogActivityController extends Controller
 
             // Sorting
             $columns = ['level', 'message', 'user_name', 'created_at'];
-            $orderColumn = $columns[$request->input('order.0.column')];
-            $orderDir = $request->input('order.0.dir');
+            $orderColumn = $columns[(int) $request->input('order.0.column', 1)] ?? $columns[1];
+            $orderDir = (strtolower((string) $request->input('order.0.dir')) === 'asc' ? 'asc' : 'desc');
             $query->orderBy($orderColumn, $orderDir);
 
             // Pagination
             $recordsFiltered = $query->count();
 
             $data = $query
-                ->skip($request->input('start'))
-                ->take($request->input('length'))
+                ->skip((int) $request->input('start', 0))
+                ->take((int) $request->input('length', 10))
                 ->get();
 
             return response()->json([

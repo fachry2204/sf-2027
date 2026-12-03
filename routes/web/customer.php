@@ -1,17 +1,14 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-
 use App\Http\Controllers\AnalyticController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MultichannelController;
-use App\Http\Controllers\ReleasesController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublishingController;
-use App\Http\Controllers\PublishingSongwriterController;
+use App\Http\Controllers\ReleasesController;
 use App\Http\Controllers\SettlementController;
-
 use App\Http\Middleware\CustomerVerified;
+use Illuminate\Support\Facades\Route;
 
 // Authenticated and email verified routes
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -24,15 +21,24 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Profile
         Route::prefix('/profile')->group(function () {
             Route::get('/', [ProfileController::class, 'edit'])->name('profile');
-            // Route::put('/',             [ProfileController::class, 'update'])->name('profile.update');
+            Route::post('resubmit', [ProfileController::class, 'resubmit'])->middleware('throttle:6,1')->name('profile.resubmit');
 
+            // Identity document upload is standalone from the profile-update form.
+            // Declared before profile/{id} and {id} constrained to numbers so PUT
+            // /profile/identity is never captured by the wildcard update route.
             Route::prefix('identity')->group(function () {
                 Route::put('/', [ProfileController::class, 'update_identity'])->name('profile.identity.update');
             });
+
+            Route::put('{id}', [ProfileController::class, 'update'])->whereNumber('id')->name('profile.update');
         });
 
-        // Contract
-        Route::get('/contract/{id}', [ProfileController::class, 'retrieve_contract'])->name('profile.contract.retrieve');
+        // Contract — verified customers only (a pending account must not read its
+        // documents before identity is confirmed).
+        Route::middleware([CustomerVerified::class])->group(function () {
+            Route::get('/contracts', [ProfileController::class, 'contracts'])->name('profile.contracts');
+            Route::get('/contract/{id}', [ProfileController::class, 'retrieve_contract'])->name('profile.contract.retrieve');
+        });
 
         // Verified customer routes
         Route::middleware([CustomerVerified::class])->group(function () {
@@ -41,8 +47,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/overview', [HomeController::class, 'index'])->name('home');
 
             Route::prefix('analytics')->group(function () {
-                Route::get('/', [AnalyticController::class, 'index'])->name('analytics.index');
                 Route::get('release/{id}', [AnalyticController::class, 'releaseStatistics'])->name('analytics.release.statistics');
+                Route::get('/', [AnalyticController::class, 'index'])->name('analytics.index');
                 Route::get('tracks', [AnalyticController::class, 'get_tracks'])->name('analytics.get_tracks');
                 Route::get('artists', [AnalyticController::class, 'get_artists'])->name('analytics.get_artists');
             });
@@ -64,12 +70,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
             // Releases
             Route::group([], function () {
 
-                // Releases
+                // Releases — v1 forms are closed; the page routes redirect to v2.
+                // Route names are preserved so route() helpers and the sidebar
+                // keep generating working URLs. The AJAX/action routes stay.
                 Route::prefix('releases')->group(function () {
-                    Route::get('/', [ReleasesController::class, 'index'])->name('releases.index');
-                    Route::get('/create/{type}', [ReleasesController::class, 'create'])->name('releases.create');
-                    Route::get('{id}', [ReleasesController::class, 'show'])->name('releases.show');
-                    Route::get('{id}/edit', [ReleasesController::class, 'edit'])->name('releases.edit');
+                    Route::get('/', fn () => redirect()->route('v2.release.index'))->name('releases.index');
+                    Route::get('/create/{type?}', fn ($type = null) => redirect()->route('v2.release.create'))->name('releases.create');
+                    Route::get('{id}', fn ($id) => redirect()->route('v2.release.show', ['id' => $id]))->name('releases.show')->whereNumber('id');
+                    Route::get('{id}/edit', fn ($id) => redirect()->route('v2.release.edit', ['id' => $id]))->name('releases.edit')->whereNumber('id');
                     Route::delete('{id}', [ReleasesController::class, 'destroy'])->name('releases.destroy');
 
                     Route::prefix('_ajax')->group(function () {
@@ -79,7 +87,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
                         // Get subgenre
                         Route::get('/genre/{genreid}', [ReleasesController::class, 'get_subgenre'])->name('releases.get_subgenre');
-                        
+
                         // Get tracks
                         Route::get('/{id}/tracks', [ReleasesController::class, 'get_tracks'])->name('releases.get_tracks');
                     });
@@ -94,31 +102,22 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 });
             });
 
-            // Publishing
+            // Publishing — v1 forms are closed; the page routes redirect to v2.
             Route::prefix('publishing')->group(function () {
-                Route::get('/', [PublishingController::class, 'index'])->name('publishing.index');
-                Route::get('create', [PublishingController::class, 'create'])->name('publishing.create');
+                Route::get('/', fn () => redirect()->route('v2.publishing.index'))->name('publishing.index');
+                Route::get('create', fn () => redirect()->route('v2.publishing.create'))->name('publishing.create');
                 Route::post('store', [PublishingController::class, 'store'])->name('publishing.store');
 
                 Route::get('contract/{id}', [PublishingController::class, 'retrieve_contract'])->name('publishing.contract.retrieve');
-
-                Route::prefix('songwriters')->group(function () {
-                    Route::get('/', [PublishingSongwriterController::class, 'index'])->name('publishing.songwriters.index');
-                    Route::get('create', [PublishingSongwriterController::class, 'create'])->name('publishing.songwriters.create');
-                    Route::post('store', [PublishingSongwriterController::class, 'store'])->name('publishing.songwriters.store');
-                    Route::get('{id}/edit', [PublishingSongwriterController::class, 'edit'])->name('publishing.songwriters.edit');
-                    Route::put('{id}', [PublishingSongwriterController::class, 'update'])->name('publishing.songwriters.update');
-                    Route::delete('{id}', [PublishingSongwriterController::class, 'destroy'])->name('publishing.songwriters.destroy');
-                });
 
                 Route::prefix('signee')->group(function () {
                     Route::get('{id}/resend', [PublishingController::class, 'resend'])->name('publishing.signee.resend');
                 });
 
-                Route::get('{id}/edit', [PublishingController::class, 'edit'])->name('publishing.edit');
-                Route::get('{id}', [PublishingController::class, 'show'])->name('publishing.show');
+                Route::get('{id}/edit', fn ($id) => redirect()->route('v2.publishing.edit', ['id' => $id]))->name('publishing.edit')->whereNumber('id');
+                Route::get('{id}', fn ($id) => redirect()->route('v2.publishing.show', ['id' => $id]))->name('publishing.show')->whereNumber('id');
                 Route::put('{id}/cancel', [PublishingController::class, 'cancel'])->name('publishing.cancel');
-                Route::put('{id}', [PublishingController::class, 'update'])->name('publishing.update');
+                Route::put('{id}', [\App\V2\Domains\Publishing\Controllers\PublishingController::class, 'update'])->name('publishing.update');
                 Route::delete('{id}', [PublishingController::class, 'destroy'])->name('publishing.destroy');
             });
 

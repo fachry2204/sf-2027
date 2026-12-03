@@ -13,6 +13,11 @@ class NotificationController extends Controller
      */
     public function index()
     {
+        // Seeing the list reads it, except when an admin is only viewing as this user.
+        if (!session()->has('impersonate')) {
+            current_user()->unreadNotifications()->update(['read_at' => now()]);
+        }
+
         return view('notification');
     }
 

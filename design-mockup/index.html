@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>SoundFresh — Mockup Design (Light & Dark, PWA)</title>
+<style>
+  :root{
+    --brand:#ff6a00; --brand-2:#ff8a3d; --brand-deep:#c2410c;
+    --ok:#22c55e; --warn:#fbbf24; --bad:#ef4444;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;width:1600px;height:1000px;font-family:"Noto Sans",system-ui,sans-serif;background:#f3f1ee;color:#111;overflow:hidden}
+  .board{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:0}
+  header.board-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:26px 44px;background:#fff;border-bottom:1px solid #e7e2dc}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.14em;font-size:20px}
+  .brand-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--brand-deep));display:grid;place-items:center;color:#fff;font-size:18px}
+  .head-meta{font-size:14px;color:#64748b;text-align:right;line-height:1.5}
+  .pill{display:inline-block;padding:6px 12px;border-radius:999px;background:#fff1e8;color:var(--brand-deep);font-weight:700;font-size:12px;margin-left:8px}
+
+  .panel{position:relative;overflow:hidden}
+  .panel.light{background:#f6f4f1}
+  .panel.dark{background:#000}
+  .label{position:absolute;left:36px;top:24px;z-index:5;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#64748b}
+  .panel.dark .label{color:#8b8b8b}
+
+  /* Desktop window */
+  .desk{position:absolute;left:36px;top:64px;width:430px;height:520px;border-radius:16px;overflow:hidden;box-shadow:0 30px 60px rgba(15,23,42,.18);display:grid;grid-template-columns:150px 1fr}
+  .light .desk{background:#fff;border:1px solid #e7e2dc}
+  .dark .desk{background:#0a0a0a;border:1px solid #262626;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+  .side{padding:20px 14px;display:flex;flex-direction:column;gap:6px}
+  .light .side{background:#fbfaf8;border-right:1px solid #eee8e1}
+  .dark .side{background:#060606;border-right:1px solid #1c1c1c}
+  .nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:600}
+  .nav i{width:16px;height:16px;border-radius:5px;background:currentColor;opacity:.5}
+  .light .nav{color:#475569}
+  .dark .nav{color:#a3a3a3}
+  .nav.active{background:var(--brand);color:#0a0a0a!important}
+  .nav.active i{opacity:.9;background:#0a0a0a}
+  .main{min-width:0;padding:22px 24px;display:flex;flex-direction:column;gap:14px}
+  .topbar{display:flex;align-items:center;justify-content:space-between}
+  .title{font-size:20px;font-weight:800}
+  .light .title{color:#0f172a}.dark .title{color:#f5f5f5}
+  .sub{font-size:12px;color:#64748b}.dark .sub{color:#a3a3a3}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;font-size:12px;font-weight:700;border:1px solid transparent}
+  .btn-primary{background:var(--brand);color:#0a0a0a}
+  .light .btn-primary{background:var(--brand-deep);color:#fff}
+  .btn-ghost{border:1px solid #d6cfc6;color:#334155;background:#fff}
+  .dark .btn-ghost{border-color:#333;color:#e5e5e5;background:#0a0a0a}
+
+  .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .kpi{border-radius:14px;padding:10px;border:1px solid}
+  .light .kpi{background:#fff;border-color:#ece6df}
+  .dark .kpi{background:#111;border-color:#262626}
+  .kpi small{font-size:10px;color:#64748b;font-weight:600}.dark .kpi small{color:#a3a3a3}
+  .kpi strong{display:block;font-size:14px;margin-top:4px}
+  .light .kpi strong{color:#0f172a}.dark .kpi strong{color:#fff}
+  .delta{font-size:11px;font-weight:700;color:#059669}.dark .delta{color:#6ee7b7}
+
+  .chart{border-radius:14px;padding:14px 16px;border:1px solid}
+  .light .chart{background:#fff;border-color:#ece6df}
+  .dark .chart{background:#0a0a0a;border-color:#262626}
+  .chart h4{margin:0 0 8px;font-size:13px}
+  .light .chart h4{color:#0f172a}.dark .chart h4{color:#f5f5f5}
+  .bars{display:flex;align-items:flex-end;gap:10px;height:120px}
+  .bars span{flex:1;border-radius:6px 6px 2px 2px}
+  .b1{background:var(--brand)} .b2{background:#fbbf24}
+  .list{display:grid;gap:8px}
+  .row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid}
+  .light .row{background:#fff;border-color:#ece6df}
+  .dark .row{background:#0a0a0a;border-color:#262626}
+  .cover{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#ffb347,#ff6a00)}
+  .cover.b{background:linear-gradient(135deg,#334155,#0f172a)}
+  .cover.c{background:linear-gradient(135deg,#7c2d12,#c2410c)}
+  .row b{font-size:12px;display:block}.light .row b{color:#0f172a}.dark .row b{color:#f5f5f5}
+  .row small{font-size:11px;color:#64748b}.dark .row small{color:#a3a3a3}
+  .tag{margin-left:auto;font-size:10px;font-weight:700;padding:4px 9px;border-radius:999px;background:#dcfce7;color:#166534}
+  .dark .tag{background:#052e1a;color:#86efac}
+
+  /* Mobile phones */
+  .phones{position:absolute;right:36px;top:64px;display:flex;gap:26px}
+  .phone{width:262px;height:540px;border-radius:38px;padding:12px;position:relative}
+  .light .phone{background:#111;box-shadow:0 30px 60px rgba(15,23,42,.25)}
+  .dark .phone{background:#1f1f1f;box-shadow:0 30px 60px rgba(0,0,0,.7)}
+  .screen{width:100%;height:100%;border-radius:28px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .light .screen{background:#f6f4f1}
+  .dark .screen{background:#000}
+  .notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:90px;height:24px;border-radius:14px;background:#111;z-index:4}
+  .statusbar{height:40px;display:flex;align-items:center;justify-content:space-between;padding:6px 22px 0;font-size:11px;font-weight:700}
+  .light .statusbar{color:#0f172a}.dark .statusbar{color:#f5f5f5}
+  .m-head{padding:8px 18px 10px;display:flex;align-items:center;justify-content:space-between}
+  .m-head h3{margin:0;font-size:17px}
+  .light .m-head h3{color:#0f172a}.dark .m-head h3{color:#f5f5f5}
+  .m-body{padding:0 16px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+  .m-card{border-radius:16px;padding:14px;border:1px solid}
+  .light .m-card{background:#fff;border-color:#ece6df}
+  .dark .m-card{background:#0a0a0a;border-color:#262626}
+  .m-card small{font-size:10px;color:#64748b;font-weight:600}.dark .m-card small{color:#a3a3a3}
+  .m-card strong{display:block;font-size:22px;margin-top:2px}
+  .light .m-card strong{color:#0f172a}.dark .m-card strong{color:#fff}
+  .hero{border-radius:18px;padding:16px;color:#fff;background:linear-gradient(120deg,#ff6a00,#c2410c 70%)}
+  .dark .hero{background:linear-gradient(120deg,#ff6a00,#7c2d12 75%)}
+  .hero small{font-size:10px;opacity:.9;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+  .hero strong{display:block;font-size:24px;margin:6px 0 2px}
+  .hero p{margin:0;font-size:11px;opacity:.92}
+  .m-bottom{position:absolute;left:12px;right:12px;bottom:12px;height:64px;border-radius:22px;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;justify-items:center;font-size:10px;font-weight:700}
+  .light .m-bottom{background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.12);color:#64748b}
+  .dark .m-bottom{background:#0a0a0a;border:1px solid #262626;color:#a3a3a3}
+  .m-bottom .on{color:var(--brand)}
+  .m-bottom i{display:block;width:20px;height:20px;border-radius:7px;background:currentColor;opacity:.6;margin:0 auto 3px}
+  .m-bottom .on i{background:var(--brand);opacity:1}
+  .install{position:absolute;left:12px;right:12px;bottom:92px;border-radius:16px;padding:12px;display:flex;align-items:center;gap:10px;font-size:11px;font-weight:700}
+  .light .install{background:#0f172a;color:#fff}
+  .dark .install{background:#111;color:#f5f5f5;border:1px solid #333}
+  .install .app{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--brand-deep))}
+  .install .btn-primary{margin-left:auto;padding:6px 10px;font-size:10px}
+
+  /* Spec strip */
+  .specs{position:absolute;left:36px;right:36px;bottom:26px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .spec{border-radius:14px;padding:14px 16px;font-size:12px;line-height:1.5}
+  .light .spec{background:#fff;border:1px solid #ece6df;color:#334155}
+  .dark .spec{background:#0a0a0a;border:1px solid #262626;color:#d4d4d4}
+  .spec b{display:block;font-size:13px;margin-bottom:4px}
+  .light .spec b{color:#0f172a}.dark .spec b{color:#fff}
+  .swatch{display:flex;gap:6px;margin-top:8px}
+  .swatch span{width:26px;height:26px;border-radius:8px;border:1px solid rgba(0,0,0,.08)}
+</style>
+</head>
+<body>
+<div class="board">
+  <header class="board-head">
+    <div class="brand"><div class="brand-mark">♪</div>SOUNDFRESH</div>
+    <div class="head-meta">
+      Mockup dashboard · Light &amp; Dark · Mobile-first · PWA-ready
+      <span class="pill">Primary #FF6A00</span><span class="pill">Installable</span>
+    </div>
+  </header>
+
+  <!-- LIGHT PANEL -->
+  <section class="panel light" style="grid-row:2">
+    <div class="label">Light · Desktop + Mobile</div>
+    <div class="desk">
+      <aside class="side">
+        <div class="brand" style="font-size:13px;margin:6px 8px 14px"><div class="brand-mark" style="width:26px;height:26px;font-size:14px">♪</div>SOUNDFRESH</div>
+        <div class="nav active"><i></i>Overview</div>
+        <div class="nav"><i></i>My Profile</div>
+        <div class="nav"><i></i>Analytics</div>
+        <div class="nav"><i></i>Earnings</div>
+        <div class="nav"><i></i>Releases</div>
+        <div class="nav"><i></i>Publishing</div>
+        <div class="nav"><i></i>Transactions</div>
+      </aside>
+      <div class="main">
+        <div class="topbar">
+          <div><div class="sub">Artist workspace</div><div class="title">Overview</div></div>
+          <div style="display:flex;gap:8px"><span class="btn btn-ghost">Last 12 months</span><span class="btn btn-primary">Upload release</span></div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><small>Estimated earnings</small><strong>Rp18,1 jt</strong><span class="delta">▲ Rp853 rb</span></div>
+          <div class="kpi"><small>Total streams</small><strong>2,85 jt</strong><span class="delta">▲ 38,9 rb</span></div>
+          <div class="kpi"><small>Active releases</small><strong>6</strong><span class="delta">2 menunggu</span></div>
+        </div>
+        <div class="chart">
+          <h4>Streams &amp; earnings</h4>
+          <div class="bars">
+            <span class="b1" style="height:92%"></span><span class="b2" style="height:70%"></span>
+            <span class="b1" style="height:64%"></span><span class="b2" style="height:44%"></span>
+            <span class="b1" style="height:78%"></span><span class="b2" style="height:52%"></span>
+            <span class="b1" style="height:40%"></span><span class="b2" style="height:30%"></span>
+            <span class="b1" style="height:58%"></span><span class="b2" style="height:38%"></span>
+          </div>
+        </div>
+        <div class="list">
+          <div class="row"><div class="cover"></div><div><b>Cigarettes Out The Window</b><small>reyebiriks · 08 Jan 2026</small></div><span class="tag">Published</span></div>
+          <div class="row"><div class="cover b"></div><div><b>Dont Hurt Me</b><small>reyebiriks · 18 Dec 2025</small></div><span class="tag">Published</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phones" style="top:64px">
+      <div class="phone">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="statusbar"><span>09:41</span><span>● ● ▮</span></div>
+          <div class="m-head"><h3>Overview</h3><span class="btn btn-ghost" style="padding:6px 9px">⋯</span></div>
+          <div class="m-body">
+            <div class="hero"><small>Soundfresh Studio</small><strong>Rp18.124.349</strong><p>Estimasi penghasilan · Jun 2026</p></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div class="m-card"><small>Streams</small><strong style="font-size:17px">2,85 jt</strong></div>
+              <div class="m-card"><small>Releases</small><strong style="font-size:17px">6</strong></div>
+            </div>
+            <div class="m-card"><small>Rilis terbaru</small><div class="row" style="padding:8px 0;border:0;background:none"><div class="cover" style="width:30px;height:30px"></div><div><b>Cigarettes Out…</b><small>Published</small></div></div></div>
+          </div>
+          <div class="install"><div class="app"></div><div>Pasang SoundFresh<div style="font-weight:400;opacity:.8;font-size:10px">Akses cepat dari layar utama</div></div><span class="btn btn-primary">Pasang</span></div>
+          <nav class="m-bottom"><div class="on"><i></i>Home</div><div><i></i>Rilis</div><div><i></i>Earn</div><div><i></i>Profil</div></nav>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DARK PANEL -->
+  <section class="panel dark" style="grid-row:2">
+    <div class="label">Dark · Desktop + Mobile</div>
+    <div class="desk">
+      <aside class="side">
+        <div class="brand" style="font-size:13px;margin:6px 8px 14px;color:#fff"><div class="brand-mark" style="width:26px;height:26px;font-size:14px">♪</div>SOUNDFRESH</div>
+        <div class="nav active"><i></i>Overview</div>
+        <div class="nav"><i></i>My Profile</div>
+        <div class="nav"><i></i>Analytics</div>
+        <div class="nav"><i></i>Earnings</div>
+        <div class="nav"><i></i>Releases</div>
+        <div class="nav"><i></i>Publishing</div>
+        <div class="nav"><i></i>Transactions</div>
+      </aside>
+      <div class="main">
+        <div class="topbar">
+          <div><div class="sub">Artist workspace</div><div class="title">Overview</div></div>
+          <div style="display:flex;gap:8px"><span class="btn btn-ghost">Last 12 months</span><span class="btn btn-primary">Upload release</span></div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><small>Estimated earnings</small><strong>Rp18,1 jt</strong><span class="delta">▲ Rp853 rb</span></div>
+          <div class="kpi"><small>Total streams</small><strong>2,85 jt</strong><span class="delta">▲ 38,9 rb</span></div>
+          <div class="kpi"><small>Active releases</small><strong>6</strong><span class="delta">2 menunggu</span></div>
+        </div>
+        <div class="chart">
+          <h4>Streams &amp; earnings</h4>
+          <div class="bars">
+            <span class="b1" style="height:92%"></span><span class="b2" style="height:70%"></span>
+            <span class="b1" style="height:64%"></span><span class="b2" style="height:44%"></span>
+            <span class="b1" style="height:78%"></span><span class="b2" style="height:52%"></span>
+            <span class="b1" style="height:40%"></span><span class="b2" style="height:30%"></span>
+            <span class="b1" style="height:58%"></span><span class="b2" style="height:38%"></span>
+          </div>
+        </div>
+        <div class="list">
+          <div class="row"><div class="cover"></div><div><b>Cigarettes Out The Window</b><small>reyebiriks · 08 Jan 2026</small></div><span class="tag">Published</span></div>
+          <div class="row"><div class="cover b"></div><div><b>Dont Hurt Me</b><small>reyebiriks · 18 Dec 2025</small></div><span class="tag">Published</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phones" style="top:64px">
+      <div class="phone">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="statusbar"><span>09:41</span><span>● ● ▮</span></div>
+          <div class="m-head"><h3>Overview</h3><span class="btn btn-ghost" style="padding:6px 9px">⋯</span></div>
+          <div class="m-body">
+            <div class="hero"><small>Soundfresh Studio</small><strong>Rp18.124.349</strong><p>Estimasi penghasilan · Jun 2026</p></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div class="m-card"><small>Streams</small><strong style="font-size:17px">2,85 jt</strong></div>
+              <div class="m-card"><small>Releases</small><strong style="font-size:17px">6</strong></div>
+            </div>
+            <div class="m-card"><small>Rilis terbaru</small><div class="row" style="padding:8px 0;border:0;background:none"><div class="cover" style="width:30px;height:30px"></div><div><b>Cigarettes Out…</b><small>Published</small></div></div></div>
+          </div>
+          <div class="install"><div class="app"></div><div>Pasang SoundFresh<div style="font-weight:400;opacity:.8;font-size:10px">Akses cepat dari layar utama</div></div><span class="btn btn-primary">Pasang</span></div>
+          <nav class="m-bottom"><div class="on"><i></i>Home</div><div><i></i>Rilis</div><div><i></i>Earn</div><div><i></i>Profil</div></nav>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Spec strip overlays the bottom of both panels -->
+<div style="position:absolute;left:36px;right:36px;bottom:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;z-index:6">
+  <div class="spec" style="background:#fff;border:1px solid #ece6df;border-radius:14px;padding:14px 16px;font-size:12px;color:#334155"><b style="color:#0f172a;display:block;margin-bottom:4px">Warna</b>Primary oranye #FF6A00 · teks gelap di atas oranye (kontras 7:1)<div class="swatch"><span style="background:#ff6a00"></span><span style="background:#c2410c"></span><span style="background:#fff7ed"></span><span style="background:#f6f4f1"></span><span style="background:#000"></span><span style="background:#0a0a0a"></span></div></div>
+  <div class="spec" style="background:#fff;border:1px solid #ece6df;border-radius:14px;padding:14px 16px;font-size:12px;color:#334155"><b style="color:#0f172a;display:block;margin-bottom:4px">Mobile-first</b>Bottom navigation, satu kolom, sentuhan minimal 44 px, KPI dapat digeser.</div>
+  <div class="spec" style="background:#fff;border:1px solid #ece6df;border-radius:14px;padding:14px 16px;font-size:12px;color:#334155"><b style="color:#0f172a;display:block;margin-bottom:4px">Tema</b>Light: krem hangat · Dark: hitam pekat (#000) dengan kartu #0a0a0a.</div>
+  <div class="spec" style="background:#fff;border:1px solid #ece6df;border-radius:14px;padding:14px 16px;font-size:12px;color:#334155"><b style="color:#0f172a;display:block;margin-bottom:4px">PWA</b>Manifest + service worker, ikon 192/512, banner pasang, offline untuk halaman terakhir.</div>
+</div>
+</body>
+</html>

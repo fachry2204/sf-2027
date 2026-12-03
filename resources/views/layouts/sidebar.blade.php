@@ -42,6 +42,12 @@
                 </li>
                 @can('customer.verified')
                     <li>
+                        <a href="{{ route('profile.contracts') }}">
+                            <div class="parent-icon"><span class="material-icons-outlined" aria-hidden="true">handshake</span></div>
+                            <div class="menu-title">{{ __('My Contracts') }}</div>
+                        </a>
+                    </li>
+                    <li>
                         <a class="has-arrow" href="javascript:;">
                             <div class="parent-icon">
                                 <span class="material-symbols-outlined">finance_mode</span>
@@ -74,7 +80,7 @@
                     <li class="menu-label">Activity</li>
                     @if(current_user()->profile->feature_aggregator)
                         <li>
-                            <a href="{{ route('releases.index') }}">
+                            <a href="{{ route('v2.release.index') }}">
                                 <div class="parent-icon">
                                     <span class="material-icons-outlined">music_note</span>
                                 </div>
@@ -84,7 +90,7 @@
                     @endif
                     @if(current_user()->profile->feature_publishing)
                         <li>
-                            <a href="{{ route('publishing.index') }}">
+                            <a href="{{ route('v2.publishing.index') }}">
                                 <div class="parent-icon">
                                     <span class="material-symbols-outlined">captive_portal</span>
                                 </div>
@@ -148,7 +154,7 @@
                         </a>
                         <ul class="mm-collapse">
                             <li style="padding-left:30px">
-                                <a href="{{route('admin.releases.index')}}">
+                                <a href="{{route('v2.admin.release.index')}}">
                                     <div class="parent-icon">
                                         <span class="material-symbols-outlined">all_inclusive</span>
                                     </div>
@@ -191,7 +197,7 @@
                 @endcan
 
                 {{-- Publishing --}}
-                @can('view-releases')
+                @can('view-publishing')
                     <li>
                         <a class="has-arrow" href="javascript:;">
                             <div class="parent-icon">
@@ -201,7 +207,7 @@
                         </a>
                         <ul class="mm-collapse">
                             <li style="padding-left:30px">
-                                <a href="{{route('admin.publishing.index')}}">
+                                <a href="{{route('v2.admin.publishing.index')}}">
                                     <div class="parent-icon">
                                         <span class="material-symbols-outlined">all_inclusive</span>
                                     </div>

@@ -67,13 +67,19 @@ class Profile extends Model
         'aggregator_rate',
         'mcn_rate',
         'publishing_rate',
+        'sync_license_type',
 
         'status',
         'reason',
+        'revision_items',
         'delete_by',
     ];
 
     protected $appends = ['full_name', 'full_address'];
+
+    protected $casts = [
+        'revision_items' => 'array',
+    ];
 
     public function user(): BelongsTo
     {
@@ -123,6 +129,50 @@ class Profile extends Model
     public function songwriters(): HasMany
     {
         return $this->hasMany(Songwriter::class, 'profileid', 'id');
+    }
+
+    /** A new publishing request needs the feature on and a personal (non-company) profile. */
+    public function canRequestPublishing(): bool
+    {
+        return (bool) $this->feature_publishing && ! $this->is_company;
+    }
+
+    /**
+     * KTP/NPWP/NIB numbers already registered, as field => [message].
+     * One number, one account, whatever the account type.
+     */
+    public static function identityDuplicates(string $type, ?string $ktp, ?string $npwp, ?string $nib = null): array
+    {
+        $company = $type === 'company';
+        $errors = [];
+
+        // Empty and placeholder values (000...) exist in old data and identify nobody.
+        $digits = function (?string $value): ?string {
+            $number = preg_replace('/\D/', '', (string) $value);
+
+            return $number === '' || preg_match('/^(\d)\1*$/', $number) ? null : $number;
+        };
+        $same = fn (string $column) => "REPLACE(REPLACE(REPLACE($column, '.', ''), '-', ''), ' ', '') = ?";
+        $message = fn (string $name, bool $isCompany) => ["Tidak bisa mendaftar: nomor $name ini sudah pernah mendaftar akun sebagai " . ($isCompany ? 'Perusahaan' : 'Personal') . '.'];
+
+        foreach (['ktp_num' => ['KTP', $ktp], 'nibcompany_num' => ['NIB', $company ? $nib : null]] as $column => [$name, $value]) {
+            if (($number = $digits($value)) && ($owner = static::whereRaw($same($column), [$number])->first(['is_company']))) {
+                $errors[$column] = $message($name, (bool) $owner->is_company);
+            }
+        }
+
+        if ($number = $digits($npwp)) {
+            $owner = static::where(fn ($query) => $query
+                ->whereRaw($same('npwppersonal_num'), [$number])
+                ->orWhereRaw($same('npwpcompany_num'), [$number]))
+                ->first(['is_company']);
+
+            if ($owner) {
+                $errors[$company ? 'npwpcompany_num' : 'npwppersonal_num'] = $message('NPWP', (bool) $owner->is_company);
+            }
+        }
+
+        return $errors;
     }
 
     public function getFullNameAttribute(): string

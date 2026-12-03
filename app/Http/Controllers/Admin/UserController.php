@@ -19,6 +19,11 @@ use App\Services\FileService;
 
 class UserController extends Controller
 {
+    public function __construct(
+        private \App\Services\ProfileService $profileService
+    ) {
+    }
+
     public function index()
     {
         try {
@@ -46,6 +51,67 @@ class UserController extends Controller
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
             return redirect()->back()->withErrors($th->getMessage());
+        }
+    }
+
+    public function get_data(Request $request, string $status = 'all')
+    {
+        try {
+            // Client DataTable column order: [Name, Email, Contact, RegDate, Status, Action].
+            // Action has no index here (falls back to the default sort).
+            $columns = [
+                0 => 'full_name',
+                1 => 'users.email',
+                2 => 'user_profiles.phone',
+                3 => 'users.created_at',
+                4 => 'user_profiles.status',
+            ];
+
+            $query = User::query()
+                ->join('user_profiles', 'user_profiles.userid', '=', 'users.id')
+                ->select(
+                    'users.id',
+                    'users.email',
+                    'users.created_at',
+                    \Illuminate\Support\Facades\DB::raw("CONCAT_WS(' ', user_profiles.firstname, user_profiles.lastname) AS full_name"),
+                    'user_profiles.phone',
+                    'user_profiles.status'
+                );
+
+            if ($status != 'all') {
+                $query->where('user_profiles.status', $status);
+            }
+
+            $recordsTotal = (clone $query)->count();
+
+            $search = $request->input('search.value');
+            if ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('users.email', 'like', "%{$search}%")
+                        ->orWhereRaw("CONCAT_WS(' ', user_profiles.firstname, user_profiles.lastname) LIKE ?", ["%{$search}%"])
+                        ->orWhere('user_profiles.phone', 'like', "%{$search}%");
+                });
+            }
+            $recordsFiltered = (clone $query)->count();
+
+            $orderDir = $request->input('order.0.dir', 'desc');
+            $orderCol = $columns[(int) $request->input('order.0.column', 3)] ?? 'users.created_at';
+            $query->orderBy($orderCol, $orderDir);
+
+            $start = (int) $request->input('start', 0);
+            $length = (int) $request->input('length', 10);
+            $data = $query->offset($start)->limit($length)->get();
+
+            return response()->json([
+                'draw'            => (int) $request->input('draw'),
+                'recordsTotal'    => $recordsTotal,
+                'recordsFiltered' => $recordsFiltered,
+                'data'            => $data,
+            ]);
+        }
+        catch (\Throwable $th) {
+            Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
+            return response()->json(['error' => $th->getMessage()], 500);
         }
     }
 
@@ -217,45 +283,11 @@ class UserController extends Controller
                 throw new \Exception("User ID " . $request->userid . " does not have a profile");
             }
             
-            DB::transaction(function () use ($user, $request) {
-                $user->profile->update([
-                    'firstname'             => strtoupper($request->firstname),
-                    'lastname'              => strtoupper($request->lastname),
-                    'phone'                 => preg_replace('/\D/', '', $request->phone),
-                    'ktp_num'               => $request->ktp_num,
-                    'companyname'           => strtoupper($request->companyname),
-                    'address1'              => $request->address1,
-                    'address2'              => $request->address2,
-                    'city'                  => $request->city,
-                    'state'                 => $request->state,
-
-                    'provinceid'            => $request->provinceid,
-                    'cityid'                => $request->cityid,
-                    'districtid'            => $request->districtid,
-                    'villageid'             => $request->villageid,
-                    
-                    'zip'                   => $request->zip,
-                    'country'               => $request->country,
-                    'bankname'              => $request->bankname,
-                    'bankbranch'            => $request->bankbranch,
-                    'accountname'           => $request->accountname,
-                    'accountnumber'         => $request->accountnumber,
-                    'nibcompany_num'        => $request->nibcompany_num,
-                    'npwpcompany_num'       => $request->npwpcompany_num,
-                    'npwppersonal_num'      => $request->npwppersonal_num,
-                    'position'              => $request->position,
-                ]);
-    
-                // Determine registration type
-                $newType        = $request->registrationtype == 'company' ? 1 : 0;
-    
-                // Update registration type
-                $user->profile->is_company = $newType;
-                if(!$newType) {
-                    $user->profile->companyname = null;
-                }
-                $user->profile->save();
-            });
+            $this->profileService->applyProfileData(
+                $user->profile,
+                $request->validated(),
+                $request->registrationtype
+            );
 
             Log::info('User ID ' . $user->id . ' has been updated by Admin ID ' . auth()->user()->id);
 

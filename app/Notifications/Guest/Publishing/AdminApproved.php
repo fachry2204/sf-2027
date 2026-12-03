@@ -6,6 +6,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Traits\Localizable;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Storage;
 
@@ -15,7 +16,7 @@ use App\Services\ContractService;
 
 class AdminApproved extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, Localizable;
 
     protected $signee;
     protected $publishing;
@@ -28,17 +29,21 @@ class AdminApproved extends Notification implements ShouldQueue
      */
     public function __construct(Signee $signee)
     {
-        $this->signee = $signee;
-        $this->publishing = $signee->publishing;
-        $requestorName = $this->publishing->requestor ? $this->publishing->requestor->full_name : 'Customer';
+        // Built in the default language (fallback_locale; app.locale is overwritten by
+        // SetLocale): the UI language belongs to whoever acted, not the recipient (DI-6).
+        $this->withLocale(config('app.fallback_locale'), function () use ($signee) {
+            $this->signee = $signee;
+            $this->publishing = $signee->publishing;
+            $requestorName = $this->publishing->requestor ? $this->publishing->requestor->full_name : 'Customer';
         
-        $this->subject = __('Publishing Request Approved');
-        $this->content = [
-            'The publishing request with title "' . $this->publishing->title . '" requested by ' . $requestorName . ' has been approved by the administrator.',
-            'Please find the attached Songwriter Statement.',
-            'Thank you',
-        ];
-        $this->link = route('sign.publishing.show', $signee->token);
+            $this->subject = __('Publishing Request Approved');
+            $this->content = [
+                'The publishing request with title "' . $this->publishing->title . '" requested by ' . $requestorName . ' has been approved by the administrator.',
+                'Please find the attached Songwriter Statement.',
+                'Thank you',
+            ];
+            $this->link = route('sign.publishing.show', $signee->token);
+        });
     }
 
     public function via(object $notifiable): array

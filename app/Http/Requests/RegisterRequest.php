@@ -27,8 +27,8 @@ class RegisterRequest extends FormRequest
             'firstname'             => 'required|string|max:100',
             'lastname'              => 'nullable|string|max:100',
             'email'                 => 'required|string|email|max:50',
-            'phone'                 => 'required|string|max:20',
-            'ktp_num'               => 'required|string|max:50',
+            'phone'                 => ['required', 'string', 'max:20', 'regex:/^\+(?!620)[1-9][0-9]{7,18}$/'],
+            'ktp_num'               => ['required', 'string', 'max:50', 'regex:/^[0-9]+$/'],
             'address1'              => 'required|string|max:255',
             'address2'              => 'nullable|string|max:255',
 
@@ -54,16 +54,24 @@ class RegisterRequest extends FormRequest
             'position'              => 'required_if:registrationtype,company|nullable|string|max:50',
             
             // Uploaded file validation (file name)
-            'ktp'                   => 'required|file|mimes:jpeg,jpg,png,pdf',
+            'ktp'                   => 'required|file|mimes:jpeg,jpg,png',
             'nibcompany'            => 'required_if:registrationtype,company|nullable|file|mimes:jpeg,jpg,png,pdf',
-            'npwpcompany'           => 'required_if:registrationtype,company|nullable|file|mimes:jpeg,jpg,png,pdf',
+            'npwpcompany'           => 'required_if:registrationtype,company|nullable|file|mimes:jpeg,jpg,png',
             'deed'                  => 'required_if:registrationtype,company|nullable|file|mimes:jpeg,jpg,png,pdf',
             'establishment'         => 'required_if:registrationtype,company|nullable|file|mimes:jpeg,jpg,png,pdf',
-            'npwppersonal'          => 'required_if:registrationtype,personal|nullable|file|mimes:jpeg,jpg,png,pdf',
+            'npwppersonal'          => 'required_if:registrationtype,personal|nullable|file|mimes:jpeg,jpg,png',
             
             // Checkboxes, radio buttons, and canvas validation
             'registrationtype'      => 'required|string|in:personal,company',
             'signature'             => 'required|string',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'phone.regex' => 'Nomor telepon harus diawali kode negara tanpa angka 0, contoh: +6281234567890.',
+            'ktp_num.regex' => 'Nomor KTP hanya boleh diisi angka.',
         ];
     }
 

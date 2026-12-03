@@ -438,35 +438,35 @@
     @media (prefers-reduced-motion:reduce) { .reporting-summary-card,.reporting-summary-card::after,.reporting-summary-icon { transition:none!important; } .reporting-summary-card:hover,.reporting-summary-card:hover .reporting-summary-icon { transform:none!important; } }
     .reporting-tabs { gap:.35rem; margin-bottom:1rem; border-bottom:1px solid #2a5a85; }
     .reporting-tabs .nav-link { border-radius:.65rem .65rem 0 0; color:#bed8f2; padding:.78rem 1.15rem; }
-    .reporting-tabs .nav-link.active { color:#fff; background:#173e67; border:1px solid #3981bd; border-bottom-color:#173e67; }
-    .reporting-table-shell { padding:1rem; border:1px solid #245781; border-radius:.8rem; background:rgba(11,37,62,.76); }
-    .reporting-table-shell .dataTables_filter input { min-width:220px; border-color:#326a9c; background:#071c30; color:#eef7ff; border-radius:.4rem; }
-    .reporting-table-shell .dataTables_length select { border-color:#326a9c; background:#071c30; color:#eef7ff; border-radius:.4rem; }
+    .reporting-tabs .nav-link.active { color:#fff; background:#262626; border:1px solid #3981bd; border-bottom-color:#173e67; }
+    .reporting-table-shell { padding:1rem; border:1px solid #245781; border-radius:.8rem; background:rgba(22,22,22,.76); }
+    .reporting-table-shell .dataTables_filter input { min-width:220px; border-color:#326a9c; background:#111111; color:#eef7ff; border-radius:.4rem; }
+    .reporting-table-shell .dataTables_length select { border-color:#326a9c; background:#111111; color:#eef7ff; border-radius:.4rem; }
     #batches-table { margin-top:.45rem!important; color:#e9f4ff; border-color:#234d73; }
-    #batches-table thead th { color:#d3e8ff; background:rgba(27,66,104,.72); border-bottom-color:#3871a0; font-size:.82rem; letter-spacing:.02em; white-space:nowrap; }
+    #batches-table thead th { color:#d3e8ff; background:rgba(39,39,39,.72); border-bottom-color:#3871a0; font-size:.82rem; letter-spacing:.02em; white-space:nowrap; }
     #batches-table td { padding:.82rem .5rem; vertical-align:middle; border-color:#234d73; }
     #batches-table tbody tr:hover { background:rgba(37,94,143,.19); }
     #batches-table td:first-child { max-width:350px; color:#fff; font-weight:600; overflow-wrap:anywhere; }
     #batches-table .btn { border-radius:.4rem; font-weight:700; }
     .reporting-data-tab { padding-top:.1rem; }
-    .reporting-filter-card { overflow:hidden; border:1px solid #285984; background:#0e2944; }
-    .reporting-filter-card .card-header { padding:1rem 1.25rem!important; color:#f3f8ff; background:#173d63; border-bottom:1px solid #285984; }
-    .reporting-filter-card .card-body { padding:1.25rem; color:#c5dcf5; background:#0d2944; }
+    .reporting-filter-card { overflow:hidden; border:1px solid #285984; background:#191919; }
+    .reporting-filter-card .card-header { padding:1rem 1.25rem!important; color:#f3f8ff; background:#252525; border-bottom:1px solid #285984; }
+    .reporting-filter-card .card-body { padding:1.25rem; color:#c5dcf5; background:#181818; }
     .reporting-filter-card .card-body > p { margin:0 0 1.1rem; color:#9cc2e8; font-size:.88rem; }
     .reporting-filter-card .form-label { margin-bottom:.35rem; color:#cfe3f8; font-size:.8rem; font-weight:700; }
-    .reporting-filter-card .form-select { min-height:38px; color:#edf6ff; background-color:#091e32; border-color:#346d9f; font-size:.86rem; }
+    .reporting-filter-card .form-select { min-height:38px; color:#edf6ff; background-color:#121212; border-color:#346d9f; font-size:.86rem; }
     .reporting-filter-card .btn { padding:.45rem .7rem; border-radius:.42rem; font-size:.8rem; font-weight:700; }
-    .reporting-revenue-card { border:1px solid #285984; background:#102d49; box-shadow:0 8px 20px rgba(0,0,0,.12); }
+    .reporting-revenue-card { border:1px solid #285984; background:#1b1b1b; box-shadow:0 8px 20px rgba(0,0,0,.12); }
     .reporting-revenue-card .card-body { padding:1rem; color:#eaf5ff; background:transparent; }
     .reporting-revenue-card h5 { color:#fff; font-size:1.05rem; font-weight:700; }
     .reporting-revenue-card p { color:#9fc5eb; font-size:.78rem; font-weight:600; }
     .reporting-revenue-card .wh-48 { width:42px!important; height:42px!important; }
     .reporting-data-table-shell { margin-top:.15rem; }
     #rows-table { margin-top:.45rem!important; color:#e9f4ff; border-color:#234d73; }
-    #rows-table thead th { color:#d3e8ff; background:rgba(27,66,104,.72); border-bottom-color:#3871a0; font-size:.78rem; letter-spacing:.01em; white-space:nowrap; }
+    #rows-table thead th { color:#d3e8ff; background:rgba(39,39,39,.72); border-bottom-color:#3871a0; font-size:.78rem; letter-spacing:.01em; white-space:nowrap; }
     #rows-table td { padding:.7rem .45rem; font-size:.78rem; line-height:1.32; vertical-align:middle; border-color:#234d73; }
     #rows-table tbody tr:hover { background:rgba(37,94,143,.19); }
-    .reporting-data-table-shell .dataTables_filter input, .reporting-data-table-shell .dataTables_length select { border-color:#326a9c; background:#071c30; color:#eef7ff; border-radius:.4rem; }
+    .reporting-data-table-shell .dataTables_filter input, .reporting-data-table-shell .dataTables_length select { border-color:#326a9c; background:#111111; color:#eef7ff; border-radius:.4rem; }
     @media (max-width: 1100px) { .reporting-summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media (max-width: 700px) { .reporting-page-heading { flex-direction:column; } .reporting-summary-grid { grid-template-columns:1fr; } .reporting-page-actions { width:100%; } .reporting-page-actions .btn { flex:1; justify-content:center; } .reporting-table-shell { padding:.65rem; } }
 </style>

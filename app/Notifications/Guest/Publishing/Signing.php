@@ -6,6 +6,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Traits\Localizable;
 use Illuminate\Notifications\AnonymousNotifiable;
 
 use App\Notifications\Channels\DatabaseChannel;
@@ -14,7 +15,7 @@ use App\Services\WhatsAppService;
 
 class Signing extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, Localizable;
 
     protected $signee;
     protected $subject;
@@ -25,17 +26,21 @@ class Signing extends Notification implements ShouldQueue
         \App\Models\Publishing\Signee $signee
     )
     {
-        $requestor  = $signee->publishing->requestor->full_name;
-        $title      = $signee->publishing->title;
+        // Built in the default language (fallback_locale; app.locale is overwritten by
+        // SetLocale): the UI language belongs to whoever acted, not the recipient (DI-6).
+        $this->withLocale(config('app.fallback_locale'), function () use ($signee) {
+            $requestor  = $signee->publishing->requestor->full_name;
+            $title      = $signee->publishing->title;
 
-        $this->signee = $signee;
-        $this->subject = 'New Publishing Request on SoundFresh';
-        $this->content = [
-            'User '.$requestor.' has requested a publishing contract for song "'.$title.'". Please review and sign the contract.',
-            __('Thank you for your trust in our service'),
-        ];
+            $this->signee = $signee;
+            $this->subject = 'New Publishing Request on SoundFresh';
+            $this->content = [
+                'User '.$requestor.' has requested a publishing contract for song "'.$title.'". Please review and sign the contract.',
+                __('Thank you for your trust in our service'),
+            ];
 
-        $this->link = route('sign.publishing.show', $signee->token);
+            $this->link = route('sign.publishing.show', $signee->token);
+        });
     }
 
     public function via(object $notifiable): array

@@ -26,6 +26,7 @@ class File extends Model
         'owner_id',
         'owner_type',
         'profileid',
+        'deletion_requested_at',
     ];
 
     public function profile(): BelongsTo
@@ -64,7 +65,7 @@ class File extends Model
         // Signed route to secure download/streaming controller
         return route('file.access', [
             'file' => $this->id,
-            'hash' => sha1($this->id.'|'.$this->updated_at),
+            'hash' => hash_hmac('sha256', $this->id.'|'.$this->updated_at, config('app.key')),
         ]);
     }
 
@@ -74,7 +75,7 @@ class File extends Model
         return route('file.signee', [
             'file' => $this->id,
             'token' => 123,
-            'hash' => sha1($this->id.'|'.$this->updated_at),
+            'hash' => hash_hmac('sha256', $this->id.'|'.$this->updated_at, config('app.key')),
         ]);
     }
 }

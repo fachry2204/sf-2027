@@ -16,25 +16,37 @@ class WhatsAppService {
      */
     public function send(object $notifiable, Notification $notification): void
     {
+        // Skip the channel entirely when the gateway isn't configured.
+        if (! env('WHATSAPP_API_URL')) {
+            return;
+        }
+
         $phone = null;
-        
+
         // Get phone number from anonymous user
         if($notifiable->phone) {
             $phone = $notifiable->phone;
         }
 
         // Get phone number from profile
-        if($notifiable->profile) {            
+        if($notifiable->profile) {
             if($notifiable->profile->phone) {
                 $phone = $notifiable->profile->phone;
             }
         }
 
-        if($phone) {
+        if(!$phone) {
+            return;
+        }
+
+        try {
             $this->singleSend($phone, $notification->toWhatsAppService($notifiable));
+        } catch (\Throwable $th) {
+            // Best-effort channel: a down gateway must never block mail/in-app delivery.
+            Log::error('Best-effort WhatsApp send failed: ' . $th->getMessage(), ['phone' => $phone]);
         }
     }
-    
+
     public static function singleSend($number, $message)
     {
         // Modify number if it starts with 08
@@ -83,10 +95,10 @@ class WhatsAppService {
         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
         curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
-        curl_close($ch);
 
         $result = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
 
         $decode = json_decode($result, 1);
         if($decode) {

@@ -6,6 +6,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Traits\Localizable;
 use Illuminate\Support\Facades\Storage;
 
 use App\Notifications\Channels\DatabaseChannel;
@@ -15,7 +16,7 @@ use App\Services\ContractService;
 
 class AdminApproved extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, Localizable;
 
     protected $publishing;
     protected $subject;
@@ -27,14 +28,18 @@ class AdminApproved extends Notification implements ShouldQueue
      */
     public function __construct(Publishing $publishing)
     {
-        $this->publishing = $publishing;
-        $this->subject = __('Publishing Request Approved');
-        $this->content = [
-            'Your publishing request with title "' . $publishing->title . '" has been approved by the administrator.',
-            'Please find the attached Publishing Contract (PKS), Songwriter Statement, and NUON Statement.',
-            'Thank you',
-        ];
-        $this->link = route('publishing.show', $publishing->id);
+        // Built in the default language (fallback_locale; app.locale is overwritten by
+        // SetLocale): the UI language belongs to whoever acted, not the recipient (DI-6).
+        $this->withLocale(config('app.fallback_locale'), function () use ($publishing) {
+            $this->publishing = $publishing;
+            $this->subject = __('Publishing Request Approved');
+            $this->content = [
+                'Your publishing request with title "' . $publishing->title . '" has been approved by the administrator.',
+                'Please find the attached Publishing Contract (PKS), Songwriter Statement, and NUON Statement.',
+                'Thank you',
+            ];
+            $this->link = route('publishing.show', $publishing->id);
+        });
     }
 
     public function via(object $notifiable): array

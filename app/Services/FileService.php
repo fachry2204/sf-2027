@@ -15,8 +15,20 @@ use App\Models\Track;
 
 class FileService
 {
+    /** Client-supplied chunk names must never contain path segments (../ or absolute paths). */
+    protected static function safeChunkName($filename): string
+    {
+        $name = basename(str_replace('\\', '/', (string) $filename));
+        if (! preg_match('/^[A-Za-z0-9._-]{1,200}$/', $name) || $name === '.' || $name === '..') {
+            throw new \InvalidArgumentException('Invalid upload filename.');
+        }
+
+        return $name;
+    }
+
     public static function chunkStore($chunk, $index, $filename)
     {
+        $filename = self::safeChunkName($filename);
         // Define folder name
         $filedir = 'chunk_' . $filename;
 
@@ -38,6 +50,7 @@ class FileService
 
     public static function chunkMerge($filename, $total_chunks_original, $hash_original)
     {
+        $filename = self::safeChunkName($filename);
         // Define directories
         $directory          = storage_path('app' . DIRECTORY_SEPARATOR . 'temp');
         $chunk_directory    = $directory . DIRECTORY_SEPARATOR . 'chunk_' . $filename;
@@ -122,7 +135,7 @@ class FileService
             if($newfile instanceof UploadedFile) {
                 $path   = $newfile->getRealPath();
                 $name   = $newfile->getClientOriginalName();
-                $mime   = $newfile->getClientMimeType();
+                $mime   = $newfile->getMimeType() ?: $newfile->getClientMimeType(); // server-detected, not client-declared
                 $ext    = $newfile->getClientOriginalExtension();
                 $size   = $newfile->getSize();
 

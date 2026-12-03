@@ -35,9 +35,42 @@ class Signee extends Model
         'accepted_at',
     ];
 
+    /**
+     * Set while a deliberate, cleaned-up deletion is in progress.
+     *
+     * The guard below exists because a stray $signee->delete() orphans the
+     * signature file — a morph has no foreign key, so nothing cascades it (see
+     * docs/solutions/data-integrity/cascade-delete-orphans-morph-files.md) — and
+     * loses signed evidence. Staff editing a roster is a legitimate removal, so
+     * it gets a door rather than a trick: the caller says it means it, and
+     * deletes the file first.
+     */
+    protected static bool $rosterDeletionAllowed = false;
+
+    /**
+     * @template T
+     * @param  callable(): T  $callback
+     * @return T
+     */
+    public static function allowingRosterDeletion(callable $callback)
+    {
+        static::$rosterDeletionAllowed = true;
+
+        try {
+            return $callback();
+        } finally {
+            static::$rosterDeletionAllowed = false;
+        }
+    }
+
     protected static function booted()
     {
         static::deleting(function ($signee) {
+            // A removal that has announced itself and cleaned up after itself.
+            if (static::$rosterDeletionAllowed) {
+                return;
+            }
+
             // Prevent direct deletion of signees
             // Signees should only be deleted via publishing cascade or songwriter cascade
             // Check if we're in a force delete context or database cascade
@@ -50,13 +83,13 @@ class Signee extends Model
                 }
             }
 
-            // If called directly, prevent deletion
-            if (!app()->runningInConsole()) {
-                throw new \Exception(
-                    "Signee records cannot be deleted directly. " .
-                    "They are managed through publishing and songwriter lifecycle."
-                );
-            }
+            // No console exemption. It used to skip this throw under `artisan
+            // test`, which meant the suite never exercised the guard — a path
+            // this blocks looked healthy right up until it reached a browser.
+            throw new \Exception(
+                "Signee records cannot be deleted directly. " .
+                "They are managed through publishing and songwriter lifecycle."
+            );
         });
     }
 

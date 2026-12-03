@@ -2,6 +2,7 @@ import { createApp } from 'vue';
 import LoginForm from './vue/LoginForm.vue';
 import AppEnhancements from './vue/AppEnhancements.vue';
 import RegisterWizard from './vue/RegisterWizard.vue';
+import { loadDraft } from './vue/register/draft.js';
 import '../css/soundfresh-vue.css';
 import '../css/register-vue.css';
 
@@ -17,5 +18,6 @@ if (app) {
 
 const register = document.querySelector('[data-vue-register]');
 if (register) {
-    createApp(RegisterWizard, JSON.parse(register.dataset.vueRegister)).mount(register);
+    // The draft is decrypted first so the wizard starts with it instead of changing under the user.
+    loadDraft().then(draft => createApp(RegisterWizard, { ...JSON.parse(register.dataset.vueRegister), draft }).mount(register));
 }

@@ -298,6 +298,9 @@ class ReportService
         DB::transaction(function () {
 
             // Multi dimensional aggregate - Process in chunks to avoid memory issues
+            // Wipe then rebuild so removed/re-keyed rows don't linger as stale aggregates
+            DB::table('report_aggregate_multi')->delete();
+
             ReportRow::baseAggregateQuery()
                 ->orderBy('profileid')
                 ->orderBy('trackid')
@@ -373,6 +376,9 @@ class ReportService
                         ->orderBy('profileid')
                         ->orderBy($column);
                 }
+
+                // Wipe then rebuild so stale dimension rows don't linger
+                DB::table('report_aggregate_'.$table)->delete();
 
                 // Process in chunks and batch upsert for performance
                 $query->chunk(1000, function ($aggregate) use ($table, $column) {

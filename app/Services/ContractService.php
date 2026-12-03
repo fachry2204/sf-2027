@@ -12,6 +12,7 @@ use App\Exceptions\Contract\NoUploadedFileException;
 use App\Models\Contract;
 use App\Models\File;
 use App\Models\Publishing\Publishing;
+use App\Models\Release;
 use App\Models\User\Profile;
 
 
@@ -52,8 +53,11 @@ class ContractService
             'profileid' => $profileid,
         ]);
 
-        // For aggregator, set owner morph to Profile (redundant with profileid, but consistent)
-        if ($type === 'aggregator') {
+        // A contract raised from a user profile is owned by that profile. A
+        // publishing contract raised from an approved request is re-owned to the
+        // request by PublishingService, immediately after this call — so the
+        // profile owner here is the default, not the last word.
+        if (in_array($type, ['aggregator', 'publishing'], true)) {
             $contract->owner()->associate(Profile::findOrFail($profileid));
             $contract->save();
         }
@@ -92,7 +96,20 @@ class ContractService
     /**
      * Generate contract PDF
      */
-    public static function generateAggregatorPdf(Contract $contract)
+    public static function generateAggregatorPdf(Contract $contract, $stream = true)
+    {
+        return self::prepareDomPdf($contract->id, self::aggregatorBodyHtml($contract), true, true, $stream);
+    }
+
+    /** The full agreement: body followed by the addendum (Lampiran). */
+    public static function generateAggregatorPdfWithAddendum(Contract $contract, $stream = true)
+    {
+        $html = str_replace('</body>', self::aggregatorAddendumHtml($contract) . '</body>', self::aggregatorBodyHtml($contract));
+
+        return self::prepareDomPdf($contract->id, $html, true, true, $stream);
+    }
+
+    private static function aggregatorBodyHtml(Contract $contract): string
     {
         // Get contract type
         $type = null;
@@ -145,21 +162,84 @@ class ContractService
         ];
 
         // Inject images
-        $html = self::injectImages($images, $html);
+        return self::injectImages($images, $html);
+    }
 
-        // Generate pdf
-        return self::prepareDomPdf($contract->id, $html, true, true);
+    private static function aggregatorAddendumHtml(Contract $contract): string
+    {
+        $fields = [
+            'DOCNUM' => self::prettyDocNum($contract->type, $contract->number, $contract->month, $contract->year),
+            'FULLNAME' => strtoupper($contract->profile->full_name),
+            'ROWS' => self::aggregatorApprovedRows($contract),
+        ];
+
+        $html = FileFacade::get(base_path('resources' . DIRECTORY_SEPARATOR . 'contract' . DIRECTORY_SEPARATOR . 'aggregator_addendum.html'));
+
+        foreach ($fields as $key => $value) {
+            $html = str_replace('[' . $key . ']', $value, $html);
+        }
+
+        return self::injectImages([
+            '[SIGNATURE1]' => [
+                'path' => storage_path('app' . DIRECTORY_SEPARATOR . 'sign.jpeg'),
+                'style' => 'width="180px" style="margin-top: 0px; margin-bottom: -60px; margin-left: 30px;"',
+                'file' => null,
+            ],
+            '[SIGNATURE2]' => [
+                'path' => null,
+                'style' => 'width="180px" style="margin-top: 0px; margin-bottom: -40px; margin-right: -100px;"',
+                'file' => $contract->profile->identities()->where('type', 'signature')->first(),
+            ],
+        ], $html);
+    }
+
+    private static function aggregatorApprovedRows(Contract $contract): string
+    {
+        $releases = Release::where('profileid', $contract->profileid)
+            ->where('status', 'released')
+            ->with('tracks')
+            ->orderBy('releaseddate')
+            ->orderBy('id')
+            ->get();
+
+        $rows = '';
+        $no = 1;
+        foreach ($releases as $release) {
+            foreach ($release->tracks as $track) {
+                $rows .= '<tr>'
+                    . '<td style="border: 1px solid black; padding: 5px; text-align: center;">' . $no++ . '</td>'
+                    . '<td style="border: 1px solid black; padding: 5px;">' . e($track->title) . '</td>'
+                    . '<td style="border: 1px solid black; padding: 5px; text-align: center;">' . self::formatDate($release->releaseddate) . '</td>'
+                    . '<td style="border: 1px solid black; padding: 5px; text-align: center;">' . self::formatDate($release->releaseddate) . ' sampai dengan ' . self::formatDate($release->contract_expired_at) . '</td>'
+                    . '</tr>';
+            }
+        }
+
+        return $rows;
     }
 
     public static function generatePublishingContractPdf(Contract $contract, $stream = true)
     {
-        // Set initial header & footer options
-        $header = true;
-        $footer = true;
+        return self::prepareDomPdf($contract->id, self::publishingBodyHtml($contract), true, true, $stream);
+    }
 
-        // Get owner details (support both new Publishing owner and legacy Signee owner)
+    /** The full publishing agreement: body followed by the addendum (Lampiran). */
+    public static function generatePublishingContractPdfWithAddendum(Contract $contract, $stream = true)
+    {
+        $html = str_replace('</body>', self::publishingAddendumHtml($contract) . '</body>', self::publishingBodyHtml($contract));
+
+        return self::prepareDomPdf($contract->id, $html, true, true, $stream);
+    }
+
+    private static function publishingBodyHtml(Contract $contract): string
+    {
+
+        // Get owner details. Three kinds of owner reach this template:
+        // a Profile (the agreement raised against the user, with the songs in
+        // the Lampiran), a Publishing request, and the legacy Signee.
         $owner = $contract->owner;
         $images = [];
+        $publishing = null;
 
         if ($owner instanceof Publishing) {
             $publishing = $owner;
@@ -177,22 +257,27 @@ class ContractService
             $signatureFile = $profile->identities()->where('type', 'signature')->first();
             $ktpFile = $profile->identities()->where('type', 'ktp')->first();
             $npwpFile = $profile->identities()->where('type', 'npwppersonal')->first();
-        } else {
-            // Legacy Signee owner
-            $publishing = $owner->publishing;
+        }
+        else {
+            if ($owner instanceof Profile) {
+                $profile = $owner;
+            }
+            else {
+                $profile = Profile::find($contract->profileid);
+            }
 
-            $fullName = $owner->full_name;
-            $idNum = $owner->ktp_num;
-            $bankName = $owner->bankname;
-            $accountNumber = $owner->accountnumber;
-            $accountName = $owner->accountname;
-            $fullAddress = $owner->full_address;
-            $phone = $owner->phone;
-            $email = $owner->email;
+            $fullName = $profile->full_name;
+            $idNum = $profile->ktp_num;
+            $bankName = $profile->bankname;
+            $accountNumber = $profile->accountnumber;
+            $accountName = $profile->accountname;
+            $fullAddress = $profile->full_address;
+            $phone = $profile->phone;
+            $email = $profile->user->email;
 
-            $signatureFile = $owner->signature;
-            $ktpFile = $owner->ktp;
-            $npwpFile = $owner->npwppersonal;
+            $signatureFile = $profile->identities()->where('type', 'signature')->first();
+            $ktpFile = $profile->identities()->where('type', 'ktp')->first();
+            $npwpFile = $profile->identities()->where('type', 'npwppersonal')->first();
         }
 
         // Set contract fields
@@ -207,12 +292,16 @@ class ContractService
             'FULLADDRESS' => $fullAddress,
             'PHONE' => $phone,
             'EMAIL' => $email,
-            'TITLE' => $publishing->title,
+            // Since the 2025 revision the agreement itself names no song —
+            // the songs live in the Lampiran — so a profile-owned contract has
+            // no title to carry.
+            'TITLE' => $publishing?->title ?? '',
         ];
 
-        // Get html template
-        $type = $publishing->sync_license_type === 'non-exclusive' ? 'publishing_non_exclusive' : 'publishing_exclusive';
-        $html = FileFacade::get(base_path('resources' . DIRECTORY_SEPARATOR . 'contract' . DIRECTORY_SEPARATOR . $type . '.html'));
+        // Get html template. One template covers both licence modes: since the
+        // 2025 revision, Pasal 2(5) makes exclusivity a per-song status carried in
+        // the Lampiran, so the document text no longer varies by sync_license_type.
+        $html = FileFacade::get(base_path('resources' . DIRECTORY_SEPARATOR . 'contract' . DIRECTORY_SEPARATOR . 'publishing.html'));
 
         // Replace template with contract data (live data)
         foreach ($fields as $key => $value) {
@@ -244,10 +333,96 @@ class ContractService
         ]);
 
         // Inject images
-        $html = self::injectImages($images, $html);
+        return self::injectImages($images, $html);
+    }
 
-        // Generate pdf
-        return self::prepareDomPdf($contract->id, $html, $header, $footer, $stream);
+    private static function publishingAddendumHtml(Contract $contract): string
+    {
+        $fields = [
+            'DOCNUM' => self::prettyDocNum($contract->type, $contract->number, $contract->month, $contract->year),
+            'FULLNAME' => strtoupper($contract->profile->full_name),
+            'ROWS' => self::publishingApprovedRows($contract),
+        ];
+
+        $html = FileFacade::get(base_path('resources' . DIRECTORY_SEPARATOR . 'contract' . DIRECTORY_SEPARATOR . 'publishing_addendum.html'));
+
+        foreach ($fields as $key => $value) {
+            $html = str_replace('[' . $key . ']', $value, $html);
+        }
+
+        return self::injectImages([
+            '[SIGNATURE1]' => [
+                'path' => storage_path('app' . DIRECTORY_SEPARATOR . 'sign.jpeg'),
+                'style' => 'width="180px" style="margin-top: 0px; margin-bottom: -60px; margin-left: 30px;"',
+                'file' => null,
+            ],
+            '[SIGNATURE2]' => [
+                'path' => null,
+                'style' => 'width="180px" style="margin-top: 0px; margin-bottom: -40px; margin-right: -100px;"',
+                'file' => self::publishingSignatureFile($contract),
+            ],
+        ], $html);
+    }
+
+    /** The counterparty's signature, resolved the same way the body resolves it. */
+    private static function publishingSignatureFile(Contract $contract)
+    {
+        $owner = $contract->owner;
+
+        if ($owner instanceof Profile) {
+            return $owner->identities()->where('type', 'signature')->first();
+        }
+
+        if ($owner instanceof Publishing) {
+            return $owner->requestor->identities()->where('type', 'signature')->first();
+        }
+
+        // Legacy Signee owner.
+        return $owner?->signature;
+    }
+
+    private static function publishingApprovedRows(Contract $contract): string
+    {
+        $rows = '';
+        $no = 1;
+        foreach (self::publishingAddendumRequests($contract) as $publishing) {
+            $rows .= '<tr>'
+                . '<td style="border: 1px solid black; padding: 5px; text-align: center;">' . $no++ . '</td>'
+                . '<td style="border: 1px solid black; padding: 5px;">' . e($publishing->title) . '</td>'
+                . '<td style="border: 1px solid black; padding: 5px; text-align: center;">' . self::formatDate($publishing->published_at) . '</td>'
+                . '<td style="border: 1px solid black; padding: 5px; text-align: center;">' . self::formatDate($publishing->created_at) . ' sampai dengan ' . self::formatDate($publishing->contract_expired_at) . '</td>'
+                . '<td style="border: 1px solid black; padding: 5px; text-align: center;">' . self::syncLabel($publishing->sync_license_type) . '</td>'
+                . '</tr>';
+        }
+
+        return $rows;
+    }
+
+    private static function publishingAddendumRequests(Contract $contract)
+    {
+        $owner = $contract->owner;
+
+        if ($owner instanceof Publishing) {
+            return collect([$owner]);
+        }
+
+        if ($owner instanceof Profile) {
+            return Publishing::where('profileid', $contract->profileid)
+                ->where('status', 'completed')
+                ->orderBy('published_at')
+                ->orderBy('id')
+                ->get();
+        }
+
+        // Legacy Signee owner: fall back to the request it belongs to.
+        $publishing = $owner?->publishing;
+
+        return $publishing ? collect([$publishing]) : collect();
+    }
+
+    private static function syncLabel(?string $type): string
+    {
+        return $type === 'non-exclusive' ? 'Non-Eksklusif' : 'Eksklusif';
     }
 
     public static function generatePublishingStatementPdf(Publishing $publishing, ?Contract $contract = null, $stream = true)
@@ -575,7 +750,9 @@ class ContractService
                 return str_pad($number, 3, '0', STR_PAD_LEFT) . '/' . 'PKS-DMSV' . '/' . $romans[$month] . '/' . $year;
                 break;
             case 'publishing':
-                return str_pad($number, 3, '0', STR_PAD_LEFT) . '/' . 'PKS-PUB' . '/DMSV/' . $romans[$month] . '/' . $year;
+                // MSV, not DMSV: the publishing agreement counterparty is
+                // PT MASIF SATU VISI (the 2025 revision); aggregator stays DMSV.
+                return str_pad($number, 3, '0', STR_PAD_LEFT) . '/' . 'PKS-PUB' . '/MSV/' . $romans[$month] . '/' . $year;
                 break;
             case 'publishing_statement':
                 return str_pad($number, 3, '0', STR_PAD_LEFT) . '/' . 'SP-PUB' . '/DMSV/' . $romans[$month] . '/' . $year;
@@ -604,6 +781,18 @@ class ContractService
         ];
 
         return date('d', strtotime($date)) . ' ' . $arr[date('n', strtotime($date)) - 1] . ' ' . date('Y', strtotime($date));
+    }
+
+    /** Pretty-print a stored date/datetime, or a dash when empty. */
+    private static function formatDate($value)
+    {
+        if (empty($value)) {
+            return '-';
+        }
+
+        $ts = strtotime((string) $value);
+
+        return $ts ? self::prettyDate(date('Y-m-d', $ts)) : '-';
     }
 
     /**

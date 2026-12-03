@@ -72,8 +72,8 @@ class BroadcastController extends Controller
             $recordsFiltered = $query->count();
 
             $data = $query
-                ->skip($request->input('start'))
-                ->take($request->input('length'))
+                ->skip((int) $request->input('start', 0))
+                ->take((int) $request->input('length', 10))
                 ->get()
                 ->map(function($broadcast) {
                     return [

@@ -6,12 +6,13 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Traits\Localizable;
 
 use App\Notifications\Channels\DatabaseChannel;
 
 class Rejected extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, Localizable;
 
     protected $release;
     protected $subject;
@@ -22,17 +23,21 @@ class Rejected extends Notification implements ShouldQueue
         \App\Models\Release $release
     )
     {
-        $this->release = $release;
-        $this->subject = __('Release Rejected');
-        $this->content = [
-            __('Your release with title ":Title" has been rejected with the following reason:', ['title' => $release->title]),
-            $release->reason,
-            __('You have five days to submit revision based on the reason stated above, or your release will be automatically deleted.'),
-            __('Thank you for your trust in our service'),
-        ];
+        // Built in the default language (fallback_locale; app.locale is overwritten by
+        // SetLocale): the UI language belongs to whoever acted, not the recipient (DI-6).
+        $this->withLocale(config('app.fallback_locale'), function () use ($release) {
+            $this->release = $release;
+            $this->subject = __('Release Rejected');
+            $this->content = [
+                __('Your release with title ":Title" has been rejected with the following reason:', ['title' => $release->title]),
+                $release->reason,
+                __('You have five days to submit revision based on the reason stated above, or your release will be automatically deleted.'),
+                __('Thank you for your trust in our service'),
+            ];
 
-        $this->link = route('releases.show', $release->id);
+            $this->link = route('releases.show', $release->id);
 
+        });
     }
 
     public function via(object $notifiable): array

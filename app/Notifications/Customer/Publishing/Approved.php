@@ -6,6 +6,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Traits\Localizable;
 
 use App\Notifications\Channels\DatabaseChannel;
 
@@ -13,7 +14,7 @@ use App\Services\WhatsAppService;
 
 class Approved extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, Localizable;
 
     protected $signee;
     protected $publishing;
@@ -28,17 +29,21 @@ class Approved extends Notification implements ShouldQueue
         \App\Models\Publishing\Signee $signee
     )
     {
-        $this->signee = $signee;
-        $this->publishing = $signee->publishing;
-        $this->subject = __('Publishing Approved');
-        $this->content = [
-            'Signee ' . $signee->full_name . ' (' . $signee->email . ') has approved your publishing request with title "' . $this->publishing->title . '".',
-            'Please wait for other signees to approve your publishing request.',
-            'Thank you',
-        ];
+        // Built in the default language (fallback_locale; app.locale is overwritten by
+        // SetLocale): the UI language belongs to whoever acted, not the recipient (DI-6).
+        $this->withLocale(config('app.fallback_locale'), function () use ($signee) {
+            $this->signee = $signee;
+            $this->publishing = $signee->publishing;
+            $this->subject = __('Publishing Approved');
+            $this->content = [
+                'Signee ' . $signee->full_name . ' (' . $signee->email . ') has approved your publishing request with title "' . $this->publishing->title . '".',
+                'Please wait for other signees to approve your publishing request.',
+                'Thank you',
+            ];
 
-        $this->link = route('publishing.show', $this->publishing->id);
+            $this->link = route('publishing.show', $this->publishing->id);
 
+        });
     }
 
     public function via(object $notifiable): array

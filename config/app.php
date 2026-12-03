@@ -54,6 +54,9 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // The public company website, where the account status page sends people.
+    'website_url' => env('WEBSITE_URL', 'https://www.soundfresh.id'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

@@ -6,12 +6,13 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Traits\Localizable;
 
 use App\Notifications\Channels\DatabaseChannel;
 
 class Completed extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, Localizable;
 
     protected $settlement;
     protected $subject;
@@ -22,18 +23,22 @@ class Completed extends Notification implements ShouldQueue
         \App\Models\Settlement\Settlement $settlement
     )
     {
-        $this->settlement = $settlement;
-        $this->subject = __('Transaction completed');
-        $this->content = [
-            __('Your release royalty for Q:quarter :year has been transferred to your bank account.', [
-                    'quarter'   => $settlement->quarter,
-                    'year'      => $settlement->year
-                ]
-            ),
-            __('Thank you for your trust in our service'),
-        ];
-        $this->link = route('settlements.show', $settlement->id);
+        // Built in the default language (fallback_locale; app.locale is overwritten by
+        // SetLocale): the UI language belongs to whoever acted, not the recipient (DI-6).
+        $this->withLocale(config('app.fallback_locale'), function () use ($settlement) {
+            $this->settlement = $settlement;
+            $this->subject = __('Transaction completed');
+            $this->content = [
+                __('Your release royalty for Q:quarter :year has been transferred to your bank account.', [
+                        'quarter'   => $settlement->quarter,
+                        'year'      => $settlement->year
+                    ]
+                ),
+                __('Thank you for your trust in our service'),
+            ];
+            $this->link = route('settlements.show', $settlement->id);
 
+        });
     }
 
     public function via(object $notifiable): array

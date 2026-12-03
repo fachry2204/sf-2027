@@ -9,10 +9,11 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Traits\Localizable;
 
 class TrackBackupFailed extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, Localizable;
 
     protected $file;
 
@@ -26,15 +27,19 @@ class TrackBackupFailed extends Notification implements ShouldQueue
 
     public function __construct(File $file, int $attempts, string $error)
     {
-        $this->file = $file;
-        $this->attempts = $attempts;
-        $this->error = $error;
-        $this->subject = __('Track file backup failed');
-        $this->content = [
-            'Track file "'.($file->original_name ?: 'unknown').'" failed to back up after '.$attempts.' attempts.',
-            'Error: '.$error,
-            'Please check the FTP backup configuration.',
-        ];
+        // Built in the default language (fallback_locale; app.locale is overwritten by
+        // SetLocale): the UI language belongs to whoever acted, not the recipient (DI-6).
+        $this->withLocale(config('app.fallback_locale'), function () use ($file, $attempts, $error) {
+            $this->file = $file;
+            $this->attempts = $attempts;
+            $this->error = $error;
+            $this->subject = __('Track file backup failed');
+            $this->content = [
+                'Track file "'.($file->original_name ?: 'unknown').'" failed to back up after '.$attempts.' attempts.',
+                'Error: '.$error,
+                'Please check the FTP backup configuration.',
+            ];
+        });
     }
 
     public function via(object $notifiable): array

@@ -34,6 +34,11 @@ use App\Notifications\Customer\Publishing\Rejected as CustomerRejectedNotificati
 use App\Services\ContractService;
 use App\Services\FileService;
 
+use App\Models\Release;
+use App\V2\Domains\Aggregator\Models\Track;
+use App\V2\Domains\Publishing\Models\SplitSheet;
+use Illuminate\Validation\ValidationException;
+
 class PublishingService
 {
     protected $contractService;
@@ -56,7 +61,7 @@ class PublishingService
             $publishing = new Publishing;
 
             // Check if aleady exists
-            if ($data['id']) {
+            if (!empty($data['id'] ?? null)) {
                 $existing = Publishing::find($data['id'])
                     ->where('profileid', current_user()->profile->id)
                     ->where('status', 'draft')
@@ -70,6 +75,54 @@ class PublishingService
             // Check status
             if ($publishing->status && $publishing->status != 'draft') {
                 throw new InvalidRequestStatusException($publishing->status, ['draft']);
+            }
+
+            // Ownership guards: only attach resources the caller owns or can see.
+            if (!empty($data['track_id']) && ! Track::where('id', (int) $data['track_id'])->where('profileid', $profileid)->exists()) {
+                throw ValidationException::withMessages(['track_id' => ['The selected track is not available.']]);
+            }
+
+            if (!empty($data['release_id']) && ! Release::where('id', (int) $data['release_id'])->where('profileid', $profileid)->exists()) {
+                throw ValidationException::withMessages(['release_id' => ['The selected release is not available.']]);
+            }
+
+            if (!empty($data['split_sheet_id'])) {
+                $sheet = SplitSheet::where('id', (int) $data['split_sheet_id'])
+                    ->where(fn ($q) => $q->where('profileid', $profileid)
+                        ->orWhereHas('members', fn ($m) => $m->where('email', current_user()->email)))
+                    ->first();
+
+                if (! $sheet) {
+                    throw ValidationException::withMessages(['split_sheet_id' => ['The selected split sheet is not available.']]);
+                }
+            }
+
+            // Manual entry: create a catalog track so the composition is reusable later.
+            if (empty($data['track_id']) && !empty($data['primaryartists'])) {
+                $track = Track::create([
+                    'profileid' => $profileid,
+                    'title' => $data['title'] ?? '',
+                    'titlelang' => $data['language'] ?? 'id',
+                    'genre' => $data['genre'] ?? null,
+                    'isrc' => $data['isrc'] ?? null,
+                    'iswc' => $data['iswc'] ?? null,
+                    'duration' => ((int) ($data['duration_minute'] ?? 0) * 60) + (int) ($data['duration_second'] ?? 0),
+                    'primaryartists' => array_values($data['primaryartists']),
+                    'instrumental' => (bool) ($data['instrumental'] ?? false),
+                    'sample' => $data['sample'] ?? null,
+                    'split_sheet_id' => $data['split_sheet_id'] ?? null,
+                ]);
+
+                $data['track_id'] = $track->id;
+
+                if (empty($data['performer'])) {
+                    $data['performer'] = implode(', ', array_column($data['primaryartists'], 'name'));
+                }
+            }
+
+            // Synchronisation licensing is a profile-level setting, not a per-request choice.
+            if (empty($data['sync_license_type'])) {
+                $data['sync_license_type'] = optional(\App\Models\User\Profile::find($profileid))->sync_license_type ?? 'exclusive';
             }
 
             // fill values
@@ -149,7 +202,7 @@ class PublishingService
         $publishing->load('signees');
 
         // Send notification to admin
-        $admins = User::getByPermission('view-releases');
+        $admins = User::getByNotificationCategory('publishing');
         Notification::send($admins, new AdminPublishedNotification($publishing));
 
         // Dispatch notifications based on completion status
@@ -197,7 +250,7 @@ class PublishingService
         });
 
         // Send notification to admin
-        $admins = User::getByPermission('view-releases');
+        $admins = User::getByNotificationCategory('publishing');
         Notification::send($admins, new AdminCancelledNotification($publishing));
 
         // Send notification to songwriters
@@ -294,7 +347,7 @@ class PublishingService
         if (!$publishing->signees()->where('status', 'pending')->exists()) {
 
             // Send notification to admins
-            $admins = User::getByPermission('view-releases');
+            $admins = User::getByNotificationCategory('publishing');
             Notification::send($admins, new AdminCompletedNotification($publishing));
 
             // Send notification to requestor
@@ -341,7 +394,7 @@ class PublishingService
         });
 
         // Send notification to admin
-        $admins = User::getByPermission('view-releases');
+        $admins = User::getByNotificationCategory('publishing');
         Notification::send($admins, new AdminRejectedNotification($publishing));
 
         // Send notification to requestor

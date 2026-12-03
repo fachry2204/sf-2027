@@ -14,6 +14,7 @@
 </head>
 
 <body class="{{ isset($bodyClass) ? $bodyClass : '' }}">
+    @include('layouts.locale-toggle', ['floating' => true])
 
     @yield('content')
 

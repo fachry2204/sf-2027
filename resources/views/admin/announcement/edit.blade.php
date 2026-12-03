@@ -149,7 +149,7 @@ Edit Announcement
 
             // Load existing content
             try {
-                var existingContent = {!! json_encode(old('content', $announcement->content)) !!};
+                var existingContent = {!! json_encode(old('content', $announcement->content), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!};
                 if (typeof existingContent === 'string') {
                     existingContent = JSON.parse(existingContent);
                 }

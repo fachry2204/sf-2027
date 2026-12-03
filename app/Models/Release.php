@@ -17,11 +17,6 @@ use App\Enums\ReleaseStatus;
 class Release extends Model
 {
 
-    protected $casts = [
-        'releaseddate' => 'date',
-        'finalreleaseddate' => 'date',
-    ];
-
     protected $fillable = [
         'profileid',
         'old_album_id',

@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CreateAdminRequest;
+use App\Http\Requests\Admin\RoleRequest;
 use App\Models\Access\Role;
 use App\Models\Access\Permission;
 use App\Models\User\User;
@@ -40,22 +40,19 @@ class UserRolesController extends Controller
         return view('admin.user-roles.create', compact('permissions'));
     }
 
-    public function store(Request $request)
+    public function store(RoleRequest $request)
     {
         try {
             DB::transaction(function ()  use ($request) {
-                $data = $request->validate([
-                    'name' => 'required|string|max:255',
-                    'description' => 'required|string|max:255',
-                    'permissions' => 'required|array',
-                ]);
+                $data = $request->validated();
     
                 $role = Role::create([
                     'name' => $data['name'],
                     'description' => $data['description'],
                 ]);
 
-                $role->permissions()->sync($data['permissions']);
+                $role->permissions()->sync($data['permissions'] ?? []);
+                $role->syncNotificationCategories($data['notifications'] ?? []);
             });
 
             return redirect()->route('admin.user-roles.index')->with('success', 'Role created successfully');
@@ -87,16 +84,19 @@ class UserRolesController extends Controller
         }
     }
 
-    public function update(Request $request, $id)
+    public function update(RoleRequest $request, $id)
     {
         try  {
             $role = Role::findOrFail($id);
             DB::transaction(function () use ($role,$request) {
-                $role->name         = $request->name;
-                $role->description  = $request->description;
+                $data = $request->validated();
+
+                $role->name         = $data['name'];
+                $role->description  = $data['description'];
 
                 $role->save();
-                $role->permissions()->sync($request->permissions);
+                $role->permissions()->sync($data['permissions'] ?? []);
+                $role->syncNotificationCategories($data['notifications'] ?? []);
             });
 
             return redirect()->back()->with('success', 'Role has been updated.');

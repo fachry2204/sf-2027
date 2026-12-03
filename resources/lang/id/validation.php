@@ -282,6 +282,7 @@ return [
         'explicit'              => 'Explicit',
         'songwriter'            => 'Penulis lagu',
         'isrc'                  => 'ISRC',
+        'sample'                => 'Link Lagu Spotify',
         'file_draft'            => 'Full song',
         'file_trimmed_draft'    => 'TikTok ref',
         'duration'              => 'Durasi',

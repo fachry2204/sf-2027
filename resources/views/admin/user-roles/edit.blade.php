@@ -71,6 +71,25 @@ Edit Role
             </div>
         </div>
     </div>
+    <div class="row mb-3">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="card-title mb-0 fw-bold">Notifications</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row px-5">
+                        @foreach (config('admin-notifications.categories') as $key => $label)
+                            <div class="form-check">
+                                <input type="checkbox" name="notifications[]" id="notification-{{ $key }}" value="{{ $key }}" class="form-check-input" {{ in_array($key, old('notifications', $role->notificationPreferences->pluck('category')->toArray())) ? 'checked' : '' }}>
+                                <label for="notification-{{ $key }}" class="form-check-label">{{ $label }}</label>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="d-flex justify-content-end">
         <button type="submit" class="btn btn-primary">Update Role</button>
     </div>

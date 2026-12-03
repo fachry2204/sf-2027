@@ -72,7 +72,7 @@ class PublishingController extends Controller
         $request->validate([
             'accept_terms' => 'required|in:on',
             'signature' => 'nullable|string',
-            'upload-signature' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:2048',
+            'upload-signature' => 'nullable|file|mimes:jpeg,png,jpg|max:2048',
         ]);
 
         // Get signee

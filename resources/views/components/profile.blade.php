@@ -18,6 +18,8 @@
                     <span class="badge bg-success text-dark">Verified</span>
                 @elseif($user->profile->status == 'pending')
                     <span class="badge bg-warning text-dark">Pending</span>
+                @elseif($user->profile->status == 'needs_revision')
+                    <span class="badge bg-info text-dark">Needs Revision</span>
                 @elseif($user->profile->status == 'blocked')
                     <span class="badge bg-danger text-light">Blocked</span>
                 @else
@@ -467,25 +469,7 @@
         }
 
         function signatureUpload() {
-            let file = document.getElementById('signature-upload').files[0];
-            if (file) {
-                let reader = new FileReader();
-                reader.onload = function (e) {
-                    let image = new Image();
-                    image.src = e.target.result;
-                    image.onload = function () {
-                        let canvas = document.getElementById('sig-canvas');
-                        let ctx = canvas.getContext('2d');
-                        let widthRatio = canvas.width / image.width;
-                        let heightRatio = canvas.height / image.height;
-                        let ratio = Math.min(widthRatio, heightRatio);
-                        let centerShiftX = (canvas.width - image.width * ratio) / 2;
-                        let centerShiftY = (canvas.height - image.height * ratio) / 2;
-                        ctx.drawImage(image, 0, 0, image.width, image.height, centerShiftX, centerShiftY, image.width * ratio, image.height * ratio);
-                    }
-                }
-                reader.readAsDataURL(file);
-            }
+            window.sigCanvas.loadImage(document.getElementById('signature-upload').files[0]);
             $('#signature-upload').val('');
         }
 

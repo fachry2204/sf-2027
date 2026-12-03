@@ -20,6 +20,7 @@ class Publishing extends Model
         'profileid',
         'release_id',
         'track_id',
+        'split_sheet_id',
         'songwriters',
         'title',
         'other_title',
@@ -39,12 +40,21 @@ class Publishing extends Model
         'published_at',
         'due_date',
         'status',
+        'source',
         'rejectorid',
         'reason',
 
         'contract_expired_at',
         'contract_auto_renew',
     ];
+
+    /**
+     * Admin-only review progress (v2). Hidden here, not only on the v2 class,
+     * because both classes read the same rows and a customer endpoint
+     * serializing either would otherwise expose them. Blade reads attributes
+     * directly and is unaffected.
+     */
+    protected $hidden = ['review_stage', 'publisher_code'];
 
     protected static function booted()
     {
@@ -53,7 +63,22 @@ class Publishing extends Model
             // The cascade deletes signee rows at the DB level and fires no Eloquent events,
             // so the morphOne signature File would otherwise orphan on disk.
             // File::delete() removes both the disk file and the filestorage row.
-            foreach ($publishing->signees as $signee) {
+            // Queried unscoped (not $publishing->signees, which is scoped to the
+            // latest signing round) so every round's signatures are cleaned up.
+            //
+            // The sheet's establishing round is the exception: its signatures are
+            // evidence owned by the sheet (reachable via the establishment roster's
+            // signature_file_id), not PII to wipe with the request.
+            $evidenceRoundId = $publishing->split_sheet_id
+                ? \App\V2\Domains\Publishing\Models\SplitSheetEstablishment::original()
+                    ->where('split_sheet_id', $publishing->split_sheet_id)
+                    ->value('signing_round_id')
+                : null;
+
+            foreach (Signee::where('publishingid', $publishing->id)->get() as $signee) {
+                if ($evidenceRoundId !== null && (int) $signee->signing_round_id === (int) $evidenceRoundId) {
+                    continue;
+                }
                 if ($signee->signature) {
                     $signee->signature->delete();
                 }
@@ -89,7 +114,10 @@ class Publishing extends Model
 
     public function signees(): HasMany
     {
-        return $this->hasMany(Signee::class, 'publishingid', 'id');
+        // v2 rounds: show only the latest round's signees; v1 rows (no round) unaffected.
+        return \App\V2\Domains\Publishing\Models\Signee::scopeToCurrentRound(
+            $this->hasMany(Signee::class, 'publishingid', 'id')
+        );
     }
 
     public function documents(): HasMany

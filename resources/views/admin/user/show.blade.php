@@ -86,6 +86,8 @@ View User
     {{-- Profile Details --}}
     @if($user->profile)
 
+        @include('admin.user.partials.revision')
+
         {{-- Display identity documents --}}
         <section class="admin-user-documents">
             <div class="admin-user-section-heading">
@@ -324,119 +326,123 @@ View User
 
             {{-- Contracts --}}
             <div class="tab-pane fade pb-5" id="tabs-contracts" role="tabpanel" aria-labelledby="tabs-contracts-tab">
-                <div class="row admin-user-contract-list">
-                    {{-- Aggregator Contracts --}}
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-body">
-                                <h5 class="fw-bold">Aggregator Contracts</h5>
-                                <div class="table-responsive" style="height: 200px">
-                                    @if ($user->profile->aggregator_contracts->count() > 0)
-                                        <table class="table table-borderless table-sm">
-                                            <tbody>
-                                                @foreach ($user->profile->aggregator_contracts as $aggregator_contract)
-                                                    <tr>
-                                                        <td>{{ $aggregator_contract->docnum }}</td>
-                                                        <td class="text-end">{{ $aggregator_contract->created_at }}</td>
-                                                        <td class="text-center">
-                                                            
-                                                            <i class="bx bx-dots-vertical-rounded" data-bs-toggle="dropdown" aria-expanded="false" style="font-size: 1.5em; cursor: pointer"></i>
-                                                            <div class="dropdown-menu dropdown-menu-right dropdown-menu-lg-end">
-                                                                @can('view-contracts')
-                                                                    <a class="dropdown-item" href="{{ route('admin.releases.contract.view_raw', ['id' => $aggregator_contract->id]) }}" target="_blank">Print Raw</a>
-                                                                    @if ($aggregator_contract->file)
-                                                                        <a class="dropdown-item" href="{{ route('admin.releases.contract.view_uploaded', ['id' => $aggregator_contract->id]) }}" target="_blank">Print Uploaded</a>
+                @php
+                    // One list, the same way the customer sees it. Three cards
+                    // asked the reader to know which product a document belonged
+                    // to before they could find it.
+                    $types = [
+                        'aggregator' => 'Aggregator',
+                        'publishing' => 'Publishing',
+                        'mcn' => 'Multi-Channel Network',
+                    ];
+                    $contracts = $user->profile->contracts
+                        ->whereIn('type', array_keys($types))
+                        ->sortByDesc('created_at');
+                @endphp
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <h5 class="fw-bold mb-0">Contracts</h5>
+                            @can('generate-contracts')
+                                <div class="d-flex flex-wrap justify-content-end" style="gap: 8px">
+                                    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#aggregator-contract-modal">New Aggregator Contract</button>
+                                    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#publishing-contract-modal">New Publishing Contract</button>
+                                </div>
+                            @endcan
+                        </div>
+                        @if ($contracts->count() > 0)
+                            <div class="table-responsive">
+                                <table class="table table-sm align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Document Number</th>
+                                            <th>Type</th>
+                                            <th>Date Created</th>
+                                            <th class="text-center">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($contracts as $contract)
+                                            @php
+                                                // MCN has no contract routes at all, so those rows
+                                                // carry no actions.
+                                                $actions = match ($contract->type) {
+                                                    'aggregator' => [
+                                                        'raw' => route('admin.releases.contract.view_raw', ['id' => $contract->id]),
+                                                        'rawv2' => route('v2.admin.contract.pdf', ['contract' => $contract->id]),
+                                                        'uploaded' => route('admin.releases.contract.view_uploaded', ['id' => $contract->id]),
+                                                        'upload' => route('admin.releases.contract.pdf_upload', ['id' => $contract->id]),
+                                                        'upload_method' => null,
+                                                        'destroy' => route('admin.releases.contract.destroy', ['id' => $contract->id]),
+                                                    ],
+                                                    'publishing' => [
+                                                        'raw' => route('admin.publishing.contract.view', ['id' => $contract->id]),
+                                                        'rawv2' => route('v2.admin.contract.pdf', ['contract' => $contract->id]),
+                                                        'uploaded' => route('admin.publishing.contract.view_uploaded', ['id' => $contract->id]),
+                                                        'upload' => route('admin.publishing.contract.upload', ['id' => $contract->id]),
+                                                        'upload_method' => 'PUT',
+                                                        'destroy' => route('admin.publishing.contract.destroy', ['id' => $contract->id]),
+                                                    ],
+                                                    default => null,
+                                                };
+                                            @endphp
+                                            <tr>
+                                                <td>
+                                                    {{ $contract->docnum ?: '-' }}
+                                                    @if ($contract->type == 'publishing')
+                                                        {{-- Which songs it covers: the whole catalogue for an
+                                                             agreement raised against the profile, one song for
+                                                             one raised from a request. Deleting the wrong one
+                                                             is otherwise easy. --}}
+                                                        <small class="d-block text-muted">{{ $contract->subject }}</small>
+                                                    @endif
+                                                </td>
+                                                <td>{{ $types[$contract->type] }}</td>
+                                                <td>{{ $contract->created_at }}</td>
+                                                <td class="text-center">
+                                                    @if ($actions)
+                                                        <i class="bx bx-dots-vertical-rounded" data-bs-toggle="dropdown" aria-expanded="false" style="font-size: 1.5em; cursor: pointer"></i>
+                                                        <div class="dropdown-menu dropdown-menu-right dropdown-menu-lg-end">
+                                                            @can('view-contracts')
+                                                                <a class="dropdown-item" href="{{ $actions['raw'] }}" target="_blank">Print Raw</a>
+                                                                <a class="dropdown-item" href="{{ $actions['rawv2'] }}" target="_blank">Print Raw (v2)</a>
+                                                                @if ($contract->file)
+                                                                    <a class="dropdown-item" href="{{ $actions['uploaded'] }}" target="_blank">Print Uploaded</a>
+                                                                @endif
+                                                            @endcan
+                                                            @can('upload-contracts')
+                                                                <form action="{{ $actions['upload'] }}" method="POST" enctype="multipart/form-data" class="upload-pdf-form">
+                                                                    @csrf
+                                                                    @if ($actions['upload_method'])
+                                                                        @method($actions['upload_method'])
                                                                     @endif
-                                                                @endcan
-                                                                @can('upload-contracts')
-                                                                    <form action="{{ route('admin.releases.contract.pdf_upload',['id' => $aggregator_contract->id]) }}" method="POST" enctype="multipart/form-data" class="upload-pdf-form">
-                                                                        @csrf
-                                                                        <label for ="upload-pdf-{{ $aggregator_contract->id }}" class="dropdown-item text-primary">Upload document</label>
-                                                                        <input name="file" id="upload-pdf-{{ $aggregator_contract->id }}" type="file" class="d-none upload-pdf-input" accept=".pdf">
-                                                                        <input type="hidden" name="type" value="aggregator">
-                                                                    </form>
-                                                                @endcan
-                                                                @can('delete-contracts')
-                                                                    <div class="dropdown-divider"></div>
-                                                                    <form action="{{ route('admin.releases.contract.destroy', ['id' => $aggregator_contract->id]) }}" method="POST">
-                                                                        @csrf
-                                                                        @method('DELETE')
-                                                                        <button type="submit" class="dropdown-item text-danger">Delete</button>
-                                                                    </form>
-                                                                @endcan
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                @endforeach
-                                            </tbody>
-                                        </table>
-                                    @else
-                                        <div class="d-flex align-items-center justify-content-center w-100 h-100">
-                                            <h6 class="text-muted">No contract found</h6>
-                                        </div>
-                                    @endif
-                                </div>
-                                @can('generate-contracts')
-                                    <div class="d-flex align-items-center justify-content-center w-100">
-                                        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#aggregator-contract-modal">Create Contract</button>
-                                    </div>
-                                @endcan
+                                                                    <label for="upload-pdf-{{ $contract->id }}" class="dropdown-item text-primary">Upload document</label>
+                                                                    <input name="file" id="upload-pdf-{{ $contract->id }}" type="file" class="d-none upload-pdf-input" accept=".pdf">
+                                                                </form>
+                                                            @endcan
+                                                            @can('delete-contracts')
+                                                                <div class="dropdown-divider"></div>
+                                                                <form action="{{ $actions['destroy'] }}" method="POST">
+                                                                    @csrf
+                                                                    @method('DELETE')
+                                                                    <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                                                </form>
+                                                            @endcan
+                                                        </div>
+                                                    @else
+                                                        <span class="text-muted">-</span>
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
                             </div>
-                        </div>
-                    </div>
-
-                    {{-- Publishing Contracts --}}
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-body">
-                                <h5 class="fw-bold">Publishing Contracts</h5>
-                                <div class="table-responsive" style="height: 200px">
-                                    @if ($user->profile->publishing_contracts->count() > 0)
-                                        <table class="table table-borderless table-sm">
-                                            <tbody>
-                                                @foreach ($user->profile->publishing_contracts as $publishing_contract)
-                                                    <tr>
-                                                        <td>{{ $publishing_contract->docnum }}</td>
-                                                        <td class="text-end">{{ $publishing_contract->created_at }}</td>
-                                                    </tr>
-                                                @endforeach
-                                            </tbody>
-                                        </table>
-                                    @else
-                                        <div class="d-flex align-items-center justify-content-center w-100 h-100">
-                                            <h6 class="text-muted">No contract found</h6>
-                                        </div>
-                                    @endif
-                                </div>
+                        @else
+                            <div class="d-flex align-items-center justify-content-center w-100" style="height: 200px">
+                                <h6 class="text-muted">No contract found</h6>
                             </div>
-                        </div>
-                    </div>
-
-                    {{-- Multi-Channel Network Contracts --}}
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-body">
-                                <h5 class="fw-bold">Multi-Channel Network Contracts</h5>
-                                <div class="table-responsive" style="height: 200px">
-                                    @if ($user->profile->mcn_contracts->count() > 0)
-                                        <table class="table table-borderless table-sm">
-                                            <tbody>
-                                                @foreach ($user->profile->mcn_contracts as $mcn_contract)
-                                                    <tr>
-                                                        <td>{{ $mcn_contract->docnum }}</td>
-                                                        <td class="text-end">{{ $mcn_contract->created_at }}</td>
-                                                    </tr>
-                                                @endforeach
-                                            </tbody>
-                                        </table>
-                                    @else
-                                        <div class="d-flex align-items-center justify-content-center w-100 h-100">
-                                            <h6 class="text-muted">No contract found</h6>
-                                        </div>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -498,6 +504,63 @@ View User
                         </div>
                         <div class="modal-footer border-top-0">
                             <button class="btn btn-primary" type="submit" form="aggregator-contract-form">Create Contract</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Publishing Contract Modal --}}
+            <div class="modal fade" id="publishing-contract-modal">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header border-bottom-0 py-2">
+                            <h5 class="modal-title">Publishing Contract</h5>
+                            <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
+                                <i class="material-icons-outlined">close</i>
+                            </a>
+                        </div>
+                        <div class="modal-body">
+                            <p>Please input the contract details</p>
+                            <form id="publishing-contract-form" action="{{ route('admin.publishing.contract.store') }}" method="POST" enctype="multipart/form-data">
+                                @csrf
+                                <input type="hidden" name="profileid" value="{{ $user->profile->id }}">
+                                <input type="hidden" name="type" value="publishing">
+                                <div class="row">
+                                    <div class="col-md-5 mb-3">
+                                        <label for="number">Document Number <span class="text-danger">*</span></label>
+                                        <input type="number" name="number" class="form-control" required>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label for="month">Month <span class="text-danger">*</span></label>
+                                        <select type="text" name="month" class="form-control" required>
+                                            <option value="1">January (I)</option>
+                                            <option value="2">February (II)</option>
+                                            <option value="3">March (III)</option>
+                                            <option value="4">April (IV)</option>
+                                            <option value="5">May (V)</option>
+                                            <option value="6">June (VI)</option>
+                                            <option value="7">July (VII)</option>
+                                            <option value="8">August (VIII)</option>
+                                            <option value="9">September (IX)</option>
+                                            <option value="10">October (X)</option>
+                                            <option value="11">November (XI)</option>
+                                            <option value="12">December (XII)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label for="year">Year <span class="text-danger">*</span></label>
+                                        <input type="text" name="year" class="form-control" required>
+                                    </div>
+                                    <div class="col-12 mb-3">
+                                        <label for="pdf">PDF file (optional)</label>
+                                        <input type="file" name="pdf" class="form-control" accept="application/pdf">
+                                    </div>
+                                </div>
+
+                            </form>
+                        </div>
+                        <div class="modal-footer border-top-0">
+                            <button class="btn btn-primary" type="submit" form="publishing-contract-form">Create Contract</button>
                         </div>
                     </div>
                 </div>
@@ -892,7 +955,7 @@ View User
             padding: 1.45rem 1.55rem;
             margin-top: .85rem;
             color: var(--user-detail-text);
-            background: linear-gradient(110deg, rgba(15, 46, 75, .98), rgba(10, 32, 54, .96));
+            background: linear-gradient(110deg, rgba(27,27,27,.98), rgba(19,19,19,.96));
             border: 1px solid var(--user-detail-border);
             border-radius: 16px;
             box-shadow: 0 14px 32px rgba(0, 0, 0, .18);
@@ -905,8 +968,8 @@ View User
             height: 58px;
             place-items: center;
             border-radius: 50%;
-            color: #fff;
-            background: #ff7048;
+            color: #0a0a0a;
+            background: #ff6a00;
             box-shadow: 0 0 0 5px rgba(255, 112, 72, .12);
             font-size: 1.35rem;
             font-weight: 800;
@@ -979,12 +1042,12 @@ View User
             border: 1px solid #407aa5;
             border-radius: 8px;
             color: #d9edff;
-            background: rgba(20, 64, 98, .55);
+            background: rgba(36,36,36,.55);
             font-size: .76rem;
             font-weight: 800;
             line-height: 1;
         }
-        .admin-user-action-btn:hover { color: #fff; border-color: #75bfff; background: #1a5683; }
+        .admin-user-action-btn:hover { color: #fff; border-color: #75bfff; background: #313131; }
         .admin-user-action-btn .material-icons-outlined { font-size: .95rem; }
         .admin-user-action-btn.is-warning { color: #ffd09a; border-color: #a56735; background: rgba(112, 61, 29, .42); }
         .admin-user-action-btn.is-success { color: #a7ebcc; border-color: #3f9475; background: rgba(23, 102, 74, .38); }
@@ -993,7 +1056,7 @@ View User
         .admin-user-documents {
             padding: 1.45rem;
             margin: 0 0 1.65rem;
-            background: rgba(12, 39, 65, .92);
+            background: rgba(23,23,23,.92);
             border: 1px solid var(--user-detail-border);
             border-radius: 16px;
         }
@@ -1036,7 +1099,7 @@ View User
             height: 168px;
             place-items: center;
             overflow: hidden;
-            background: #0b2137;
+            background: #141414;
         }
         .identity-document-preview .document { width: 100%; height: 100%; }
         .identity-document-preview .spinner-grow { color: #69b8f3; }
@@ -1059,7 +1122,7 @@ View User
             width: fit-content;
             border: 1px solid #24577e;
             border-radius: 11px;
-            background: #0b2540;
+            background: #161616;
         }
         .admin-user-tabs .nav-link {
             padding: .55rem .85rem;
@@ -1077,7 +1140,7 @@ View User
         #tabs-contracts .card {
             height: 100%;
             color: var(--user-detail-text);
-            background: linear-gradient(145deg, rgba(14, 42, 69, .98), rgba(10, 31, 52, .98));
+            background: linear-gradient(145deg, rgba(25,25,25,.98), rgba(19,19,19,.98));
             border: 1px solid #22577f;
             border-radius: 14px;
             box-shadow: none;
@@ -1105,7 +1168,7 @@ View User
             margin: 0;
             border: 1px solid #22577f;
             border-radius: 14px;
-            background: linear-gradient(145deg, rgba(14, 42, 69, .98), rgba(10, 31, 52, .98));
+            background: linear-gradient(145deg, rgba(25,25,25,.98), rgba(19,19,19,.98));
         }
         .admin-user-contract-list > .col-12 { padding: 0; }
         .admin-user-contract-list > .col-12 + .col-12 { border-top: 1px solid rgba(94, 157, 202, .22); }

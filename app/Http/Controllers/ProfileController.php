@@ -21,22 +21,42 @@ use App\Http\Requests\ProfileUpdateRequest;
 class ProfileController extends Controller
 {
 
-    public function edit() 
+    public function __construct(
+        private \App\Services\ProfileRevisionService $profileRevisionService,
+        private \App\Services\ProfileService $profileService,
+    ) {
+    }
+
+    public function edit()
     {
         try  {
             $user = current_user();
-            $identitymap = [
-                'ktp'           => __('Personal ID (KTP) Photo of PIC'),
-                'signature'     => __('Signature'),
-                'npwppersonal'  => __('Personal Tax ID (NPWP) Photo'),
-                'npwpcompany'   => __('Company Tax ID (NPWP) Photo'),
-                'nibcompany'    => __('Company ID (NIB) Photo'),
-                'deed'          => __('Company Deed (Akta Perusahaan) Photo'),
-                'establishment' => __('Company Decree of Establishment (SK Kementerian) Photo')
-            ];
-            $required = $user->profile->is_company ? ['ktp','signature', 'npwpcompany', 'nibcompany', 'deed', 'establishment'] : ['ktp','signature', 'npwppersonal'];
 
-            return view('customer.profile', compact('user', 'identitymap', 'required'));
+            // An account awaiting fixes can edit its own full profile to resubmit.
+            if ($user->profile) {
+
+                $identitymap = [
+                    'ktp'           => __('Personal ID (KTP) Photo of PIC'),
+                    'signature'     => __('Signature'),
+                    'npwppersonal'  => __('Personal Tax ID (NPWP) Photo'),
+                    'npwpcompany'   => __('Company Tax ID (NPWP) Photo'),
+                    'nibcompany'    => __('Company ID (NIB) Photo'),
+                    'deed'          => __('Company Deed (Akta Perusahaan) Photo'),
+                    'establishment' => __('Company Decree of Establishment (SK Kementerian) Photo')
+                ];
+
+                $required = $user->profile->is_company ? ['ktp','signature', 'npwpcompany', 'nibcompany', 'deed', 'establishment'] : ['ktp','signature', 'npwppersonal'];
+                $compact = compact('user', 'identitymap', 'required');
+
+                if($user->profile->status == 'needs_revision') {
+                    return view('customer.profile-edit', $compact);
+                }
+
+                return view('customer.profile', $compact);
+            }
+
+            return redirect()->to('/');
+
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
@@ -44,60 +64,56 @@ class ProfileController extends Controller
         }
     }
 
-    // public function update(ProfileUpdateRequest $request)
-    // {
-    //     try {
-    //         $user = current_user();
+    /**
+     * Full-profile self-service edit, enabled only while the account awaits revision.
+     */
+    public function update(string $id, ProfileUpdateRequest $request)
+    {
+        try {
+            $user = current_user();
 
-    //         DB::transaction(function () use ($user, $request) {
-    //             $user->profile->update([
-    //                 'firstname'             => strtoupper($request->firstname),
-    //                 'lastname'              => strtoupper($request->lastname),
-    //                 'phone'                 => preg_replace('/\D/', '', $request->phone),
-    //                 'ktp_num'               => $request->ktp_num,
-    //                 'companyname'           => strtoupper($request->companyname),
-    //                 'address1'              => $request->address1,
-    //                 'address2'              => $request->address2,
-    //                 'city'                  => $request->city,
-    //                 'state'                 => $request->state,
+            // The shared form posts to /profile/{id}; only ever allow self-editing.
+            if ((int) $user->id !== (int) $id) {
+                throw new \Exception('You can only update your own profile.');
+            }
+            if (! $user->profile || $user->profile->status != 'needs_revision') {
+                throw new \Exception('Your profile is not currently editable.');
+            }
 
-    //                 'provinceid'            => $request->provinceid,
-    //                 'cityid'                => $request->cityid,
-    //                 'districtid'            => $request->districtid,
-    //                 'villageid'             => $request->villageid,
+            $this->profileService->applyProfileData(
+                $user->profile,
+                $request->validated(),
+                $request->registrationtype
+            );
 
-    //                 'zip'                   => $request->zip,
-    //                 'country'               => $request->country,
-    //                 'bankname'              => $request->bankname,
-    //                 'bankbranch'            => $request->bankbranch,
-    //                 'accountname'           => $request->accountname,
-    //                 'accountnumber'         => $request->accountnumber,
-    //                 'nibcompany_num'        => $request->nibcompany_num,
-    //                 'npwpcompany_num'       => $request->npwpcompany_num,
-    //                 'npwppersonal_num'      => $request->npwppersonal_num,
-    //                 'position'              => $request->position,
-    //             ]);
-    
-    //             // Determine registration type
-    //             $existingType   = $user->profile->is_company;
-    //             $newType        = $request->registrationtype == 'company' ? 1 : 0;
-    
-    //             // Update registration type
-    //             $user->profile->is_company = $newType;
-    //             if(!$newType) $user->profile->companyname = null;
-    //             $user->profile->save();
-    //         });
+            Log::info('User ID ' . $user->id . ' updated their profile for re-review.');
 
-    //         Log::info('User ID ' . $user->id . ' updated their profile.');
+            return redirect()->route('profile')->with('success', 'Profile updated. Please review your identity documents if you changed your registration type.');
+        }
+        catch (\Throwable $th) {
+            Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
+            return redirect()->back()->withInput()->withErrors($th->getMessage());
+        }
+    }
 
-    //         // Redirect
-    //         return redirect()->route('profile')->with('success', 'Profile has been updated. Please review your identity documents if you have made any changes to registration type.');
-    //     }
-    //     catch (\Throwable $th) {
-    //         Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-    //         return redirect()->back()->withInput()->withErrors($th->getMessage());
-    //     }
-    // }
+    /**
+     * Send the corrected profile back into the review queue and alert admins.
+     */
+    public function resubmit(Request $request)
+    {
+        try {
+            $user = current_user();
+            $this->profileRevisionService->resubmit($user);
+
+            Log::info('User ID ' . $user->id . ' resubmitted their profile for re-review.');
+
+            return redirect()->route('pending')->with('success', 'Profile submitted for re-review. Our team will verify it shortly.');
+        }
+        catch (\Throwable $th) {
+            Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
+            return redirect()->route('profile')->withErrors($th->getMessage());
+        }
+    }
 
     public function update_identity(Request $request)
     {
@@ -120,13 +136,47 @@ class ProfileController extends Controller
             $file = FileService::store($newfile, $profile, $profile, $type, 'files');
 
             Log::info('User ID ' . $user->id . ' updated their identity ' . $type);
-            
+
             // Redirect back
             return redirect()->back()->with('success', 'Identity document has been updated.');
-        } 
+        }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage());    
+            return redirect()->back()->withErrors($th->getMessage());
+        }
+    }
+
+    /**
+     * The customer's contracts, on their own page.
+     *
+     * They used to sit at the bottom of My Profile, where a signed agreement
+     * was as easy to miss as a form field. Only the features the account holds
+     * get a tab, so an aggregator-only user never sees an empty publishing one.
+     */
+    /**
+     * The customer's contracts, on their own page.
+     *
+     * They used to sit at the bottom of My Profile, where a signed agreement
+     * was as easy to miss as a form field. One list, newest first: a customer
+     * holds a handful of these, and splitting them by product only asks them
+     * to guess which tab their document is behind.
+     */
+    public function contracts()
+    {
+        try {
+            $user = current_user();
+
+            $contracts = $user->profile->contracts()
+                ->whereIn('type', ['aggregator', 'publishing', 'mcn'])
+                ->with(['owner', 'file'])
+                ->latest()
+                ->get();
+
+            return view('customer.contracts', compact('user', 'contracts'));
+        }
+        catch (\Throwable $th) {
+            Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
+            return redirect()->back()->withErrors($th->getMessage());
         }
     }
 
@@ -145,8 +195,14 @@ class ProfileController extends Controller
                 $mime = $contract->file->mime_type;
             }
             else {
-                // Generate PDF and return
-                $file = ContractService::generateAggregatorPdf($contract);
+                // Generate PDF and return. The template follows the contract
+                // type: a publishing agreement rendered from the aggregator
+                // template would name the wrong counterparty entirely.
+                $file = match ($contract->type) {
+                    'aggregator'    => ContractService::generateAggregatorPdf($contract, false),
+                    'publishing'    => ContractService::generatePublishingContractPdf($contract, false),
+                    default         => abort(404, 'This contract has no document to generate.'),
+                };
                 $mime = 'application/pdf';
             }
 

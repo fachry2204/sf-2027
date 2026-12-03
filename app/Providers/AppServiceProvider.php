@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Session;
 
 use App\Models\User\User;
+use App\V2\Domains\Common\Services\AdminScope;
+use App\V2\Domains\Publishing\Services\SubjectResolver;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,7 +21,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // One instance per request: AdminScope answers "was this request served by
+        // the admin surface", which MarkAdminScope sets on those routes only.
+        $this->app->singleton(AdminScope::class);
+
+        // One instance per request so the owner of a given profile is resolved
+        // once: validation, the sheet listing and the ownership guards all ask
+        // the same question during a single save.
+        $this->app->singleton(SubjectResolver::class);
     }
 
     /**
@@ -37,11 +46,11 @@ class AppServiceProvider extends ServiceProvider
             return auth()->user()->roles()->count() > 0 ? true : false;
         });
 
-        Gate::define('customer', function() {
+        Gate::define('customer', function () {
             return current_user()->profile ? true : false;
         });
 
-        Gate::define('customer.verified', function() {
+        Gate::define('customer.verified', function () {
             return current_user()->profile && current_user()->profile->status == 'verified';
         });
 
@@ -52,5 +61,17 @@ class AppServiceProvider extends ServiceProvider
 
             return Auth::guard()->user();
         });
+
+
+        // v2 policies
+        Gate::policy(\App\V2\Domains\Aggregator\Models\Release::class, \App\V2\Domains\Aggregator\Policies\AggregatorPolicy::class);
+
+        // Registered on the v2 class only: v1's App\Models\Publishing\Publishing is
+        // a different class and keeps its current behaviour. The observer is the
+        // single place a completed request acquires its recording record, so that
+        // admin approval and a raw status write produce the same result.
+        \App\V2\Domains\Publishing\Models\Publishing::observe(
+            \App\V2\Domains\Publishing\Observers\PublishingObserver::class
+        );
     }
 }

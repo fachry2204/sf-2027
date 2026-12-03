@@ -199,7 +199,9 @@ class SettlementService
             }
 
             // Update report rows
-            ReportRow::whereIn('id', $rowIds)->update(['generated' => true]);
+            foreach(array_chunk($rowIds, 1000) as $chunk) {
+                ReportRow::whereIn('id', $chunk)->update(['generated' => true]);
+            }
         });
 
         session()->forget('generated_aggregator_settlements');

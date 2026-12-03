@@ -18,22 +18,25 @@ class CustomerVerified
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $return = null;
-
-        if(Gate::check('customer.verified')) {
-            $return = $next($request);
-        }
-        elseif (Gate::check('customer')){
-            $return = redirect()->route('pending');
-        }
-        elseif (Gate::check('admin')) {
-            $return = redirect()->route('admin.home');
-        }
-        else {
-            Auth::logout();
-            $return = redirect()->route('login');
+        // Verified customers pass through.
+        if (Gate::check('customer.verified')) {
+            return $next($request);
         }
 
-        return $return;
+        // API/SPA clients must not follow an HTML redirect — tell them plainly.
+        if ($request->expectsJson()) {
+            abort(403, 'Your account needs to be verified before you can access this.');
+        }
+
+        // Browser navigation: send the user to something they can see.
+        if (Gate::check('customer')) {
+            return redirect()->route('pending');
+        }
+        if (Gate::check('admin')) {
+            return redirect()->route('admin.home');
+        }
+
+        Auth::logout();
+        return redirect()->route('login');
     }
 }

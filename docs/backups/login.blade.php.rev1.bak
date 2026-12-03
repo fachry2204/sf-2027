@@ -1,0 +1,154 @@
+@php($bodyClass = 'soundfresh-login')
+@extends('layouts.guest')
+
+@section('title', 'Masuk')
+
+@section('content')
+<main class="lg-page">
+    <section class="lg-hero" aria-label="Tentang Soundfresh">
+        <a href="{{ url('/') }}"><img class="lg-hero-logo" src="{{ URL::asset('build/images/logo-soundfresh-full-white.webp') }}" alt="Soundfresh"></a>
+        <p class="lg-title">Distribusi Musik <span>Tanpa Batas</span></p>
+        <p class="lg-lead">Platform aggregator dan publishing musik untuk musisi, label, dan kreator Indonesia.</p>
+        <ul class="lg-platforms" aria-label="Platform distribusi">
+            <li>Spotify</li><li>Apple Music</li><li>YouTube Music</li><li>TikTok</li><li class="lg-more">dan platform lainnya</li>
+        </ul>
+        <ul class="lg-features">
+            <li><span class="material-icons-outlined" aria-hidden="true">rocket_launch</span><strong>Distribusi Global</strong>ke platform digital</li>
+            <li><span class="material-icons-outlined" aria-hidden="true">paid</span><strong>Royalti Transparan</strong>lewat laporan yang jelas</li>
+            <li><span class="material-icons-outlined" aria-hidden="true">insert_chart</span><strong>Publishing &amp;</strong>Manajemen Katalog</li>
+        </ul>
+    </section>
+
+    <section class="lg-panel" aria-labelledby="login-title">
+        <div class="lg-card">
+            <a class="lg-brand" href="{{ url('/') }}"><img src="{{ URL::asset('build/images/logo-soundfresh-150.webp') }}" alt=""><span><strong>SOUNDFRESH</strong> Aggregator</span></a>
+            <h1 id="login-title">Masuk ke Admin Soundfresh</h1>
+            <p class="lg-sub">Kelola katalog, distribusi, publishing, dan royalti.</p>
+
+            <form method="POST" action="{{ route('login') }}">
+                @csrf
+                <div class="lg-field">
+                    <label class="visually-hidden" for="email">Email</label>
+                    <div class="lg-input @error('email') lg-invalid @enderror">
+                        <span class="material-icons-outlined" aria-hidden="true">mail</span>
+                        <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus autocomplete="email" placeholder="Email" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
+                    </div>
+                    @error('email')<small class="lg-error" id="email-error" role="alert">{{ $message }}</small>@enderror
+                </div>
+                <div class="lg-field">
+                    <label class="visually-hidden" for="password">Password</label>
+                    <div class="lg-input @error('password') lg-invalid @enderror">
+                        <span class="material-icons-outlined" aria-hidden="true">lock</span>
+                        <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="Password" @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
+                        <button type="button" id="toggle-password" aria-label="Tampilkan kata sandi" aria-pressed="false"><span class="material-icons-outlined" aria-hidden="true">visibility_off</span></button>
+                    </div>
+                    @error('password')<small class="lg-error" id="password-error" role="alert">{{ $message }}</small>@enderror
+                </div>
+                <div class="lg-options">
+                    <label><input type="checkbox" name="remember" value="1" {{ old('remember') ? 'checked' : '' }}><span>Ingat saya</span></label>
+                    @if (Route::has('password.request'))<a href="{{ route('password.request') }}">Lupa password?</a>@endif
+                </div>
+                <button type="submit" class="lg-submit">Masuk <span class="material-icons-outlined" aria-hidden="true">arrow_forward</span></button>
+            </form>
+
+            <div class="lg-divider"><span>belum punya akun?</span></div>
+            <a class="lg-register" href="{{ route('register') }}">Buat akun baru</a>
+            <p class="lg-copy">© {{ date('Y') }} Soundfresh Aggregator. All rights reserved.</p>
+        </div>
+    </section>
+</main>
+@endsection
+
+@push('css')
+<style>
+/* Measurements are taken from the 1672x941 reference; --u is one reference pixel. */
+body.soundfresh-login { margin:0; background:#f5f7fa; font-family:Inter,'Noto Sans',sans-serif; }
+.lg-page { --u:min(100vw / 1672, 100vh / 941); position:relative; min-height:100vh; overflow:hidden; display:flex; align-items:center; justify-content:center;
+    background:url('{{ URL::asset('build/images/auth/login-background.webp') }}') center/cover no-repeat, #f5f7fa; }
+
+.lg-hero, .lg-panel { position:absolute; z-index:1; }
+.lg-hero { left:0; top:50%; width:calc(var(--u) * 860); height:calc(var(--u) * 941); transform:translateY(-50%); color:#fff; }
+.lg-hero > * { position:absolute; left:calc(var(--u) * 93); margin:0; padding:0; }
+.lg-hero-logo { display:block; width:calc(var(--u) * 430); height:auto; }
+.lg-hero > a { top:calc(var(--u) * 112); left:calc(var(--u) * 105); }
+.lg-title { top:calc(var(--u) * 242); font-size:calc(var(--u) * 62); line-height:1.17; font-weight:800; font-style:italic; letter-spacing:-.02em; color:#fff; white-space:nowrap; }
+.lg-title span { display:block; color:#ff7a00; }
+.lg-title span::after { content:""; display:block; width:calc(var(--u) * 195); height:calc(var(--u) * 18); margin-left:calc(var(--u) * 196); border-top:calc(var(--u) * 5) solid #ff7a00; border-radius:50%; transform:rotate(-4deg); }
+.lg-lead { top:calc(var(--u) * 426); width:calc(var(--u) * 440); font-size:calc(var(--u) * 21); line-height:1.38; color:#fff; }
+.lg-platforms { top:calc(var(--u) * 520); display:flex; align-items:center; gap:calc(var(--u) * 9); list-style:none; white-space:nowrap; }
+.lg-platforms li { display:flex; align-items:center; height:calc(var(--u) * 53); padding:0 calc(var(--u) * 16); border:1px solid rgba(255,255,255,.3); border-radius:999px; background:rgba(0,0,0,.7); font-size:calc(var(--u) * 19); font-weight:700; }
+.lg-platforms .lg-more { border:0; background:none; padding:0 calc(var(--u) * 4); width:calc(var(--u) * 130); white-space:normal; line-height:1.25; font-size:calc(var(--u) * 17); font-weight:600; }
+.lg-features { top:calc(var(--u) * 745); display:grid; grid-template-columns:repeat(3,calc(var(--u) * 245)); list-style:none; font-size:calc(var(--u) * 21); line-height:1.3; }
+.lg-features li { padding-left:calc(var(--u) * 46); border-left:1px solid rgba(255,255,255,.28); }
+.lg-features li:first-child { padding-left:calc(var(--u) * 12); border-left:0; }
+.lg-features .material-icons-outlined { display:block; margin-bottom:calc(var(--u) * 14); font-size:calc(var(--u) * 48); color:#ff7a00; }
+.lg-features strong { display:block; }
+
+.lg-panel { left:calc(50% + var(--u) * 132); top:50%; width:calc(var(--u) * 600); transform:translateY(-50%); }
+.lg-card { min-height:calc(var(--u) * 784); box-sizing:border-box; padding:calc(var(--u) * 30) calc(var(--u) * 48) calc(var(--u) * 34); border-radius:calc(var(--u) * 38); background:#fff; color:#111827; box-shadow:0 calc(var(--u) * 20) calc(var(--u) * 60) rgba(17,24,39,.14); text-align:center; }
+.lg-brand { display:block; color:#111827; text-decoration:none; }
+.lg-brand img { display:block; width:calc(var(--u) * 86); height:calc(var(--u) * 86); margin:0 auto calc(var(--u) * 12); object-fit:contain; }
+.lg-brand span { display:block; font-size:calc(var(--u) * 26); line-height:1.2; }
+.lg-brand strong { font-weight:900; }
+.lg-card h1 { margin:calc(var(--u) * 22) 0 calc(var(--u) * 2); font-size:calc(var(--u) * 31); line-height:1.25; font-weight:800; color:#111827; }
+.lg-sub { margin:0 0 calc(var(--u) * 21); font-size:calc(var(--u) * 21); color:#4b5563; }
+.lg-card form { text-align:left; }
+.lg-field { margin-bottom:calc(var(--u) * 19); }
+.lg-input { display:flex; align-items:center; gap:calc(var(--u) * 15); height:calc(var(--u) * 57); box-sizing:border-box; padding:0 calc(var(--u) * 22) 0 calc(var(--u) * 30); border:1.5px solid #e2e5ea; border-radius:calc(var(--u) * 20); background:#fff; }
+.lg-input:focus-within { border-color:#ff6b00; box-shadow:0 0 0 3px rgba(255,107,0,.22); }
+.lg-invalid { border-color:#dc2626; }
+.lg-input > span { font-size:calc(var(--u) * 27); color:#374151; }
+.soundfresh-login .lg-input input { flex:1; min-width:0; width:auto; height:100%; margin:0; padding:0; border:0; outline:0; background:transparent; color:#111827; font-size:calc(var(--u) * 19); -webkit-text-fill-color:#111827; text-align:left !important; text-indent:0 !important; direction:ltr; }
+.soundfresh-login .lg-input input#email::placeholder, .soundfresh-login .lg-input input#password::placeholder { color:#4b5563 !important; -webkit-text-fill-color:#4b5563; opacity:1; text-align:left !important; }
+.soundfresh-login .lg-input input:-webkit-autofill { box-shadow:0 0 0 1000px #fff inset; }
+.lg-input button { display:grid; place-items:center; width:44px; height:44px; margin-right:-8px; padding:0; border:0; background:transparent; color:#374151; cursor:pointer; }
+.lg-input button span { font-size:calc(var(--u) * 29); }
+.lg-error { display:block; margin-top:4px; font-size:max(12px, calc(var(--u) * 16)); color:#b91c1c; }
+.lg-options { display:flex; justify-content:space-between; align-items:center; margin:calc(var(--u) * 12) 0 calc(var(--u) * 34); font-size:calc(var(--u) * 19); font-weight:600; }
+.lg-options label { display:flex; align-items:center; gap:calc(var(--u) * 12); margin:0; cursor:pointer; }
+.lg-options input { appearance:none; width:calc(var(--u) * 27); height:calc(var(--u) * 27); margin:0; border:1.5px solid #cbd5e1; border-radius:calc(var(--u) * 7); cursor:pointer; }
+.lg-options input:checked { border-color:#ff6b00; background:#ff6b00 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.4'/%3E%3C/svg%3E") center/80% no-repeat; }
+.lg-card .lg-options a { color:#e85d00; text-decoration:none; }
+/* White on orange as in the reference (about 2.9:1, below WCAG AA), at the owner's request. */
+.lg-submit { display:flex; align-items:center; justify-content:center; gap:calc(var(--u) * 14); width:100%; height:calc(var(--u) * 61); border:0; border-radius:calc(var(--u) * 18); background:linear-gradient(100deg,#ff9000,#ff6b00 55%,#ff3d00); color:#fff; font-size:calc(var(--u) * 25); font-weight:800; cursor:pointer; box-shadow:0 8px 18px rgba(255,90,0,.22); }
+.lg-submit span { font-size:calc(var(--u) * 28); }
+.lg-submit:hover { filter:brightness(1.05); }
+.lg-card :focus-visible { outline:3px solid #ff6b00; outline-offset:2px; }
+.lg-input input:focus-visible { outline:0; }
+.lg-divider { display:flex; align-items:center; gap:calc(var(--u) * 16); margin:calc(var(--u) * 26) 0 calc(var(--u) * 20); font-size:calc(var(--u) * 17); color:#6b7280; }
+.lg-divider::before, .lg-divider::after { content:""; flex:1; height:1px; background:#e2e5ea; }
+.lg-card .lg-register { display:flex; align-items:center; justify-content:center; height:calc(var(--u) * 56); border:1.5px solid #e2e5ea; border-radius:calc(var(--u) * 18); color:#111827; font-size:calc(var(--u) * 20); font-weight:700; text-decoration:none; }
+.lg-card .lg-register:hover { border-color:#ff6b00; }
+.lg-copy { margin:calc(var(--u) * 46) 0 0; font-size:max(12px, calc(var(--u) * 17)); color:#4b5563; }
+
+@media (max-width:899px) {
+    .lg-page { --u:.75px; flex-direction:column; justify-content:flex-start; background:#f5f7fa; }
+    .lg-hero, .lg-panel { position:static; transform:none; }
+    .lg-panel { order:1; width:min(100% - 32px, 480px); margin:64px 0 24px; }
+    .lg-card { min-height:0; padding:28px 20px; border-radius:24px; }
+    .lg-hero { order:2; width:100%; height:auto; padding:32px 24px; box-sizing:border-box;
+        background:linear-gradient(rgba(10,6,4,.75),rgba(10,6,4,.75)), url('{{ URL::asset('build/images/auth/login-headphone.webp') }}') center/cover; }
+    .lg-hero > * { position:static; }
+    .lg-hero-logo { width:220px; }
+    .lg-title { margin-top:18px; font-size:32px; white-space:normal; }
+    .lg-title span::after { display:none; }
+    .lg-lead { width:auto; margin-top:12px; font-size:16px; }
+    .lg-platforms { flex-wrap:wrap; margin-top:18px; white-space:normal; }
+    .lg-platforms li { height:40px; font-size:14px; }
+    .lg-features { display:none; }
+}
+</style>
+@endpush
+
+@push('script')
+<script>
+document.getElementById('toggle-password').addEventListener('click', function () {
+    const input = document.getElementById('password');
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    this.setAttribute('aria-pressed', show);
+    this.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+    this.querySelector('span').textContent = show ? 'visibility' : 'visibility_off';
+});
+</script>
+@endpush

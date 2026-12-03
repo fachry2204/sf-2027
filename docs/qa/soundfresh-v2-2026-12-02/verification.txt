@@ -1,0 +1,74 @@
+SoundFresh V2 feature integration — 2 December 2026
+
+Source: amakuraks/cms-soundfresh-id-2, main,
+commit 8c97442baf8ea432afc8290d0a40603a206a0911 (1 December 2026).
+
+IMPLEMENTED
+- Release V2 customer wizard and admin forms; existing-track reuse; validation;
+  lifecycle controls; deletion previews and deferred file deletion command.
+- Publishing V2, manual/existing-track/split-sheet sources, split-sheet members,
+  amendments and evidence, signing rounds, guest signing, signing on behalf,
+  history, review/upload stages, publisher code, and synchronization licensing.
+- Profile revision and resubmission, admin revision-status filter.
+- Notification category preferences per role and registration notifications.
+- English/Indonesian locale switch and V2 translations.
+- Separate customer contracts page and unified admin contract list/forms.
+- Restored missing migration source files without replaying application migrations.
+
+LOCAL COMPATIBILITY
+Retained SoundFresh light/dark themes, logos, Vue login/registration and dashboard
+enhancements, local dashboards and analytics, the user's existing CSS edits,
+settlement deletion/bulk deletion, report/announcement/broadcast summaries,
+user-list design, role-list summary and server-side log pagination.
+Retained legacy URL aliases where possible; obsolete songwriter-controller
+routes were replaced by the V2 split-sheet workflow. The unused legacy customer
+creation URL returns to the user list; no upstream customer-creation form exists.
+
+INTEGRATION FIXES
+- Staff without customer profiles can bootstrap publishing forms.
+- Selected customers supply publishing roster identity, rather than the staff actor.
+- Split-sheet loading waits for an admin to select the owner and handles rejection.
+- Wizard steps have accessible labels, current-step semantics, 44px touch height,
+  and readable inactive steps in both themes.
+- Aligned imported tests with V2 routes, signing-round fixtures, local styling,
+  and the separate contract-page navigation.
+- Tests refuse to run against the application database.
+
+VALIDATION
+417 tests passed, 1,573 assertions, using phpunit.integration.xml.
+Command: D:\xampp\php\php.exe vendor\phpunit\phpunit\phpunit --configuration phpunit.integration.xml
+PHPUnit database: soundfresh_test_features_20261202.
+Frontend build and TypeScript no-emit check passed.
+Controller route audit: 271 controller routes, no missing class/method targets.
+Legacy regression: role summary passed; log pagination passed (10 rows, 36 MB peak).
+No migration was run against cmssoundfresh.
+Compared the application's shared column types, nullability and defaults against
+the freshly migrated test schema. Preserved the existing wider split-sheet names
+and decimal royalty rates; these were the only three shared-column differences.
+
+BROWSER QA
+Used persistent Playwright through the installed Node tool.
+Separate QA database: soundfresh_test_ui_20261202; no customer records copied.
+Desktop: 1440x1000. Mobile: 390x844.
+Exercised admin login, release draft create/save/edit, deletion preview,
+publishing manual draft create/save/edit, profile revision submission and status
+filter, role notification controls, locale switch, light/dark presentation,
+customer wizard navigation, and guest signature drawing without submission.
+Negative checks: empty release save shows validation without creating a record;
+unauthenticated admin access redirects to login; an invalid signing token exposes
+no approval controls and displays an unavailable-request page.
+No horizontal page overflow or uncaught page errors in the final tested flows.
+Reviewed desktop, mobile, role-notification and signature screenshots.
+Visual coverage is limited to the sampled states above, not every combination
+of release/publishing lifecycle status.
+
+EXTERNAL SERVICES
+Real SMTP/WhatsApp delivery, FTP backups, and third-party integrations were not
+exercised. QA mail used the array transport and the WhatsApp gateway was disabled;
+automated tests used fake transports or blocked stray HTTP calls.
+
+BACKUP
+Original replaced files and import manifest:
+C:\Users\Administrator\AppData\Local\Temp\soundfresh-feature-backup-20261202
+QA databases retained for reproducibility. Temporary QA server stopped after QA.
+The application remains available on http://127.0.0.1:8000.

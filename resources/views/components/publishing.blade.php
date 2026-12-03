@@ -2,9 +2,12 @@
     'publishing',
     'allowEdit' => false,
     'allowGenerateContract' => false,
-    'resendRoute' => '', 
-    'contractRoute' => '', 
-    'isDetailed' => false
+    'resendRoute' => '',
+    'contractRoute' => '',
+    'isDetailed' => false,
+    'showSignatures' => true,
+    // Negotiated between the publisher and the requester: staff-facing only.
+    'showSyncLicense' => true,
 ])
 
 <div class="row justify-content-center">
@@ -64,16 +67,18 @@
             </small>
         </div>
 
-        <div class="fw-normal">Synchronization Licensing Type:</div>
-        <div>
-            @if($publishing->sync_license_type === 'exclusive')
-                <span class="fw-bold">Exclusive</span></br>
-                <small class="fw-normal">Only the Publisher shall have the exclusive right to negotiate synchronization licensing of the Composition with third parties, subject to written notice to the Author/Composer.</small>
-            @else
-                <span class="fw-bold">Non-Exclusive</span></br>
-                <small class="fw-normal">The Author/Composer may negotiate synchronization licensing of the Composition with third parties, subject to written notice to the Publisher.</small>
-            @endif
-        </div>
+        @if($showSyncLicense)
+            <div class="fw-normal">Synchronization Licensing Type:</div>
+            <div>
+                @if($publishing->sync_license_type === 'exclusive')
+                    <span class="fw-bold">Exclusive</span></br>
+                    <small class="fw-normal">Only the Publisher shall have the exclusive right to negotiate synchronization licensing of the Composition with third parties, subject to written notice to the Author/Composer.</small>
+                @else
+                    <span class="fw-bold">Non-Exclusive</span></br>
+                    <small class="fw-normal">The Author/Composer may negotiate synchronization licensing of the Composition with third parties, subject to written notice to the Publisher.</small>
+                @endif
+            </div>
+        @endif
     </div>
 </div>
 @if($isDetailed)
@@ -118,27 +123,29 @@
                                     @if($signee->publisher)<div class="mb-2"><strong>Publisher:</strong> {{ $signee->publisher }}</div>@endif
                                     @if($signee->lmk)<div class="mb-2"><strong>LMK:</strong> {{ $signee->lmk }}</div>@endif
 
-                                    <div class="mt-3">
-                                        <strong class="d-block mb-2 text-primary">Signature</strong>
-                                        @if(!$signee->signature)
-                                            <div class="text-muted small">None Provided</div>
-                                        @else
-                                            <div class="mt-2">
-                                                <a href="{{ route('sign.publishing.songwriter.documents.show', ['token' => $signee->token, 'file' => $signee->signature, 'hash' => sha1($signee->signature->id . '|' . $signee->signature->updated_at)]) }}" target="_blank" class="d-inline-block border rounded-3 p-2 bg-white">
-                                                    @if(Str::startsWith($signee->signature->mime_type, 'image/'))
-                                                        <img src="{{ route('sign.publishing.songwriter.documents.show', ['token' => $signee->token, 'file' => $signee->signature, 'hash' => sha1($signee->signature->id . '|' . $signee->signature->updated_at)]) }}" alt="Signature" style="max-height: 120px; max-width: 100%; display: block; object-fit: contain;">
-                                                    @else
-                                                        <div class="document flex-column justify-content-end rounded-4" style="border: 2px solid #FF8C00; max-height: 120px; width: 150px; height: 100px;">
-                                                            <div class="d-flex flex-grow-1">
-                                                                <i class="material-icons-outlined" style="margin: auto; font-size: 2.5rem">file_present</i>
+                                    @if($showSignatures)
+                                        <div class="mt-3">
+                                            <strong class="d-block mb-2 text-primary">Signature</strong>
+                                            @if(!$signee->signature)
+                                                <div class="text-muted small">None Provided</div>
+                                            @else
+                                                <div class="mt-2">
+                                                    <a href="{{ route('file.access', ['file' => $signee->signature, 'hash' => sha1($signee->signature->id . '|' . $signee->signature->updated_at)]) }}" target="_blank" class="d-inline-block border rounded-3 p-2 bg-white">
+                                                        @if(Str::startsWith($signee->signature->mime_type, 'image/'))
+                                                            <img src="{{ route('file.access', ['file' => $signee->signature, 'hash' => sha1($signee->signature->id . '|' . $signee->signature->updated_at)]) }}" alt="Signature" style="max-height: 120px; max-width: 100%; display: block; object-fit: contain;">
+                                                        @else
+                                                            <div class="document flex-column justify-content-end rounded-4" style="border: 2px solid #FF8C00; max-height: 120px; width: 150px; height: 100px;">
+                                                                <div class="d-flex flex-grow-1">
+                                                                    <i class="material-icons-outlined" style="margin: auto; font-size: 2.5rem">file_present</i>
+                                                                </div>
+                                                                <span class="text-muted text-sm text-center p-1 w-100" style="background-color: #FF8C00; border-radius:0px 0px 10px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem;" title="{{ $signee->signature->original_name }}">{{ $signee->signature->original_name }}</span>
                                                             </div>
-                                                            <span class="text-muted text-sm text-center p-1 w-100" style="background-color: #FF8C00; border-radius:0px 0px 10px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem;" title="{{ $signee->signature->original_name }}">{{ $signee->signature->original_name }}</span>
-                                                        </div>
-                                                    @endif
-                                                </a>
-                                            </div>
-                                        @endif
-                                    </div>
+                                                        @endif
+                                                    </a>
+                                                </div>
+                                            @endif
+                                        </div>
+                                    @endif
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <strong class="d-block mb-2 text-primary">Timeline</strong>
