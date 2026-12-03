@@ -11,12 +11,7 @@ use Illuminate\Support\Facades\DB;
 class HomeController extends Controller
 {
     public function index(\App\Services\OverviewData $overview)
-    {
-        // Same overview as a customer's, with platform figures. Indonesian until a language is picked.
-        if (!request()->hasCookie(\App\Http\Middleware\SetLocale::COOKIE)) {
-            app()->setLocale('id');
-        }
-        return view('customer.index', $overview->build(request(), true));
+    {        return view('customer.index', $overview->build(request(), true));
     }
 
     public function releaseStatistics(Request $request, $id)

@@ -33,4 +33,4 @@ Teks syarat dan ketentuan (`auth/tnc`) tidak diterjemahkan tanpa naskah Inggris 
 - Bahasa bawaan: Indonesia (disarankan) atau Inggris.
 - Setujui urutan tahap di atas.
 
-Status: DITUNDA oleh pemilik (2026-12-04). Jangan kerjakan sampai pemilik bilang "lanjutkan perbaiki bahasa".
+Status: dilanjutkan pemilik (2026-12-04). Tahap 1 selesai (bahasa bawaan Indonesia lewat `APP_UI_LOCALE`, terjemahan yang kurang dilengkapi), belum dicek di browser. Tahap 2 dan seterusnya belum dikerjakan.

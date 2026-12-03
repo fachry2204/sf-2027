@@ -5,9 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Foundation\Auth\VerifiesEmails;
 
-use App\Http\Middleware\SetLocale;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Log;
 
 class VerificationController extends Controller
@@ -68,11 +66,6 @@ class VerificationController extends Controller
                 Log::error('Verification email could not be sent for user ID ' . $user->getKey(), ['error' => $e->getMessage()]);
                 $sendFailed = true;
             }
-        }
-
-        // This page reads in Indonesian until the visitor picks a language.
-        if (!$request->hasCookie(SetLocale::COOKIE)) {
-            App::setLocale('id');
         }
 
         return view('auth.verify', ['email' => $user->getEmailForVerification(), 'sendFailed' => $sendFailed]);

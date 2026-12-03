@@ -85,6 +85,9 @@ return [
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
+    // Language of web pages until a visitor picks one (mail and console keep 'locale').
+    'ui_locale' => env('APP_UI_LOCALE', 'id'),
+
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
 
     /*

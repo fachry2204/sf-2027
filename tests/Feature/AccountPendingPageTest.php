@@ -14,6 +14,12 @@ class AccountPendingPageTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['app.ui_locale' => 'id']); // these assertions read the Indonesian page
+    }
+
     private function customer(string $status = 'pending', array $profile = []): User
     {
         $user = User::create(['name' => 'Uji', 'email' => uniqid() . '@example.test', 'password' => 'secret-pass']);

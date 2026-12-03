@@ -12,6 +12,12 @@ class EmailVerificationPageTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['app.ui_locale' => 'id']); // these assertions read the Indonesian page
+    }
+
     private function pendingUser(): User
     {
         return User::create(['name' => 'Uji', 'email' => 'pending@example.test', 'password' => 'secret-pass']);

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -42,11 +41,6 @@ class HomeController extends Controller
      */
     public function index(Request $request, OverviewData $overview)
     {
-        // This page reads in Indonesian until the visitor picks a language.
-        if (!$request->hasCookie(\App\Http\Middleware\SetLocale::COOKIE)) {
-            App::setLocale('id');
-        }
-
         return view('customer.index', $overview->build($request, false));
     }
 
@@ -63,12 +57,7 @@ class HomeController extends Controller
         }
 
         // If user is not admin or verified customer but is a customer, redirect here
-        elseif(Gate::check('customer')) {
-            // This page reads in Indonesian until the visitor picks a language.
-            if (!$request->hasCookie(\App\Http\Middleware\SetLocale::COOKIE)) {
-                App::setLocale('id');
-            }
-            $dest = view('customer.pending');
+        elseif(Gate::check('customer')) {            $dest = view('customer.pending');
         }
 
         if($dest) {

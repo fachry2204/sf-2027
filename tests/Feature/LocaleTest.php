@@ -28,6 +28,12 @@ class LocaleTest extends TestCase
         $this->get('/_test/locale')->assertExactJson(['app' => 'en', 'carbon' => 'en']);
     }
 
+    public function test_visitors_without_a_choice_get_the_configured_language(): void
+    {
+        config(['app.ui_locale' => 'id']);
+        $this->get('/_test/locale')->assertExactJson(['app' => 'id', 'carbon' => 'id']);
+    }
+
     public function test_cookie_switches_app_and_carbon_locale(): void
     {
         $this->withCookie('locale', 'id')

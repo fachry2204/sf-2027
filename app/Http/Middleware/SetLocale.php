@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * The choice lives in the "locale" cookie, which only LocaleController writes
  * (encrypted, like every cookie in the web group). An absent or unknown value
- * leaves config('app.locale') — English — in place.
+ * means config('app.ui_locale'), Indonesian. Mail, notifications and the console keep config('app.locale').
  *
  * Carbon follows App::setLocale through Carbon's own Laravel service provider,
  * so dates (diffForHumans, translatedFormat) switch with it.
@@ -28,9 +28,7 @@ class SetLocale
     {
         $locale = $request->cookie(self::COOKIE);
 
-        if (in_array($locale, self::SUPPORTED, true)) {
-            App::setLocale($locale);
-        }
+        App::setLocale(in_array($locale, self::SUPPORTED, true) ? $locale : config('app.ui_locale'));
 
         return $next($request);
     }
