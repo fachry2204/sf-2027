@@ -55,11 +55,11 @@ class OverviewPageTest extends TestCase
         $this->catalogue($this->user('DUA'), 'Lagu Antre', 'pending', 7000);
 
         $full = $this->user('ADMIN', ['view-reporting', 'view-releases', 'view-releases-all', 'view-users']);
-        $this->actingAs($full)->get('/overview')->assertOk()
+        $this->actingAs($full)->get('/admin')->assertOk()
             ->assertSee('8.234')->assertSee('Total Artis')->assertSee('Lagu Terbit')->assertSee('Lagu Antre')->assertSee('menunggu ditinjau');
 
         $limited = $this->user('MITRA', ['view-reporting', 'view-releases']);
-        $this->actingAs($limited)->get('/overview?releases=processing')->assertOk()
+        $this->actingAs($limited)->get('/admin?releases=processing')->assertOk()
             ->assertDontSee('Lagu Antre')->assertDontSee('menunggu ditinjau')->assertDontSee('Total Artis');
     }
 
@@ -84,5 +84,51 @@ class OverviewPageTest extends TestCase
         $this->assertCount(6, $chart['labels']);
         $this->assertSame($chart['labels']->unique()->count(), 6);
         $this->assertSame(17 + 18 + 19, $chart['streams']->last());
+    }
+
+    public function test_a_staff_member_with_music_has_two_separate_workspaces(): void
+    {
+        $admin = $this->user('BOS', ['view-reporting', 'view-releases', 'view-releases-all']);
+        $this->catalogue($admin, 'Lagu Bos', 'released', 1234);
+        $this->catalogue($this->user('LAIN'), 'Lagu Orang Lain', 'released', 7000);
+
+        $this->actingAs($admin)->get('/admin')->assertOk()
+            ->assertSee('class="sf-mode"', false)->assertSee('Release Queue')->assertSee('8.234')
+            ->assertSee('class="sf-search"', false)->assertSee('Administrative Tools')->assertDontSee('My Transactions');
+        $this->get('/overview')->assertOk()
+            ->assertSee('class="sf-mode"', false)->assertSee('1.234')->assertSee('My Transactions')
+            ->assertDontSee('Lagu Orang Lain')->assertDontSee('8.234')->assertDontSee('Administrative Tools')
+            ->assertDontSee('Release Queue')->assertDontSee('class="sf-search"', false);
+        // A shared page keeps the side the person came from.
+        $this->get('/profile')->assertOk()->assertDontSee('Administrative Tools');
+        $this->get('/admin');
+        $this->get('/profile')->assertOk()->assertSee('Administrative Tools')->assertDontSee('My Transactions');
+    }
+
+    public function test_the_switch_is_only_offered_to_staff_with_their_own_music(): void
+    {
+        $this->actingAs($this->user('PETUGAS', ['view-releases']))->get('/admin')->assertOk()->assertDontSee('class="sf-mode"', false);
+
+        $artist = $this->user('ARTIS');
+        $this->catalogue($artist, 'Lagu', 'released', 1);
+        $this->actingAs($artist)->get('/overview')->assertOk()->assertDontSee('class="sf-mode"', false)->assertDontSee('Administrative Tools');
+        $this->get('/admin')->assertForbidden();
+    }
+
+    public function test_admin_overview_hides_money_without_reporting_access(): void
+    {
+        $this->catalogue($this->user('LAIN'), 'Lagu Terbit', 'released', 7000);
+
+        $this->actingAs($this->user('MITRA', ['view-releases', 'view-releases-all']))->get('/admin')->assertOk()
+            ->assertSee('Lagu Terbit')->assertDontSee('7.000')->assertDontSee('14.000')->assertDontSee('data-chart="revenue"', false);
+    }
+
+    public function test_a_staff_account_without_a_profile_can_open_the_admin_overview(): void
+    {
+        $admin = User::create(['name' => 'Tanpa Profil', 'email' => 'tanpa@example.test', 'password' => 'secret-pass']);
+        $admin->forceFill(['email_verified_at' => now()])->save();
+        $admin->roles()->attach(Role::create(['name' => 'Staf', 'description' => 'x']));
+
+        $this->actingAs($admin)->get('/admin')->assertOk()->assertDontSee('class="sf-mode"', false);
     }
 }

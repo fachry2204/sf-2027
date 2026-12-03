@@ -6,6 +6,7 @@
         </div>
         <div class="topbar-spacer">
             @can('admin')
+                @if(\App\Support\Workspace::current()['mode'] === 'admin')
                 @can('view-releases')
                     <form class="sf-search" role="search" action="{{ route('v2.admin.release.index') }}" method="GET"
                         data-suggest="{{ route('admin.releases.get_data', 'all') }}"
@@ -16,6 +17,7 @@
                     <ul id="sf-suggest" class="sf-suggest" role="listbox" hidden></ul>
                     </form>
                 @endcan
+                @endif
             @endcan
         </div>
         <ul class="navbar-nav gap-1 nav-right-links align-items-center">

@@ -185,7 +185,7 @@ class PublishingSyncLicenseTest extends TestCase
                 'registrationtype' => 'company',
                 'companyname' => 'Acme', 'position' => 'direktur',
                 'nibcompany_num' => '123', 'npwpcompany_num' => '456',
-                'firstname' => 'Req', 'lastname' => 'User', 'phone' => '0800', 'ktp_num' => '3201',
+                'firstname' => 'Req', 'lastname' => 'User', 'phone' => '+6281234567890', 'ktp_num' => '3201',
                 'address1' => 'A', 'city' => 'C', 'state' => 'S', 'zip' => '1', 'country' => 'SG',
                 'bankname' => 'B', 'bankbranch' => 'BB', 'accountname' => 'A', 'accountnumber' => '1',
             ])
@@ -207,7 +207,7 @@ class PublishingSyncLicenseTest extends TestCase
             'companyname' => 'Acme', 'position' => 'direktur',
             'nibcompany_num' => '123', 'npwpcompany_num' => '456',
             'firstname' => 'New', 'lastname' => 'Company', 'email' => 'company@example.com',
-            'phone' => '0800', 'ktp_num' => '3201',
+            'phone' => '+6281234567890', 'ktp_num' => '3201',
             'address1' => 'A', 'city' => 'C', 'state' => 'S', 'zip' => '1', 'country' => 'SG',
             'bankname' => 'B', 'bankbranch' => 'BB', 'bankaccountname' => 'A', 'bankaccountnumber' => '1',
             'password' => 'secret-pass-123', 'password_confirmation' => 'secret-pass-123',

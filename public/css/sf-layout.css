@@ -71,3 +71,16 @@ body.sf-app .sf-suggest small { display:block; font-size:11px; color:var(--sf-mu
 /* The light theme paints anything with "card" in its class white; the brand card stays orange. */
 html[data-bs-theme] body.sf-app .sidebar-nav div.sf-brand-card { background:linear-gradient(135deg,#c2410c,#9a3412) !important; border:0 !important; }
 html[data-bs-theme] body.sf-app .sidebar-nav div.sf-brand-card :is(strong, span, small) { color:#fff !important; -webkit-text-fill-color:#fff; }
+
+/* Switch between a staff member's admin work and their own music. */
+body.sf-app .sf-mode { display:flex; gap:4px; margin:0 4px 8px; padding:4px; border:1px solid var(--ref-line); border-radius:99px; background:var(--ref-bg); }
+html[data-bs-theme] body.sf-app .sidebar-nav .sf-mode a[href] { flex:1; display:grid; place-items:center; min-height:36px; border-radius:99px; color:var(--ref-text) !important; -webkit-text-fill-color:currentColor; font-size:13px; font-weight:700; text-decoration:none; }
+html[data-bs-theme] body.sf-app .sidebar-nav .sf-mode a[href][aria-current="true"] { background:#c2410c !important; color:#fff !important; -webkit-text-fill-color:#fff; }
+body.sf-app .sf-mode a:focus-visible { outline:2px solid #ff7900; outline-offset:2px; }
+@media (min-width:1199px) { body.toggled:not(.sidebar-hovered) .sf-mode { display:none; } }
+
+/* Older admin panels on the admin overview: readable in the light theme too. */
+html[data-bs-theme="light"] body.sf-app .ov-admin-panels .admin-catalog-period-form { background:#fff !important; border:1px solid var(--ref-line) !important; }
+html[data-bs-theme="light"] body.sf-app .ov-admin-panels .admin-catalog-period-form :is(label, span, select) { color:#111827 !important; -webkit-text-fill-color:#111827; }
+html[data-bs-theme="light"] body.sf-app .ov-admin-panels :is(.admin-chart-legend, .admin-chart-legend span, .admin-period, .admin-period i) { color:#374151 !important; -webkit-text-fill-color:#374151; opacity:1 !important; }
+html[data-bs-theme="light"] body.sf-app .ov-admin-panels :is(.apexcharts-xaxis-label, .apexcharts-yaxis-label) { fill:#4b5563 !important; }

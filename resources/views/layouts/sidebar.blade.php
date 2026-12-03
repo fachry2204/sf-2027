@@ -1,14 +1,15 @@
 <!--start sidebar-->
+@php($workspace = \App\Support\Workspace::current())
 <aside class="sidebar-wrapper" data-simplebar="true">
     <div class="sidebar-header">
         <div class="logo-icon">
-            <a href="{{ route('home') }}">
+            <a href="{{ $workspace['home'] }}">
                 <img src="{{ URL::asset('build/images/logo-soundfresh-150.webp') }}" alt="SoundFresh Logo" class="py-3"
                     style="max-width: 100%;">
             </a>
         </div>
         <div class="logo-name">
-            <a href="{{ route('home') }}">
+            <a href="{{ $workspace['home'] }}">
                 <img src="{{ URL::asset('build/images/logo-putih.webp') }}" alt="SoundFresh Logo"
                     class="sidebar-theme-logo sidebar-theme-logo-dark py-3">
                 <img src="{{ URL::asset('build/images/logo-oranges.webp') }}" alt="SoundFresh Logo"
@@ -20,9 +21,16 @@
         </div>
     </div>
     <div class="sidebar-nav">
+        @if($workspace['switch'])
+            <nav class="sf-mode" aria-label="{{ __('Workspace') }}">
+                <a href="{{ route('admin.home') }}" @if($workspace['mode'] === 'admin') aria-current="true" @endif>Admin</a>
+                <a href="{{ route('home') }}" @if($workspace['mode'] === 'artist') aria-current="true" @endif>{{ __('Artist') }}</a>
+            </nav>
+        @endif
         <!--navigation-->
         <ul class="metismenu" id="sidenav">
             @can('customer')
+            @if($workspace['mode'] === 'artist')
                 <li class="menu-label">Home</li>
                 <li>
                     <a href="{{ route('home') }}">
@@ -129,17 +137,19 @@
                         </li>
                     @endif
                 @endcan
+            @endif
             @endcan
 
             {{-- Start Admin Menu --}}
             @can('admin')
+            @if($workspace['mode'] === 'admin')
                 <li class="menu-label">Administrative Tools</li>
                 <li>
                     <a href="{{route('admin.home')}}">
                         <div class="parent-icon">
-                            <span class="material-icons-outlined">admin_panel_settings</span>
+                            <span class="material-icons-outlined">home</span>
                         </div>
-                        <div class="menu-title">Admin Home</div>
+                        <div class="menu-title">Overview</div>
                     </a>
                 </li>
 
@@ -311,6 +321,7 @@
                         </li>
                     @endcan
                 @endcanany
+            @endif
             @endcan
         </ul>
         <!--end navigation-->

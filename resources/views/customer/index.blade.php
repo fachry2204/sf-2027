@@ -14,8 +14,8 @@
     $badge = ['released' => 'released', 'pending' => 'processing', 'review' => 'processing', 'uploading' => 'processing', 'revision' => 'revision', 'rejected' => 'rejected'];
     $releaseUrl = fn ($release) => $platform
         ? (Gate::check('view-releases-all') ? route('v2.admin.release.show', $release->id) : null)
-        : (current_user()->profile->feature_aggregator ? route('v2.release.show', $release->id) : null);
-    $listUrl = $platform ? route('v2.admin.release.index') : (current_user()->profile->feature_aggregator ? route('v2.release.index') : null);
+        : (current_user()->profile?->feature_aggregator ? route('v2.release.show', $release->id) : null);
+    $listUrl = $platform ? route('v2.admin.release.index') : (current_user()->profile?->feature_aggregator ? route('v2.release.index') : null);
 
     $actions = [];
     if ($platform) {
@@ -24,7 +24,7 @@
         if (Gate::check('view-releases') && Gate::check('view-contracts')) $actions[] = ['description', __('Contracts'), route('admin.releases.contract.index')];
         if (Gate::check('broadcast')) $actions[] = ['campaign', 'Broadcast', route('admin.broadcast.index')];
     } else {
-        if (current_user()->profile->feature_aggregator) $actions[] = ['upload', __('Upload Release'), route('v2.release.create')];
+        if (current_user()->profile?->feature_aggregator) $actions[] = ['upload', __('Upload Release'), route('v2.release.create')];
         $actions[] = ['person', __('My Profile'), route('profile')];
         $actions[] = ['description', __('Contracts'), route('profile.contracts')];
         $actions[] = ['payments', __('Royalty'), route('home.earnings')];
@@ -36,7 +36,7 @@
     <header class="ov-top">
         <div class="ov-welcome">
             <p>{{ __('Welcome back,') }}</p>
-            <h1>{{ current_user()->profile->full_name }} <span aria-hidden="true">👋</span></h1>
+            <h1>{{ current_user()->full_name }} <span aria-hidden="true">👋</span></h1>
             <p>{{ __('Manage your Soundfresh catalogue, distribution, publishing, and royalties.') }}</p>
         </div>
         <div class="ov-banner">
@@ -85,10 +85,14 @@
                 <div class="ov-head">
                     <h2>{{ __('Streams & Royalty Performance') }}</h2>
                     <div class="ov-tabs" role="group" aria-label="{{ __('Chart data') }}">
+                        @if ($money)
                         <button type="button" data-chart="streams" aria-pressed="true">Streams</button>
-                        <button type="button" data-chart="tracks" aria-pressed="false">Track</button>
+                        @endif
+                        <button type="button" data-chart="tracks" aria-pressed="{{ $money ? 'false' : 'true' }}">Track</button>
                         <button type="button" data-chart="releases" aria-pressed="false">{{ __('Catalogue') }}</button>
+                        @if ($money)
                         <button type="button" data-chart="revenue" aria-pressed="false">{{ __('Royalty') }}</button>
+                        @endif
                     </div>
                 </div>
                 @if (count($chart['labels']))
@@ -105,7 +109,7 @@
                         <nav class="ov-tabs" aria-label="{{ __('Filter releases') }}">
                             @foreach (['all' => __('All'), 'processing' => __('In process'), 'released' => __('Distributed'), 'rejected' => __('Rejected')] as $key => $label)
                                 @continue($releasedOnly && in_array($key, ['processing', 'rejected']))
-                                <a href="{{ route('home', $key === 'all' ? [] : ['releases' => $key]) }}#releases" @if($filter === $key) aria-current="true" @endif>{{ $label }}</a>
+                                <a href="{{ route($platform ? 'admin.home' : 'home', $key === 'all' ? [] : ['releases' => $key]) }}#releases" @if($filter === $key) aria-current="true" @endif>{{ $label }}</a>
                             @endforeach
                         </nav>
                     </div>
@@ -242,6 +246,7 @@
             </section>
         </div>
     </div>
+    @yield('extra')
 </div>
 
 <div class="modal fade" id="announcementModal" tabindex="-1" aria-hidden="true">
@@ -444,7 +449,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         holder.replaceChildren(axis, plot, months, tip);
     }
-    draw('streams');
+    draw(document.querySelector('[data-chart][aria-pressed="true"]')?.dataset.chart || 'tracks');
     document.querySelectorAll('[data-chart]').forEach(function (button) {
         button.addEventListener('click', function () {
             document.querySelectorAll('[data-chart]').forEach(function (b) { b.setAttribute('aria-pressed', b === button); });
