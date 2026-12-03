@@ -1,0 +1,28 @@
+/* SoundFresh design tokens: Premium Semi-3D Modern UI. One source for colour, type, shape and motion. */
+html[data-bs-theme] {
+    --ds-red:#ed3024; --ds-orange:#ff9629;
+    --ds-solid:#d62a1f; --ds-gradient:linear-gradient(110deg,#ed3024 0%,#ed3024 45%,#ff9629 160%);
+    --ds-success:#15803d; --ds-warning:#facc15; --ds-info:#1d4ed8; --ds-danger:#b91c1c;
+    --ds-font-title:'Plus Jakarta Sans',system-ui,sans-serif; --ds-font-body:'Inter',system-ui,sans-serif;
+    --ds-r-sm:8px; --ds-r-md:12px; --ds-r-lg:18px; --ds-r-xl:24px;
+    --ds-1:4px; --ds-2:8px; --ds-3:12px; --ds-4:16px; --ds-5:24px; --ds-6:32px;
+    --ds-fast:180ms ease-out; --ds-z-menu:20; --ds-z-sheet:1060;
+}
+html[data-bs-theme="light"] {
+    --ds-bg:#f7f8fa; --ds-surface:#fff; --ds-raised:#fff; --ds-muted-surface:#f5f6f8; --ds-line:#e8e8e8; --ds-line-strong:#d6d9df;
+    --ds-text:#111827; --ds-text-2:#4b5563; --ds-accent-text:#c9261b;
+    --ds-sheen:linear-gradient(180deg,#fff 0%,#fffdfb 100%);
+    --ds-e1:0 1px 2px rgba(15,23,42,.07);
+    --ds-e2:0 1px 3px rgba(15,23,42,.08),0 10px 24px rgba(15,23,42,.08);
+    --ds-e3:0 4px 8px rgba(15,23,42,.08),0 16px 34px rgba(237,48,36,.12);
+    --ds-inset:inset 0 1px 3px rgba(15,23,42,.08); --ds-highlight:inset 0 1px 0 #fff;
+}
+html[data-bs-theme="dark"] {
+    --ds-bg:#080808; --ds-surface:#15171c; --ds-raised:#1c1f26; --ds-muted-surface:#202229; --ds-line:#292b31; --ds-line-strong:#3a3e48;
+    --ds-text:#f8fafc; --ds-text-2:#b6bcc7; --ds-accent-text:#ff9629;
+    --ds-sheen:linear-gradient(180deg,#181a20 0%,#15171c 100%);
+    --ds-e1:0 1px 2px rgba(0,0,0,.4);
+    --ds-e2:0 6px 18px rgba(0,0,0,.35);
+    --ds-e3:0 12px 28px rgba(0,0,0,.45),0 0 18px rgba(255,150,41,.14);
+    --ds-inset:inset 0 1px 3px rgba(0,0,0,.5); --ds-highlight:inset 0 1px 0 rgba(255,255,255,.05);
+}

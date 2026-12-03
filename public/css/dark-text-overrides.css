@@ -1,0 +1,37 @@
+/* Dark-only text colors: generated from light-first rules. Do not edit; regenerate. */
+html:not([data-bs-theme="light"]) body.sf-app .chat-msg,html:not([data-bs-theme="light"]) body.sf-app .chat-time{color:#a3a3a3 !important}
+html:not([data-bs-theme="light"]) body.sf-app .analytics-pagination-links .is-disabled{color:#a3a3a3 !important}
+html:not([data-bs-theme="light"]) body.sf-app .dashboard-kpi-card p{color:#a3a3a3 !important}
+html:not([data-bs-theme="light"]) body.sf-app .dashboard-kpi-card h3{color:#f8fafc !important}
+html:not([data-bs-theme="light"]) body.sf-app .dashboard-kpi-card small{color:#a3a3a3 !important}
+html:not([data-bs-theme="light"]) body.sf-app .dashboard-panel h5{color:#f8fafc !important}
+html:not([data-bs-theme="light"]) body.sf-app .dashboard-legend{color:#a3a3a3 !important}
+html:not([data-bs-theme="light"]) body.sf-app .dashboard-action{color:#e5e5e5 !important}
+html:not([data-bs-theme="light"]) body.sf-app .release-health-copy strong{color:#f1f5f9 !important}
+html:not([data-bs-theme="light"]) body.sf-app .release-health-copy small{color:#a3a3a3 !important}
+html:not([data-bs-theme="light"]) body.sf-app .release-health-releases .release-more{color:#d4d4d4 !important}
+html:not([data-bs-theme="light"]) body.sf-app .dashboard-create-btn{color:#e5e5e5 !important}
+html:not([data-bs-theme="light"]) body.sf-app .dashboard-panel{color:#e5e5e5 !important}
+html:not([data-bs-theme="light"]) body.sf-app .dashboard-panel .dashboard-panel-heading p,html:not([data-bs-theme="light"]) body.sf-app .dashboard-panel .dashboard-legend{color:#a3a3a3 !important}
+html:not([data-bs-theme="light"]) body.sf-app .dashboard-panel .table{color:#e5e5e5 !important}
+html:not([data-bs-theme="light"]) body.sf-app .dashboard-song-table thead th{color:#a3a3a3 !important}
+html:not([data-bs-theme="light"]) body.sf-app .dashboard-song-table tbody td{color:#e5e5e5 !important}
+html:not([data-bs-theme="light"]) body.sf-app .dashboard-song-table tbody td.text-muted{color:#d4d4d4 !important}
+html:not([data-bs-theme="light"]) body.sf-app .dashboard-song-table tbody strong{color:#f1f5f9 !important}
+html:not([data-bs-theme="light"]) body.sf-app .dashboard-panel .dashboard-empty{color:#a3a3a3 !important}
+html:not([data-bs-theme="light"]) body.sf-app .profile-page-heading h4{color:#f1f5f9 !important}
+html:not([data-bs-theme="light"]) body.sf-app .profile-identity h2{color:#f1f5f9 !important}
+html:not([data-bs-theme="light"]) body.sf-app .profile-identity p{color:#a3a3a3 !important}
+html:not([data-bs-theme="light"]) body.sf-app .profile-completeness>div:first-child{color:#f1f5f9 !important}
+html:not([data-bs-theme="light"]) body.sf-app .profile-completeness p{color:#a3a3a3 !important}
+html:not([data-bs-theme="light"]) body.sf-app .profile-info-card h5{color:#f1f5f9 !important}
+html:not([data-bs-theme="light"]) body.sf-app .profile-detail-list dt{color:#a3a3a3 !important}
+html:not([data-bs-theme="light"]) body.sf-app .profile-detail-list dd{color:#f1f5f9 !important}
+html:not([data-bs-theme="light"]) body.sf-app .profile-status-list strong{color:#f1f5f9 !important}
+html:not([data-bs-theme="light"]) body.sf-app .profile-legacy-details summary{color:#f1f5f9 !important}
+html:not([data-bs-theme="light"]) body.sf-app .profile-legacy-details .arrow{color:#a3a3a3 !important}
+html:not([data-bs-theme="light"]) body.sf-app .profile-contract-content>h5{color:#f1f5f9 !important}
+html:not([data-bs-theme="light"]) body.sf-app .profile-contract-content>p{color:#a3a3a3 !important}
+html:not([data-bs-theme="light"]) body.sf-app .profile-contract-row strong,html:not([data-bs-theme="light"]) body.sf-app .profile-contract-empty strong{color:#f1f5f9 !important}
+html:not([data-bs-theme="light"]) body.sf-app .profile-contract-row small,html:not([data-bs-theme="light"]) body.sf-app .profile-contract-empty small{color:#a3a3a3 !important}
+html:not([data-bs-theme="light"]) body.sf-app .profile-documents-details>summary{color:#e5e5e5 !important}

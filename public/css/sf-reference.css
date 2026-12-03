@@ -1,0 +1,64 @@
+/* Reference dashboard skin (dark + light). Visual only: menu structure and markup are untouched.
+   Loaded last; remove its <link> in layouts/head-css to roll back. */
+html[data-bs-theme] body.sf-app { --ref-bg:#000; --ref-card:#0c0c0c; --ref-line:#1f1f1f; --ref-text:#f5f5f5; --ref-active:#ff9629; --ref-on-active:#0a0a0a; --ref-shadow:0 10px 30px rgba(0,0,0,.5); }
+html[data-bs-theme="light"] body.sf-app { --ref-bg:#f5f4f2; --ref-card:#fff; --ref-line:#ebe6e0; --ref-text:#111827; --ref-active:#d62a1f; --ref-on-active:#fff; --ref-shadow:0 8px 24px rgba(15,23,42,.06); }
+
+html[data-bs-theme] body.sf-app,
+html[data-bs-theme] body.sf-app .main-wrapper,
+html[data-bs-theme] body.sf-app .main-wrapper .main-content { background:var(--ref-bg) !important; }
+
+/* Sidebar: flat line icons, solid orange active item */
+html[data-bs-theme] body.sf-app .sidebar-wrapper { background:var(--ref-card) !important; border-right:1px solid var(--ref-line) !important; }
+html[data-bs-theme] body.sf-app .sidebar-nav .metismenu a { border-radius:12px !important; color:var(--ref-text) !important; }
+html[data-bs-theme] body.sf-app .sidebar-nav .metismenu .parent-icon { background:transparent !important; box-shadow:none !important; }
+html[data-bs-theme] body.sf-app .sidebar-nav .metismenu .parent-icon span { color:var(--ref-text) !important; }
+html[data-bs-theme] body.sf-app .sidebar-nav .metismenu > li.mm-active > a,
+html[data-bs-theme] body.sf-app .sidebar-nav .metismenu li li.mm-active > a { background:var(--ref-active) !important; color:var(--ref-on-active) !important; }
+html[data-bs-theme] body.sf-app .sidebar-nav .metismenu > li.mm-active > a *,
+html[data-bs-theme] body.sf-app .sidebar-nav .metismenu li li.mm-active > a * { color:var(--ref-on-active) !important; }
+
+/* Top bar */
+html[data-bs-theme] body.sf-app .top-header,
+html[data-bs-theme] body.sf-app .top-header > .navbar { background:var(--ref-card) !important; border-bottom:1px solid var(--ref-line) !important; box-shadow:none !important; }
+
+/* Cards and panels */
+html[data-bs-theme] body.sf-app :is(.card, .dashboard-kpi-card, .dashboard-panel, .admin-panel, .admin-metric-card, .earn-card, .earn-summary-grid > article) {
+    background:var(--ref-card) !important; border:1px solid var(--ref-line) !important; border-radius:18px !important; box-shadow:var(--ref-shadow) !important;
+}
+html[data-bs-theme] body.sf-app :is(.dashboard-kpi-card h3, .admin-metric-card strong) { font-weight:800 !important; letter-spacing:-.01em; }
+
+/* Controls */
+html[data-bs-theme] body.sf-app .btn { border-radius:12px; font-weight:700; }
+
+/* Pale blue artist name was unreadable on white. */
+html[data-bs-theme="light"] body.sf-app .admin-artist-name { color:#475569 !important; }
+
+/* Global release search in the top bar */
+body.sf-app .sf-search { display:flex; max-width:520px; height:42px; border:1px solid var(--ref-line); border-radius:12px; overflow:hidden; }
+body.sf-app .sf-search input { flex:1; min-width:0; border:0; background:transparent; color:var(--ref-text); padding:0 14px; }
+body.sf-app .sf-search button { width:44px; border:0; background:transparent; color:var(--ref-text); }
+body.sf-app .sf-search:focus-within { border-color:#ff9629; box-shadow:0 0 0 3px rgba(255,150,41,.25); }
+
+/* Admin Home: platform strip, distribution donut, quick actions */
+body.sf-app .sf-platforms { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+body.sf-app .sf-platforms span { border:1px solid #ff9629; border-radius:999px; padding:4px 12px; font-size:12px; font-weight:700; color:var(--ref-text); }
+body.sf-app .sf-overview-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:16px; margin-bottom:16px; }
+body.sf-app .sf-distribution { display:flex; flex-wrap:wrap; align-items:center; gap:16px; padding:0 18px 18px; }
+body.sf-app .sf-distribution ul { list-style:none; margin:0; padding:0; flex:1; min-width:170px; color:var(--ref-text); }
+body.sf-app .sf-distribution li { display:flex; align-items:center; gap:8px; padding:5px 0; font-size:13px; }
+body.sf-app .sf-distribution li i { width:10px; height:10px; border-radius:50%; background:#22c55e; }
+body.sf-app .sf-distribution li:nth-child(2) i { background:#ff9629; }
+body.sf-app .sf-distribution li:nth-child(3) i { background:#fbbf24; }
+body.sf-app .sf-distribution li:nth-child(4) i { background:#ef4444; }
+body.sf-app .sf-distribution li strong { margin-left:auto; }
+body.sf-app .sf-quick-actions { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:10px; padding:0 18px 18px; }
+html[data-bs-theme] body.sf-app .sf-quick-actions a { display:grid; justify-items:center; gap:8px; min-height:92px; align-content:center; border:1px solid var(--ref-line); border-radius:14px; color:var(--ref-text) !important; font-size:13px; font-weight:700; text-align:center; }
+html[data-bs-theme] body.sf-app .sf-quick-actions a:hover { border-color:#ff9629; }
+html[data-bs-theme] body.sf-app .sf-quick-actions a.primary { background:var(--ref-active); border-color:var(--ref-active); color:var(--ref-on-active) !important; }
+
+/* Spacing and narrow-screen fixes */
+body.sf-app .sf-quick-actions, body.sf-app .sf-distribution { padding-top:16px; }
+body.sf-app .sf-platforms { margin-bottom:10px; }
+
+/* Phones: the top bar has no room (the button overlapped the language switch); the release list has its own search. */
+@media (max-width:575px) { body.sf-app .sf-search { display:none; } }

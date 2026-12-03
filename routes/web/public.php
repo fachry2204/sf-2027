@@ -84,3 +84,8 @@ Route::prefix('sign')->group(function () {
         return view('guest.sign.invalid');
     })->name('sign.invalid');
 });
+
+// Preview of the shared UI components, only on a developer's machine.
+if (app()->environment('local')) {
+    Route::view('design-system', 'design.preview')->middleware(['auth', 'verified'])->name('design.preview');
+}
