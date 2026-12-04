@@ -2,6 +2,7 @@
 
 namespace App\V2\Domains\Publishing\Services;
 
+use App\V2\Domains\Common\Services\SpotifyArtistService;
 use App\Exceptions\Publishing\InvalidRequestStatusException;
 use App\Exceptions\Publishing\InvalidSendingStatusException;
 use App\Models\User\Profile;
@@ -138,7 +139,7 @@ class PublishingService
             $data['sync_license_type'] ??= Profile::whereKey($profileId)->value('sync_license_type') ?? 'exclusive';
             // publishings.language is NOT NULL; a draft may not have picked one yet.
             $data['language'] ??= 'id';
-            $data['primaryartists'] = array_values($data['primaryartists'] ?? []);
+            $data['primaryartists'] = SpotifyArtistService::withIds(array_values($data['primaryartists'] ?? []));
             $data['instrumental'] = (bool) ($data['instrumental'] ?? false);
 
             // A record being re-edited from an editable status is starting over:

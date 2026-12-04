@@ -8,21 +8,21 @@ Notification
         <div>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-0 p-0">
-                    <li class="breadcrumb-item"><a href="{{ route('home') }}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{{ route('home') }}">{{ __('Home') }}</a></li>
                 </ol>
             </nav>
         </div>
     </div>
     <div class="d-flex flex-row align-items-center justify-content-between mb-5">
-        <h4 class="mb-0 fs-2">Notification</h4>
+        <h4 class="mb-0 fs-2">{{ __('Notification') }}</h4>
     </div>
 
     <div class="table-responsive">
         <table class="table" id="notification-table">
             <thead>
-                <th>Subject</th>
-                <th>Message</th>
-                <th>Date</th>
+                <th>{{ __('Subject') }}</th>
+                <th>{{ __('Message') }}</th>
+                <th>{{ __('Date') }}</th>
             </thead>
             <tbody>
                 @foreach (current_user()->notifications as $notification)

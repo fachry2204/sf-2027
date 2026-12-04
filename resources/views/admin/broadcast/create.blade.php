@@ -7,14 +7,14 @@ Create Broadcast Message
         <div>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-0 p-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.broadcast.index') }}">Broadcast Messages</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Create</li>
+                    <li class="breadcrumb-item"><a href="{{ route('admin.broadcast.index') }}">{{ __('Broadcast Messages') }}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ __('Create') }}</li>
                 </ol>
             </nav>
         </div>
     </div>
     <div class="d-flex flex-row align-items-center justify-content-between mb-5">
-        <h4 class="mb-0 fs-2">Create Broadcast Message</h4>
+        <h4 class="mb-0 fs-2">{{ __('Create Broadcast Message') }}</h4>
     </div>
 @endsection
 @section('content')
@@ -25,11 +25,11 @@ Create Broadcast Message
         <div class="col-lg-8">
             <div class="card">
                 <div class="card-header">
-                    <h6 class="card-title mb-0 fw-bold">Message Details</h6>
+                    <h6 class="card-title mb-0 fw-bold">{{ __('Message Details') }}</h6>
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
-                        <label for="subject" class="form-label">Subject <span class="text-danger">*</span></label>
+                        <label for="subject" class="form-label">{{ __('Subject') }} <span class="text-danger">*</span></label>
                         <input type="text" class="form-control @error('subject') is-invalid @enderror"
                                id="subject" name="subject" value="{{ old('subject') }}" required>
                         @error('subject')
@@ -37,10 +37,10 @@ Create Broadcast Message
                         @enderror
                     </div>
                     <div class="mb-3">
-                        <label for="message" class="form-label">Message <span class="text-danger">*</span></label>
+                        <label for="message" class="form-label">{{ __('Message') }} <span class="text-danger">*</span></label>
                         <textarea class="form-control @error('message') is-invalid @enderror"
                                   id="message" name="message" rows="8" required>{{ old('message') }}</textarea>
-                        <div class="form-text">Maximum 5000 characters</div>
+                        <div class="form-text">{{ __('Maximum 5000 characters') }}</div>
                         @error('message')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
@@ -52,7 +52,7 @@ Create Broadcast Message
         <div class="col-lg-4">
             <div class="card">
                 <div class="card-header">
-                    <h6 class="card-title mb-0 fw-bold">Preview</h6>
+                    <h6 class="card-title mb-0 fw-bold">{{ __('Preview') }}</h6>
                 </div>
                 <div class="card-body">
                     <div id="preview-container" class="alert alert-info" style="display: none;">
@@ -60,13 +60,13 @@ Create Broadcast Message
                         <p id="preview-message" class="mb-2"></p>
                         <hr>
                         <small class="text-muted">
-                            <strong>Recipients:</strong> <span id="preview-recipients">0</span> users
+                            <strong>{{ __('Recipients:') }}</strong> <span id="preview-recipients">0</span> users
                             <span id="preview-mode-text"></span>
                         </small>
                     </div>
                     <button type="button" class="btn btn-outline-primary w-100 d-flex align-items-center justify-content-center" id="preview-btn">
                         <span class="material-icons-outlined me-1">visibility</span>
-                        <span id="preview-btn-text">Preview</span>
+                        <span id="preview-btn-text">{{ __('Preview') }}</span>
                     </button>
                 </div>
             </div>
@@ -78,38 +78,38 @@ Create Broadcast Message
             <div class="card">
                 <div class="card-header">
                     <h6 class="card-title mb-0 fw-bold">
-                        Recipients
+                        {{ __('Recipients') }}
                         <span class="badge bg-secondary ms-2" id="total-users-badge">{{ count($users) }} total users</span>
                     </h6>
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
-                        <label class="form-label">Selection Mode</label>
+                        <label class="form-label">{{ __('Selection Mode') }}</label>
                         <div class="btn-group w-100" role="group">
                             <input type="radio" class="btn-check" name="selection_mode" id="mode_exclude" value="exclude" checked>
                             <label class="btn btn-outline-primary d-flex align-items-center justify-content-center" for="mode_exclude">
                                 <span class="material-icons-outlined align-middle me-1" style="font-size: 18px;">block</span>
-                                Exclude Mode
+                                {{ __('Exclude Mode') }}
                             </label>
                             <input type="radio" class="btn-check" name="selection_mode" id="mode_include" value="include">
                             <label class="btn btn-outline-primary d-flex align-items-center justify-content-center" for="mode_include">
                                 <span class="material-icons-outlined align-middle me-1" style="font-size: 18px;">check_circle</span>
-                                Include Mode
+                                {{ __('Include Mode') }}
                             </label>
                         </div>
                     </div>
 
                     <div class="alert alert-info" id="mode-info-exclude">
                         <span class="material-icons-outlined align-middle me-1">info</span>
-                        <strong>Exclude Mode:</strong> The broadcast will be sent to ALL users except those selected below.
+                        <strong>{{ __('Exclude Mode:') }}</strong> {{ __('The broadcast will be sent to ALL users except those selected below.') }}
                     </div>
                     <div class="alert alert-success" id="mode-info-include" style="display: none;">
                         <span class="material-icons-outlined align-middle me-1">info</span>
-                        <strong>Include Mode:</strong> The broadcast will be sent ONLY to the users selected below.
+                        <strong>{{ __('Include Mode:') }}</strong> {{ __('The broadcast will be sent ONLY to the users selected below.') }}
                     </div>
 
                     <div class="mb-3">
-                        <label for="excluded_user_ids" class="form-label" id="user-select-label">Exclude Users (Optional)</label>
+                        <label for="excluded_user_ids" class="form-label" id="user-select-label">{{ __('Exclude Users (Optional)') }}</label>
                         <select class="form-select" id="excluded_user_ids" name="excluded_user_ids[]" multiple>
                             @foreach($users as $user)
                                 <option value="{{ $user['id'] }}">
@@ -118,12 +118,11 @@ Create Broadcast Message
                             @endforeach
                         </select>
                         <div class="form-text" id="user-select-help">
-                            Select users who should NOT receive this broadcast.
-                            Leave empty to send to all users.
+                            {{ __('Select users who should NOT receive this broadcast. Leave empty to send to all users.') }}
                         </div>
                     </div>
                     <div class="alert alert-warning" id="recipient-summary" style="display: none;">
-                        <strong>Summary:</strong> This broadcast will be sent to
+                        <strong>{{ __('Summary:') }}</strong> {{ __('This broadcast will be sent to') }}
                         <strong><span id="recipient-count">0</span></strong> users.
                     </div>
                 </div>
@@ -132,10 +131,10 @@ Create Broadcast Message
     </div>
 
     <div class="d-flex justify-content-end gap-2">
-        <a href="{{ route('admin.broadcast.index') }}" class="btn btn-outline-secondary">Cancel</a>
+        <a href="{{ route('admin.broadcast.index') }}" class="btn btn-outline-secondary">{{ __('Cancel') }}</a>
         <button type="submit" class="btn btn-primary d-flex align-items-center">
             <span class="material-icons-outlined me-1">check_circle</span>
-            Review Broadcast
+            {{ __('Review Broadcast') }}
         </button>
     </div>
 </form>

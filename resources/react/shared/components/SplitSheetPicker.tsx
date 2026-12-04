@@ -7,6 +7,7 @@ import { SplitSheetBreakdown } from './SplitSheetBreakdown';
 import { SplitSheetMembersTable } from './SplitSheetMembersTable';
 import { SearchablePicker } from './SearchablePicker';
 import { t } from '../lib/i18n';
+import { SectionHead } from './SectionHead';
 
 export interface SplitSheetPickerProps {
   // Where does this picker is used. Determine editable & selectable
@@ -56,6 +57,10 @@ export interface SplitSheetPickerProps {
    */
   showLockAlert?: boolean;
 
+  // The radio choice, kept by the caller so it survives the wizard unmounting this step
+  initialExisting?: boolean;
+  onModeChange?: (existing: boolean) => void;
+
   // Method run when existing split sheet is selected
   onSelectSplitSheet: (sheetId: number | null) => void;
 
@@ -81,6 +86,8 @@ export const SplitSheetPicker: React.FC<SplitSheetPickerProps> = ({
   allowCreateNew = true,
   showLockAlert = true,
   songwriters,
+  initialExisting = false,
+  onModeChange,
   onSelectSplitSheet,
   onChangeSongwriters,
   scopedErrors,
@@ -125,7 +132,7 @@ export const SplitSheetPicker: React.FC<SplitSheetPickerProps> = ({
     return false;
   }
 
-  const [isExisting, setIsExisting] = useState(selectedSplitSheetId ? true : false);
+  const [isExisting, setIsExisting] = useState(selectedSplitSheetId ? true : initialExisting);
 
   // useState reads its argument on the FIRST render only. The admin form mounts
   // this picker while the bootstrap is still loading, so selectedSplitSheetId is
@@ -184,7 +191,7 @@ export const SplitSheetPicker: React.FC<SplitSheetPickerProps> = ({
     <div className="card">
       <div className='card-body'>
         <div className="d-flex align-items-center justify-content-between mb-3">
-          <h4 className="h6 fw-bold mb-0">{title}</h4>
+          <SectionHead icon="pencil" title={title} />
         </div>
 
         {/* Mode radios — mirrors TrackForm's SOURCE_MODES: driven by selectedSplitSheetId. */}
@@ -201,6 +208,7 @@ export const SplitSheetPicker: React.FC<SplitSheetPickerProps> = ({
                     checked={isExisting === existing}
                     disabled={disabled}
                     onChange={() => {
+                      onModeChange?.(existing);
                       if (!existing) {
                         setIsExisting(false)
                         onSelectSplitSheet(null);

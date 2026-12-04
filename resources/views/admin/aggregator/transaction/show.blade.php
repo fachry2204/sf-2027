@@ -7,16 +7,16 @@ View Transaction
         <div>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-0 p-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.releases.settlement.index') }}">Aggregator Transactions</a></li>
+                    <li class="breadcrumb-item"><a href="{{ route('admin.releases.settlement.index') }}">{{ __('Aggregator Transactions') }}</a></li>
                     <li class="breadcrumb-item active" aria-current="page"></li>
                 </ol>
             </nav>
-            <h4 class="mb-0 font-weight-bold fs-2">View Transaction</h4>
+            <h4 class="mb-0 font-weight-bold fs-2">{{ __('View Transaction') }}</h4>
         </div>
         @can('manage-generated-transactions')
             @if ($transaction->status == 'pending')
                 <div class="d-flex justify-content-center mt-3">
-                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#complete-modal">Complete Transaction</button>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#complete-modal">{{ __('Complete Transaction') }}</button>
                 </div>
             @endif
         @endcan
@@ -31,24 +31,24 @@ View Transaction
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="complete-modal-label">Complete Transaction</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <h5 class="modal-title" id="complete-modal-label">{{ __('Complete Transaction') }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                     </div>
                     <div class="modal-body">
-                        <p>Please upload required documents to complete the transaction</p>
+                        <p>{{ __('Please upload required documents to complete the transaction') }}</p>
                         <form action="{{ route('admin.releases.settlement.update', $transaction->id) }}" method="post" enctype="multipart/form-data">
                             @csrf
                             @method('PUT')
                             <div class="mb-3">
-                                <label for="slip" class="form-label">Transfer Slip (Bukti Transfer)</label>
+                                <label for="slip" class="form-label">{{ __('Transfer Slip (Bukti Transfer)') }}</label>
                                 <input type="file" class="form-control" name="slip" id="slip" required>
                             </div>
                             <div class="mb-3">
-                                <label for="tax" class="form-label">Tax Invoice (Faktur Pajak)</label>
+                                <label for="tax" class="form-label">{{ __('Tax Invoice (Faktur Pajak)') }}</label>
                                 <input type="file" class="form-control" name="tax" id="tax" required>
                             </div>
                             <div class="d-flex justify-content-end">
-                                <button type="submit" class="btn btn-primary">Proceed Completion</button>
+                                <button type="submit" class="btn btn-primary">{{ __('Proceed Completion') }}</button>
                             </div>
                         </form>
                     </div>

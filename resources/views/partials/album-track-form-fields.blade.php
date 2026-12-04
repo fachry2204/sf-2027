@@ -1,14 +1,14 @@
 <div class="row g-3">
     <!-- Audio Files -->
     <div class="col-12">
-        <p class="form-label">Audio Files</p>
+        <p class="form-label">{{ __('Audio Files') }}</p>
         <div class="row g-3 mb-3">
             <div class="col-12 col-md-6">
                 <div class="track-placeholder" id="input-file-full-modal"
                     style="border: 2px dashed #ccc; border-radius: 10px; padding: 20px; text-align: center; cursor: pointer;"
                     onclick="document.getElementById('file-full-modal').click()">
                     <i class="material-icons-outlined" style="font-size: 48px;">music_note</i>
-                    <div class="fw-bold mt-2">Full Song</div>
+                    <div class="fw-bold mt-2">{{ __('Full Song') }}</div>
                     <div class="mt-2 d-flex flex-column align-items-center justify-content-center">
                         <p class="text-center mb-2 text-primary" x-text="$store.tray.trackTray.filefullname || ''"></p>
                         <audio controls :src="$store.tray.trackTray.filefullcontent || ''"
@@ -26,7 +26,7 @@
                     style="border: 2px dashed #ccc; border-radius: 10px; padding: 20px; text-align: center; cursor: pointer;"
                     onclick="document.getElementById('file-trimmed-modal').click()">
                     <i class="material-icons-outlined" style="font-size: 48px;">music_note</i>
-                    <div class="fw-bold mt-2">TikTok Ref</div>
+                    <div class="fw-bold mt-2">{{ __('TikTok Ref') }}</div>
                     <div class="mt-2 d-flex flex-column align-items-center justify-content-center">
                         <p class="text-center mb-2 text-primary" x-text="$store.tray.trackTray.filetrimmedname || ''">
                         </p>
@@ -40,23 +40,23 @@
                     @change="uploadAudioFile('$store.tray.trackTray', 'trimmed', '-modal')">
             </div>
         </div>
-        <span>File yang tidak memenuhi ketentuan akan ditolak otomatis sebelum diunggah.</span>
+        <span>{{ __('File yang tidak memenuhi ketentuan akan ditolak otomatis sebelum diunggah.') }}</span>
         <ul class="mb-0">
-            <li>Audio file must be in <strong>WAV or FLAC</strong> format</li>
-            <li>Sample rate harus <strong>44.1 kHz sampai 96 kHz</strong> dengan bit depth <strong>16-bit atau 24-bit</strong></li>
-            <li>Ukuran file maksimal <strong>200 MB</strong></li>
-            <li>TikTok Ref memiliki durasi maksimal <strong>59 detik</strong></li>
+            <li>{{ __('Audio file must be in') }} <strong>{{ __('WAV or FLAC') }}</strong> format</li>
+            <li>{{ __('Sample rate harus') }} <strong>{{ __('44.1 kHz sampai 96 kHz') }}</strong> {{ __('dengan bit depth') }} <strong>{{ __('16-bit atau 24-bit') }}</strong></li>
+            <li>{{ __('Ukuran file maksimal') }} <strong>{{ __('200 MB') }}</strong></li>
+            <li>{{ __('TikTok Ref memiliki durasi maksimal') }} <strong>{{ __('59 detik') }}</strong></li>
         </ul>
     </div>
 
     <!-- Metadata Fields for Album Track -->
     <div class="col-12 row g-3 p-0 m-0">
         <div class="col-12 col-md-6">
-            <label class="form-label">Title</label>
+            <label class="form-label">{{ __('Title') }}</label>
             <input type="text" class="form-control form-control-sm" x-model="$store.tray.trackTray.title">
         </div>
         <div class="col-12 col-md-6">
-            <label class="form-label">Title Language</label>
+            <label class="form-label">{{ __('Title Language') }}</label>
             <select class="form-select form-select-sm" x-model="$store.tray.trackTray.titlelang">
                 @foreach (Symfony\Component\Intl\Languages::getNames() as $code => $language)
                     <option value="{{ $code }}">{{ $language }}</option>
@@ -64,7 +64,7 @@
             </select>
         </div>
         <div class="col-12 col-md-6">
-            <label class="form-label">Version</label>
+            <label class="form-label">{{ __('Version') }}</label>
             <select class="form-select form-select-sm" x-model="$store.tray.trackTray.version">
                 @foreach(\App\Models\System\Version::all() as $version)
                     @if($version->is_active)
@@ -78,7 +78,7 @@
             </select>
         </div>
         <div class="col-12 col-md-6">
-            <label class="form-label">Genre</label>
+            <label class="form-label">{{ __('Genre') }}</label>
             <select class="form-select form-select-sm" x-model="$store.tray.trackTray.genre"
                 @change="fetchSubgenresForScope('$store.tray.trackTray')">
                 @foreach(\App\Models\System\Genre::all() as $genre)
@@ -96,8 +96,8 @@
             <div class="release-ipl-card">
                 <div class="release-ipl-icon"><i class="material-icons-outlined">description</i></div>
                 <div class="release-ipl-copy">
-                    <label for="track-ipl-input" class="form-label mb-0">Music Usage License (Izin Penggunaan Lagu - IPL) <span class="release-required-label">Required</span></label>
-                    <p>Versi selain Original memerlukan dokumen IPL dalam format PDF sebelum track dapat ditambahkan.</p>
+                    <label for="track-ipl-input" class="form-label mb-0">{{ __('Music Usage License (Izin Penggunaan Lagu - IPL)') }} <span class="release-required-label">{{ __('Required') }}</span></label>
+                    <p>{{ __('Versi selain Original memerlukan dokumen IPL dalam format PDF sebelum track dapat ditambahkan.') }}</p>
                     <div class="release-ipl-current" x-show="$store.release.iplUrl || $store.tray.trackTray.iplFileName">
                         <i class="material-icons-outlined">check_circle</i>
                         <span x-text="$store.tray.trackTray.iplFileName || $store.release.iplName"></span>
@@ -106,15 +106,15 @@
                 <div class="release-ipl-action">
                     <input type="file" id="track-ipl-input" accept="application/pdf"
                         @change="window.syncTrackIpl($event)">
-                    <label for="track-ipl-input" class="btn release-ipl-upload"><i class="material-icons-outlined">upload_file</i> Pilih file IPL</label>
+                    <label for="track-ipl-input" class="btn release-ipl-upload"><i class="material-icons-outlined">upload_file</i> {{ __('Pilih file IPL') }}</label>
                     <small x-text="$store.tray.trackTray.iplFileName || 'PDF wajib untuk versi non-Original'"></small>
                 </div>
             </div>
         </div>
         <div class="col-12 col-md-6">
-            <label class="form-label">Subgenre</label>
+            <label class="form-label">{{ __('Subgenre') }}</label>
             <select class="form-select form-select-sm" x-model="$store.tray.trackTray.subgenre">
-                <option value="">No Subgenre</option>
+                <option value="">{{ __('No Subgenre') }}</option>
                 <template x-for="sub in $store.tray.subgenres" :key="sub.id">
                     <option :value="sub.id" x-text="sub.name" :selected="sub.id == $store.tray.trackTray.subgenre">
                     </option>
@@ -124,7 +124,7 @@
 
         <!-- Primary Artists for Album Track -->
         <div class="col-12">
-            <p class="form-label">Primary Artists</p>
+            <p class="form-label">{{ __('Primary Artists') }}</p>
             <template x-if="$store.tray.trackTray.primaryartists && $store.tray.trackTray.primaryartists.length">
                 <div>
                     <template x-for="(artist, index) in $store.tray.trackTray.primaryartists" :key="index">
@@ -142,22 +142,22 @@
                             </div>
                             <div class="d-flex gap-1 flex-column flex-grow-1">
                                 <div>
-                                    <label class="form-label"><small>Artist Name</small></label>
+                                    <label class="form-label"><small>{{ __('Artist Name') }}</small></label>
                                     <input type="text" class="form-control form-control-sm" x-model="artist.name">
                                 </div>
                                 <div>
-                                    <label class="form-label"><small>Social Media</small></label>
+                                    <label class="form-label"><small>{{ __('Social Media') }}</small></label>
                                     <input type="text" class="form-control form-control-sm" x-model="artist.social">
                                 </div>
                                 <div>
-                                    <label class="form-label"><small>Spotify Link</small></label>
+                                    <label class="form-label"><small>{{ __('Spotify Link') }}</small></label>
                                     <input type="text" class="form-control form-control-sm" x-model="artist.spotify">
                                 </div>
                             </div>
                             <div class="d-flex justify-content-end">
                                 <button class="btn btn-sm btn-outline-danger" type="button"
                                     @click="$store.tray.trackTray.primaryartists.splice(index, 1)"><i
-                                        class="bx bx-trash"></i> Remove</button>
+                                        class="bx bx-trash"></i> {{ __('Remove') }}</button>
                             </div>
                         </div>
                     </template>
@@ -166,14 +166,14 @@
             <button type="button" class="btn release-add-artist-button"
                 @click="addArtistToArray('$store.tray.trackTray', 'primaryartists')">
                 <i class="material-icons-outlined">person_add</i>
-                <span><strong>Tambah Primary Artist</strong><small>Tambahkan artis utama untuk track ini</small></span>
+                <span><strong>{{ __('Tambah Primary Artist') }}</strong><small>{{ __('Tambahkan artis utama untuk track ini') }}</small></span>
             </button>
         </div>
     </div>
 
     <!-- Featured Artists -->
     <div class="col-12">
-        <p class="form-label">Featured Artists</p>
+        <p class="form-label">{{ __('Featured Artists') }}</p>
         <template x-if="$store.tray.trackTray.featuredartists && $store.tray.trackTray.featuredartists.length">
             <div>
                 <template x-for="(artist, index) in $store.tray.trackTray.featuredartists" :key="index">
@@ -191,22 +191,22 @@
                         </div>
                         <div class="d-flex gap-1 flex-column flex-grow-1">
                             <div>
-                                <label class="form-label"><small>Artist Name</small></label>
+                                <label class="form-label"><small>{{ __('Artist Name') }}</small></label>
                                 <input type="text" class="form-control form-control-sm" x-model="artist.name">
                             </div>
                             <div>
-                                <label class="form-label"><small>Social Media</small></label>
+                                <label class="form-label"><small>{{ __('Social Media') }}</small></label>
                                 <input type="text" class="form-control form-control-sm" x-model="artist.social">
                             </div>
                             <div>
-                                <label class="form-label"><small>Spotify Link</small></label>
+                                <label class="form-label"><small>{{ __('Spotify Link') }}</small></label>
                                 <input type="text" class="form-control form-control-sm" x-model="artist.spotify">
                             </div>
                         </div>
                         <div class="d-flex justify-content-end">
                             <button class="btn btn-sm btn-outline-danger" type="button"
                                 @click="$store.tray.trackTray.featuredartists.splice(index, 1)"><i
-                                    class="bx bx-trash"></i> Remove</button>
+                                    class="bx bx-trash"></i> {{ __('Remove') }}</button>
                         </div>
                     </div>
                 </template>
@@ -215,22 +215,22 @@
         <button type="button" class="btn release-add-artist-button"
             @click="addArtistToArray('$store.tray.trackTray', 'featuredartists')">
             <i class="material-icons-outlined">group_add</i>
-            <span><strong>Tambah Featured Artist</strong><small>Tambahkan artis kolaborasi untuk track ini</small></span>
+            <span><strong>{{ __('Tambah Featured Artist') }}</strong><small>{{ __('Tambahkan artis kolaborasi untuk track ini') }}</small></span>
         </button>
     </div>
 
     <!-- Instrumental Details -->
     <div class="col-12 col-md-6 mt-3">
-        <label class="form-label">Instrumental</label>
+        <label class="form-label">{{ __('Instrumental') }}</label>
         <select class="form-select form-select-sm" x-model="$store.tray.trackTray.instrumental"
             @change="if ($store.tray.trackTray.instrumental == 1) { $store.tray.trackTray.contributors.forEach(contributor => contributor.role = '') }">
-            <option value="0">No</option>
-            <option value="1">Yes</option>
+            <option value="0">{{ __('No') }}</option>
+            <option value="1">{{ __('Yes') }}</option>
         </select>
     </div>
 
     <div class="col-12 col-md-6" x-show="$store.tray.trackTray.instrumental == 0">
-        <label class="form-label">Lyrics Language</label>
+        <label class="form-label">{{ __('Lyrics Language') }}</label>
         <select class="form-select form-select-sm" x-model="$store.tray.trackTray.lyriclang">
             @foreach (Symfony\Component\Intl\Languages::getNames() as $code => $language)
                 <option value="{{ $code }}">{{ $language }}</option>
@@ -239,28 +239,28 @@
     </div>
 
     <div class="col-12 col-md-6" x-show="$store.tray.trackTray.instrumental == 0">
-        <label class="form-label">Explicit</label>
+        <label class="form-label">{{ __('Explicit') }}</label>
         <select class="form-select form-select-sm" x-model="$store.tray.trackTray.explicit">
-            <option value="non-explicit">Non-Explicit</option>
-            <option value="explicit">Explicit</option>
-            <option value="clean">Clean</option>
+            <option value="non-explicit">{{ __('Non-Explicit') }}</option>
+            <option value="explicit">{{ __('Explicit') }}</option>
+            <option value="clean">{{ __('Clean') }}</option>
         </select>
     </div>
 
     <div class="col-12" x-show="$store.tray.trackTray.instrumental == 0">
-        <label class="form-label">Lyrics</label>
+        <label class="form-label">{{ __('Lyrics') }}</label>
         <textarea class="form-control form-control-sm" rows="3" x-model="$store.tray.trackTray.lyrics"></textarea>
     </div>
 
     <!-- Contributors -->
     <div class="col-12">
-        <p class="form-label">Contributors</p>
+        <p class="form-label">{{ __('Contributors') }}</p>
         <template x-for="(contributor, index) in $store.tray.trackTray.contributors" :key="index">
             <div class="row mb-3 align-items-center">
                 <div class="col-10 pe-0">
-                    <input type="text" class="form-control form-control-sm mb-1" placeholder="Name" x-model="contributor.name">
+                    <input type="text" class="form-control form-control-sm mb-1" placeholder="{{ __('Name') }}" x-model="contributor.name">
                     <select class="form-select form-select-sm" x-model="contributor.role">
-                        <option value="">Select contributor role</option>
+                        <option value="">{{ __('Select contributor role') }}</option>
                         {{-- @foreach (App\Models\System\Contributor::all() as $contributor)
                             @if($contributor->is_active)
                                 <option value="{{ $contributor->id }}">{{ $contributor->name }}</option>
@@ -288,21 +288,21 @@
                 </div>
             </div>
         </template>
-        <button type="button" class="btn release-inline-action" aria-label="Tambah kontributor"
+        <button type="button" class="btn release-inline-action" aria-label="{{ __('Tambah kontributor') }}"
             @click="addRoleItem('$store.tray.trackTray', 'contributors')">
             <i class="material-icons-outlined" aria-hidden="true">person_add</i>
-            <span class="release-inline-action-copy"><strong>Tambah kontributor</strong><small>Tambahkan peran kreatif untuk track ini</small></span>
+            <span class="release-inline-action-copy"><strong>{{ __('Tambah kontributor') }}</strong><small>{{ __('Tambahkan peran kreatif untuk track ini') }}</small></span>
             <i class="material-icons-outlined release-inline-action-arrow" aria-hidden="true">add</i>
         </button>
     </div>
 
     <!-- Production Details -->
     <div class="col-12">
-        <p class="form-label">Production / Engineering</p>
+        <p class="form-label">{{ __('Production / Engineering') }}</p>
         <template x-for="(production, index) in $store.tray.trackTray.productions" :key="index">
             <div class="row mb-3 align-items-center">
                 <div class="col-10 pe-0">
-                    <input type="text" class="form-control form-control-sm mb-1" placeholder="Name"
+                    <input type="text" class="form-control form-control-sm mb-1" placeholder="{{ __('Name') }}"
                         x-model="production.name">
                     <select class="form-select form-select-sm" x-model="production.role">
                         @foreach (App\Models\System\Production::all() as $production)
@@ -322,24 +322,24 @@
                 </div>
             </div>
         </template>
-        <button type="button" class="btn release-inline-action" aria-label="Tambah produksi / engineering"
+        <button type="button" class="btn release-inline-action" aria-label="{{ __('Tambah produksi / engineering') }}"
             @click="addRoleItem('$store.tray.trackTray', 'productions')">
             <i class="material-icons-outlined" aria-hidden="true">tune</i>
-            <span class="release-inline-action-copy"><strong>Tambah produksi / engineering</strong><small>Catat producer, mixer, atau engineer</small></span>
+            <span class="release-inline-action-copy"><strong>{{ __('Tambah produksi / engineering') }}</strong><small>{{ __('Catat producer, mixer, atau engineer') }}</small></span>
             <i class="material-icons-outlined release-inline-action-arrow" aria-hidden="true">add</i>
         </button>
     </div>
 
     <!-- Songwriters Array -->
     <div class="col-12">
-        <label class="form-label">Songwriters</label>
+        <label class="form-label">{{ __('Songwriters') }}</label>
         <template x-for="(writer, index) in $store.tray.trackTray.songwriters" :key="index">
             <div class="row mb-2 align-items-center">
                 <div class="col-10 pe-0">
-                    <input type="text" class="form-control form-control-sm mb-1" placeholder="Name"
+                    <input type="text" class="form-control form-control-sm mb-1" placeholder="{{ __('Name') }}"
                         x-model="writer.name">
                     <select class="form-select form-select-sm" x-model="writer.role">
-                        <option value="">-- Role --</option>
+                        <option value="">{{ __('-- Role --') }}</option>
                         @foreach (\App\Enums\SongwriterRole::options() as $value => $label)
                             <option value="{{ $value }}">{{ $label }}</option>
                         @endforeach
@@ -351,27 +351,27 @@
                 </div>
             </div>
         </template>
-        <button type="button" class="btn release-inline-action mt-2" aria-label="Tambah penulis lagu"
+        <button type="button" class="btn release-inline-action mt-2" aria-label="{{ __('Tambah penulis lagu') }}"
             @click="addSongwriterItem('$store.tray.trackTray')">
             <i class="material-icons-outlined" aria-hidden="true">edit_note</i>
-            <span class="release-inline-action-copy"><strong>Tambah penulis lagu</strong><small>Masukkan songwriter dan perannya</small></span>
+            <span class="release-inline-action-copy"><strong>{{ __('Tambah penulis lagu') }}</strong><small>{{ __('Masukkan songwriter dan perannya') }}</small></span>
             <i class="material-icons-outlined release-inline-action-arrow" aria-hidden="true">add</i>
         </button>
     </div>
 
     <div class="col-12 col-md-6" x-show="$store.release.released == 1" x-transition>
-        <label class="form-label">ISRC <span class="release-required-label">Required</span></label>
+        <label class="form-label">ISRC <span class="release-required-label">{{ __('Required') }}</span></label>
         <input type="text" class="form-control form-control-sm" x-model="$store.tray.trackTray.isrc"
-            :required="$store.release.released == 1" maxlength="15" placeholder="Contoh: IDABC2400001">
+            :required="$store.release.released == 1" maxlength="15" placeholder="{{ __('Contoh: IDABC2400001') }}">
     </div>
 
     <div class="col-12 col-md-6">
-        <label class="form-label">ISWC (Optional)</label>
+        <label class="form-label">{{ __('ISWC (Optional)') }}</label>
         <input type="text" class="form-control form-control-sm" x-model="$store.tray.trackTray.iswc">
     </div>
 
     <div class="col-12 col-md-6">
-        <label class="form-label">What percentage of this track was written by you?</label>
+        <label class="form-label">{{ __('What percentage of this track was written by you?') }}</label>
         <div class="input-group">
             <input type="number" class="form-control form-control-sm" x-model="$store.tray.trackTray.writer_percentage"
                 min="0" max="100">

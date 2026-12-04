@@ -4,7 +4,6 @@ import { SplitSheetPicker } from '../../shared/components/SplitSheetPicker';
 import { useSplitSheets } from '../../shared/hooks/useSplitSheets';
 import type { Option, Scope } from '../../shared/types/common';
 import type { Track } from '../types/release';
-import { ArtistManager } from '../../shared/components/ArtistManager';
 import { ContributorManager } from './Managers';
 import { t } from '../../shared/lib/i18n';
 
@@ -22,7 +21,7 @@ export interface TrackCreditsProps {
   profileId?: number | null;
 }
 
-/** Everyone credited on a track: artists, contributors, productions, songwriters. */
+/** Contributors, productions and songwriters of a track. */
 export const TrackCredits: React.FC<TrackCreditsProps> = ({
   track,
   index,
@@ -44,18 +43,9 @@ export const TrackCredits: React.FC<TrackCreditsProps> = ({
 
   return (
     <>
-      <ArtistManager
-        title={t('Primary Artists')}
-        artists={track.primaryartists}
-        onChange={(primaryartists) => onChange({ primaryartists })}
-      />
-      <ArtistManager
-        title={t('Featured Artists')}
-        artists={track.featuredartists}
-        onChange={(featuredartists) => onChange({ featuredartists })}
-      />
       <ContributorManager
         title={t('Contributors')}
+        icon="person"
         emptyText={t('No contributors added yet.')}
         entries={track.contributors}
         roles={contributorRoles}
@@ -81,6 +71,8 @@ export const TrackCredits: React.FC<TrackCreditsProps> = ({
         requireOwnerFirst={false}
         allowSheetEditing={true}
         instrumental={track.instrumental}
+        initialExisting={track.useExistingSheet}
+        onModeChange={(useExistingSheet) => onChange({ useExistingSheet })}
         onSelectSplitSheet={(sheetId) => onChange({ splitSheetId: sheetId })}
         onChangeSongwriters={(songwriters) => onChange({ songwriters })}
         scopedErrors={(prefix) => scopedErrors(`tracks.${index}.${prefix}`)}

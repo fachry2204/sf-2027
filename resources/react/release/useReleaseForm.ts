@@ -3,7 +3,7 @@ import type { ReleaseFormResponse } from '../shared/api/releaseApi';
 import type { AudioFileValue, FileValue, ReleaseSaveResponse } from '../shared/types/common';
 import { adoptAudioValue, adoptFileValue } from '../shared/lib/fileValue';
 import type { ReleaseData, ReleaseType, Track } from './types/release';
-import { createEmptyRelease, createEmptyTrack, generateId } from './utils';
+import { createEmptyRelease, createEmptyTrack, generateId, isUntouchedTrack } from './utils';
 import { t } from '../shared/lib/i18n';
 
 /**
@@ -109,13 +109,10 @@ export function useReleaseForm(
         }
       }
 
-      return {
-        ...prev,
-        type,
-        tracks: prev.tracks.length > 0
-          ? type === 'single' ? [prev.tracks[0]] : prev.tracks
-          : [createEmptyTrack()],
-      };
+      // An album starts with no tracks; one that already holds data is kept.
+      if (type === 'album') return { ...prev, type, tracks: prev.tracks.filter((track) => !isUntouchedTrack(track)) };
+
+      return { ...prev, type, tracks: prev.tracks.length > 0 ? [prev.tracks[0]] : [createEmptyTrack()] };
     });
     setDirty(true);
   }, []);

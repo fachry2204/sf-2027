@@ -144,7 +144,7 @@
                                 <strong class="d-block mb-2 text-primary">{{ __('Timeline') }}</strong>
 
                                 <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
-                                    <span class="badge text-bg-light border">Invited</span>
+                                    <span class="badge text-bg-light border">{{ __('Invited') }}</span>
                                     <span class="text-muted small">{{ \Carbon\Carbon::parse($signee->created_at)->translatedFormat('j F Y, H:i') }}</span>
                                     {{-- A form, not a link: resending mails the songwriter, and a
                                          GET that sends mail can be fired by a prefetch or a forged
@@ -164,7 +164,7 @@
                                     </div>
                                 @elseif($signee->status === 'rejected')
                                     <div class="d-flex align-items-center gap-2 flex-wrap">
-                                        <span class="badge text-bg-danger">Rejected</span>
+                                        <span class="badge text-bg-danger">{{ __('Rejected') }}</span>
                                         <span class="text-muted small">{{ \Carbon\Carbon::parse($signee->updated_at)->translatedFormat('j F Y, H:i') }}</span>
                                     </div>
                                 @endif

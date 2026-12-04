@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ChevronDown, ChevronRight, ChevronUp } from 'lucide-react';
 import type { ReleaseType, Track } from '../types/release';
 import type { Scope } from '../../shared/types/common';
@@ -26,6 +26,9 @@ export interface TrackFormProps {
    * are theirs and not the staff member's. Null in customer scope.
    */
   profileId?: number | null;
+  /** The list owns this, so only one track is open at a time. */
+  expanded: boolean;
+  onToggle: () => void;
 }
 
 const formatDuration = (seconds: number) =>
@@ -45,12 +48,9 @@ export const TrackForm: React.FC<TrackFormProps> = ({
   scopedErrors,
   scope = 'customer',
   profileId = null,
+  expanded,
+  onToggle,
 }) => {
-  // Singles embed the track form on the details step — keep it open there.
-  // Albums list tracks on Step 3 with accordions CLOSED by default, so picking
-  // an existing track does not auto-fire its catalog fetch until expanded.
-  const [expanded, setExpanded] = useState(releaseType === 'single');
-
   // Subgenres are scoped to the chosen genre; ?current= keeps a retired one
   // selectable on a track that already holds it.
 
@@ -58,11 +58,11 @@ export const TrackForm: React.FC<TrackFormProps> = ({
   const err = (field: string) => fieldError(`tracks.${index}.${field}`);
 
   return (
-    <div className="card mb-3 shadow-sm border-0" style={{ maxWidth: '800px', width: 'stretch' }}>
+    <div className="card mb-3 shadow-sm border-0" style={{ width: '100%' }}>
       <div
         className="card-header d-flex align-items-center justify-content-between py-3"
         style={{ cursor: 'pointer' }}
-        onClick={() => setExpanded(!expanded)}
+        onClick={onToggle}
       >
         <div className="d-flex align-items-center gap-3">
           <div

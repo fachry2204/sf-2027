@@ -255,9 +255,9 @@ return [
         'primaryartists.*.social'   => 'Media Sosial Artis Utama ke-:position',
         'primaryartists.*.spotify'   => 'Link Spotify Artis Utama ke-:position',
 
-        'featuredartists.*.name'   => 'Nama Artis Unggulan ke-:position',
-        'featuredartists.*.social'   => 'Media Sosial Artis Unggulan ke-:position',
-        'featuredartists.*.spotify'   => 'Link Spotify Artis Unggulan ke-:position',
+        'featuredartists.*.name'   => 'Nama Featuring ke-:position',
+        'featuredartists.*.social'   => 'Media Sosial Featuring ke-:position',
+        'featuredartists.*.spotify'   => 'Link Spotify Featuring ke-:position',
 
         'songwriters.*.name'       => 'Nama Penulis Lagu ke-:position',
         'songwriters.*.role'       => 'Peran Penulis Lagu ke-:position',
@@ -288,7 +288,7 @@ return [
         'duration'              => 'Durasi',
 
         'primaryartists'        => 'Artis utama',
-        'featuredartists'       => 'Artis unggulan/featured',
+        'featuredartists'       => 'Featuring',
         'contributors'          => 'Kontributor',
         'productions'           => 'Produksi',
         'name'                  => 'Nama',

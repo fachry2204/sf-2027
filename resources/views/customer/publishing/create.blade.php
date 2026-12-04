@@ -14,7 +14,7 @@
             <h4 class="mb-0 font-weight-bold fs-2">@if ($publishing->id) Edit @else New @endif Song Publishing Registration
                 Form</h4>
         </div>
-        <button type="button" class="btn btn-outline-primary btn-sm mt-auto" onclick="savedraft()">Save Draft</button>
+        <button type="button" class="btn btn-outline-primary btn-sm mt-auto" onclick="savedraft()">{{ __('Save Draft') }}</button>
     </div>
 @endsection
 @section('content')
@@ -25,8 +25,8 @@
                 <div class="step-trigger" role="tab" id="stepper1trigger1" aria-controls="step-1">
                     <div class="bs-stepper-circle">1</div>
                     <div class="">
-                        <h5 class="mb-0 steper-title">Song Metadata</h5>
-                        <p class="mb-0 steper-sub-title">Select or enter data manually</p>
+                        <h5 class="mb-0 steper-title">{{ __('Song Metadata') }}</h5>
+                        <p class="mb-0 steper-sub-title">{{ __('Select or enter data manually') }}</p>
                     </div>
                 </div>
             </div>
@@ -35,8 +35,8 @@
                 <div class="step-trigger" role="tab" id="stepper1trigger2" aria-controls="step-2">
                     <div class="bs-stepper-circle">2</div>
                     <div class="">
-                        <h5 class="mb-0 steper-title">Publishing Details</h5>
-                        <p class="mb-0 steper-sub-title">Rights, Synchronization Type</p>
+                        <h5 class="mb-0 steper-title">{{ __('Publishing Details') }}</h5>
+                        <p class="mb-0 steper-sub-title">{{ __('Rights, Synchronization Type') }}</p>
                     </div>
                 </div>
             </div>
@@ -45,8 +45,8 @@
                 <div class="step-trigger" role="tab" id="stepper1trigger3" aria-controls="step-3">
                     <div class="bs-stepper-circle">3</div>
                     <div class="">
-                        <h5 class="mb-0 steper-title">Songwriter List</h5>
-                        <p class="mb-0 steper-sub-title">Name, Role, and Share</p>
+                        <h5 class="mb-0 steper-title">{{ __('Songwriter List') }}</h5>
+                        <p class="mb-0 steper-sub-title">{{ __('Name, Role, and Share') }}</p>
                     </div>
                 </div>
             </div>
@@ -55,8 +55,8 @@
                 <div class="step-trigger" role="tab" id="stepper1trigger4" aria-controls="step-4">
                     <div class="bs-stepper-circle">4</div>
                     <div class="">
-                        <h5 class="mb-0 steper-title">Review</h5>
-                        <p class="mb-0 steper-sub-title">Finalize Publishing Request</p>
+                        <h5 class="mb-0 steper-title">{{ __('Review') }}</h5>
+                        <p class="mb-0 steper-sub-title">{{ __('Finalize Publishing Request') }}</p>
                     </div>
                 </div>
             </div>
@@ -70,93 +70,93 @@
                 <div id="step-1" role="tabpanel" class="bs-stepper-pane content" aria-labelledby="stepper1trigger1">
                     <div class="d-flex justify-content-end mb-3">
                         <button type="button" class="btn btn-primary px-4" onclick="stepper.next()">
-                            Next
+                            {{ __('Next') }}
                             <i class='bx bx-right-arrow-alt ms-2'></i>
                         </button>
                     </div>
-                    <h3 class="mb-3">Song Metadata</h3>
+                    <h3 class="mb-3">{{ __('Song Metadata') }}</h3>
                     <div class="form-group">
                         <span class="form-label">
-                            Please provide song metadata:
+                            {{ __('Please provide song metadata:') }}
                         </span>
                         <div class="mt-2">
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" name="source" id="source_existing"
                                     value="existing" x-model="$store.publishing.source">
                                 <label class="form-check-label mb-2" for="source_existing">
-                                    From existing published release<br>
+                                    {{ __('From existing published release') }}<br>
                                 </label>
                             </div>
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" name="source" id="source_new" value="new"
                                     x-model="$store.publishing.source">
                                 <label class="form-check-label mb-2" for="source_new">
-                                    Enter data manually<br>
+                                    {{ __('Enter data manually') }}<br>
                                 </label>
                             </div>
                         </div>
                     </div>
                     <fieldset id="source_existing_field" x-show="$store.publishing.source === 'existing'">
                         <div class="form-group">
-                            <label for="release_id" class="form-label">Release Title <span
+                            <label for="release_id" class="form-label">{{ __('Release Title') }} <span
                                     class="text-danger">*</span></label>
                             <select class="form-select" id="release_id" name="release_id"
                                 x-model="$store.publishing.release_id" @change="$store.publishing.methods.fetchTracks()">
-                                <option value="">Select a release</option>
+                                <option value="">{{ __('Select a release') }}</option>
                                 @if($releases->count() >= 1)
                                     @foreach ($releases as $release)
                                         <option value="{{ $release->id }}">[UPC: {{ $release->upc }}] {{ $release->title }}</option>
                                     @endforeach
                                 @else
-                                    <option value="" disabled>No release found</option>
+                                    <option value="" disabled>{{ __('No release found') }}</option>
                                 @endif
                             </select>
                         </div>
                         <div class="form-group">
-                            <label for="track_id" class="form-label">Track Title <span class="text-danger">*</span></label>
+                            <label for="track_id" class="form-label">{{ __('Track Title') }} <span class="text-danger">*</span></label>
                             <select class="form-select" id="track_id" name="track_id" x-model="$store.publishing.track_id"
                                 @change="$store.publishing.methods.selectTrack()">
-                                <option value="">Select a track</option>
+                                <option value="">{{ __('Select a track') }}</option>
                                 <template x-for="track in $store.publishing.tracks" :key="track.id">
                                     <option :value="track.id" x-text="track.title"></option>
                                 </template>
                             </select>
                             <div class="mt-1" x-show="$store.publishing.loading_tracks">
-                                <small class="text-muted"><i class="bx bx-loader bx-spin"></i> Fetching tracks...</small>
+                                <small class="text-muted"><i class="bx bx-loader bx-spin"></i> {{ __('Fetching tracks...') }}</small>
                             </div>
                             <div class="mt-1" x-show="$store.publishing.fetch_error">
-                                <small class="text-danger">Failed to fetch tracks. Please try again.</small>
+                                <small class="text-danger">{{ __('Failed to fetch tracks. Please try again.') }}</small>
                             </div>
                         </div>
                         <div class="form-group">
-                            <label for="iswc" class="form-label">ISWC</label>
+                            <label for="iswc" class="form-label">{{ __('ISWC') }}</label>
                             <input type="text" class="form-control" id="iswc" name="iswc" x-model="$store.publishing.iswc">
                         </div>
                     </fieldset>
                     <fieldset id="source_new_field" x-show="$store.publishing.source === 'new'" style="display: none;">
                         <div class="form-group">
-                            <label for="title" class="form-label">Title <span class="text-danger">*</span></label>
+                            <label for="title" class="form-label">{{ __('Title') }} <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="title" name="title"
                                 x-model="$store.publishing.title" :readonly="$store.publishing.is_autofilled">
                         </div>
                         <div class="form-group">
-                            <label for="other_title" class="form-label">Other Title</label>
+                            <label for="other_title" class="form-label">{{ __('Other Title') }}</label>
                             <input type="text" class="form-control" id="other_title" name="other_title"
                                 x-model="$store.publishing.other_title" :readonly="$store.publishing.is_autofilled">
                         </div>
                         <div class="form-group">
-                            <label for="sample" class="form-label">Link to Song Sample <span
+                            <label for="sample" class="form-label">{{ __('Link to Song Sample') }} <span
                                     class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="sample" name="sample"
                                 x-model="$store.publishing.sample" :readonly="$store.publishing.is_autofilled">
                         </div>
                         <div class="form-group">
-                            <label for="performer" class="form-label">Performer <span class="text-danger">*</span></label>
+                            <label for="performer" class="form-label">{{ __('Performer') }} <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="performer" name="performer"
                                 x-model="$store.publishing.performer" :readonly="$store.publishing.is_autofilled">
                         </div>
                         <div class="form-group">
-                            <label for="duration" class="form-label">Duration <span class="text-danger">*</span></label>
+                            <label for="duration" class="form-label">{{ __('Duration') }} <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <input type="text" class="form-control text-center" id="duration_minute"
                                     name="duration_minute" placeholder="mm" maxlength="2"
@@ -173,7 +173,7 @@
                             </div>
                         </div>
                         <div class="form-group">
-                            <label for="genre" class="form-label">Genre <span class="text-danger">*</span></label>
+                            <label for="genre" class="form-label">{{ __('Genre') }} <span class="text-danger">*</span></label>
                             <select type="text" class="form-control" id="genre" name="genre"
                                 x-model="$store.publishing.genre"
                                 :style="$store.publishing.is_autofilled ? 'pointer-events: none; background-color: var(--bs-secondary-bg);' : ''">
@@ -187,7 +187,7 @@
                             </select>
                         </div>
                         <div class="form-group">
-                            <label for="language" class="form-label">Language <span class="text-danger">*</span></label>
+                            <label for="language" class="form-label">{{ __('Language') }} <span class="text-danger">*</span></label>
                             <select type="text" class="form-control" id="language" name="language"
                                 x-model="$store.publishing.language"
                                 :style="$store.publishing.is_autofilled ? 'pointer-events: none; background-color: var(--bs-secondary-bg);' : ''">
@@ -197,7 +197,7 @@
                             </select>
                         </div>
                         <div class="form-group">
-                            <label for="iswc" class="form-label">ISWC</label>
+                            <label for="iswc" class="form-label">{{ __('ISWC') }}</label>
                             <input type="text" class="form-control" id="iswc" name="iswc" x-model="$store.publishing.iswc"
                                 :readonly="$store.publishing.is_autofilled">
                         </div>
@@ -212,41 +212,37 @@
                     <div class="d-flex justify-content-between mb-3">
                         <button type="button" class="btn btn-outline-primary px-4" onclick="stepper.previous()">
                             <i class='bx bx-left-arrow-alt me-2'></i>
-                            Previous
+                            {{ __('Previous') }}
                         </button>
                         <button type="button" class="btn btn-primary px-4" onclick="stepper.next()">
-                            Next
+                            {{ __('Next') }}
                             <i class='bx bx-right-arrow-alt ms-2'></i>
                         </button>
                     </div>
-                    <h3 class="mb-3">Publishing Details</h3>
+                    <h3 class="mb-3">{{ __('Publishing Details') }}</h3>
                     <div class="form-group">
-                        <span class="form-label">Rights Granted <span class="text-danger">*</span></span>
+                        <span class="form-label">{{ __('Rights Granted') }} <span class="text-danger">*</span></span>
                         <div class="alert alert-info" role="alert">
-                            <small>This request already includes the following rights:
+                            <small>{{ __('This request already includes the following rights:') }}
                                 <ul class="mb-0">
-                                    <li>Synchronization</li>
-                                    <li>Mechanical</li>
-                                    <li>Performing</li>
-                                    <li>Printing</li>
-                                    <li>Other Rights</li>
+                                    <li>{{ __('Synchronization') }}</li>
+                                    <li>{{ __('Mechanical') }}</li>
+                                    <li>{{ __('Performing') }}</li>
+                                    <li>{{ __('Printing') }}</li>
+                                    <li>{{ __('Other Rights') }}</li>
                                 </ul>
                             </small>
                         </div>
                         <div class="ms-3">
-                            <span class="form-label">Select synchronization licensing type: <span
+                            <span class="form-label">{{ __('Select synchronization licensing type:') }} <span
                                     class="text-danger">*</span></span>
                             <div class="form-check mb-2">
                                 <input class="form-check-input" type="radio" name="sync_license_type"
                                     id="sync_license_type_exclusive" value="exclusive"
                                     x-model="$store.publishing.sync_license_type">
                                 <label class="form-check-label" for="sync_license_type_exclusive">
-                                    Exclusive License<br>
-                                    <small>Only the Publisher shall have the exclusive right to negotiate
-                                        synchronization
-                                        licensing of the Composition with third parties, subject to written notice to
-                                        the
-                                        Author/Composer.</small>
+                                    {{ __('Exclusive License') }}<br>
+                                    <small>{{ __('Only the Publisher shall have the exclusive right to negotiate synchronization licensing of the Composition with third parties, subject to written notice to the Author/Composer.') }}</small>
                                 </label>
                             </div>
                             <div class="form-check">
@@ -254,10 +250,8 @@
                                     id="sync_license_type_non-exclusive" value="non-exclusive"
                                     x-model="$store.publishing.sync_license_type">
                                 <label class="form-check-label" for="sync_license_type_non-exclusive">
-                                    Non-Exclusive License<br>
-                                    <small>The Author/Composer may negotiate synchronization licensing of the
-                                        Composition
-                                        with third parties, subject to written notice to the Publisher.</small>
+                                    {{ __('Non-Exclusive License') }}<br>
+                                    <small>{{ __('The Author/Composer may negotiate synchronization licensing of the Composition with third parties, subject to written notice to the Publisher.') }}</small>
                                 </label>
                             </div>
                         </div>
@@ -267,14 +261,14 @@
                     <div class="d-flex justify-content-between mb-3">
                         <button type="button" class="btn btn-outline-primary px-4" onclick="stepper.previous()">
                             <i class='bx bx-left-arrow-alt me-2'></i>
-                            Previous
+                            {{ __('Previous') }}
                         </button>
                         <button type="button" class="btn btn-primary px-4" onclick="stepper.next()">
-                            Next
+                            {{ __('Next') }}
                             <i class='bx bx-right-arrow-alt ms-2'></i>
                         </button>
                     </div>
-                    <h3 class="mb-3">Songwriter Split Sheet</h3>
+                    <h3 class="mb-3">{{ __('Songwriter Split Sheet') }}</h3>
                     <div class="accordion mb-3">
                         <template x-for="(entry, idx) in $store.publishing.songwriters" :key="idx">
                             <div class="accordion-item" x-data="{ expanded: idx === 0 }">
@@ -298,44 +292,43 @@
                                             <button type="button"
                                                 class="btn btn-sm btn-outline-danger position-absolute top-0 end-0 mt-3 me-3 z-3"
                                                 @click="$store.publishing.songwriters.splice(idx, 1)">
-                                                <i class="bx bx-x"></i> Remove
+                                                <i class="bx bx-x"></i> {{ __('Remove') }}
                                             </button>
                                         </template>
                                         <input type="hidden" :name="`songwriters[${idx}][id]`" x-model="entry.id">
                                         <div class="row g-3">
                                             <div class="col-md-6">
-                                                <label class="form-label form-label-sm fw-semibold">Name</label>
-                                                <input type="text" class="form-control" placeholder="Full legal name"
+                                                <label class="form-label form-label-sm fw-semibold">{{ __('Name') }}</label>
+                                                <input type="text" class="form-control" placeholder="{{ __('Full legal name') }}"
                                                     :name="`songwriters[${idx}][name]`" x-model="entry.name"
                                                     :readonly="idx === 0">
                                             </div>
                                             <div class="col-md-6">
-                                                <label class="form-label form-label-sm fw-semibold">Email Address</label>
+                                                <label class="form-label form-label-sm fw-semibold">{{ __('Email Address') }}</label>
                                                 <input type="email" class="form-control" placeholder="Email"
                                                     :name="`songwriters[${idx}][email]`" x-model="entry.email"
                                                     :readonly="idx === 0">
                                             </div>
                                             <div class="col-md-6">
-                                                <label class="form-label form-label-sm fw-semibold">Citizen ID (KTP)</label>
-                                                <input type="text" class="form-control" placeholder="Identity Number"
+                                                <label class="form-label form-label-sm fw-semibold">{{ __('Citizen ID (KTP)') }}</label>
+                                                <input type="text" class="form-control" placeholder="{{ __('Identity Number') }}"
                                                     :name="`songwriters[${idx}][ktp_num]`" x-model="entry.ktp_num"
                                                     :readonly="idx === 0">
                                             </div>
                                             <div class="col-md-6">
-                                                <label class="form-label form-label-sm fw-semibold">Phone Number</label>
-                                                <input type="text" class="form-control" placeholder="Phone Number"
+                                                <label class="form-label form-label-sm fw-semibold">{{ __('Phone Number') }}</label>
+                                                <input type="text" class="form-control" placeholder="{{ __('Phone Number') }}"
                                                     :name="`songwriters[${idx}][phone]`" x-model="entry.phone"
                                                     :readonly="idx === 0">
                                             </div>
                                             <div class="col-md-6">
-                                                <label class="form-label form-label-sm fw-semibold">Publisher
-                                                    (Optional)</label>
+                                                <label class="form-label form-label-sm fw-semibold">{{ __('Publisher (Optional)') }}</label>
                                                 <input type="text" class="form-control" placeholder="e.g. Soundfresh"
                                                     :name="`songwriters[${idx}][publisher]`" x-model="entry.publisher"
                                                     :readonly="idx === 0">
                                             </div>
                                             <div class="col-md-6">
-                                                <label class="form-label form-label-sm fw-semibold">Role</label>
+                                                <label class="form-label form-label-sm fw-semibold">{{ __('Role') }}</label>
                                                 <select class="form-select" :name="`songwriters[${idx}][role]`"
                                                     x-model="entry.role">
                                                     @foreach (\App\Enums\SongwriterRole::options() as $value => $label)
@@ -344,13 +337,12 @@
                                                 </select>
                                             </div>
                                             <div class="col-md-6">
-                                                <label class="form-label form-label-sm fw-semibold">LMK / PRO
-                                                    (Optional)</label>
+                                                <label class="form-label form-label-sm fw-semibold">{{ __('LMK / PRO (Optional)') }}</label>
                                                 <input type="text" class="form-control" placeholder="e.g. WAMI, ASCAP"
                                                     :name="`songwriters[${idx}][lmk]`" x-model="entry.lmk">
                                             </div>
                                             <div class="col-md-3">
-                                                <label class="form-label form-label-sm fw-semibold">Split Share</label>
+                                                <label class="form-label form-label-sm fw-semibold">{{ __('Split Share') }}</label>
                                                 <div class="input-group">
                                                     <input type="number" class="form-control" placeholder="%"
                                                         :name="`songwriters[${idx}][share]`" x-model="entry.share" min="0"
@@ -365,44 +357,43 @@
                         </template>
                     </div>
                     <button type="button" class="btn btn-sm btn-secondary"
-                        @click="$store.publishing.songwriters.push({name:'', email:'', ktp_num:'', phone:'', role:'author', publisher:'', lmk:'', share:0})">+
-                        Add Writer</button>
+                        @click="$store.publishing.songwriters.push({name:'', email:'', ktp_num:'', phone:'', role:'author', publisher:'', lmk:'', share:0})">{{ __('+ Add Writer') }}</button>
                 </div>
                 <div id="step-4" role="tabpanel" class="bs-stepper-pane content" aria-labelledby="stepper1trigger4">
                     <div class="d-flex justify-content-between mb-3">
                         <button type="button" class="btn btn-outline-primary px-4" onclick="stepper.previous()">
                             <i class='bx bx-left-arrow-alt me-2'></i>
-                            Previous
+                            {{ __('Previous') }}
                         </button>
                     </div>
-                    <h4 class="mb-3">Review Summary</h4>
+                    <h4 class="mb-3">{{ __('Review Summary') }}</h4>
                     <div class="row mb-4">
                         <div class="col-md-6 mb-3">
-                            <h5>Song Metadata</h5>
+                            <h5>{{ __('Song Metadata') }}</h5>
                             <table class="table table-sm table-borderless">
                                 <tr>
-                                    <th style="width: 150px">Title</th>
+                                    <th style="width: 150px">{{ __('Title') }}</th>
                                     <td><span x-text="$store.publishing.title || 'Not provided'"
                                             :class="{'text-muted': !$store.publishing.title}"></span></td>
                                 </tr>
                                 <tr>
-                                    <th>Performer</th>
+                                    <th>{{ __('Performer') }}</th>
                                     <td><span x-text="$store.publishing.performer || 'Not provided'"
                                             :class="{'text-muted': !$store.publishing.performer}"></span></td>
                                 </tr>
                                 <tr>
-                                    <th>Duration</th>
+                                    <th>{{ __('Duration') }}</th>
                                     <td><span
                                             x-text="`${$store.publishing.duration_minute || '00'}:${($store.publishing.duration_second || 0).toString().padStart(2, '0')}`"></span>
                                     </td>
                                 </tr>
                                 <tr>
-                                    <th>Genre</th>
+                                    <th>{{ __('Genre') }}</th>
                                     <td><span x-text="$store.publishing.genre || 'Not provided'"
                                             :class="{'text-muted': !$store.publishing.genre}"></span></td>
                                 </tr>
                                 <tr>
-                                    <th>Language</th>
+                                    <th>{{ __('Language') }}</th>
                                     <td><span x-text="($store.publishing.languages && $store.publishing.language ? ($store.publishing.languages[$store.publishing.language.toUpperCase()] || $store.publishing.languages[$store.publishing.language.toLowerCase()] || $store.publishing.language) : 'Not provided')"
                                              :class="{'text-muted': !$store.publishing.language}"></span></td>
                                 </tr>
@@ -414,15 +405,15 @@
                             </table>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <h5>Publishing Details</h5>
+                            <h5>{{ __('Publishing Details') }}</h5>
                             <table class="table table-sm table-borderless">
                                 <tr>
-                                    <th>ISWC</th>
+                                    <th>{{ __('ISWC') }}</th>
                                     <td><span x-text="$store.publishing.iswc || 'Not provided'"
                                             :class="{'text-muted': !$store.publishing.iswc}"></span></td>
                                 </tr>
                                 <tr>
-                                    <th style="width: 150px">Sync License</th>
+                                    <th style="width: 150px">{{ __('Sync License') }}</th>
                                     <td><span x-text="$store.publishing.sync_license_type" class="text-capitalize"></span>
                                     </td>
                                 </tr>
@@ -431,7 +422,7 @@
                     </div>
                     <div class="form-group">
                         <span class="form-label">
-                            Please read and agree to the following term:
+                            {{ __('Please read and agree to the following term:') }}
                         </span>
                         <div class="form-check">
                             <input class="form-check-input" type="checkbox" name="accept_terms" id="accept_terms"
@@ -439,17 +430,13 @@
                             <label class="form-check-label" for="accept_terms">
                                 <i>In the event the Author/Composer terminates the collaboration agreement prior to the
                                     expiration of the agreement term, such termination shall become effective
-                                    <strong>one
-                                        (1) year</strong> after the submission of the termination request by the
-                                    Author/Composer, provided that it has been approved by all parties (<strong>Post
-                                        Term
-                                        Period</strong> applies to this agreement)</i>. <span class="text-danger">*</span>
+                                    <strong>{{ __('one (1) year') }}</strong> {{ __('after the submission of the termination request by the Author/Composer, provided that it has been approved by all parties (') }}<strong>{{ __('Post Term Period') }}</strong> {{ __('applies to this agreement)') }}</i>. <span class="text-danger">*</span>
                             </label>
                         </div>
                     </div>
                     <div id="songwriters"></div>
                     <div class="d-flex justify-content-end">
-                        <button type="submit" class="btn btn-primary">Submit Publishing</button>
+                        <button type="submit" class="btn btn-primary">{{ __('Submit Publishing') }}</button>
                     </div>
                 </div>
             </form>

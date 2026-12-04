@@ -13,17 +13,16 @@
                     <h2 class="headline text-warning"> 500</h2>
                 
                     <div class="error-content">
-                        <h3><i class="fas fa-exclamation-triangle text-warning"></i> Oops! Something went wrong.</h3>
+                        <h3><i class="fas fa-exclamation-triangle text-warning"></i> {{ __('Oops! Something went wrong.') }}</h3>
                 
                         <p>
-                            We have encountered an error processing your request.
-                            Meanwhile, you may return to <a href="{{ route('login') }}">main page</a>.
+                            {{ __('We have encountered an error processing your request. Meanwhile, you may return to') }} <a href="{{ route('login') }}">{{ __('main page') }}</a>.
                         </p>
                         
                         @can('view-logging')
                             @if($exception->getMessage())
                                 <p>
-                                    <strong>Details:</strong><br>
+                                    <strong>{{ __('Details:') }}</strong><br>
                                     <code>{{ $exception->getMessage() }}</code>
                                 </p>
                             @endif

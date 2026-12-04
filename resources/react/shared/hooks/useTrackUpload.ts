@@ -102,7 +102,14 @@ export function useTrackUpload() {
               : t('Track upload failed.');
 
         setState({ uploading: false, progress: 0, error: message });
-        notify('error', message);
+        notify('error', message, {
+          title: t('Audio upload failed'),
+          file: file.name,
+          hint:
+            type === 'trimmed'
+              ? t('Use a WAV or FLAC file, 16 or 24-bit, at most 59 seconds, then upload it again.')
+              : t('Use a WAV or FLAC master file, 16 or 24-bit, then upload it again.'),
+        });
         return null;
       } finally {
         active.delete(key);

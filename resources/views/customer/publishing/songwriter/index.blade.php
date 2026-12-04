@@ -4,22 +4,22 @@ Songwriter List
 @endsection
 @section('header')
     <div class="d-flex flex-row align-items-center justify-content-between mb-5">
-        <h4 class="mb-0 fs-2">Songwriter List</h4>
+        <h4 class="mb-0 fs-2">{{ __('Songwriter List') }}</h4>
         <div class="d-flex justify-content-end gap-2">
-            <a href="{{ route('publishing.songwriters.create') }}" class="btn btn-primary btn-sm">Add Songwriter</a>
+            <a href="{{ route('publishing.songwriters.create') }}" class="btn btn-primary btn-sm">{{ __('Add Songwriter') }}</a>
         </div>
     </div>
 @endsection
 @section('content')
-    <p>You can use the songwriters in the table below for your publishing requests.</p>
+    <p>{{ __('You can use the songwriters in the table below for your publishing requests.') }}</p>
     <div class="table-responsive">
         <table class="table table-striped" id="songwriters-table" style="width:100%">
             <thead>
                 <tr>
-                    <th>Name</th>
+                    <th>{{ __('Name') }}</th>
                     <th>Email</th>
-                    <th>Phone</th>
-                    <th style="width: 20%">Action</th>
+                    <th>{{ __('Phone') }}</th>
+                    <th style="width: 20%">{{ __('Action') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -33,18 +33,18 @@ Songwriter List
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="deleteSongwriterLabel">Confirmation</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title" id="deleteSongwriterLabel">{{ __('Confirmation') }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 <div class="modal-body">
-                    Are you sure you want to delete this songwriter? Deleting songwriter will cancel all pending publishing request assigned to this songwriter.
+                    {{ __('Are you sure you want to delete this songwriter? Deleting songwriter will cancel all pending publishing request assigned to this songwriter.') }}
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
                     <form method="POST" id="delete-songwriter-form">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn btn-danger">Delete Songwriter</button>
+                        <button type="submit" class="btn btn-danger">{{ __('Delete Songwriter') }}</button>
                     </form>
                 </div>
             </div>
@@ -77,8 +77,8 @@ Songwriter List
                         render: function(data, type, row){
                             let url = '{{ route('publishing.songwriters.edit', ':id') }}'.replace(':id', row.id);
                             let deleteUrl = '{{ route('publishing.songwriters.destroy', ':id') }}'.replace(':id', row.id);
-                            // return `<a href="${url}" class="btn btn-outline-primary btn-sm">Edit</a><a href="#" class="btn btn-outline-danger btn-sm ms-2" data-url="${deleteUrl}" onclick="deleteSongwriter(event)">Delete (temp)</a>`;
-                            return `<a href="${url}" class="btn btn-outline-primary btn-sm">Edit</a>`;
+                            // return `<a href="${url}" class="btn btn-outline-primary btn-sm">{{ __('Edit') }}</a><a href="#" class="btn btn-outline-danger btn-sm ms-2" data-url="${deleteUrl}" onclick="deleteSongwriter(event)">Delete (temp)</a>`;
+                            return `<a href="${url}" class="btn btn-outline-primary btn-sm">{{ __('Edit') }}</a>`;
                         }
                     },
                 ]

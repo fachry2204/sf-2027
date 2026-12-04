@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Check, X } from 'lucide-react';
 import { t } from '../../shared/lib/i18n';
 
 export interface ValidationIconProps {
@@ -26,20 +25,19 @@ export const ValidationIcon: React.FC<ValidationIconProps> = ({ isValid, error }
     >
       {isValid ? (
         <span
-          className="d-inline-flex align-items-center justify-content-center rounded-circle bg-success text-white shadow-sm"
-          style={{ width: '18px', height: '18px', flexShrink: 0 }}
-        >
-          <Check size={12} strokeWidth={4} />
+          className="sf-mark is-ok">
+          <span aria-hidden="true" style={{ fontSize: 11, fontWeight: 900, lineHeight: 1 }}>✓</span>
         </span>
       ) : (
         <span
-          className="d-inline-flex align-items-center justify-content-center rounded-circle bg-danger text-white shadow-sm"
-          style={{ width: '18px', height: '18px', cursor: 'help', flexShrink: 0 }}
+          className="sf-mark is-bad"
+          style={{ cursor: 'help' }}
           tabIndex={0}
+          aria-label={error || t('Invalid')}
           onFocus={() => setShowTooltip(true)}
           onBlur={() => setShowTooltip(false)}
         >
-          <X size={12} strokeWidth={4} />
+          <span aria-hidden="true" style={{ fontSize: 11, fontWeight: 900, lineHeight: 1 }}>✕</span>
         </span>
       )}
 

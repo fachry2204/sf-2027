@@ -7,11 +7,11 @@ View Release
         <div>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-0 p-0">
-                    <li class="breadcrumb-item"><a href="{{ route('releases.index') }}">My Releases</a></li>
+                    <li class="breadcrumb-item"><a href="{{ route('releases.index') }}">{{ __('My Releases') }}</a></li>
                     <li class="breadcrumb-item active" aria-current="page"></li>
                 </ol>
             </nav>
-            <h4 class="mb-0 font-weight-bold fs-2">View Release</h4>
+            <h4 class="mb-0 font-weight-bold fs-2">{{ __('View Release') }}</h4>
         </div>
     </div>
     <div class="mb-4"></div>
@@ -28,7 +28,7 @@ View Release
             <div class="d-flex align-items-center">
                 <div class="ms-3">
                     <p>
-                        This release is in verification process. You will be notified once there is an update.
+                        {{ __('This release is in verification process. You will be notified once there is an update.') }}
                     </p>
                 </div>
             </div>
@@ -37,9 +37,9 @@ View Release
         <div class="alert alert-danger">
             <div class="d-flex align-items-center">
                 <div class="ms-3">
-                    Your release is rejected by an admin. Please make necessary changes and submit revision by clicking the edit button below. If no revision is submitted in the next 7 days, this release will be deleted.
+                    {{ __('Your release is rejected by an admin. Please make necessary changes and submit revision by clicking the edit button below. If no revision is submitted in the next 7 days, this release will be deleted.') }}
                     <div class="d-flex">
-                        <a href="{{ route('releases.edit', $release->id) }}" class="btn btn-outline-primary ms-auto">Edit Release</a href="{{ route('releases.edit', $release->id) }}">
+                        <a href="{{ route('releases.edit', $release->id) }}" class="btn btn-outline-primary ms-auto">{{ __('Edit Release') }}</a href="{{ route('releases.edit', $release->id) }}">
                     </div>
                 </div>
             </div>

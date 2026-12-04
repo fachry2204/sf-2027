@@ -89,3 +89,104 @@ body.sf-app .sf-mode a:focus-visible { outline:2px solid #ff9629; outline-offset
 html[data-bs-theme] body.sf-app .sidebar-nav .metismenu > li.mm-active > a:not(.has-arrow), html[data-bs-theme] body.sf-app .sidebar-nav .metismenu > li.mm-active > a:not(.has-arrow) *,
 html[data-bs-theme] body.sf-app .sidebar-nav .metismenu li li.mm-active > a, html[data-bs-theme] body.sf-app .sidebar-nav .metismenu li li.mm-active > a * { -webkit-text-fill-color:#fff !important; }
 
+/* multicolour icons keep their own colours on any background */
+html[data-bs-theme] .sf-icon { display:block; flex:0 0 auto; }
+html[data-bs-theme] .sidebar-wrapper .active > a .sf-icon, html[data-bs-theme] .sidebar-wrapper .mm-active > a .sf-icon { background:#fff; border-radius:7px; padding:2px; }
+
+/* Failure / warning modal (resources/react/shared/lib/toast.ts) */
+dialog.sf-dlg { width:min(440px,calc(100vw - 32px)); max-height:calc(100vh - 32px); overflow:auto; padding:24px; border:1px solid #e8e8e8; border-radius:18px; background:#fff; color:#111827; text-align:center; box-shadow:0 24px 60px rgba(15,23,42,.28); }
+dialog.sf-dlg::backdrop { background:rgba(8,8,8,.55); }
+dialog.sf-dlg > img { width:64px; height:64px; margin-bottom:12px; }
+html[data-bs-theme] dialog.sf-dlg .sf-dlg-name { margin:0 0 16px; font-size:1.25rem; font-weight:800; color:inherit !important; }
+dialog.sf-dlg .sf-dlg-msg { margin-bottom:12px; padding:12px 14px; border-radius:12px; background:rgba(237,48,36,.09); text-align:left; overflow-wrap:anywhere; }
+dialog.sf-dlg .sf-dlg-msg p { margin:4px 0 0; line-height:1.55; }
+dialog.sf-dlg .sf-dlg-hint { opacity:.8; font-size:.875rem; }
+dialog.sf-dlg .sf-dlg-ok { width:100%; min-height:44px; margin-top:4px; border:0; border-radius:12px; background:linear-gradient(90deg,#ED3024,#f2611f); color:#fff; font-weight:700; }
+html[data-bs-theme=dark] dialog.sf-dlg { background:#15171C; border-color:#292B31; color:#f3f4f6; }
+
+/* Credit sections: heading icon, input icons, green Add button */
+.sf-sec-name { display:flex; align-items:center; gap:12px; min-width:0; overflow-wrap:anywhere; }
+.sf-sec-name > div { min-width:0; }
+@media (max-width:575.98px) { .sf-sec div:has(> .sf-sec-name) { flex-wrap:wrap; gap:8px; } .sf-sec-name { flex:1 1 100%; } }
+.sf-sec-icon { display:grid; place-items:center; flex:0 0 40px; height:40px; border-radius:12px; background:rgba(255,150,41,.16); }
+html[data-bs-theme] body .sf-sec .bg-primary-subtle.bg-primary-subtle { background:transparent !important; border-color:rgba(148,163,184,.3) !important; box-shadow:none !important; }
+html[data-bs-theme] body .btn.sf-add.sf-add { background:#15803d !important; border:1px solid #15803d !important; color:#fff !important; min-height:40px; padding-inline:16px; box-shadow:0 4px 12px rgba(21,128,61,.25) !important; }
+html[data-bs-theme] body .btn.sf-add.sf-add:hover { background:#116a32 !important; }
+.sf-in { position:relative; }
+.sf-in > :is(img,i) { position:absolute; left:12px; top:0; bottom:0; margin-block:auto; height:20px; width:20px; line-height:20px; z-index:2; pointer-events:none; }
+.sf-in > i { font-size:20px; }
+.sf-in > .bxl-instagram { color:#d6249f; }
+.sf-in > .bxl-spotify { color:#1DB954; }
+html[data-bs-theme] body .sf-in > input.form-control { padding-left:40px !important; }
+.form-label > .sf-icon { vertical-align:-6px; }
+
+/* Release review step */
+html[data-bs-theme] body .sf-rv { --rv-line:rgba(148,163,184,.28); }
+html[data-bs-theme] body .sf-rv .sf-rv-note { display:flex; gap:14px; align-items:center; padding:12px 16px; border-radius:12px; background:rgba(255,150,41,.1); border:1px solid rgba(255,150,41,.45); }
+html[data-bs-theme] body .sf-rv .sf-rv-note.is-ok { background:rgba(21,128,61,.1); border-color:rgba(21,128,61,.4); }
+html[data-bs-theme] body .sf-rv .sf-rv-block { border:1px solid var(--rv-line); border-radius:16px; box-shadow:0 4px 14px rgba(15,23,42,.06); }
+html[data-bs-theme] body .sf-rv .sf-rv-hero { display:flex; gap:20px; align-items:center; padding:16px; }
+html[data-bs-theme] body .sf-rv .sf-rv-cover { position:relative; flex:0 0 150px; height:150px; border-radius:12px; background:rgba(148,163,184,.15); display:flex; align-items:center; justify-content:center; }
+html[data-bs-theme] body .sf-rv .sf-rv-cover > img { width:100%; height:100%; object-fit:cover; border-radius:12px; }
+html[data-bs-theme] body .sf-rv .sf-rv-mark { position:absolute; right:6px; bottom:6px; }
+html[data-bs-theme] body .sf-rv .sf-rv-tag { font-size:11px; font-weight:700; text-transform:uppercase; padding:4px 10px; border-radius:999px; background:rgba(148,163,184,.18); }
+html[data-bs-theme] body .sf-rv .sf-rv-tag.is-bad { background:#b91c1c; color:#fff; }
+html[data-bs-theme] body .sf-rv .sf-rv-tag.is-ok { background:#15803d; color:#fff; }
+html[data-bs-theme] body .sf-rv .sf-rv-name { display:flex; align-items:center; flex-wrap:wrap; font-weight:800; margin:0 0 4px; overflow-wrap:anywhere; }
+html[data-bs-theme] body .sf-rv .sf-rv-sub { gap:10px; margin:0; padding:12px 16px; font-size:16px; border-bottom:1px solid var(--rv-line); }
+html[data-bs-theme] body .sf-rv .sf-rv-chip { display:inline-flex; padding:6px; border-radius:9px; background:rgba(255,150,41,.16); }
+html[data-bs-theme] body .sf-rv .sf-rv-counts { display:flex; flex-wrap:wrap; gap:8px 22px; font-size:13px; font-weight:600; }
+html[data-bs-theme] body .sf-rv .sf-rv-counts > span { display:inline-flex; align-items:center; gap:6px; }
+html[data-bs-theme] body .sf-rv .sf-rv-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+html[data-bs-theme] body .sf-rv .sf-rv-cell { display:flex; gap:12px; align-items:center; padding:10px 16px; border-bottom:1px solid var(--rv-line); }
+html[data-bs-theme] body .sf-rv .sf-rv-cell > :first-child { flex:0 0 auto; }
+html[data-bs-theme] body .sf-rv .sf-rv-cell > div { min-width:0; }
+html[data-bs-theme] body .sf-rv .sf-rv-label { font-size:11px; font-weight:700; }
+html[data-bs-theme] body .sf-rv .sf-rv-value { display:flex; align-items:center; flex-wrap:wrap; font-size:13px; overflow-wrap:anywhere; }
+html[data-bs-theme] body .sf-rv .sf-rv-track { border:1px solid var(--rv-line); border-radius:12px; }
+html[data-bs-theme] body .sf-rv .sf-rv-track > summary { display:flex; align-items:center; padding:10px 14px; cursor:pointer; list-style:none; border-radius:12px; background:rgba(99,102,241,.08); }
+html[data-bs-theme] body .sf-rv .sf-rv-track > summary::-webkit-details-marker { display:none; }
+html[data-bs-theme] body .sf-rv .sf-rv-no { flex:0 0 36px; height:36px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:#334155; color:#fff; font-weight:700; }
+html[data-bs-theme] body .sf-rv .sf-rv-chev { display:inline-flex; }
+html[data-bs-theme] body .sf-rv .sf-rv-track[open] .sf-rv-chev { rotate:180deg; }
+@media (max-width:767.98px) { html[data-bs-theme] body .sf-rv .sf-rv-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:575.98px) {
+    html[data-bs-theme] body .sf-rv .sf-rv-grid { grid-template-columns:1fr; }
+    html[data-bs-theme] body .sf-rv .sf-rv-hero { flex-direction:column; align-items:flex-start; }
+}
+
+/* The light theme paints every *-item class; the pagination <li> must not show behind its rounded link. */
+html[data-bs-theme] body.sf-app .page-item.page-item.page-item { background:transparent !important; border:0 !important; box-shadow:none !important; }
+/* The rounded panel is the frame; the table wrapper inside it must not draw a second white box. */
+html[data-bs-theme] body.sf-app div.dataTables_wrapper.dataTables_wrapper { background:transparent !important; border:0 !important; box-shadow:none !important; }
+html[data-bs-theme] body.sf-app :is(.card,.ov-card,[class*="panel"],[class*="shell"],#_) :is(div.table-responsive,div.tab-content) { background:transparent !important; box-shadow:none !important; }
+/* Tables with no panel of their own: one rounded frame instead of a square white box. */
+html[data-bs-theme] body.sf-app .main-content :is(div.table-responsive,div.tab-content:has(table)):not(:is(.card,.ov-card,[class*="panel"],[class*="shell"],.tab-content) *) { padding:12px 14px; border:1px solid rgba(148,163,184,.28) !important; border-radius:16px !important; }
+html[data-bs-theme] body.sf-app .dataTables_wrapper .pagination { gap:4px; flex-wrap:wrap; }
+html[data-bs-theme] body.sf-app .dataTables_wrapper .page-link.page-link { border-radius:10px !important; }
+/* Pass/fail marks on the review step: solid green and red circles in both themes. */
+html[data-bs-theme] body .sf-mark.sf-mark { display:inline-grid; place-items:center; flex:0 0 18px; width:18px; height:18px; border-radius:50%; color:#fff !important; -webkit-text-fill-color:#fff !important; }
+html[data-bs-theme] body .sf-mark.sf-mark.is-ok { background:#16a34a !important; }
+html[data-bs-theme] body .sf-mark.sf-mark.is-bad { background:#dc2626 !important; }
+dialog.sf-dlg .sf-dlg-actions { display:flex; gap:10px; margin-top:12px; }
+dialog.sf-dlg .sf-dlg-actions .btn { flex:1; min-height:44px; margin:0; border-radius:12px; font-weight:700; }
+dialog.sf-dlg .sf-dlg-actions .sf-dlg-no { border:1px solid rgba(148,163,184,.6); background:transparent; color:inherit; }
+dialog.sf-dlg { max-height:90vh; overflow-y:auto; }
+dialog.sf-dlg .sf-dlg-need { max-height:32vh; overflow-y:auto; margin:8px 0; padding:0 0 0 18px; text-align:left; font-size:13px; line-height:1.5; }
+dialog.sf-dlg > .sf-dlg-need { padding:10px 12px 10px 30px; border:1px solid rgba(148,163,184,.35); border-radius:12px; }
+/* Bigger checkboxes everywhere; switches keep their own shape. */
+html[data-bs-theme] body.sf-app input.form-check-input[type="checkbox"]:not([role="switch"]):not(.form-switch *) { width:24px; height:24px; flex:0 0 24px; border-radius:7px; border-width:2px; cursor:pointer; }
+/* Radios match the checkboxes; .form-check needs a wider gutter so the label is not covered. */
+html[data-bs-theme] body.sf-app input.form-check-input[type="radio"] { width:24px; height:24px; flex:0 0 24px; border-radius:50%; border-width:2px; cursor:pointer; }
+html[data-bs-theme] body.sf-app .form-check:not(.form-switch):not(.form-check-reverse) { padding-left:34px; min-height:26px; }
+html[data-bs-theme] body.sf-app .form-check:not(.form-switch):not(.form-check-reverse) > .form-check-input { margin:0 0 0 -34px; }
+html[data-bs-theme] body.sf-app .form-check:not(.form-switch) > .form-check-label { padding-top:0; cursor:pointer; }
+html[data-bs-theme] body.sf-app .form-check:not(.form-switch):not(.form-check-inline) { margin-bottom:8px; }
+
+/* Split-sheet total: soft pink until it is exactly 100%, then soft green. */
+html[data-bs-theme] body.sf-app .sf-split.sf-split { border:1px solid; }
+html[data-bs-theme] body.sf-app .sf-split.is-bad { background:#ffe4e8 !important; border-color:#f9a8b4 !important; color:#be123c !important; }
+html[data-bs-theme] body.sf-app .sf-split.is-ok { background:#dcfce7 !important; border-color:#86efac !important; color:#166534 !important; }
+html[data-bs-theme="dark"] body.sf-app .sf-split.is-bad { background:rgba(244,63,94,.18) !important; color:#fecdd3 !important; }
+html[data-bs-theme="dark"] body.sf-app .sf-split.is-ok { background:rgba(34,197,94,.18) !important; color:#bbf7d0 !important; }
+html[data-bs-theme] body.sf-app .sf-split div { color:inherit; }

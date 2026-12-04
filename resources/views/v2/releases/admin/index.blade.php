@@ -36,7 +36,7 @@
 <div class="rl">
     <header class="rl-hero">
         <div class="rl-intro">
-            <nav aria-label="breadcrumb"><ol class="rl-crumbs"><li>Workspace</li><li>Aggregator</li><li aria-current="page">All Releases</li></ol></nav>
+            <nav aria-label="breadcrumb"><ol class="rl-crumbs"><li>{{ __('Workspace') }}</li><li>Aggregator</li><li aria-current="page">{{ __('All Releases') }}</li></ol></nav>
             <h1>{{ __('All Releases') }}</h1>
             <p>{{ __('Manage every Soundfresh music release easily, in one place.') }}</p>
         </div>
@@ -46,7 +46,7 @@
         <div class="rl-actions">
             @if (isset($sections['draft']))
                 <button type="button" class="rl-draft-tab" role="tab" id="rl-tab-draft" data-status="draft" aria-controls="rl-panel-draft" aria-selected="{{ $active === 'draft' ? 'true' : 'false' }}">
-                    <span class="material-icons-outlined" aria-hidden="true">description</span><span>Draft (<span class="count">{{ $number($by_status['draft'] ?? 0) }}</span>)</span>
+                    <span class="material-icons-outlined" aria-hidden="true">description</span><span>{{ __('Draft (') }}<span class="count">{{ $number($by_status['draft'] ?? 0) }}</span>)</span>
                 </button>
             @endif
             <form action="{{ route('admin.releases.export.releases') }}" method="POST">
@@ -75,7 +75,7 @@
     <div class="rl-filters" role="tablist" aria-label="{{ __('Release Status') }}">
         @foreach (\Illuminate\Support\Arr::except($sections, 'draft') as $key => [$name, $icon])
             <button type="button" role="tab" id="rl-tab-{{ $key }}" data-status="{{ $key }}" aria-controls="rl-panel-{{ $key }}" aria-selected="{{ $key === $active ? 'true' : 'false' }}">
-                <span class="material-icons-outlined" aria-hidden="true">{{ $icon }}</span><span>{{ $name }} (<span class="count">{{ $number($by_status[$key] ?? 0) }}</span>)</span>
+                <span class="material-icons-outlined" aria-hidden="true">{{ $icon }}</span><span>{{ __($name) }} (<span class="count">{{ $number($by_status[$key] ?? 0) }}</span>)</span>
             </button>
         @endforeach
     </div>
@@ -133,7 +133,7 @@
                 'info' => __('Showing _START_ to _END_ of _TOTAL_ releases'), 'infoEmpty' => __('Showing 0 releases'), 'filtered' => __('(filtered from _MAX_)'),
                 'previous' => __('Previous'), 'next' => __('Next'),
             ],
-            'badges' => array_map(fn ($status) => $status[0], config('release-status')),
+            'badges' => array_map(fn ($status) => __($status[0]), config('release-status')),
         ];
     @endphp
     <script type="application/json" id="rl-config">@json($config)</script>

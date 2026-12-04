@@ -11,10 +11,9 @@
         <div>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-0 p-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.releases.index') }}">All Releases</a></li>
+                    <li class="breadcrumb-item"><a href="{{ route('admin.releases.index') }}">{{ __('All Releases') }}</a></li>
                     @if ($release->id)
-                        <li class="breadcrumb-item"><a href="{{ route('admin.releases.show', ['id' => $release->id]) }}">View
-                    Release</a></li>@endif
+                        <li class="breadcrumb-item"><a href="{{ route('admin.releases.show', ['id' => $release->id]) }}">{{ __('View Release') }}</a></li>@endif
                     <li class="breadcrumb-item active" aria-current="page"></li>
                 </ol>
             </nav>
@@ -32,27 +31,27 @@
         @if($release->id)
             @method('PUT')
         @endif
-        <div class="admin-release-stepper" role="tablist" aria-label="Release form steps">
-            <button type="button" class="admin-release-step is-active" data-admin-step="0"><span>1</span><b>Cover</b><small>Artwork</small></button>
-            <button type="button" class="admin-release-step" data-admin-step="1"><span>2</span><b>Release Info</b><small>Metadata</small></button>
-            <button type="button" class="admin-release-step" data-admin-step="2"><span>3</span><b>Release Date</b><small>Schedule</small></button>
-            <button type="button" class="admin-release-step" data-admin-step="3"><span>4</span><b>Tracks</b><small>Audio & tracks</small></button>
+        <div class="admin-release-stepper" role="tablist" aria-label="{{ __('Release form steps') }}">
+            <button type="button" class="admin-release-step is-active" data-admin-step="0"><span>1</span><b>{{ __('Cover') }}</b><small>{{ __('Artwork') }}</small></button>
+            <button type="button" class="admin-release-step" data-admin-step="1"><span>2</span><b>{{ __('Release Info') }}</b><small>{{ __('Metadata') }}</small></button>
+            <button type="button" class="admin-release-step" data-admin-step="2"><span>3</span><b>{{ __('Release Date') }}</b><small>{{ __('Schedule') }}</small></button>
+            <button type="button" class="admin-release-step" data-admin-step="3"><span>4</span><b>{{ __('Tracks') }}</b><small>{{ __('Audio & tracks') }}</small></button>
         </div>
         <div class="admin-release-step-actions">
-            <button type="button" class="btn admin-step-previous" disabled><i class="material-icons-outlined">arrow_back</i> Previous</button>
-            <button type="button" class="btn admin-step-next">Next <i class="material-icons-outlined">arrow_forward</i></button>
+            <button type="button" class="btn admin-step-previous" disabled><i class="material-icons-outlined">arrow_back</i> {{ __('Previous') }}</button>
+            <button type="button" class="btn admin-step-next">{{ __('Next') }} <i class="material-icons-outlined">arrow_forward</i></button>
         </div>
         <div class="card">
             <div class="card-header p-3">
-                <h6 class="card-title mb-0 fw-bold">User Assignment</h6>
+                <h6 class="card-title mb-0 fw-bold">{{ __('User Assignment') }}</h6>
             </div>
             <div class="card-body admin-assignment-grid">
                 @php
                     $profiles = \App\Models\User\Profile::all()->sortBy('full_name');
                 @endphp
                 <div class="form-group mb-3 assignment-field">
-                    <label for="profileid" class="form-label">Assign User</label>
-                    <p>Select the user that will be assigned to this release</p>
+                    <label for="profileid" class="form-label">{{ __('Assign User') }}</label>
+                    <p>{{ __('Select the user that will be assigned to this release') }}</p>
                     <select name="profileid" id="profileid" class="form-select profile-search-select" required>
                         @foreach ($profiles as $profile)
                             <option value="{{ $profile->id }}" @if($profile->id == old('profileid', $release->profileid)) selected
@@ -61,9 +60,8 @@
                     </select>
                 </div>
                 <div class="form-group mb-3 assignment-field">
-                    <label for="status" class="form-label">Release Status</label>
-                    <p>Giving the release a status of "Draft" or "Rejected" will let the system delete the release if the
-                        user does not complete the release in 5 days.</p>
+                    <label for="status" class="form-label">{{ __('Release Status') }}</label>
+                    <p>{{ __('Giving the release a status of "Draft" or "Rejected" will let the system delete the release if the user does not complete the release in 5 days.') }}</p>
                     <select name="status" id="status" class="form-select">
                         @foreach (['draft' => 'Draft', 'pending' => 'Pending', 'revision' => 'Revision', 'review' => 'Under Review', 'uploading' => 'Uploading', 'rejected' => 'Rejected', 'released' => 'Released'] as $code => $name)
                             <option value="{{ $code }}" @if(old('status', $release->status) == $code) selected @endif>{{ $name }}
@@ -73,9 +71,9 @@
                 </div>
                 <div class="form-group mb-3 assignment-field">
                     <label for="aggregator" class="form-label">Aggregator</label>
-                    <p>Please select an aggregator to review this release:</p>
+                    <p>{{ __('Please select an aggregator to review this release:') }}</p>
                     <select class="form-select" name="aggregator" id="aggregator">
-                        <option value="">-- Unassigned --</option>
+                        <option value="">{{ __('-- Unassigned --') }}</option>
                         @foreach (['Believe', 'SoundOn', 'Lokamusik'] as $name)
                             <option value="{{ $name }}" @if(old('aggregator', $release->aggregator) == $name) selected @endif>
                                 {{ $name }}
@@ -88,7 +86,7 @@
 
         <div class="card">
             <div class="card-header p-3">
-                <h6 class="card-title mb-0 fw-bold">Album/Single Cover</h6>
+                <h6 class="card-title mb-0 fw-bold">{{ __('Album/Single Cover') }}</h6>
             </div>
             <div class="card-body">
                 <div class="form-group mb-3">
@@ -98,28 +96,26 @@
                         <div class="text-center p-2" id="cover-input-element">
                             <label for="cover-input">
                                 <img class="album-cover" :src="$store.release.coverImage" id="cover-placeholder"
-                                    alt="Album Cover Input" style="height: 250px; width: 250px">
+                                    alt="{{ __('Album Cover Input') }}" style="height: 250px; width: 250px">
                             </label>
                             <div class="mt-2"
                                 x-show="$store.release.coverImage != '{{URL::asset('build/images/album-placeholder.webp')}}'">
                                 <button type="button" class="btn btn-sm btn-outline-danger"
-                                    @click="$store.release.methods.removeCover()">Remove Cover</button>
+                                    @click="$store.release.methods.removeCover()">{{ __('Remove Cover') }}</button>
                             </div>
                         </div>
                         <div class="p-2 px-md-3">
                             <p>
-                                Cover art must be a square .jpg or .jpeg file with a resolution of 3000x3000 px, not blurry
-                                or pixelated.
+                                {{ __('Cover art must be a square .jpg or .jpeg file with a resolution of 3000x3000 px, not blurry or pixelated.') }}
                             </p>
                             <span>
                                 <strong>
-                                    It CANNOT contain:
+                                    {{ __('It CANNOT contain:') }}
                                 </strong>
                                 <ul>
-                                    <li>Any text that is not included in and identical to the release data (artist names,
-                                        track/release title, label name, etc).</li>
-                                    <li>Brand Logos, social media logos or handles</li>
-                                    <li>Contact information, store name or address, advertisements of any kind, etc.</li>
+                                    <li>{{ __('Any text that is not included in and identical to the release data (artist names, track/release title, label name, etc).') }}</li>
+                                    <li>{{ __('Brand Logos, social media logos or handles') }}</li>
+                                    <li>{{ __('Contact information, store name or address, advertisements of any kind, etc.') }}</li>
                                 </ul>
                             </span>
                         </div>
@@ -130,14 +126,14 @@
 
         <div class="card">
             <div class="card-header p-3">
-                <h6 class="card-title mb-0 fw-bold">Album/Single Details</h6>
+                <h6 class="card-title mb-0 fw-bold">{{ __('Album/Single Details') }}</h6>
             </div>
             <div class="card-body">
                 <div class="form-group mb-3">
-                    <label for="type" class="form-label">Release Type</label>
+                    <label for="type" class="form-label">{{ __('Release Type') }}</label>
                     <select name="type" id="type" class="form-select" x-model="$store.release.type" required>
-                        <option value="album">Album</option>
-                        <option value="single">Single</option>
+                        <option value="album">{{ __('Album') }}</option>
+                        <option value="single">{{ __('Single') }}</option>
                     </select>
                 </div>
                 <template x-if="$store.release.type === 'single'">
@@ -155,13 +151,11 @@
 
         <div class="card" x-show="$store.release.type !== 'single'">
             <div class="card-header p-3">
-                <h6 class="card-title mb-0 fw-bold">Tracks Details</h6>
+                <h6 class="card-title mb-0 fw-bold">{{ __('Tracks Details') }}</h6>
             </div>
             <div class="card-body">
                 <div>
-                    <p class="text-center">You can list your tracks here. For release type single, you can only add one
-                        track.
-                        On submission, the type will be automatically changed to album if you have more than one track.</p>
+                    <p class="text-center">{{ __('You can list your tracks here. For release type single, you can only add one track. On submission, the type will be automatically changed to album if you have more than one track.') }}</p>
                     <template x-for="(track, index) in $store.release.tracks">
                         <div class="input-group mb-2">
                             <button type="button"
@@ -184,12 +178,12 @@
                         </div>
                     </template>
                     <div class="text-center mb-3">
-                        <span>Total duration: </span>
+                        <span>{{ __('Total duration:') }} </span>
                         <span x-text="$store.release.methods.totalDuration" id="totalDuration"></span>
                     </div>
                     <div class="d-flex justify-content-center">
                         <button type="button" class="btn btn-outline-primary" id="add-track"
-                            @click="$store.release.methods.addTrack()">Add Track</button>
+                            @click="$store.release.methods.addTrack()">{{ __('Add Track') }}</button>
                     </div>
                 </div>
                 <input type="hidden" name="tracks_json" id="tracks-json-input">
@@ -198,27 +192,27 @@
 
         <div class="card">
             <div class="card-header p-3">
-                <h6 class="card-title mb-0 fw-bold">Release Date Details</h6>
+                <h6 class="card-title mb-0 fw-bold">{{ __('Release Date Details') }}</h6>
             </div>
             <div class="card-body">
                 <div class="form-group mb-4 release-history-choice">
-                    <p class="form-label mb-2">Has this album already been released outside this system?</p>
+                    <p class="form-label mb-2">{{ __('Has this album already been released outside this system?') }}</p>
                     <div class="release-choice-grid">
                     <div class="form-check release-choice-card">
                         <input class="form-check-input" type="radio" name="released" value="0" id="released-no"
                             x-model="$store.release.released" required>
-                        <label class="form-check-label" for="released-no">No, this is a new release</label>
+                        <label class="form-check-label" for="released-no">{{ __('No, this is a new release') }}</label>
                     </div>
                     <div class="form-check release-choice-card">
                         <input class="form-check-input" type="radio" name="released" value="1" id="released-yes"
                             x-model="$store.release.released">
-                        <label class="form-check-label" for="released-yes">Yes, this album has already been released</label>
+                        <label class="form-check-label" for="released-yes">{{ __('Yes, this album has already been released') }}</label>
                     </div>
                     </div>
                 </div>
                 <fieldset class="release-original-date mb-4" x-show="$store.release.released == 1" :disabled="$store.release.released == 0">
                     <div class="form-group mb-0">
-                        <label for="releaseddate" class="form-label">Original Release Date</label>
+                        <label for="releaseddate" class="form-label">{{ __('Original Release Date') }}</label>
                         <input type="date" class="form-control" name="releaseddate" id="releaseddate"
                             x-model="$store.release.releaseddate" required>
                     </div>
@@ -228,14 +222,13 @@
                     </div>
                 </fieldset>
                 <div class="form-group mb-3">
-                    <label for="releaseon" class="form-label">Planned Release Date</label>
+                    <label for="releaseon" class="form-label">{{ __('Planned Release Date') }}</label>
                     <input type="date" class="form-control" name="releaseon" id="releaseon"
                         @change="$store.release.methods.determinePreRelease()" x-model="$store.release.releaseon" required>
                 </div>
                 <div class="form-group mb-3">
-                    <label for="tiktok_ytmusic_rerelease_date" class="form-label">TikTok & YouTube Music Pre-Release Date
-                        (Optional)</label>
-                    <p>Pre-release date should between 1 to 7 days prior to planned release date.</p>
+                    <label for="tiktok_ytmusic_rerelease_date" class="form-label">{{ __('TikTok & YouTube Music Pre-Release Date (Optional)') }}</label>
+                    <p>{{ __('Pre-release date should between 1 to 7 days prior to planned release date.') }}</p>
                     <input type="date" class="form-control" name="tiktok_ytmusic_rerelease_date"
                         id="tiktok_ytmusic_rerelease_date" x-model="$store.release.tiktok_ytmusic_rerelease_date">
                 </div>
@@ -243,7 +236,7 @@
         </div>
 
         <div class="d-flex justify-content-end">
-            <button type="submit" class="btn btn-primary">Save Release</button>
+            <button type="submit" class="btn btn-primary">{{ __('Save Release') }}</button>
         </div>
     </form>
 @endsection
@@ -254,8 +247,8 @@
             <div class="modal-dialog modal-xl modal-dialog-scrollable track-editor-dialog">
                 <div class="modal-content track-editor-modal">
                     <div class="modal-header py-3">
-                        <h5 class="modal-title" x-show="$store.tray.trackTrayMode == 'add'">Add Track</h5>
-                        <h5 class="modal-title" x-show="$store.tray.trackTrayMode == 'edit'">Edit Track</h5>
+                        <h5 class="modal-title" x-show="$store.tray.trackTrayMode == 'add'">{{ __('Add Track') }}</h5>
+                        <h5 class="modal-title" x-show="$store.tray.trackTrayMode == 'edit'">{{ __('Edit Track') }}</h5>
 
                         <a href="javascript:;" data-bs-dismiss="modal">
                             <i class="material-icons-outlined">close</i>
@@ -272,9 +265,9 @@
                     <div class="modal-footer track-editor-footer">
                         <div class="d-md-flex d-grid align-items-center gap-3">
                             <button type="submit" form="track-form" class="btn btn-primary px-4 ms-auto"
-                                x-show="$store.tray.trackTrayMode == 'add'">Add Track</button>
+                                x-show="$store.tray.trackTrayMode == 'add'">{{ __('Add Track') }}</button>
                             <button type="submit" form="track-form" class="btn btn-primary px-4 ms-auto"
-                                x-show="$store.tray.trackTrayMode == 'edit'">Update Track</button>
+                                x-show="$store.tray.trackTrayMode == 'edit'">{{ __('Update Track') }}</button>
                         </div>
                     </div>
                 </div>
@@ -283,7 +276,7 @@
         <div :class="'overlay-custom fade' + ($store.tray.overlayActive ? ' show' : '')">
             <div class="d-flex align-items-center justify-content-center h-100 flex-column">
                 <div class="spinner-border text-primary" style="width: 6rem; height: 6rem">
-                    <span class="visually-hidden">Loading...</span>
+                    <span class="visually-hidden">{{ __('Loading...') }}</span>
                 </div>
                 <div class="ms-2">
                     <p class="mb-0 text-light text-center" x-text="$store.tray.overlayText"></p>

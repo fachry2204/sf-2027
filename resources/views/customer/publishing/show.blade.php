@@ -11,12 +11,12 @@ View Publishing Request
                     <li class="breadcrumb-item active" aria-current="page"></li>
                 </ol>
             </nav>
-            <h4 class="mb-0 font-weight-bold fs-2">View Publishing Request</h4>
+            <h4 class="mb-0 font-weight-bold fs-2">{{ __('View Publishing Request') }}</h4>
         </div>
 
         <div class="d-flex flex-row gap-2">
             @if ($publishing->status == 'pending')
-                <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#cancel-modal">Cancel Publishing</button>
+                <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#cancel-modal">{{ __('Cancel Publishing') }}</button>
             @endif
         </div>
     </div>
@@ -44,9 +44,9 @@ View Publishing Request
             @if($publishing->rejectorid)
                 <div>This publishing contract has been rejected by {{ $publishing->rejector->songwriter->full_name }} ({{ $publishing->rejector->songwriter->email }}).</div>
             @else
-                <div>This publishing contract has been rejected.</div>
+                <div>{{ __('This publishing contract has been rejected.') }}</div>
             @endif
-            <div>Reason:</div>
+            <div>{{ __('Reason:') }}</div>
             <div class="mx-2"><i>{{ $publishing->reason }}</i></div>
         </div>
     @endif
@@ -66,7 +66,7 @@ View Publishing Request
                 <div class="form-check">
                     <input type="checkbox" class="form-check-input" name="accept_terms" id="accept_terms" @if($publishing->accept_terms) checked @endif disabled>
                     <label class="form-check-label" for="accept_terms">
-                        <i>In the event the Author/Composer terminates the collaboration agreement prior to the expiration of the agreement term, such termination shall become effective <strong>one (1) year</strong> after the submission of the termination request by the Author/Composer, provided that it has been approved by all parties (<strong>Post Term Period</strong> applies to this agreement)</i>.
+                        <i>In the event the Author/Composer terminates the collaboration agreement prior to the expiration of the agreement term, such termination shall become effective <strong>{{ __('one (1) year') }}</strong> {{ __('after the submission of the termination request by the Author/Composer, provided that it has been approved by all parties (') }}<strong>{{ __('Post Term Period') }}</strong> {{ __('applies to this agreement)') }}</i>.
                     </label>
                 </div>
             </div>
@@ -79,19 +79,19 @@ View Publishing Request
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="cancel-modal-label">Cancel Publishing</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title" id="cancel-modal-label">{{ __('Cancel Publishing') }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 <div class="modal-body">
-                    Are you sure you want to cancel this publishing request? All the signee will be notified upon cancellation.
+                    {{ __('Are you sure you want to cancel this publishing request? All the signee will be notified upon cancellation.') }}
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
                     <form action="{{ route('publishing.cancel', ['id' => $publishing->id]) }}" method="POST">
                         @csrf
                         @method('PUT')
                         <input type="hidden" name="status" value="cancelled">
-                        <button type="submit" class="btn btn-danger">Cancel Publishing</button>
+                        <button type="submit" class="btn btn-danger">{{ __('Cancel Publishing') }}</button>
                     </form>
                 </div>
             </div>

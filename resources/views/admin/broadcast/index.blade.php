@@ -5,35 +5,35 @@ Broadcast Messages
 @section('header')
     <div class="broadcast-page-heading">
         <div>
-            <h4 class="mb-1 fs-2">Broadcast Messages</h4>
-            <p class="mb-0">Send updates, announcements and important information to your Soundfresh community.</p>
+            <h4 class="mb-1 fs-2">{{ __('Broadcast Messages') }}</h4>
+            <p class="mb-0">{{ __('Send updates, announcements and important information to your Soundfresh community.') }}</p>
         </div>
         @can('broadcast')
             <a href="{{ route('admin.broadcast.create') }}" class="btn btn-primary broadcast-create-button">
                 <span class="material-icons-outlined">add_circle_outline</span>
-                Create Broadcast
+                {{ __('Create Broadcast') }}
             </a>
         @endcan
     </div>
 @endsection
 @section('content')
     <div class="broadcast-summary-grid">
-        <article class="broadcast-summary-card broadcast-summary-card--total"><span class="broadcast-summary-icon"><i class="material-icons-outlined">campaign</i></span><span><small>Total Broadcasts</small><strong>{{ number_format($broadcastSummary['total']) }}</strong></span></article>
-        <article class="broadcast-summary-card broadcast-summary-card--sent"><span class="broadcast-summary-icon"><i class="material-icons-outlined">send</i></span><span><small>Sent</small><strong>{{ number_format($broadcastSummary['sent']) }}</strong></span></article>
-        <article class="broadcast-summary-card broadcast-summary-card--draft"><span class="broadcast-summary-icon"><i class="material-icons-outlined">draft</i></span><span><small>Drafts</small><strong>{{ number_format($broadcastSummary['draft']) }}</strong></span></article>
+        <article class="broadcast-summary-card broadcast-summary-card--total"><span class="broadcast-summary-icon"><i class="material-icons-outlined">campaign</i></span><span><small>{{ __('Total Broadcasts') }}</small><strong>{{ number_format($broadcastSummary['total']) }}</strong></span></article>
+        <article class="broadcast-summary-card broadcast-summary-card--sent"><span class="broadcast-summary-icon"><i class="material-icons-outlined">send</i></span><span><small>{{ __('Sent') }}</small><strong>{{ number_format($broadcastSummary['sent']) }}</strong></span></article>
+        <article class="broadcast-summary-card broadcast-summary-card--draft"><span class="broadcast-summary-icon"><i class="material-icons-outlined">draft</i></span><span><small>{{ __('Drafts') }}</small><strong>{{ number_format($broadcastSummary['draft']) }}</strong></span></article>
     </div>
     <div class="broadcast-table-shell">
-        <div class="broadcast-table-titlebar"><i class="material-icons-outlined">campaign</i><span>Message history</span></div>
+        <div class="broadcast-table-titlebar"><i class="material-icons-outlined">campaign</i><span>{{ __('Message history') }}</span></div>
         <div class="table-responsive">
             <table class="table table-striped" id="broadcast-table">
                 <thead>
                     <tr>
-                        <th>Subject</th>
-                        <th>Created By</th>
-                        <th>Recipients</th>
-                        <th>Status</th>
-                        <th>Date</th>
-                        <th>Actions</th>
+                        <th>{{ __('Subject') }}</th>
+                        <th>{{ __('Created By') }}</th>
+                        <th>{{ __('Recipients') }}</th>
+                        <th>{{ __('Status') }}</th>
+                        <th>{{ __('Date') }}</th>
+                        <th>{{ __('Actions') }}</th>
                     </tr>
                 </thead>
             </table>
@@ -96,7 +96,7 @@ Broadcast Messages
                             } else if (data === 'pending') {
                                 return '<span class="badge bg-warning">Sending...</span>';
                             } else {
-                                return '<span class="badge bg-secondary">Draft</span>';
+                                return '<span class="badge bg-secondary">{{ __('Draft') }}</span>';
                             }
                         }
                     },
@@ -113,12 +113,12 @@ Broadcast Messages
                         data: null,
                         orderable: false,
                         render: function(data, type, row) {
-                            let buttons = `<a href="/admin/broadcast/${row.id}" class="btn btn-sm btn-outline-primary">View</a>`;
+                            let buttons = `<a href="/admin/broadcast/${row.id}" class="btn btn-sm btn-outline-primary">{{ __('View') }}</a>`;
 
                             @can('broadcast')
                                 if (row.status === 'draft') {
-                                    buttons += ` <a href="/admin/broadcast/${row.id}/edit" class="btn btn-sm btn-outline-secondary">Edit</a>`;
-                                    buttons += ` <button class="btn btn-sm btn-outline-danger" onclick="deleteBroadcast(${row.id})">Delete</button>`;
+                                    buttons += ` <a href="/admin/broadcast/${row.id}/edit" class="btn btn-sm btn-outline-secondary">{{ __('Edit') }}</a>`;
+                                    buttons += ` <button class="btn btn-sm btn-outline-danger" onclick="deleteBroadcast(${row.id})">{{ __('Delete') }}</button>`;
                                 }
                             @endcan
 

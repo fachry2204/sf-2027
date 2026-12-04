@@ -40,7 +40,7 @@
                 <div class="alert alert-danger alert-dismissible">
                     <div class="d-flex align-items-center">
                         <div class="ms-3">
-                            <h6 class="mb-0 text-danger">You have error(s) in your request!</h6>
+                            <h6 class="mb-0 text-danger">{{ __('You have error(s) in your request!') }}</h6>
                             <div>
                                 <ul>
                                     @foreach ($errors->all() as $error)
@@ -50,7 +50,7 @@
                             </div>
                         </div>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('Close') }}"></button>
                 </div>
             @endif
             @if (session('success'))
@@ -60,7 +60,7 @@
                             <h6 class="mb-0 text-success">{{ session('success') }}</h6>
                         </div>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('Close') }}"></button>
                 </div>
             @endif
 

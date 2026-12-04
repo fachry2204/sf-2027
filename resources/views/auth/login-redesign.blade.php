@@ -30,17 +30,17 @@
 @media(max-width:760px){.sf-story__content{padding:19px 28px}.sf-story__brand,.sf-story__intro{display:none}.sf-story h1{font-size:29px;line-height:1.1}.sf-form-side{padding:28px 28px 32px}.sf-logo{margin-bottom:24px}.sf-form-panel__intro{margin-bottom:24px}.sf-login-register{margin-top:28px}}
 </style>
 <main class="sf-login">
- <section class="sf-story" aria-label="Tentang SoundFresh">
+ <section class="sf-story" aria-label="{{ __('Tentang SoundFresh') }}">
   <div class="sf-story__content">
    <p class="sf-story__brand">SOUNDFRESH</p>
-   <h1>Musikmu,<br>siap didengar dunia.</h1>
-   <p class="sf-story__intro">Kelola rilis, pantau progres, dan jangkau pendengar dari satu tempat.</p>
+   <h1>{{ __('Musikmu,') }}<br>{{ __('siap didengar dunia.') }}</h1>
+   <p class="sf-story__intro">{{ __('Kelola rilis, pantau progres, dan jangkau pendengar dari satu tempat.') }}</p>
    <ul class="sf-benefits">
-    <li><span class="sf-benefits__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>Kelola rilismu</li>
-    <li><span class="sf-benefits__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V13m5 7V8m5 12V4m5 16V10"/></svg></span>Pantau status distribusi</li>
-    <li><span class="sf-benefits__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2M4 8a2 2 0 0 0 0 4m16-4a2 2 0 0 1 0 4"/></svg></span>Terhubung dengan audiens</li>
+    <li><span class="sf-benefits__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>{{ __('Kelola rilismu') }}</li>
+    <li><span class="sf-benefits__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V13m5 7V8m5 12V4m5 16V10"/></svg></span>{{ __('Pantau status distribusi') }}</li>
+    <li><span class="sf-benefits__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2M4 8a2 2 0 0 0 0 4m16-4a2 2 0 0 1 0 4"/></svg></span>{{ __('Terhubung dengan audiens') }}</li>
    </ul>
-   <p class="sf-story__footer">MUSIK LEBIH JAUH<br>PENJALANAN LEBIH BERARTI</p>
+   <p class="sf-story__footer">{{ __('MUSIK LEBIH JAUH') }}<br>{{ __('PENJALANAN LEBIH BERARTI') }}</p>
   </div>
  </section>
  <section class="sf-form-side" aria-labelledby="login-heading">

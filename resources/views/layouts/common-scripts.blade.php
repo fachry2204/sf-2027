@@ -18,3 +18,16 @@
 @endunless
 
 @stack('script')
+@if (app()->getLocale() === 'id')
+<script>
+  // After the page's scripts have loaded DataTables, before their ready handlers build the tables.
+  (function () {
+    var text = { sLengthMenu: 'Tampilkan _MENU_ data', sSearch: 'Cari:', sEmptyTable: 'Belum ada data', sZeroRecords: 'Data tidak ditemukan',
+      sInfo: 'Menampilkan _START_ sampai _END_ dari _TOTAL_ data', sInfoEmpty: 'Menampilkan 0 data', sInfoFiltered: '(disaring dari _MAX_ data)',
+      sProcessing: 'Memproses...', sLoadingRecords: 'Memuat...',
+      oPaginate: { sFirst: 'Awal', sPrevious: 'Sebelumnya', sNext: 'Berikutnya', sLast: 'Akhir' } };
+    if (window.jQuery && jQuery.fn.dataTable) jQuery.extend(true, jQuery.fn.dataTable.defaults, { oLanguage: text });
+    jQuery(document).on('preInit.dt', function (event, settings) { jQuery.extend(true, settings.oLanguage, text); });
+  })();
+</script>
+@endif

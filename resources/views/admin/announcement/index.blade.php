@@ -5,26 +5,26 @@ Announcements
 @section('header')
     <div class="admin-list-header">
         <div>
-            <h1>Announcements</h1>
-            <p>Kelola pengumuman yang akan tampil kepada komunitas Soundfresh.</p>
+            <h1>{{ __('Announcements') }}</h1>
+            <p>{{ __('Kelola pengumuman yang akan tampil kepada komunitas Soundfresh.') }}</p>
         </div>
-        <a href="{{ route('admin.announcement.create') }}" class="announcement-create-btn"><i class="material-icons-outlined">add</i> Buat pengumuman</a>
+        <a href="{{ route('admin.announcement.create') }}" class="announcement-create-btn"><i class="material-icons-outlined">add</i> {{ __('Buat pengumuman') }}</a>
     </div>
 @endsection
 @section('content')
     <div class="admin-summary-grid announcement-summary-grid">
-        <article><span class="admin-summary-icon blue"><i class="material-icons-outlined">campaign</i></span><div><small>Total pengumuman</small><strong>{{ number_format($announcementSummary['total']) }}</strong><em>Seluruh pengumuman</em></div></article>
-        <article><span class="admin-summary-icon green"><i class="material-icons-outlined">check_circle</i></span><div><small>Sedang aktif</small><strong>{{ number_format($announcementSummary['active']) }}</strong><em>Tampil saat ini</em></div></article>
-        <article><span class="admin-summary-icon purple"><i class="material-icons-outlined">schedule</i></span><div><small>Terjadwal</small><strong>{{ number_format($announcementSummary['scheduled']) }}</strong><em>Menunggu tanggal mulai</em></div></article>
-        <article><span class="admin-summary-icon orange"><i class="material-icons-outlined">inventory_2</i></span><div><small>Sudah berakhir</small><strong>{{ number_format($announcementSummary['expired']) }}</strong><em>Perlu ditinjau ulang</em></div></article>
+        <article><span class="admin-summary-icon blue"><i class="material-icons-outlined">campaign</i></span><div><small>{{ __('Total pengumuman') }}</small><strong>{{ number_format($announcementSummary['total']) }}</strong><em>{{ __('Seluruh pengumuman') }}</em></div></article>
+        <article><span class="admin-summary-icon green"><i class="material-icons-outlined">check_circle</i></span><div><small>{{ __('Sedang aktif') }}</small><strong>{{ number_format($announcementSummary['active']) }}</strong><em>{{ __('Tampil saat ini') }}</em></div></article>
+        <article><span class="admin-summary-icon purple"><i class="material-icons-outlined">schedule</i></span><div><small>{{ __('Terjadwal') }}</small><strong>{{ number_format($announcementSummary['scheduled']) }}</strong><em>{{ __('Menunggu tanggal mulai') }}</em></div></article>
+        <article><span class="admin-summary-icon orange"><i class="material-icons-outlined">inventory_2</i></span><div><small>{{ __('Sudah berakhir') }}</small><strong>{{ number_format($announcementSummary['expired']) }}</strong><em>{{ __('Perlu ditinjau ulang') }}</em></div></article>
     </div>
 
     <section class="admin-data-panel announcement-data-panel">
-        <header><div><h2>Daftar pengumuman</h2><p>Cari, edit, atau hapus pengumuman dari satu tempat.</p></div><span><i class="material-icons-outlined">manage_search</i> Pencarian tersedia</span></header>
+        <header><div><h2>{{ __('Daftar pengumuman') }}</h2><p>{{ __('Cari, edit, atau hapus pengumuman dari satu tempat.') }}</p></div><span><i class="material-icons-outlined">manage_search</i> {{ __('Pencarian tersedia') }}</span></header>
         <div class="table-responsive">
             <table class="table" id="announcement-table">
                 <thead>
-                    <tr><th>Judul</th><th>Mulai</th><th>Berakhir</th><th>Dibuat oleh</th><th>Dibuat pada</th><th>Aksi</th></tr>
+                    <tr><th>{{ __('Judul') }}</th><th>{{ __('Mulai') }}</th><th>{{ __('Berakhir') }}</th><th>{{ __('Dibuat oleh') }}</th><th>{{ __('Dibuat pada') }}</th><th>{{ __('Aksi') }}</th></tr>
                 </thead>
             </table>
         </div>
@@ -90,7 +90,7 @@ Announcements
                         data: null,
                         orderable: false,
                         render: function(data, type, row) {
-                            let buttons = `<a href="/admin/announcement/${row.id}/edit" class="btn btn-sm btn-outline-secondary announcement-action">Edit</a>`;
+                            let buttons = `<a href="/admin/announcement/${row.id}/edit" class="btn btn-sm btn-outline-secondary announcement-action">{{ __('Edit') }}</a>`;
                             buttons += ` <button class="btn btn-sm btn-outline-danger announcement-action" onclick="deleteAnnouncement(${row.id})">Hapus</button>`;
                             return buttons;
                         }

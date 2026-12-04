@@ -1,0 +1,10 @@
+/* Multicolour icons applied by js/sf-icons.js. */
+html body :is(span,i,div,a,button)[data-sf][class*="material-"] { display:inline-block !important; width:1em !important; height:1em; min-width:1em; overflow:hidden; white-space:nowrap; vertical-align:middle; line-height:1; color:transparent !important; -webkit-text-fill-color:transparent !important; text-shadow:none !important; background:var(--sf-i) center / contain no-repeat !important; flex-shrink:0; }
+html body i[data-sf]:is(.bx,.bi)::before { content:"" !important; display:inline-block; width:1em; height:1em; background:var(--sf-i) center / contain no-repeat; vertical-align:-.125em; }
+html body svg[data-sf] { background:var(--sf-i) center / contain no-repeat !important; }
+html body svg[data-sf] > * { display:none; }
+/* On solid coloured buttons and active menu items a white disc keeps the colours readable. */
+html body :is(.btn-primary,.btn-success,.btn-danger,.btn-warning,.btn-info,.sf-add,.bg-primary,.bg-success,.bg-danger,.sidebar-wrapper .active>a,.sidebar-wrapper .mm-active>a,.ov-actions a.primary) [data-sf]:not(i) { background-color:#fff !important; background-size:82% !important; border-radius:50%; }
+/* Brand marks keep their own colours. */
+.bxl-youtube { color:#FF0000; } .bxl-whatsapp { color:#25D366; } .bxl-instagram { color:#d6249f; } .bxl-spotify { color:#1DB954; }
+html[data-bs-theme=dark] :is(.bxl-apple,.bxl-tiktok) { color:#fff; }

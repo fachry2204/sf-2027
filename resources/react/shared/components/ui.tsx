@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { Check, UploadCloud, type LucideIcon } from 'lucide-react';
+import { Check } from 'lucide-react';
+import { sfIcon } from './SfIcon';
 import type { FileValue } from '../types/common';
 import { fileMatchesAccept } from '../lib/fileValue';
 import { t } from '../lib/i18n';
@@ -12,7 +13,7 @@ export const FormGroup = ({
   error,
   classes,
 }: {
-  label: string;
+  label: React.ReactNode;
   children: React.ReactNode;
   required?: boolean;
   helpText?: string;
@@ -51,10 +52,12 @@ export interface FileDropzoneProps {
   accept?: string;
   value: FileValue;
   onChange: (value: FileValue) => void;
-  icon?: LucideIcon;
+  icon?: React.ComponentType<{ size?: number }>;
   helpText?: string;
   disabled?: boolean;
   slot?: React.ReactNode;
+  /** Replaces the whole filled state; the box is then no longer click-to-browse. */
+  renderFilled?: (actions: { replace: () => void; remove: () => void }) => React.ReactNode;
 }
 
 export const FileDropzone = ({
@@ -62,10 +65,11 @@ export const FileDropzone = ({
   accept,
   value,
   onChange,
-  icon: Icon = UploadCloud,
+  icon: Icon = sfIcon('upload'),
   helpText,
   disabled = false,
   slot,
+  renderFilled,
 }: FileDropzoneProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -104,6 +108,16 @@ export const FileDropzone = ({
   const filled = Boolean(value.file) || Boolean(value.url);
   const stagedImage = value.file ? value.file.type.startsWith('image/') : false;
   const existingImage = !value.file && /\.(jpe?g|png)$/i.test(value.name);
+
+  if (filled && renderFilled) {
+    return (
+      <div className="w-100" onDragOver={(e) => e.preventDefault()} onDrop={handleDrop}>
+        <input type="file" className="d-none" accept={accept} ref={inputRef} onChange={handleInput} disabled={disabled} />
+        {renderFilled({ replace: () => inputRef.current?.click(), remove: () => select(null) })}
+        {error && <div className="text-danger small mt-2">{error}</div>}
+      </div>
+    );
+  }
 
   return (
     <div
@@ -174,10 +188,10 @@ export const FileDropzone = ({
       ) : (
         <div className="d-flex flex-column align-items-center">
           <div className="rounded-circle bg-secondary bg-opacity-10 text-secondary d-flex align-items-center justify-content-center mb-2" style={{ width: '48px', height: '48px' }}>
-            <Icon size={24} />
+            <Icon size={36} />
           </div>
           <p className="fw-bold mb-0" style={{ fontSize: '14px' }}>{label}</p>
-          {helpText && <p className="text-muted small mt-1" style={{ maxWidth: '250px' }}>{helpText}</p>}
+          {helpText && <p className="text-muted small mt-1 mb-0 text-center">{helpText}</p>}
         </div>
       )}
       {error && <div className="text-danger small mt-2">{error}</div>}

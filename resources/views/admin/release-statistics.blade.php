@@ -19,46 +19,46 @@
         <div class="release-stat-hero-content">
             <img src="{{ $release->thumbnail_url ?: URL::asset('build/images/album-placeholder.webp') }}" alt="Cover {{ $release->title }}">
             <div>
-                <span class="release-stat-eyebrow"><i class="material-icons-outlined">insights</i> RELEASE STATISTICS</span>
+                <span class="release-stat-eyebrow"><i class="material-icons-outlined">insights</i> {{ __('RELEASE STATISTICS') }}</span>
                 <h1>{{ $release->title }}</h1>
                 <p>{{ $artist }} <span>•</span> {{ ucfirst($release->type) }} <span>•</span> {{ $release->tracks->count() }} track <span>•</span> {{ $releaseDate }}</p>
             </div>
-            <a class="release-stat-view-release" href="{{ $releaseDetailsRoute }}">View release <i class="material-icons-outlined">open_in_new</i></a>
+            <a class="release-stat-view-release" href="{{ $releaseDetailsRoute }}">{{ __('View release') }} <i class="material-icons-outlined">open_in_new</i></a>
         </div>
     </section>
 @endsection
 
 @section('content')
     <main class="release-statistics-page">
-        <section class="release-stat-scope" aria-label="Statistics scope">
+        <section class="release-stat-scope" aria-label="{{ __('Statistics scope') }}">
             <i class="material-icons-outlined">filter_alt</i>
-            <span>Menampilkan data laporan hanya untuk <strong>{{ $release->title }}</strong>, bukan total semua rilis.</span>
+            <span>{{ __('Menampilkan data laporan hanya untuk') }} <strong>{{ $release->title }}</strong>{{ __(', bukan total semua rilis.') }}</span>
             @if($latestReportDate)<small>Data terakhir: {{ \Carbon\Carbon::parse($latestReportDate)->translatedFormat('F Y') }}</small>@endif
         </section>
 
-        <form class="release-filter-panel" method="GET" action="{{ url()->current() }}" aria-label="Filter statistik rilis">
+        <form class="release-filter-panel" method="GET" action="{{ url()->current() }}" aria-label="{{ __('Filter statistik rilis') }}">
             <input type="hidden" name="period_group" value="{{ $selectedPeriodGroup }}">
-            <div class="release-filter-heading"><i class="material-icons-outlined">tune</i><span>Filter statistik</span></div>
-            <label for="release-platform-filter">Platform
+            <div class="release-filter-heading"><i class="material-icons-outlined">tune</i><span>{{ __('Filter statistik') }}</span></div>
+            <label for="release-platform-filter">{{ __('Platform') }}
                 <select id="release-platform-filter" name="platform">
-                    <option value="">Semua platform</option>
+                    <option value="">{{ __('Semua platform') }}</option>
                     @foreach($availablePlatforms as $platform)
                         <option value="{{ $platform }}" @selected($selectedPlatform === $platform)>{{ $platform }}</option>
                     @endforeach
                 </select>
             </label>
-            <label for="release-month-filter">Bulan laporan
-                <input id="release-month-filter" type="month" name="month" value="{{ $selectedMonth }}" aria-label="Pilih bulan laporan">
+            <label for="release-month-filter">{{ __('Bulan laporan') }}
+                <input id="release-month-filter" type="month" name="month" value="{{ $selectedMonth }}" aria-label="{{ __('Pilih bulan laporan') }}">
             </label>
-            <label for="release-quarter-filter">Kuartal
+            <label for="release-quarter-filter">{{ __('Kuartal') }}
                 <select id="release-quarter-filter" name="quarter">
-                    <option value="">Semua kuartal</option>
+                    <option value="">{{ __('Semua kuartal') }}</option>
                     @foreach([1, 2, 3, 4] as $quarter)
                         <option value="{{ $quarter }}" @selected($selectedQuarter === $quarter)>Q{{ $quarter }}</option>
                     @endforeach
                 </select>
             </label>
-            <div class="release-filter-actions"><a href="{{ url()->current() }}" class="reset-filter">Reset</a><button type="submit">Terapkan <i class="material-icons-outlined">arrow_forward</i></button></div>
+            <div class="release-filter-actions"><a href="{{ url()->current() }}" class="reset-filter">{{ __('Reset') }}</a><button type="submit">{{ __('Terapkan') }} <i class="material-icons-outlined">arrow_forward</i></button></div>
         </form>
 
         @php
@@ -71,37 +71,37 @@
                 : null;
         @endphp
         <section class="release-insight-panel" aria-labelledby="release-insight-title">
-            <header><div><span class="release-stat-eyebrow"><i class="material-icons-outlined">auto_awesome</i> RELEASE INSIGHT</span><h2 id="release-insight-title">Apa yang perlu diperhatikan</h2></div><span class="release-insight-period">Berdasarkan laporan final rilis ini</span></header>
+            <header><div><span class="release-stat-eyebrow"><i class="material-icons-outlined">auto_awesome</i> {{ __('RELEASE INSIGHT') }}</span><h2 id="release-insight-title">{{ __('Apa yang perlu diperhatikan') }}</h2></div><span class="release-insight-period">{{ __('Berdasarkan laporan final rilis ini') }}</span></header>
             @if($dominantPlatform)
                 <div class="release-insight-grid">
-                    <article><i class="material-icons-outlined insight-icon platform">public</i><div><small>Platform dominan</small><strong>{{ $dominantPlatform->platform ?: 'Tidak diketahui' }}</strong><p>{{ number_format(($dominantPlatform->streams / max($totalStreams, 1)) * 100, 1, ',', '.') }}% dari seluruh stream rilis ini.</p></div></article>
-                    <article><i class="material-icons-outlined insight-icon peak">trending_up</i><div><small>Bulan performa tertinggi</small><strong>{{ \Carbon\Carbon::parse($peakPlatformMonth->sales_month)->locale('id')->isoFormat('MMMM YYYY') }}</strong><p>{{ number_format($peakPlatformMonth->streams, 0, ',', '.') }} stream melalui {{ $peakPlatformMonth->platform ?: 'platform utama' }}.</p></div></article>
-                    <article><i class="material-icons-outlined insight-icon latest">calendar_month</i><div><small>Perubahan bulan terakhir</small><strong>@if($monthlyChange !== null){{ $monthlyChange >= 0 ? '+' : '' }}{{ number_format($monthlyChange, 1, ',', '.') }}%@else Belum ada pembanding @endif</strong><p>{{ $latestPlatformMonth ? \Carbon\Carbon::parse($latestPlatformMonth->sales_month)->locale('id')->isoFormat('MMMM YYYY') : '—' }} · {{ $latestPlatformMonth->platform ?: 'Tidak diketahui' }}.</p></div></article>
+                    <article><i class="material-icons-outlined insight-icon platform">public</i><div><small>{{ __('Platform dominan') }}</small><strong>{{ $dominantPlatform->platform ?: 'Tidak diketahui' }}</strong><p>{{ number_format(($dominantPlatform->streams / max($totalStreams, 1)) * 100, 1, ',', '.') }}% dari seluruh stream rilis ini.</p></div></article>
+                    <article><i class="material-icons-outlined insight-icon peak">trending_up</i><div><small>{{ __('Bulan performa tertinggi') }}</small><strong>{{ \Carbon\Carbon::parse($peakPlatformMonth->sales_month)->locale('id')->isoFormat('MMMM YYYY') }}</strong><p>{{ number_format($peakPlatformMonth->streams, 0, ',', '.') }} stream melalui {{ $peakPlatformMonth->platform ?: 'platform utama' }}.</p></div></article>
+                    <article><i class="material-icons-outlined insight-icon latest">calendar_month</i><div><small>{{ __('Perubahan bulan terakhir') }}</small><strong>@if($monthlyChange !== null){{ $monthlyChange >= 0 ? '+' : '' }}{{ number_format($monthlyChange, 1, ',', '.') }}%@else Belum ada pembanding @endif</strong><p>{{ $latestPlatformMonth ? \Carbon\Carbon::parse($latestPlatformMonth->sales_month)->locale('id')->isoFormat('MMMM YYYY') : '—' }} · {{ $latestPlatformMonth->platform ?: 'Tidak diketahui' }}.</p></div></article>
                 </div>
             @else
-                <div class="release-insight-empty"><i class="material-icons-outlined">lightbulb</i> Insight akan muncul setelah laporan final untuk rilis ini tersedia.</div>
+                <div class="release-insight-empty"><i class="material-icons-outlined">lightbulb</i> {{ __('Insight akan muncul setelah laporan final untuk rilis ini tersedia.') }}</div>
             @endif
         </section>
 
-        <section class="release-stat-kpis" aria-label="Release performance summary">
-            <article><span class="release-stat-icon streams"><i class="material-icons-outlined">headphones</i></span><div><small>Total streams</small><strong>{{ number_format($totalStreams, 0, ',', '.') }}</strong><em>Semua track pada rilis ini</em></div></article>
-            <article><span class="release-stat-icon revenue"><i class="material-icons-outlined">account_balance_wallet</i></span><div><small>Estimasi penghasilan</small><strong>Rp{{ number_format($totalEarnings, 0, ',', '.') }}</strong><em>Bagian klien dari laporan final</em></div></article>
-            <article><span class="release-stat-icon tracks"><i class="material-icons-outlined">queue_music</i></span><div><small>Track published</small><strong>{{ $release->tracks->count() }}</strong><em>Track dalam rilis terpilih</em></div></article>
+        <section class="release-stat-kpis" aria-label="{{ __('Release performance summary') }}">
+            <article><span class="release-stat-icon streams"><i class="material-icons-outlined">headphones</i></span><div><small>{{ __('Total streams') }}</small><strong>{{ number_format($totalStreams, 0, ',', '.') }}</strong><em>{{ __('Semua track pada rilis ini') }}</em></div></article>
+            <article><span class="release-stat-icon revenue"><i class="material-icons-outlined">account_balance_wallet</i></span><div><small>{{ __('Estimasi penghasilan') }}</small><strong>Rp{{ number_format($totalEarnings, 0, ',', '.') }}</strong><em>{{ __('Bagian klien dari laporan final') }}</em></div></article>
+            <article><span class="release-stat-icon tracks"><i class="material-icons-outlined">queue_music</i></span><div><small>{{ __('Track published') }}</small><strong>{{ $release->tracks->count() }}</strong><em>{{ __('Track dalam rilis terpilih') }}</em></div></article>
         </section>
 
         <section class="release-stat-main-grid">
             <article class="release-stat-panel release-platform-panel">
                 <header>
-                    <div><h2>3 platform teratas per periode</h2><p>Tiga platform dengan stream tertinggi dari 12 bulan laporan terakhir.</p></div>
-                    <form class="release-chart-period-form" method="GET" action="{{ url()->current() }}" aria-label="Kelompokkan periode grafik">
+                    <div><h2>{{ __('3 platform teratas per periode') }}</h2><p>{{ __('Tiga platform dengan stream tertinggi dari 12 bulan laporan terakhir.') }}</p></div>
+                    <form class="release-chart-period-form" method="GET" action="{{ url()->current() }}" aria-label="{{ __('Kelompokkan periode grafik') }}">
                         @if($selectedPlatform)<input type="hidden" name="platform" value="{{ $selectedPlatform }}">@endif
                         @if($selectedMonth)<input type="hidden" name="month" value="{{ $selectedMonth }}">@endif
                         @if($selectedQuarter)<input type="hidden" name="quarter" value="{{ $selectedQuarter }}">@endif
                         <i class="material-icons-outlined">calendar_month</i>
-                        <select name="period_group" onchange="this.form.submit()" aria-label="Rentang periode">
-                            <option value="monthly" @selected($selectedPeriodGroup === 'monthly')>Per bulan</option>
-                            <option value="quarterly" @selected($selectedPeriodGroup === 'quarterly')>Per 3 bulan</option>
-                            <option value="semiannual" @selected($selectedPeriodGroup === 'semiannual')>Per 6 bulan</option>
+                        <select name="period_group" onchange="this.form.submit()" aria-label="{{ __('Rentang periode') }}">
+                            <option value="monthly" @selected($selectedPeriodGroup === 'monthly')>{{ __('Per bulan') }}</option>
+                            <option value="quarterly" @selected($selectedPeriodGroup === 'quarterly')>{{ __('Per 3 bulan') }}</option>
+                            <option value="semiannual" @selected($selectedPeriodGroup === 'semiannual')>{{ __('Per 6 bulan') }}</option>
                         </select>
                     </form>
                 </header>
@@ -116,17 +116,17 @@
                 @if($monthlyPlatformGroups->isNotEmpty())
                     <div id="release-platform-month-chart" role="img" aria-label="Bar chart of the top platform each month for {{ $release->title }}"></div>
                 @else
-                    <div class="release-stat-empty compact"><i class="material-icons-outlined">public_off</i><strong>Belum ada data platform</strong><span>Rincian akan tersedia setelah laporan final diimpor.</span></div>
+                    <div class="release-stat-empty compact"><i class="material-icons-outlined">public_off</i><strong>{{ __('Belum ada data platform') }}</strong><span>{{ __('Rincian akan tersedia setelah laporan final diimpor.') }}</span></div>
                 @endif
             </article>
         </section>
 
         <section class="release-stat-panel release-platform-table-panel">
-            <header><div><h2>Detail platform</h2><p>Rincian performa platform khusus untuk {{ $release->title }}.</p></div><span><i class="material-icons-outlined">fact_check</i> Finalized reports</span></header>
+            <header><div><h2>{{ __('Detail platform') }}</h2><p>Rincian performa platform khusus untuk {{ $release->title }}.</p></div><span><i class="material-icons-outlined">fact_check</i> {{ __('Finalized reports') }}</span></header>
             @if($platformPerformance->isNotEmpty())
                 <div class="release-platform-table-wrap">
                     <table>
-                        <thead><tr><th>Platform</th><th>Streams</th><th>Estimasi penghasilan</th><th>Kontribusi</th><th>Laporan terakhir</th></tr></thead>
+                        <thead><tr><th>{{ __('Platform') }}</th><th>{{ __('Streams') }}</th><th>{{ __('Estimasi penghasilan') }}</th><th>{{ __('Kontribusi') }}</th><th>{{ __('Laporan terakhir') }}</th></tr></thead>
                         <tbody>
                             @foreach($platformPerformance as $platform)
                                 @php
@@ -144,7 +144,7 @@
                     </table>
                 </div>
             @else
-                <div class="release-stat-empty"><i class="material-icons-outlined">table_rows</i><strong>Tidak ada laporan platform untuk rilis ini</strong><span>Tambahkan dan finalisasi laporan untuk menampilkan detail platform.</span></div>
+                <div class="release-stat-empty"><i class="material-icons-outlined">table_rows</i><strong>{{ __('Tidak ada laporan platform untuk rilis ini') }}</strong><span>{{ __('Tambahkan dan finalisasi laporan untuk menampilkan detail platform.') }}</span></div>
             @endif
         </section>
     </main>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { FileText } from 'lucide-react';
+import { sfIcon } from '../../shared/components/SfIcon';
 import { fetchSubgenres, fetchVersions } from '../../shared/api/commonApi';
 import { FileDropzone, FormGroup, Input, Select } from '../../shared/components/ui';
 import { useBootstrap } from '../../shared/context/BootstrapContext';
@@ -10,6 +10,7 @@ import { requiresIpl, Track, type ReleaseData } from '../types/release';
 import { toFileValue, revokeFileUrl, snapshotFile, EMPTY_FILE_VALUE } from '../../shared/lib/fileValue';
 import { ArtistManager } from '../../shared/components/ArtistManager';
 import { TrackFormContent } from './TrackFormContent';
+import { CoverCard, assetLabel } from './AssetCards';
 
 async function readImageDimensions(file: File): Promise<{ width: number; height: number } | null> {
   return new Promise((resolve) => {
@@ -52,6 +53,7 @@ export const Step2Metadata = ({
   scopedErrors,
   scope = 'customer',
   profileId = null,
+  part,
 }: {
   formData: ReleaseData;
   updateFormData: (data: Partial<ReleaseData>) => void;
@@ -65,6 +67,8 @@ export const Step2Metadata = ({
    * are theirs and not the staff member's. Null in customer scope.
    */
   profileId?: number | null;
+  /** Wizard only: 'assets' is cover and audio, 'details' everything else; omitted shows both. */
+  part?: 'assets' | 'details';
 }) => {
   const { genres, languages } = useBootstrap();
   const [versions, setVersions] = useState<Option[]>([]);
@@ -88,6 +92,9 @@ export const Step2Metadata = ({
   }, [formData.genre, formData.subgenre]);
 
   const needsIpl = requiresIpl(formData.version);
+  const rich = part === 'assets';
+  const ErrorIcon = sfIcon('error');
+  const InfoIcon = sfIcon('info');
 
   const set = (updates: Partial<Track>) => updateTrack(0, updates);
   const err = (field: string) => fieldError(`tracks.0.${field}`);
@@ -109,7 +116,11 @@ export const Step2Metadata = ({
 
     const error = await validateCoverImage(file);
     if (error) {
-      notify('error', error);
+      notify('error', error, {
+        title: t('Cover upload failed'),
+        file: file.name,
+        hint: t('Use a .jpg or .jpeg file of exactly 3000x3000 px, then upload it again.'),
+      });
       return;
     }
 
@@ -133,7 +144,7 @@ export const Step2Metadata = ({
 
   return (
     <div className="d-flex flex-column gap-4 align-items-center">
-      <div style={{ maxWidth: '800px', width: 'stretch' }}>
+      <div className="sf-wz-own-head" style={{ maxWidth: '800px', width: 'stretch' }}>
         <h2 className="h4 fw-bold">{formData.type === 'single' ? t('Release & Track Information') : t('Release Metadata')}</h2>
         <p className="text-muted small m-0">
           {formData.type === 'single'
@@ -142,20 +153,42 @@ export const Step2Metadata = ({
         </p>
       </div>
 
+      {part !== 'details' && (
       <div className='card mb-0' style={{ maxWidth: '800px', width: 'stretch' }}>
         <div className='card-body'>
           <div className='row'>
             <div className='col-12 col-md-6'>
-              <FormGroup label={t('Cover Art')} required error={fieldError('cover')}>
+              <FormGroup label={rich ? assetLabel('image', t('Cover Art')) : t('Cover Art')} required error={fieldError('cover')}>
                 <FileDropzone
                   label={t('Upload Cover')}
                   accept=".jpg,.jpeg"
                   value={formData.cover}
                   onChange={handleCoverSelect}
+                  renderFilled={rich ? ({ replace, remove }) => (
+                    <CoverCard value={formData.cover} replace={replace} remove={remove} />
+                  ) : undefined}
                 />
               </FormGroup>
 
             </div>
+            {rich ? (
+            <div className='col-12 col-md-6 d-flex flex-column justify-content-center gap-2 small'>
+              <div className="sf-wz-rule">
+                <InfoIcon size={22} />
+                <div><strong>{t('Cover requirements')}</strong><div>{t('Cover art must be a square .jpg or .jpeg file at 3000x3000 px, not blurry or pixelated.')}</div></div>
+              </div>
+              <div className="sf-wz-rule is-bad">
+                <ErrorIcon size={22} />
+                <div><strong>{t('It cannot contain:')}</strong>
+                  <ul className="ps-3 mb-0">
+                  <li>{t('Text that is not identical to the release data (artist, title, label).')}</li>
+                  <li>{t('Brand logos, social media logos or handles.')}</li>
+                  <li>{t('Contact information, store names, addresses or advertisements.')}</li>
+                </ul>
+                </div>
+              </div>
+            </div>
+            ) : (
             <div className='col-12 col-md-6 d-flex flex-column justify-content-center'>
               <p className="small text-muted">
                 {t('Cover art must be a square .jpg or .jpeg file at 3000x3000 px, not blurry or pixelated.')}
@@ -169,10 +202,13 @@ export const Step2Metadata = ({
                 </ul>
               </div>
             </div>
+            )}
           </div>
         </div>
       </div>
+      )}
 
+      {!(part === 'assets' && formData.type === 'album') && (
       <div className='card mb-0' style={{ maxWidth: '800px', width: 'stretch' }}>
         <div className='card-body'>
           <div className="row g-3">
@@ -182,7 +218,7 @@ export const Step2Metadata = ({
               <>
                 <div className="col-12">
                   <FormGroup
-                    label={t('Album Title')}
+                    label={assetLabel('document', t('Album Title'))}
                     required
                     error={fieldError('title')}
                   >
@@ -197,7 +233,7 @@ export const Step2Metadata = ({
                 </div>
 
                 <div className="col-12">
-                  <FormGroup label={t('Title Language')} error={fieldError('titlelang')} required>
+                  <FormGroup label={assetLabel('publishing', t('Title Language'))} error={fieldError('titlelang')} required>
                     <Select
                       value={formData.titlelang}
                       error={Boolean(fieldError('titlelang'))}
@@ -213,7 +249,7 @@ export const Step2Metadata = ({
                 </div>
 
                 <div className="col-12">
-                  <FormGroup label={t('Version')} required error={fieldError('version')}>
+                  <FormGroup label={assetLabel('play', t('Version'))} required error={fieldError('version')}>
                     <Select
                       value={formData.version ?? ''}
                       error={Boolean(fieldError('version'))}
@@ -246,7 +282,7 @@ export const Step2Metadata = ({
                   {needsIpl && (
                     <div className="d-flex align-items-center justify-content-center">
                       <FormGroup
-                        label={t('Music Usage License (IPL)')}
+                        label={assetLabel('document', t('Music Usage License (IPL)'))}
                         required
                         error={fieldError('ipl')}
                         helpText={t('Required because this release is not an original version.')}
@@ -254,7 +290,7 @@ export const Step2Metadata = ({
                         <FileDropzone
                           label={t('Upload IPL')}
                           accept=".pdf,.jpg,.jpeg,.png"
-                          icon={FileText}
+                          icon={sfIcon('document')}
                           value={formData.ipl}
                           onChange={handleIplSelect}
                         />
@@ -264,7 +300,7 @@ export const Step2Metadata = ({
                 </div>
 
                 <div className="col-12">
-                  <FormGroup label={t('Record Label')} error={fieldError('recordlabel')} required>
+                  <FormGroup label={assetLabel('layers', t('Record Label'))} error={fieldError('recordlabel')} required>
                     <Input
                       value={formData.recordlabel}
                       error={Boolean(fieldError('recordlabel'))}
@@ -275,7 +311,7 @@ export const Step2Metadata = ({
                 </div>
 
                 <div className="col-12 col-lg-6">
-                  <FormGroup label={t('Primary Genre')} required error={fieldError('genre')}>
+                  <FormGroup label={assetLabel('music', t('Primary Genre'))} required error={fieldError('genre')}>
                     <Select
                       value={formData.genre ?? ''}
                       error={Boolean(fieldError('genre'))}
@@ -299,7 +335,7 @@ export const Step2Metadata = ({
                 </div>
 
                 <div className="col-12 col-lg-6">
-                  <FormGroup label={t('Subgenre')} required error={fieldError('subgenre')}>
+                  <FormGroup label={assetLabel('layers', t('Subgenre'))} required error={fieldError('subgenre')}>
                     <Select
                       value={formData.subgenre ?? ''}
                       error={Boolean(fieldError('subgenre'))}
@@ -334,6 +370,7 @@ export const Step2Metadata = ({
                 <div className='col-12'>
                   <TrackFormContent
                     type={formData.type}
+                    part={part}
                     track={formData.tracks[0]}
                     index={0}
                     set={set}
@@ -341,10 +378,11 @@ export const Step2Metadata = ({
                     scopedErrors={scopedErrors}
                     scope={scope}
                     profileId={profileId}
-                    additionalFields={
-                      <>
-                        <div className="col-12">
-                          <FormGroup label={t('Version')} required error={fieldError('version')}>
+                    // ReleaseService validates the IPL by hand at submit because it is a file
+                    // rather than a payload field. Required for any non-original version.
+                    singleFields={{
+                      version: (
+                          <FormGroup label={assetLabel('play', t('Version'))} required error={fieldError('version')}>
                             <Select
                               value={formData.version ?? ''}
                               error={Boolean(fieldError('version'))}
@@ -368,16 +406,11 @@ export const Step2Metadata = ({
                               ))}
                             </Select>
                           </FormGroup>
-
-                          {/*
-                        IPL — Izin Penggunaan Lagu. Required for any non-original version.
-                        ReleaseService validates it by hand at submit because it is a file
-                        rather than a payload field.
-                      */}
-                          {needsIpl && (
+                      ),
+                      ipl: needsIpl && (
                             <div className="d-flex align-items-center justify-content-center">
                               <FormGroup
-                                label={t('Music Usage License (IPL)')}
+                                label={assetLabel('document', t('Music Usage License (IPL)'))}
                                 required
                                 error={fieldError('ipl')}
                                 helpText={t('Required because this release is not an original version.')}
@@ -385,16 +418,15 @@ export const Step2Metadata = ({
                                 <FileDropzone
                                   label={t('Upload IPL')}
                                   accept=".pdf,.jpg,.jpeg,.png"
-                                  icon={FileText}
+                                  icon={sfIcon('document')}
                                   value={formData.ipl}
                                   onChange={handleIplSelect}
                                 />
                               </FormGroup>
                             </div>
-                          )}
-                        </div>
-                        <div className="col-12">
-                          <FormGroup label={t('Record Label')} error={fieldError('recordlabel')} required>
+                          ),
+                      label: (
+                          <FormGroup label={assetLabel('layers', t('Record Label'))} error={fieldError('recordlabel')} required>
                             <Input
                               value={formData.recordlabel}
                               error={Boolean(fieldError('recordlabel'))}
@@ -402,10 +434,8 @@ export const Step2Metadata = ({
                               placeholder={t('Independent or label name')}
                             />
                           </FormGroup>
-                        </div>
-
-                      </>
-                    }
+                      ),
+                    }}
                   />
                 </div>
               </>
@@ -413,6 +443,7 @@ export const Step2Metadata = ({
           </div>
         </div>
       </div>
+      )}
 
     </div>
   );

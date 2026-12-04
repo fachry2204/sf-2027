@@ -131,7 +131,7 @@ export const SongwriterManager: React.FC<SongwriterManagerProps> = ({
     return {
       name: '',
       role: defaultRole,
-      share: 100,
+      share: 0,
       email: '',
       ktp_num: '',
       phone: '',
@@ -209,10 +209,7 @@ export const SongwriterManager: React.FC<SongwriterManagerProps> = ({
     <>
       <div className="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
         <div
-          className={`p-3 rounded flex-fill d-flex align-items-center justify-content-between border ${valid
-            ? 'bg-success bg-opacity-10 border-success text-success'
-            : 'bg-danger bg-opacity-10 border-danger text-danger'
-            }`}
+          className={`sf-split p-3 rounded flex-fill d-flex align-items-center justify-content-between ${valid ? 'is-ok' : 'is-bad'}`}
         >
           <div className="d-flex align-items-center gap-2 fw-bold small">
             {valid ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
@@ -227,7 +224,7 @@ export const SongwriterManager: React.FC<SongwriterManagerProps> = ({
         <button
           type="button"
           onClick={add}
-          className="btn btn-primary btn-sm d-flex align-items-center gap-2 rounded-pill text-nowrap fw-bold"
+          className="btn btn-primary sf-add btn-sm d-flex align-items-center gap-2 rounded-pill text-nowrap fw-bold"
         >
           <Plus size={14} /> {t('Add')}
         </button>

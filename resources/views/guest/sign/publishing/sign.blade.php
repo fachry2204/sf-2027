@@ -9,9 +9,9 @@
                 <div class="mb-4">
                     <a href="{{ url('/') }}">
                         <img src="{{ URL::asset('build/images/logo-soundfresh-full-white.webp') }}" class="mb-4" width="145"
-                            alt="SoundFresh Logo">
+                            alt="{{ __('SoundFresh Logo') }}">
                     </a>
-                    <h4 class="fw-bold">Review Publishing Contract</h4>
+                    <h4 class="fw-bold">{{ __('Review Publishing Contract') }}</h4>
                     <div>Requested by {{ $signee->publishing->requestor->full_name }} on {{
         \Carbon\Carbon::parse($signee->publishing->published_at)->format('j F Y') }}</div>
                     @if($signee->publishing->status == 'pending' && $signee->status == 'pending')
@@ -25,7 +25,7 @@
                     <div class="alert alert-danger alert-dismissible">
                         <div class="d-flex align-items-center">
                             <div class="ms-3">
-                                <h6 class="mb-0 text-danger">You have error(s) in your request!</h6>
+                                <h6 class="mb-0 text-danger">{{ __('You have error(s) in your request!') }}</h6>
                                 <div>
                                     <ul>
                                         @foreach ($errors->all() as $error)
@@ -35,7 +35,7 @@
                                 </div>
                             </div>
                         </div>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('Close') }}"></button>
                     </div>
                 @endif
                 @if (session('success'))
@@ -45,7 +45,7 @@
                                 <h6 class="mb-0 text-success">{{ session('success') }}</h6>
                             </div>
                         </div>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('Close') }}"></button>
                     </div>
                 @endif
 
@@ -61,14 +61,14 @@
                                 $signee->publishing->rejector->songwriter->full_name }} ({{
                                 $signee->publishing->rejector->songwriter->email }}).</div>
                             @else
-                                <div>This publishing contract has been rejected.</div>
+                                <div>{{ __('This publishing contract has been rejected.') }}</div>
                             @endif
-                            <div>Reason:</div>
+                            <div>{{ __('Reason:') }}</div>
                             <div class="mx-2"><i>{{ $signee->publishing->reason }}</i></div>
                         </div>
                     @elseif($signee->publishing->status == 'completed')
                         <div class="alert alert-success" role="alert">
-                            <div>This publishing contract has been completed.</div>
+                            <div>{{ __('This publishing contract has been completed.') }}</div>
                         </div>
                     @endif
 
@@ -95,16 +95,14 @@
                         {{-- Terms and Conditions Checkbox --}}
                         <div class="my-4 p-4 border rounded-4 bg-light-subtle shadow-sm">
                             <h6 class="fw-bold mb-3 d-flex align-items-center">
-                                <i class="material-icons-outlined me-2 text-primary">gavel</i>Terms of Agreement
+                                <i class="material-icons-outlined me-2 text-primary">gavel</i>{{ __('Terms of Agreement') }}
                             </h6>
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox" name="accept_terms" id="accept_terms" required>
                                 <label class="form-check-label text-start" for="accept_terms">
                                     <i>In the event the Author/Composer terminates the collaboration agreement prior to the
                                         expiration of the agreement term, such termination shall become effective
-                                        <strong>one (1) year</strong> after the submission of the termination request by the
-                                        Author/Composer, provided that it has been approved by all parties (<strong>Post
-                                            Term Period</strong> applies to this agreement)</i>. <span
+                                        <strong>{{ __('one (1) year') }}</strong> {{ __('after the submission of the termination request by the Author/Composer, provided that it has been approved by all parties (') }}<strong>{{ __('Post Term Period') }}</strong> {{ __('applies to this agreement)') }}</i>. <span
                                         class="text-danger">*</span>
                                 </label>
                             </div>
@@ -113,10 +111,9 @@
                         {{-- Signature Section --}}
                         <div class="my-4 p-4 border rounded-4 bg-light-subtle shadow-sm">
                             <h6 class="fw-bold mb-2 d-flex align-items-center">
-                                <i class="material-icons-outlined me-2 text-primary">draw</i>Signature
+                                <i class="material-icons-outlined me-2 text-primary">draw</i>{{ __('Signature') }}
                             </h6>
-                            <p class="text-muted small mb-3">By signing, the signee acknowledges that all request data is
-                                correct.</p>
+                            <p class="text-muted small mb-3">{{ __('By signing, the signee acknowledges that all request data is correct.') }}</p>
 
                             <input type="hidden" name="signature" id="signature">
                             <input type="file" class="form-control" name="upload-signature" id="upload-signature"
@@ -136,8 +133,7 @@
                                     </button>
                                     <label for="upload-signature" class="btn btn-outline-primary btn-sm mb-0"
                                         style="cursor: pointer">
-                                        <i class="material-icons-outlined align-middle fs-6 me-1">file_upload</i>Upload
-                                        Signature File
+                                        <i class="material-icons-outlined align-middle fs-6 me-1">file_upload</i>{{ __('Upload Signature File') }}
                                     </label>
                                 </div>
                                 <div id="file-name-display" class="text-success mt-2 small"
@@ -149,10 +145,10 @@
                         <div class="d-flex justify-content-end gap-3 mt-4">
                             <button type="button" class="btn btn-outline-danger px-4" data-bs-toggle="modal"
                                 data-bs-target="#confirm-rejection-modal">
-                                Reject Contract
+                                {{ __('Reject Contract') }}
                             </button>
                             <button type="submit" class="btn btn-success px-5 py-2 fw-semibold" id="btn-approve-submit">
-                                Approve & Sign Contract
+                                {{ __('Approve & Sign Contract') }}
                             </button>
                         </div>
                     </form>
@@ -169,11 +165,11 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header border-bottom-0">
-                    <h5 class="modal-title" id="confirm-rejection-modal-title">Confirm Rejection</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title" id="confirm-rejection-modal-title">{{ __('Confirm Rejection') }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 <div class="modal-body">
-                    <p>Are you sure you want to reject this publishing contract? Please provide a reason.</p>
+                    <p>{{ __('Are you sure you want to reject this publishing contract? Please provide a reason.') }}</p>
                     <form action="{{ route('sign.publishing.reject', $signee->token) }}" method="POST"
                         id="confirm-rejection-form">
                         @csrf
@@ -182,8 +178,8 @@
                     </form>
                 </div>
                 <div class="modal-footer border-top-0">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-danger" form="confirm-rejection-form">Reject Contract</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                    <button type="submit" class="btn btn-danger" form="confirm-rejection-form">{{ __('Reject Contract') }}</button>
                 </div>
             </div>
         </div>

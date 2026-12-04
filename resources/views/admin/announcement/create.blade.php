@@ -3,7 +3,7 @@
 Create Announcement
 @endsection
 @section('header')
-    <div class="announcement-form-header"><a href="{{ route('admin.announcement.index') }}"><i class="material-icons-outlined">arrow_back</i> Kembali ke Announcements</a><h1>Create Announcement</h1><p>Bagikan informasi penting kepada pengguna Soundfresh.</p></div>
+    <div class="announcement-form-header"><a href="{{ route('admin.announcement.index') }}"><i class="material-icons-outlined">arrow_back</i> {{ __('Kembali ke Announcements') }}</a><h1>{{ __('Create Announcement') }}</h1><p>{{ __('Bagikan informasi penting kepada pengguna Soundfresh.') }}</p></div>
 @endsection
 @section('content')
 <form action="{{ route('admin.announcement.store') }}" method="POST" id="announcement-form">
@@ -13,11 +13,11 @@ Create Announcement
         <div class="col-lg-7">
             <div class="card announcement-editor-card">
                 <div class="card-header">
-                    <h6 class="card-title mb-0 fw-bold">Announcement Details</h6>
+                    <h6 class="card-title mb-0 fw-bold">{{ __('Announcement Details') }}</h6>
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
-                        <label for="title" class="form-label">Title <span class="text-danger">*</span></label>
+                        <label for="title" class="form-label">{{ __('Title') }} <span class="text-danger">*</span></label>
                         <input type="text" class="form-control @error('title') is-invalid @enderror"
                                id="title" name="title" value="{{ old('title') }}" maxlength="255" required>
                         @error('title')
@@ -26,7 +26,7 @@ Create Announcement
                     </div>
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <label for="start_date" class="form-label">Start Date <span class="text-danger">*</span></label>
+                            <label for="start_date" class="form-label">{{ __('Start Date') }} <span class="text-danger">*</span></label>
                             <input type="date" class="form-control @error('start_date') is-invalid @enderror"
                                    id="start_date" name="start_date" value="{{ old('start_date') }}" required>
                             @error('start_date')
@@ -34,7 +34,7 @@ Create Announcement
                             @enderror
                         </div>
                         <div class="col-md-6">
-                            <label for="end_date" class="form-label">End Date <span class="text-danger">*</span></label>
+                            <label for="end_date" class="form-label">{{ __('End Date') }} <span class="text-danger">*</span></label>
                             <input type="date" class="form-control @error('end_date') is-invalid @enderror"
                                    id="end_date" name="end_date" value="{{ old('end_date') }}" required>
                             @error('end_date')
@@ -43,7 +43,7 @@ Create Announcement
                         </div>
                     </div>
                     <div class="mb-3">
-                        <label for="content" class="form-label">Content <span class="text-danger">*</span></label>
+                        <label for="content" class="form-label">{{ __('Content') }} <span class="text-danger">*</span></label>
                         <div id="quill-editor" style="height: 300px;"></div>
                         <input type="hidden" name="content" id="content" value="{{ old('content') }}">
                         @error('content')
@@ -55,16 +55,16 @@ Create Announcement
         </div>
         <div class="col-lg-5">
             <aside class="announcement-live-preview">
-                <header><h2>Live preview</h2><p>Tampilan pengumuman untuk pengguna.</p></header>
-                <div class="announcement-preview-card"><i class="material-icons-outlined">campaign</i><div><h3 id="inline-preview-title">Judul pengumuman akan tampil di sini</h3><span id="inline-preview-dates">Pilih tanggal aktif</span></div><hr><div id="inline-preview-content"><p>Konten pengumuman akan tampil di sini saat Anda mulai menulis.</p></div></div>
-                <div class="announcement-period-note"><i class="material-icons-outlined">calendar_month</i><div><strong>Periode aktif</strong><span id="inline-preview-period">Belum ditentukan</span></div></div>
+                <header><h2>{{ __('Live preview') }}</h2><p>{{ __('Tampilan pengumuman untuk pengguna.') }}</p></header>
+                <div class="announcement-preview-card"><i class="material-icons-outlined">campaign</i><div><h3 id="inline-preview-title">{{ __('Judul pengumuman akan tampil di sini') }}</h3><span id="inline-preview-dates">{{ __('Pilih tanggal aktif') }}</span></div><hr><div id="inline-preview-content"><p>{{ __('Konten pengumuman akan tampil di sini saat Anda mulai menulis.') }}</p></div></div>
+                <div class="announcement-period-note"><i class="material-icons-outlined">calendar_month</i><div><strong>{{ __('Periode aktif') }}</strong><span id="inline-preview-period">{{ __('Belum ditentukan') }}</span></div></div>
             </aside>
         </div>
     </div>
 
     <div class="announcement-form-actions">
-        <a href="{{ route('admin.announcement.index') }}">Cancel</a>
-        <button type="submit">Publish Announcement</button>
+        <a href="{{ route('admin.announcement.index') }}">{{ __('Cancel') }}</a>
+        <button type="submit">{{ __('Publish Announcement') }}</button>
     </div>
 </form>
 
@@ -73,29 +73,29 @@ Create Announcement
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="previewModalLabel">Announcement Preview</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h5 class="modal-title" id="previewModalLabel">{{ __('Announcement Preview') }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
             </div>
             <div class="modal-body">
                 <div class="alert alert-info" role="alert">
-                    <h4 class="alert-heading" id="preview-title-display">Untitled Announcement</h4>
+                    <h4 class="alert-heading" id="preview-title-display">{{ __('Untitled Announcement') }}</h4>
                     <hr>
                     <div id="preview-content-display" class="preview-content">
-                        <p class="text-muted">No content yet. Start typing to see the preview.</p>
+                        <p class="text-muted">{{ __('No content yet. Start typing to see the preview.') }}</p>
                     </div>
                     <hr>
                     <div class="row mt-3">
                         <div class="col-md-6">
-                            <small class="text-muted"><strong>Start Date:</strong> <span id="preview-start-date">Not set</span></small>
+                            <small class="text-muted"><strong>{{ __('Start Date:') }}</strong> <span id="preview-start-date">{{ __('Not set') }}</span></small>
                         </div>
                         <div class="col-md-6">
-                            <small class="text-muted"><strong>End Date:</strong> <span id="preview-end-date">Not set</span></small>
+                            <small class="text-muted"><strong>{{ __('End Date:') }}</strong> <span id="preview-end-date">{{ __('Not set') }}</span></small>
                         </div>
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('Close') }}</button>
             </div>
         </div>
     </div>

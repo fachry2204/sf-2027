@@ -1,5 +1,6 @@
 import React from 'react';
 import { FormGroup, Select } from '../../shared/components/ui';
+import { assetLabel } from './AssetCards';
 import { useBootstrap } from '../../shared/context/BootstrapContext';
 import type { ExplicitRating, Track } from '../types/release';
 import { t } from '../../shared/lib/i18n';
@@ -45,7 +46,7 @@ export const TrackLyricsFields: React.FC<TrackLyricsFieldsProps> = ({ track, onC
       {!track.instrumental && (
         <>
           <div className="col-12 col-md-6">
-            <FormGroup label={t('Lyrics Language')} required error={err('lyriclang')}>
+            <FormGroup label={assetLabel('publishing', t('Lyrics Language'))} required error={err('lyriclang')}>
               <Select value={track.lyriclang} onChange={(e) => onChange({ lyriclang: e.target.value })}>
                 {languages.map((l) => (
                   <option key={l.code} value={l.code}>
@@ -57,7 +58,7 @@ export const TrackLyricsFields: React.FC<TrackLyricsFieldsProps> = ({ track, onC
           </div>
 
           <div className="col-12 col-md-6">
-            <FormGroup label={t('Explicit Rating')} required error={err('explicit')}>
+            <FormGroup label={assetLabel('explicit', t('Explicit Rating'))} required error={err('explicit')}>
               <Select
                 value={track.explicit}
                 onChange={(e) => onChange({ explicit: e.target.value as ExplicitRating })}
@@ -72,7 +73,7 @@ export const TrackLyricsFields: React.FC<TrackLyricsFieldsProps> = ({ track, onC
           </div>
 
           <div className="col-12">
-            <FormGroup label={t('Lyrics')} required error={err('lyrics')}>
+            <FormGroup label={assetLabel('pencil', t('Lyrics'))} required error={err('lyrics')}>
               <textarea
                 className={`form-control ${err('lyrics') ? 'is-invalid' : ''}`}
                 rows={6}

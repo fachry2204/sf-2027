@@ -1,22 +1,26 @@
 import React from 'react';
-import { FileAudio, Music } from 'lucide-react';
+import { FileAudio } from 'lucide-react';
+import { sfIcon } from '../../shared/components/SfIcon';
 import { FileDropzone, FormGroup } from '../../shared/components/ui';
 import { useTrackUpload } from '../../shared/hooks/useTrackUpload';
 import { toFileValue, revokeFileUrl } from '../../shared/lib/fileValue';
 import type { FileValue } from '../../shared/types/common';
 import type { Track } from '../types/release';
+import { AudioCard, FormatNote, assetLabel } from './AssetCards';
 import { t } from '../../shared/lib/i18n';
 
 export interface TrackFullAudioUploadProps {
   track: Track;
   onChange: (updates: Partial<Track>) => void;
   error?: string;
+  /** Wizard asset step: file card and format note. */
+  rich?: boolean;
 }
 
 const formatDuration = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
-export const TrackFullAudioUpload: React.FC<TrackFullAudioUploadProps> = ({ track, onChange, error }) => {
+export const TrackFullAudioUpload: React.FC<TrackFullAudioUploadProps> = ({ track, onChange, error, rich }) => {
   const upload = useTrackUpload();
 
   const clear = () => {
@@ -42,16 +46,19 @@ export const TrackFullAudioUpload: React.FC<TrackFullAudioUploadProps> = ({ trac
   };
 
   return (
-    <FormGroup label={t('Full Song Audio')} required error={error} classes='d-flex flex-column'>
+    <FormGroup label={rich ? assetLabel('music', t('Full Song Audio')) : t('Full Song Audio')} required error={error} classes='d-flex flex-column'>
       <div className="d-flex flex-column gap-2">
         <FileDropzone
           label={t('Upload Full Song Audio')}
           accept=".wav,.flac"
-          icon={Music}
+          icon={sfIcon('audio')}
           value={track.fullAudio}
           disabled={upload.uploading}
-          helpText={t('Choose a WAV or FLAC master file.')}
+          helpText={rich ? undefined : t('Choose a WAV or FLAC master file.')}
           onChange={handleSelect}
+          renderFilled={rich ? ({ remove }) => (
+            <AudioCard value={track.fullAudio} ready={t('Full song audio is ready to use')} busy={upload.uploading} remove={remove} />
+          ) : undefined}
           slot={track.fullAudio.url && <audio controls src={track.fullAudio.url} />}
         />
 
@@ -67,7 +74,7 @@ export const TrackFullAudioUpload: React.FC<TrackFullAudioUploadProps> = ({ trac
           </div>
         )}
 
-        {!upload.uploading && track.fullAudio.duration > 0 && (
+        {!rich && !upload.uploading && track.fullAudio.duration > 0 && (
           <div className="d-flex align-items-center gap-2 text-success small">
             <FileAudio size={16} />
             <span>
@@ -79,6 +86,7 @@ export const TrackFullAudioUpload: React.FC<TrackFullAudioUploadProps> = ({ trac
         )}
 
         {upload.error && <div className="text-danger small">{upload.error}</div>}
+        {rich && <FormatNote>{t('WAV or FLAC (master file, best quality).')}</FormatNote>}
       </div>
     </FormGroup>
   );

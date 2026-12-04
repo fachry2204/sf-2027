@@ -3,8 +3,11 @@ import { ChevronDown, ChevronUp, Plus, X } from 'lucide-react';
 import type { Artist } from '../types/artist';
 import { createEmptyArtist } from '../types/artist';
 import { Input } from './ui';
+import { SectionHead } from './SectionHead';
 import { t } from '../lib/i18n';
 import { isValidUrl } from '../lib/url';
+import { sfIcon } from './SfIcon';
+import { SpotifyField } from './SpotifyField';
 
 function moveItem<T>(list: T[], index: number, dir: -1 | 1): T[] {
   const target = index + dir;
@@ -18,11 +21,16 @@ export const ArtistManager = ({
   artists,
   onChange,
   title,
+  icon = 'person',
+  desc,
 }: {
   artists: Artist[];
   onChange: (artists: Artist[]) => void;
   title: string;
+  icon?: string;
+  desc?: string;
 }) => {
+  const Person = sfIcon('person');
   const update = (id: string, field: keyof Artist, value: string) =>
     onChange(artists.map((a) => (a.id === id ? { ...a, [field]: value } : a)));
 
@@ -30,13 +38,13 @@ export const ArtistManager = ({
   const urlError = (value: string | null | undefined) => ((value ?? '').trim() && !isValidUrl(value ?? '') ? t('Enter a valid URL starting with https://') : undefined);
 
   return (
-    <div className="bg-light border rounded p-4 shadow-sm mb-4">
+    <div className="sf-sec bg-light border rounded p-4 shadow-sm mb-4">
       <div className="d-flex align-items-center justify-content-between mb-3">
-        <h4 className="h6 fw-bold mb-0">{title}</h4>
+        <SectionHead icon={icon} title={title} desc={desc} />
         <button
           type="button"
           onClick={() => onChange([...artists, createEmptyArtist()])}
-          className="btn btn-primary btn-sm d-flex align-items-center gap-1 rounded-pill fw-bold"
+          className="btn btn-primary sf-add btn-sm d-flex align-items-center gap-1 rounded-pill fw-bold"
           style={{ fontSize: '12px' }}
         >
           <Plus size={14} /> {t('Add')}
@@ -66,20 +74,23 @@ export const ArtistManager = ({
                   <label className="form-label text-muted fw-bold text-uppercase" style={{ fontSize: '10px' }}>
                     {t('Artist Name')} <span className="text-danger">*</span>
                   </label>
-                  <Input value={artist.name} onChange={(e) => update(artist.id, 'name', e.target.value)} placeholder={t('e.g. John Doe')} className="form-control-sm" />
+                  <div className="sf-in">
+                    <Person size={18} />
+                    <Input value={artist.name} onChange={(e) => update(artist.id, 'name', e.target.value)} placeholder={t('e.g. John Doe')} className="form-control-sm" />
+                  </div>
                 </div>
                 <div className="col-12 col-md-6">
                   <label className="form-label text-muted fw-bold text-uppercase" style={{ fontSize: '10px' }}>
                     {t('Instagram Profile URL')} <span className="text-danger">*</span>
                   </label>
-                  <Input type="url" value={artist.social} onChange={(e) => update(artist.id, 'social', e.target.value)} placeholder="https://instagram.com/..." error={Boolean(urlError(artist.social))} className="form-control-sm" />
+                  <div className="sf-in"><i className="bx bxl-instagram" aria-hidden="true" /><Input type="url" value={artist.social} onChange={(e) => update(artist.id, 'social', e.target.value)} placeholder="https://instagram.com/..." error={Boolean(urlError(artist.social))} className="form-control-sm" /></div>
                   {urlError(artist.social) && <div className="invalid-feedback d-block">{urlError(artist.social)}</div>}
                 </div>
                 <div className="col-12 col-md-6">
                   <label className="form-label text-muted fw-bold text-uppercase" style={{ fontSize: '10px' }}>
                     {t('Spotify Profile URL')}
                   </label>
-                  <Input type="url" value={artist.spotify} onChange={(e) => update(artist.id, 'spotify', e.target.value)} placeholder="https://open.spotify.com/..." error={Boolean(urlError(artist.spotify))} className="form-control-sm" />
+                  <SpotifyField value={artist.spotify} onChange={(value) => update(artist.id, 'spotify', value)} error={Boolean(urlError(artist.spotify))} />
                   {urlError(artist.spotify) && <div className="invalid-feedback d-block">{urlError(artist.spotify)}</div>}
                 </div>
               </div>

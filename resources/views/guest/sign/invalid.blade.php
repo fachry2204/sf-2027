@@ -13,11 +13,10 @@ Request No Longer available
                     <h2 class="headline text-warning"> 410</h2>
                 
                     <div class="error-content">
-                        <h3><i class="fas fa-exclamation-triangle text-warning"></i> Oops! Request No longer available.</h3>
+                        <h3><i class="fas fa-exclamation-triangle text-warning"></i> {{ __('Oops! Request No longer available.') }}</h3>
                 
                         <p>
-                            The signing request is no longer available.
-                            Meanwhile, you may return to <a href="{{ route('login') }}">main page</a>.
+                            {{ __('The signing request is no longer available. Meanwhile, you may return to') }} <a href="{{ route('login') }}">{{ __('main page') }}</a>.
                         </p>
                         
                     </div>

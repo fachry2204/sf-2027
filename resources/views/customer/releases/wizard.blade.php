@@ -5,6 +5,7 @@
     {{-- Lobibox is loaded per page, not by the layout. The React client calls it
          through shared/lib/toast.ts and falls back to console without it. --}}
     <link href="{{ URL::asset('build/plugins/notifications/css/lobibox.css') }}" rel="stylesheet">
+    <link href="{{ URL::asset('css/sf-wizard.css') }}?v={{ filemtime(public_path('css/sf-wizard.css')) }}" rel="stylesheet">
 @endpush
 
 @section('content')

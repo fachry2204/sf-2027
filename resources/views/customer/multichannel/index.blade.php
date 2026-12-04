@@ -4,17 +4,17 @@ Multi-Channel Network (MCN)
 @endsection
 @section('content')
     <div class="d-flex flex-row align-items-center justify-content-between mb-5">
-        <h4 class="mb-0 fs-2">Multi-Channel Network (MCN)</h4>
-        <a href="{{ route('mcn.create') }}" class="btn btn-primary btn-sm">Add MCN Request</a>
+        <h4 class="mb-0 fs-2">{{ __('Multi-Channel Network (MCN)') }}</h4>
+        <a href="{{ route('mcn.create') }}" class="btn btn-primary btn-sm">{{ __('Add MCN Request') }}</a>
     </div>
     <div class="table-responsive">
         <table class="table table-striped" id="mcn-table" style="width:100%">
             <thead>
                 <tr>
-                    <th>Channel Name</th>
-                    <th>Channel Link</th>
-                    <th>Status</th>
-                    <th>Action</th>
+                    <th>{{ __('Channel Name') }}</th>
+                    <th>{{ __('Channel Link') }}</th>
+                    <th>{{ __('Status') }}</th>
+                    <th>{{ __('Action') }}</th>
                 </tr>
             </thead>
             <tbody>

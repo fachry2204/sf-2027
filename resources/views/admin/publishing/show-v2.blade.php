@@ -66,24 +66,24 @@
             <span class="text-muted">{{ __('by :name', ['name' => $publishing->requestor->full_name]) }}</span>
 
             @if($publishing->status === 'draft')
-                <span class="badge bg-secondary">Draft</span>
+                <span class="badge bg-secondary">{{ __('Draft') }}</span>
             @elseif($publishing->status === 'pending')
-                <span class="badge bg-warning text-dark">Pending</span>
+                <span class="badge bg-warning text-dark">{{ __('Pending') }}</span>
             @elseif($publishing->status === 'review')
-                <span class="badge bg-warning text-dark">Under Review</span>
+                <span class="badge bg-warning text-dark">{{ __('Under Review') }}</span>
                 @if($publishing->review_stage === 'process_upload')
                     <span class="badge bg-info text-dark">{{ __('Process Upload') }}</span>
                 @elseif($publishing->review_stage === 'uploading')
                     <span class="badge bg-info text-dark">{{ __('Uploading') }}</span>
                 @endif
             @elseif($publishing->status === 'rejected')
-                <span class="badge bg-danger text-light">Rejected</span>
+                <span class="badge bg-danger text-light">{{ __('Rejected') }}</span>
             @elseif($publishing->status === 'completed')
-                <span class="badge bg-success text-light">Completed</span>
+                <span class="badge bg-success text-light">{{ __('Completed') }}</span>
             @elseif($publishing->status === 'expired')
-                <span class="badge bg-secondary">Expired</span>
+                <span class="badge bg-secondary">{{ __('Expired') }}</span>
             @elseif($publishing->status === 'cancelled')
-                <span class="badge bg-secondary">Cancelled</span>
+                <span class="badge bg-secondary">{{ __('Cancelled') }}</span>
             @else
                 <span class="badge bg-secondary">{{ ucfirst($publishing->status) }}</span>
             @endif

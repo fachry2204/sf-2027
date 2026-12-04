@@ -1,7 +1,8 @@
 import React from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronRight, ChevronUp } from 'lucide-react';
 import type { Track } from '../types/release';
 import { t } from '../../shared/lib/i18n';
+import { ExistingTrackDetails } from './ExistingTrackDetails';
 
 const formatDuration = (seconds: number) =>
   seconds > 0 ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : '';
@@ -14,12 +15,14 @@ export interface ExistingTrackCardProps {
   onMoveUp?: () => void;
   onMoveDown?: () => void;
   onRemove?: () => void;
+  expanded: boolean;
+  onToggle: () => void;
 }
 
 /**
  * Read-only card for a track attached from the catalog via "Select Existing Track".
- * Nothing on it is editable — the source row is the single source of truth — so it
- * has no accordion and no form body.
+ * Nothing on it is editable (the source row is the single source of truth); it
+ * opens to a read-only summary.
  */
 export const ExistingTrackCard: React.FC<ExistingTrackCardProps> = ({
   track,
@@ -29,9 +32,11 @@ export const ExistingTrackCard: React.FC<ExistingTrackCardProps> = ({
   onMoveUp,
   onMoveDown,
   onRemove,
+  expanded,
+  onToggle,
 }) => (
-  <div className="card mb-3 shadow-sm border-0" style={{ maxWidth: '800px', width: 'stretch' }}>
-    <div className="card-header d-flex align-items-center justify-content-between py-3">
+  <div className="card mb-3 shadow-sm border-0" style={{ width: '100%' }}>
+    <div className="card-header d-flex align-items-center justify-content-between py-3" style={{ cursor: 'pointer' }} onClick={onToggle}>
       <div className="d-flex align-items-center gap-3">
         <div
           className="rounded-circle bg-light border d-flex align-items-center justify-content-center fw-bold shadow-sm"
@@ -51,7 +56,7 @@ export const ExistingTrackCard: React.FC<ExistingTrackCardProps> = ({
         </div>
       </div>
 
-      <div className="d-flex align-items-center gap-2">
+      <div className="d-flex align-items-center gap-2" onClick={(e) => e.stopPropagation()}>
         {(onMoveUp || onMoveDown) && (
           <>
             <button
@@ -83,7 +88,11 @@ export const ExistingTrackCard: React.FC<ExistingTrackCardProps> = ({
             {t('Remove')}
           </button>
         )}
+        <button type="button" onClick={onToggle} className="btn btn-link p-0" aria-expanded={expanded} aria-label={t('Existing track')}>
+          <ChevronRight size={20} className="text-secondary" style={{ transform: expanded ? 'rotate(90deg)' : 'none', transition: 'transform 0.2s' }} />
+        </button>
       </div>
     </div>
+    {expanded && <div className="card-body p-0"><ExistingTrackDetails track={track} /></div>}
   </div>
 );

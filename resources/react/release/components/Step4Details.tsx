@@ -18,7 +18,7 @@ export const Step4Details = ({
 }) => (
   <div className="d-flex flex-column gap-4 align-items-center">
 
-    <div style={{ maxWidth: '800px', width: 'stretch' }}>
+    <div className="sf-wz-own-head" style={{ maxWidth: '800px', width: 'stretch' }}>
       <h2 className="h4 fw-bold">{t('Release Scheduling')}</h2>
       <p className="text-muted small m-0">{t('Configure when and how your music will be distributed.')}</p>
     </div>

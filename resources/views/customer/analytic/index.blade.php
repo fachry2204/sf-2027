@@ -5,23 +5,23 @@
 @section('header')
     <div class="analytics-page-header">
         <div>
-            <span>ANALYTICS & PENGHASILAN</span>
-            <h1>Analytics & Penghasilan</h1>
-            <p>Pantau performa katalog dari laporan distribusi yang diterima.</p>
+            <span>{{ __('ANALYTICS & PENGHASILAN') }}</span>
+            <h1>{{ __('Analytics & Penghasilan') }}</h1>
+            <p>{{ __('Pantau performa katalog dari laporan distribusi yang diterima.') }}</p>
         </div>
         <form method="GET" action="{{ route('analytics.index') }}" class="analytics-period-form">
             <span class="material-icons-outlined" aria-hidden="true">calendar_month</span>
-            <label for="analytics-date-range" class="visually-hidden">Pilih periode laporan</label>
-            <select name="date_range" id="analytics-date-range" aria-label="Periode laporan">
-                <option value="last_completed_quarter" @selected($dateRange === 'last_completed_quarter')>Kuartal terakhir</option>
-                <option value="last_6_months" @selected($dateRange === 'last_6_months')>6 bulan terakhir</option>
-                <option value="last_12_months" @selected($dateRange === 'last_12_months')>12 bulan terakhir</option>
-                <option value="this_year" @selected($dateRange === 'this_year')>Tahun ini</option>
-                <option value="last_year" @selected($dateRange === 'last_year')>Tahun lalu</option>
-                <option value="all_time" @selected($dateRange === 'all_time')>Semua waktu</option>
+            <label for="analytics-date-range" class="visually-hidden">{{ __('Pilih periode laporan') }}</label>
+            <select name="date_range" id="analytics-date-range" aria-label="{{ __('Periode laporan') }}">
+                <option value="last_completed_quarter" @selected($dateRange === 'last_completed_quarter')>{{ __('Kuartal terakhir') }}</option>
+                <option value="last_6_months" @selected($dateRange === 'last_6_months')>{{ __('6 bulan terakhir') }}</option>
+                <option value="last_12_months" @selected($dateRange === 'last_12_months')>{{ __('12 bulan terakhir') }}</option>
+                <option value="this_year" @selected($dateRange === 'this_year')>{{ __('Tahun ini') }}</option>
+                <option value="last_year" @selected($dateRange === 'last_year')>{{ __('Tahun lalu') }}</option>
+                <option value="all_time" @selected($dateRange === 'all_time')>{{ __('Semua waktu') }}</option>
             </select>
             <span class="analytics-period-display">{{ \Carbon\Carbon::parse($startDate)->locale('id')->isoFormat('D MMM') }} – {{ \Carbon\Carbon::parse($endDate)->locale('id')->isoFormat('D MMM YYYY') }}</span>
-            <button type="submit" class="visually-hidden">Terapkan</button>
+            <button type="submit" class="visually-hidden">{{ __('Terapkan') }}</button>
         </form>
     </div>
 @endsection
@@ -47,76 +47,76 @@
     };
 @endphp
 <div class="analytics-page">
-    <div class="analytics-data-note"><span class="material-icons-outlined">info</span>Data terakhir tersedia: <strong>{{ \Carbon\Carbon::parse($latestAvailableDate)->locale('id')->isoFormat('MMMM YYYY') }}</strong>. Laporan dapat mengalami jeda dari mitra distribusi.</div>
+    <div class="analytics-data-note"><span class="material-icons-outlined">info</span>{{ __('Data terakhir tersedia:') }} <strong>{{ \Carbon\Carbon::parse($latestAvailableDate)->locale('id')->isoFormat('MMMM YYYY') }}</strong>{{ __('. Laporan dapat mengalami jeda dari mitra distribusi.') }}</div>
 
     <div class="analytics-summary-grid">
         <article class="analytics-summary-card">
             <span class="analytics-summary-icon stream material-icons-outlined">headphones</span>
-            <div><small>Total stream</small><strong>{{ $formatStreams($currentPeriod) }}</strong><em class="{{ $trendUp ? 'up' : ($trendDown ? 'down' : '') }}"><span class="material-icons-outlined">{{ $trendUp ? 'trending_up' : ($trendDown ? 'trending_down' : 'remove') }}</span>@if($trendUp || $trendDown){{ number_format(abs($trendPercentage), 1, ',', '.') }}% vs periode sebelumnya @else Belum ada pembanding @endif</em></div>
+            <div><small>{{ __('Total stream') }}</small><strong>{{ $formatStreams($currentPeriod) }}</strong><em class="{{ $trendUp ? 'up' : ($trendDown ? 'down' : '') }}"><span class="material-icons-outlined">{{ $trendUp ? 'trending_up' : ($trendDown ? 'trending_down' : 'remove') }}</span>@if($trendUp || $trendDown){{ number_format(abs($trendPercentage), 1, ',', '.') }}% vs periode sebelumnya @else Belum ada pembanding @endif</em></div>
         </article>
         <article class="analytics-summary-card">
             <span class="analytics-summary-icon income material-icons-outlined">account_balance_wallet</span>
-            <div><small>Estimasi penghasilan</small><strong>{{ $formatMoney($periodRevenue) }}</strong><em>Nilai penghasilan klien pada laporan</em></div>
+            <div><small>{{ __('Estimasi penghasilan') }}</small><strong>{{ $formatMoney($periodRevenue) }}</strong><em>{{ __('Nilai penghasilan klien pada laporan') }}</em></div>
         </article>
         <article class="analytics-summary-card">
             <span class="analytics-summary-icon release material-icons-outlined">album</span>
-            <div><small>Rilis berperforma</small><strong>{{ $formatStreams($releaseCount) }}</strong><em>Rilis dengan stream pada periode ini</em></div>
+            <div><small>{{ __('Rilis berperforma') }}</small><strong>{{ $formatStreams($releaseCount) }}</strong><em>{{ __('Rilis dengan stream pada periode ini') }}</em></div>
         </article>
         <article class="analytics-summary-card">
             <span class="analytics-summary-icon platform material-icons-outlined">equalizer</span>
-            <div><small>Platform terlapor</small><strong>{{ $formatStreams($platformCount) }}</strong><em>Platform dengan aktivitas tercatat</em></div>
+            <div><small>{{ __('Platform terlapor') }}</small><strong>{{ $formatStreams($platformCount) }}</strong><em>{{ __('Platform dengan aktivitas tercatat') }}</em></div>
         </article>
     </div>
 
     <div class="analytics-primary-grid">
         <article class="analytics-card analytics-chart-card">
-            <header><div><h2>Tren stream & penghasilan</h2><p>{{ \Carbon\Carbon::parse($startDate)->locale('id')->isoFormat('D MMM YYYY') }} – {{ \Carbon\Carbon::parse($endDate)->locale('id')->isoFormat('D MMM YYYY') }}</p></div><div class="analytics-legend"><span><i class="green"></i>Stream</span><span><i class="red"></i>Penghasilan</span></div></header>
-            @if($monthsFormatted->isNotEmpty())<div id="analytics-bars" class="analytics-bars"></div>@else<div class="analytics-no-data"><span class="material-icons-outlined">bar_chart</span>Belum ada laporan pada periode ini.</div>@endif
+            <header><div><h2>{{ __('Tren stream & penghasilan') }}</h2><p>{{ \Carbon\Carbon::parse($startDate)->locale('id')->isoFormat('D MMM YYYY') }} – {{ \Carbon\Carbon::parse($endDate)->locale('id')->isoFormat('D MMM YYYY') }}</p></div><div class="analytics-legend"><span><i class="green"></i>{{ __('Stream') }}</span><span><i class="red"></i>{{ __('Penghasilan') }}</span></div></header>
+            @if($monthsFormatted->isNotEmpty())<div id="analytics-bars" class="analytics-bars"></div>@else<div class="analytics-no-data"><span class="material-icons-outlined">bar_chart</span>{{ __('Belum ada laporan pada periode ini.') }}</div>@endif
         </article>
         <article class="analytics-card">
-            <header><div><h2>Platform teratas</h2><p>Berdasarkan total stream</p></div></header>
+            <header><div><h2>{{ __('Platform teratas') }}</h2><p>{{ __('Berdasarkan total stream') }}</p></div></header>
             @forelse($platformRows as $index => $platform)
                 @php($share = $currentPeriod ? ($platform->streams / $currentPeriod) * 100 : 0)
                 <div class="analytics-rank"><b>{{ $index + 1 }}</b><div><strong>{{ $platform->platform }}</strong><span><i style="width:{{ min($share, 100) }}%"></i></span></div><em>{{ $formatStreams($platform->streams) }}</em><small>{{ number_format($share, 1, ',', '.') }}%</small></div>
             @empty
-                <div class="analytics-no-data compact"><span class="material-icons-outlined">music_off</span>Belum ada data platform.</div>
+                <div class="analytics-no-data compact"><span class="material-icons-outlined">music_off</span>{{ __('Belum ada data platform.') }}</div>
             @endforelse
         </article>
     </div>
 
     <div class="analytics-secondary-grid">
         <article class="analytics-card">
-            <header><div><h2>Wilayah pendengar</h2><p>Negara berdasarkan laporan distribusi</p></div></header>
+            <header><div><h2>{{ __('Wilayah pendengar') }}</h2><p>{{ __('Negara berdasarkan laporan distribusi') }}</p></div></header>
             @forelse($countryRows as $index => $country)
                 @php($share = $currentPeriod ? ($country->streams / $currentPeriod) * 100 : 0)
                 <div class="analytics-country"><b>{{ $index + 1 }}</b><div><strong>{{ $countryName($country->country) }}</strong><span><i style="width:{{ min($share, 100) }}%"></i></span></div><em>{{ number_format($share, 1, ',', '.') }}%</em></div>
             @empty
-                <div class="analytics-no-data compact"><span class="material-icons-outlined">public_off</span>Belum ada data wilayah.</div>
+                <div class="analytics-no-data compact"><span class="material-icons-outlined">public_off</span>{{ __('Belum ada data wilayah.') }}</div>
             @endforelse
         </article>
         <article class="analytics-card analytics-insights">
-            <header><div><h2>Insight untuk kamu</h2><p>Ringkasan dari periode yang dipilih</p></div></header>
-            @if($topTrack && $topTrack->streams > 0)<div class="analytics-insight featured"><span class="material-icons-outlined">lightbulb</span><div><small>LAGU TERKUAT</small><strong>{{ $topTrack->title }}</strong><p>Menyumbang {{ number_format($trackShare, 1, ',', '.') }}% dari seluruh stream pada periode ini.</p></div></div>@endif
+            <header><div><h2>{{ __('Insight untuk kamu') }}</h2><p>{{ __('Ringkasan dari periode yang dipilih') }}</p></div></header>
+            @if($topTrack && $topTrack->streams > 0)<div class="analytics-insight featured"><span class="material-icons-outlined">lightbulb</span><div><small>{{ __('LAGU TERKUAT') }}</small><strong>{{ $topTrack->title }}</strong><p>Menyumbang {{ number_format($trackShare, 1, ',', '.') }}% dari seluruh stream pada periode ini.</p></div></div>@endif
             <div class="analytics-insight"><span class="material-icons-outlined">{{ $trendUp ? 'trending_up' : ($trendDown ? 'trending_down' : 'remove') }}</span><div><strong>{{ $trendUp ? 'Stream meningkat' : ($trendDown ? 'Stream menurun' : 'Perbandingan belum tersedia') }}</strong><p>@if($trendUp || $trendDown){{ number_format(abs($trendPercentage), 1, ',', '.') }}% dibandingkan periode sebelumnya.@else Pilih periode dengan data pembanding untuk melihat perubahan performa.@endif</p></div></div>
             @if($countryRows->first())<div class="analytics-insight"><span class="material-icons-outlined">public</span><div><strong>Wilayah terkuat: {{ $countryName($countryRows->first()->country) }}</strong><p>{{ number_format(($countryRows->first()->streams / max($currentPeriod, 1)) * 100, 1, ',', '.') }}% stream tercatat dari wilayah ini.</p></div></div>@endif
         </article>
     </div>
 
     <article class="analytics-card analytics-performance-card">
-        <header><div><h2>Performa rilismu</h2><p>Semua rilis diurutkan berdasarkan stream pada periode ini · 20 rilis per halaman</p></div></header>
-        @if($releases->isEmpty())<div class="analytics-no-data compact"><span class="material-icons-outlined">album</span>Belum ada rilis pada akun ini.</div>
+        <header><div><h2>{{ __('Performa rilismu') }}</h2><p>{{ __('Semua rilis diurutkan berdasarkan stream pada periode ini · 20 rilis per halaman') }}</p></div></header>
+        @if($releases->isEmpty())<div class="analytics-no-data compact"><span class="material-icons-outlined">album</span>{{ __('Belum ada rilis pada akun ini.') }}</div>
         @else
-            <div class="table-responsive"><table class="analytics-performance-table analytics-release-table"><thead><tr><th>#</th><th>Rilis</th><th>Artis</th><th>Format</th><th>Stream</th><th>Estimasi penghasilan</th><th class="analytics-action-heading">Aksi</th></tr></thead><tbody>@foreach($releases as $index => $release)@php($artistNames = collect($release->primaryartists ?? [])->map(fn ($artist) => data_get($artist, 'name'))->filter()->implode(', '))<tr><td>{{ $releases->firstItem() + $index }}</td><td><a class="analytics-release-link" href="{{ route('analytics.release.statistics', $release->id) }}" aria-label="Lihat statistik rilis untuk {{ $release->title }}"><span class="material-icons-outlined">album</span><strong>{{ $release->title }}</strong><i class="material-icons-outlined">arrow_forward</i></a></td><td>{{ $artistNames ?: '—' }}</td><td>{{ ucfirst($release->type ?: 'Rilis') }}</td><td>{{ $formatStreams($release->streams) }}</td><td>{{ $formatMoney($release->revenue) }}</td><td class="analytics-action-cell"><a class="analytics-view-button" href="{{ route('analytics.release.statistics', $release->id) }}" aria-label="Lihat detail analitik {{ $release->title }}"><span class="material-icons-outlined">visibility</span><span>View</span></a></td></tr>@endforeach</tbody></table></div>
-            <nav class="analytics-pagination" aria-label="Navigasi halaman rilis">
+            <div class="table-responsive"><table class="analytics-performance-table analytics-release-table"><thead><tr><th>#</th><th>{{ __('Rilis') }}</th><th>{{ __('Artis') }}</th><th>{{ __('Format') }}</th><th>{{ __('Stream') }}</th><th>{{ __('Estimasi penghasilan') }}</th><th class="analytics-action-heading">{{ __('Aksi') }}</th></tr></thead><tbody>@foreach($releases as $index => $release)@php($artistNames = collect($release->primaryartists ?? [])->map(fn ($artist) => data_get($artist, 'name'))->filter()->implode(', '))<tr><td>{{ $releases->firstItem() + $index }}</td><td><a class="analytics-release-link" href="{{ route('analytics.release.statistics', $release->id) }}" aria-label="Lihat statistik rilis untuk {{ $release->title }}"><span class="material-icons-outlined">album</span><strong>{{ $release->title }}</strong><i class="material-icons-outlined">arrow_forward</i></a></td><td>{{ $artistNames ?: '—' }}</td><td>{{ ucfirst($release->type ?: 'Rilis') }}</td><td>{{ $formatStreams($release->streams) }}</td><td>{{ $formatMoney($release->revenue) }}</td><td class="analytics-action-cell"><a class="analytics-view-button" href="{{ route('analytics.release.statistics', $release->id) }}" aria-label="Lihat detail analitik {{ $release->title }}"><span class="material-icons-outlined">visibility</span><span>{{ __('View') }}</span></a></td></tr>@endforeach</tbody></table></div>
+            <nav class="analytics-pagination" aria-label="{{ __('Navigasi halaman rilis') }}">
                 <span class="analytics-pagination-summary">Menampilkan {{ $releases->firstItem() }}–{{ $releases->lastItem() }} dari {{ $releases->total() }} rilis</span>
                 @if($releases->hasPages())
                     @php($firstPage = max(1, $releases->currentPage() - 2))
                     @php($lastPage = min($releases->lastPage(), $releases->currentPage() + 2))
                     <div class="analytics-pagination-links">
                         @if($releases->onFirstPage())
-                            <span class="is-disabled">‹ Sebelumnya</span>
+                            <span class="is-disabled">{{ __('‹ Sebelumnya') }}</span>
                         @else
-                            <a href="{{ $releases->previousPageUrl() }}">‹ Sebelumnya</a>
+                            <a href="{{ $releases->previousPageUrl() }}">{{ __('‹ Sebelumnya') }}</a>
                         @endif
                         @if($firstPage > 1)
                             <a href="{{ $releases->url(1) }}">1</a>
@@ -138,9 +138,9 @@
                             <a href="{{ $releases->url($releases->lastPage()) }}">{{ $releases->lastPage() }}</a>
                         @endif
                         @if($releases->hasMorePages())
-                            <a href="{{ $releases->nextPageUrl() }}">Berikutnya ›</a>
+                            <a href="{{ $releases->nextPageUrl() }}">{{ __('Berikutnya ›') }}</a>
                         @else
-                            <span class="is-disabled">Berikutnya ›</span>
+                            <span class="is-disabled">{{ __('Berikutnya ›') }}</span>
                         @endif
                     </div>
                 @endif

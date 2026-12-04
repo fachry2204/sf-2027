@@ -221,10 +221,6 @@ html[data-bs-theme="light"] body.sf-app [class*="list-item"] {
     color: #334155 !important;
 }
 
-html[data-bs-theme="light"] body.sf-app [class*="-row"]:hover,
-html[data-bs-theme="light"] body.sf-app [class*="-item"]:hover {
-    background-color: #f8fafc !important;
-}
 
 /* 10. Screenshot-verified page fixes */
 html[data-bs-theme="light"] body.sf-app .analytics-summary-grid {

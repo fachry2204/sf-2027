@@ -260,8 +260,8 @@ class TrackService
         }
 
         // Check duration if type is trimmed
-        if ($data['type'] == 'trimmed' && floor($fileInfo['playtime_seconds']) > 60) {
-            throw new InvalidMediaDurationException($fileInfo['playtime_seconds'], 60);
+        if ($data['type'] == 'trimmed' && $fileInfo['playtime_seconds'] > 59) {
+            throw new InvalidMediaDurationException($fileInfo['playtime_seconds'], 59);
         }
 
         return true;

@@ -5,11 +5,11 @@ Aggregator Transactions
 @section('header')
     <div class="transaction-page-heading">
         <div>
-            <h4 class="mb-1 fs-2">Aggregator Transactions</h4>
-            <p class="mb-0">View and manage revenue transactions from aggregator partners.</p>
+            <h4 class="mb-1 fs-2">{{ __('Aggregator Transactions') }}</h4>
+            <p class="mb-0">{{ __('View and manage revenue transactions from aggregator partners.') }}</p>
         </div>
         @can('generate-transactions')
-            <button type="button" class="btn btn-primary transaction-generate-btn" data-bs-toggle="modal" data-bs-target="#generate-transaction-modal"><i class="material-icons-outlined">add_circle_outline</i>Generate Transaction</button>
+            <button type="button" class="btn btn-primary transaction-generate-btn" data-bs-toggle="modal" data-bs-target="#generate-transaction-modal"><i class="material-icons-outlined">add_circle_outline</i>{{ __('Generate Transaction') }}</button>
         @endcan
     </div>
 @endsection
@@ -18,23 +18,23 @@ Aggregator Transactions
         <div class="col-12 mb-3">
             <div class="card rounded-4 transaction-filter-card">
                 <div class="card-header p-3">
-                    <h6 class="card-title mb-0 fw-bold"><i class="material-icons-outlined">filter_alt</i>Transaction Filter</h6>
+                    <h6 class="card-title mb-0 fw-bold"><i class="material-icons-outlined">filter_alt</i>{{ __('Transaction Filter') }}</h6>
                 </div>
                 <div class="card-body">
-                    <p>Use the filter below to view transactions based on the selected criteria.</p>
+                    <p>{{ __('Use the filter below to view transactions based on the selected criteria.') }}</p>
                     <form id="filter-report">
                         <div class="row mb-3 justify-content-center align-items-end">
                             <div class="col-lg-3 col-sm-6 mb-3 mb-lg-0">
-                                <label for="userid" class="form-label">User</label>
+                                <label for="userid" class="form-label">{{ __('User') }}</label>
                                 <select name="userid" id="userid" class="form-select form-select-sm">
-                                    <option value="">Any</option>
+                                    <option value="">{{ __('Any') }}</option>
                                     @foreach ($userprofiles as $userprofile)
                                         <option value="{{ $userprofile->id }}">{{ $userprofile->full_name }}</option>
                                     @endforeach
                                 </select>
                             </div>
                             <div class="col-lg-2 col-sm-6 mb-3 mb-lg-0">
-                                <label for="year" class="form-label">Year</label>
+                                <label for="year" class="form-label">{{ __('Year') }}</label>
                                 <select name="year" id="year" class="form-select form-select-sm">
                                     @foreach ($years as $year)
                                         <option value="{{ $year }}">{{ $year }}</option>
@@ -42,9 +42,9 @@ Aggregator Transactions
                                 </select>
                             </div>
                             <div class="col-lg-2 col-sm-6 mb-3 mb-lg-0">
-                                <label for="quarter" class="form-label">Quarter</label>
+                                <label for="quarter" class="form-label">{{ __('Quarter') }}</label>
                                 <select name="quarter" id="quarter" class="form-select form-select-sm">
-                                    <option value="">Any</option>
+                                    <option value="">{{ __('Any') }}</option>
                                     <option value="1">Q1</option>
                                     <option value="2">Q2</option>
                                     <option value="3">Q3</option>
@@ -52,16 +52,16 @@ Aggregator Transactions
                                 </select>
                             </div>
                             <div class="col-lg-2 col-sm-6 mb-3 mb-lg-0">
-                                <label for="status" class="form-label">Status</label>
+                                <label for="status" class="form-label">{{ __('Status') }}</label>
                                 <select name="status" id="status" class="form-select form-select-sm">
-                                    <option value="">Any</option>
-                                    <option value="pending">Pending</option>
+                                    <option value="">{{ __('Any') }}</option>
+                                    <option value="pending">{{ __('Pending') }}</option>
                                     <option value="transferred">transferred</option>
-                                    <option value="carried_over">Carried Over</option>
+                                    <option value="carried_over">{{ __('Carried Over') }}</option>
                                 </select>
                             </div>
                             <div class="col-lg-2 col-sm-6 mb-3 mb-lg-0 text-center text-lg-start">
-                                <button type="submit" class="btn btn-primary btn-sm transaction-filter-submit"><i class="material-icons-outlined">search</i>Get Data</button>
+                                <button type="submit" class="btn btn-primary btn-sm transaction-filter-submit"><i class="material-icons-outlined">search</i>{{ __('Get Data') }}</button>
                             </div>
                         </div>
                         {{-- <div class="d-flex">
@@ -81,8 +81,8 @@ Aggregator Transactions
                                     <span class="material-icons-outlined">payments</span>
                                 </div>
                                 <div class="">
-                                    <h5 class="mb-0" id="sum-total">Waiting for data...</h5>
-                                    <p class="mb-0">Total Transaction</p>
+                                    <h5 class="mb-0" id="sum-total">{{ __('Waiting for data...') }}</h5>
+                                    <p class="mb-0">{{ __('Total Transaction') }}</p>
                                 </div>
                             </div>
                         </div>
@@ -97,8 +97,8 @@ Aggregator Transactions
                                     <span class="material-icons-outlined">corporate_fare</span>
                                 </div>
                                 <div class="">
-                                    <h5 class="mb-0" id="sum-aggregator">Waiting for data...</h5>
-                                    <p class="mb-0">Aggregator Share</p>
+                                    <h5 class="mb-0" id="sum-aggregator">{{ __('Waiting for data...') }}</h5>
+                                    <p class="mb-0">{{ __('Aggregator Share') }}</p>
                                 </div>
                             </div>
                         </div>
@@ -113,8 +113,8 @@ Aggregator Transactions
                                     <span class="material-symbols-outlined">artist</span>
                                 </div>
                                 <div class="">
-                                    <h5 class="mb-0" id="sum-client">Waiting for data...</h5>
-                                    <p class="mb-0">Client Share</p>
+                                    <h5 class="mb-0" id="sum-client">{{ __('Waiting for data...') }}</h5>
+                                    <p class="mb-0">{{ __('Client Share') }}</p>
                                 </div>
                             </div>
                         </div>
@@ -125,7 +125,7 @@ Aggregator Transactions
                     <div class="transaction-note mt-3 mb-0">
                         <span class="material-icons-outlined align-middle" style="font-size:1.2em;vertical-align:middle;">info</span>
                         <span class="align-middle">
-                            The numbers above are taken from transactions with status <strong>pending</strong> or <strong>transferred</strong>.
+                            {{ __('The numbers above are taken from transactions with status') }} <strong>pending</strong> or <strong>transferred</strong>.
                         </span>
                     </div>
                 </div>
@@ -140,9 +140,9 @@ Aggregator Transactions
                     <input type="hidden" name="quarter" id="export-quarter">
                     <input type="hidden" name="status" id="export-status">
                 </form>
-                <button type="submit" form="export-report" class="btn btn-outline-primary btn-sm"><i class="material-icons-outlined">download</i>Export Report as CSV</button>
+                <button type="submit" form="export-report" class="btn btn-outline-primary btn-sm"><i class="material-icons-outlined">download</i>{{ __('Export Report as CSV') }}</button>
                 @can('delete-transactions')
-                    <button type="button" id="delete-selected-transactions" class="btn btn-outline-danger btn-sm ms-2" disabled><i class="material-icons-outlined">delete</i>Delete Selected <span id="selected-transaction-count">(0)</span></button>
+                    <button type="button" id="delete-selected-transactions" class="btn btn-outline-danger btn-sm ms-2" disabled><i class="material-icons-outlined">delete</i>{{ __('Delete Selected') }} <span id="selected-transaction-count">(0)</span></button>
                 @endcan
             </div>
         </div>
@@ -150,15 +150,15 @@ Aggregator Transactions
             <div class="transaction-table-shell"><div class="table-responsive"><table id="rows-table" class="table table-striped">
                 <thead>
                     @can('delete-transactions')
-                        <th class="transaction-select-column"><input type="checkbox" id="select-all-transactions" aria-label="Select all eligible transactions"></th>
+                        <th class="transaction-select-column"><input type="checkbox" id="select-all-transactions" aria-label="{{ __('Select all eligible transactions') }}"></th>
                     @endcan
-                    <th>User</th>
-                    <th>Year</th>
-                    <th>Quarter</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                    <th>Generated At</th>
-                    <th>Action</th>
+                    <th>{{ __('User') }}</th>
+                    <th>{{ __('Year') }}</th>
+                    <th>{{ __('Quarter') }}</th>
+                    <th>{{ __('Amount') }}</th>
+                    <th>{{ __('Status') }}</th>
+                    <th>{{ __('Generated At') }}</th>
+                    <th>{{ __('Action') }}</th>
                 </thead>
             </table></div></div>
         </div>
@@ -174,13 +174,13 @@ Aggregator Transactions
                     <div id="selected-transaction-inputs"></div>
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title" id="delete-selected-transactions-modal-label">Delete Selected Transactions</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            <h5 class="modal-title" id="delete-selected-transactions-modal-label">{{ __('Delete Selected Transactions') }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                         </div>
-                        <div class="modal-body">Delete <strong id="selected-transaction-confirm-count">0</strong> selected transaction(s)? Transactions that have been transferred cannot be deleted.</div>
+                        <div class="modal-body">{{ __('Delete') }} <strong id="selected-transaction-confirm-count">0</strong> {{ __('selected transaction(s)? Transactions that have been transferred cannot be deleted.') }}</div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                            <button type="submit" class="btn btn-danger">Delete Selected</button>
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                            <button type="submit" class="btn btn-danger">{{ __('Delete Selected') }}</button>
                         </div>
                     </div>
                 </form>
@@ -193,13 +193,13 @@ Aggregator Transactions
                     @method('DELETE')
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title" id="delete-transaction-modal-label">Delete Transaction</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            <h5 class="modal-title" id="delete-transaction-modal-label">{{ __('Delete Transaction') }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                         </div>
-                        <div class="modal-body">This transaction has not been transferred. Are you sure you want to delete it?</div>
+                        <div class="modal-body">{{ __('This transaction has not been transferred. Are you sure you want to delete it?') }}</div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                            <button type="submit" class="btn btn-danger">Delete Transaction</button>
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                            <button type="submit" class="btn btn-danger">{{ __('Delete Transaction') }}</button>
                         </div>
                     </div>
                 </form>
@@ -211,19 +211,19 @@ Aggregator Transactions
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="generate-transaction-modal-label">Generate Transaction</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <h5 class="modal-title" id="generate-transaction-modal-label">{{ __('Generate Transaction') }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                     </div>
                     <div class="modal-body">
                         <div class="alert alert-warning">
                             <div class="d-flex align-items-center">
                                 <div class="ms-3">
-                                    <h6 class="mb-0 text-warning">Attention!</h6>
+                                    <h6 class="mb-0 text-warning">{{ __('Attention!') }}</h6>
                                     <ul>
-                                        <li>A list of transactions will be generated for your confirmation before being finalized.</li>
-                                        <li>The transaction amount is automatically calculated from the submitted report corresponding to the chosen year and quarter.</li>
-                                        <li>Revenue that has already been paid will not be included in the transaction amount.</li>
-                                        <li><span class="text-danger">Starting from 2025 Q3,</span> carry over will be reset and will not include any carry over from 2025 Q2 and earlier due to new calculation algorithm.</li>
+                                        <li>{{ __('A list of transactions will be generated for your confirmation before being finalized.') }}</li>
+                                        <li>{{ __('The transaction amount is automatically calculated from the submitted report corresponding to the chosen year and quarter.') }}</li>
+                                        <li>{{ __('Revenue that has already been paid will not be included in the transaction amount.') }}</li>
+                                        <li><span class="text-danger">{{ __('Starting from 2025 Q3,') }}</span> {{ __('carry over will be reset and will not include any carry over from 2025 Q2 and earlier due to new calculation algorithm.') }}</li>
                                     </ul>
                                 </div>
                             </div>
@@ -231,11 +231,11 @@ Aggregator Transactions
                         <form id="generate-transaction-form" method="POST" action="{{ route('admin.releases.settlement.preview') }}">
                             @csrf
                             <div class="mb-3">
-                                <label for="year" class="form-label">Year</label>
+                                <label for="year" class="form-label">{{ __('Year') }}</label>
                                 <input type="text" class="form-control" id="year" name="year" value="{{ date('Y') }}" required>
                             </div>
                             <div class="mb-3">
-                                <label for="quarter" class="form-label">Quarter</label>
+                                <label for="quarter" class="form-label">{{ __('Quarter') }}</label>
                                 <select class="form-select" id="quarter" name="quarter" required>
                                     <option value="1">Q1</option>
                                     <option value="2">Q2</option>
@@ -244,27 +244,27 @@ Aggregator Transactions
                                 </select>
                             </div>
                             <div class="mb-3">
-                                <label for="minimum" class="form-label">Minimum Payable Amount</label>
+                                <label for="minimum" class="form-label">{{ __('Minimum Payable Amount') }}</label>
                                 <div class="form-group">
                                     <div class="input-group">
-                                        <div class="input-group-text">Rp</div>
+                                        <div class="input-group-text">{{ __('Rp') }}</div>
                                         <input type="text" class="form-control" id="minimum" name="minimum" value="10000" required>
                                     </div>
                                 </div>
                             </div>
                             <div class="mb-3 form-check">
                                 <input class="form-check-input" type="checkbox" id="include_carryover" name="include_carryover" value="1" checked>
-                                <label class="form-check-label" for="include_carryover">Include Carry Over from the previous quarter</label>
+                                <label class="form-check-label" for="include_carryover">{{ __('Include Carry Over from the previous quarter') }}</label>
                             </div>
                             <div class="mb-3 form-check">
                                 <input class="form-check-input" type="checkbox" id="allow_empty" name="allow_empty" value="1" checked>
-                                <label class="form-check-label" for="allow_empty">Include transactions with zero amount</label>
+                                <label class="form-check-label" for="allow_empty">{{ __('Include transactions with zero amount') }}</label>
                             </div>
                         </form>
                     </div>
                     <div class="modal-footer border-top-0">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-primary" form="generate-transaction-form">Get Data</button>
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                        <button type="submit" class="btn btn-primary" form="generate-transaction-form">{{ __('Get Data') }}</button>
                     </div>
                 </div>
             </div>
@@ -409,7 +409,7 @@ Aggregator Transactions
                             var action = `<a href="${url}" class="btn btn-sm btn-outline-primary">Open</a>`;
                             @can('delete-transactions')
                                 if (row.status !== 'transferred') {
-                                    action += `<button type="button" class="btn btn-sm btn-outline-danger ms-1" onclick="deleteTransaction(${row.id})">Delete</button>`;
+                                    action += `<button type="button" class="btn btn-sm btn-outline-danger ms-1" onclick="deleteTransaction(${row.id})">{{ __('Delete') }}</button>`;
                                 }
                             @endcan
                             return action;

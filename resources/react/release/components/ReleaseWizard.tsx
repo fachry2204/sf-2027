@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ChevronRight } from 'lucide-react';
+import { sfIcon } from '../../shared/components/SfIcon';
 import { destroyRelease, fetchReleaseDeletePreview, type ReleaseFormResponse } from '../../shared/api/releaseApi';
 import { DeleteConfirmModal } from '../../shared/components/DeleteConfirmModal';
 import { useRecordDelete } from '../../shared/hooks/useRecordDelete';
@@ -18,6 +20,7 @@ import { t } from '../../shared/lib/i18n';
 import type { Scope } from '../../shared/types/common';
 import { buildReleaseFormData } from '../utils';
 import { validateDraft, validateSubmit } from '../validation';
+import { confirmStaffSave } from '../confirmStaffSave';
 import { useReleaseForm } from '../useReleaseForm';
 import { Step1Type } from './Step1Type';
 import { Step2Metadata } from './Step2Metadata';
@@ -27,17 +30,32 @@ import { Step5Review } from './Step5Review';
 
 const ALL_STEPS: WizardStep[] = [
   { n: 1, title: t('Type'), hint: t('Single or album') },
-  { n: 2, title: t('Details'), hint: t('Metadata and artwork') },
-  { n: 3, title: t('Tracks'), hint: t('Audio and credits') },
-  { n: 4, title: t('Release|step'), hint: t('Scheduling') },
-  { n: 5, title: t('Review'), hint: t('Check and submit') },
+  { n: 2, title: t('Assets'), hint: t('Cover and audio') },
+  { n: 3, title: t('Metadata'), hint: t('Details and credits') },
+  { n: 4, title: t('Tracks'), hint: t('Audio and credits') },
+  { n: 5, title: t('Release|step'), hint: t('Scheduling') },
+  { n: 6, title: t('Review'), hint: t('Check and submit') },
 ];
+
+// Panel heading per step number: icon and the sentence under the title.
+const InfoIcon = sfIcon('info');
+const STEP_HEADS: Record<number, { icon: ReturnType<typeof sfIcon>; text: string }> = {
+  0: { icon: sfIcon('settings'), text: t('Choose who owns the release and its starting status.') },
+  1: { icon: sfIcon('layers'), text: t('Select whether you are releasing a single track or a collection of tracks (Album/EP).') },
+  2: { icon: sfIcon('upload'), text: t('Upload the cover art and audio.') },
+  3: { icon: sfIcon('audio'), text: t('Enter the release details and complete the credits.') },
+  4: { icon: sfIcon('tracks'), text: t('Add each track on the release, with its audio, credits and songwriters.') },
+  5: { icon: sfIcon('calendar'), text: t('Configure when and how your music will be distributed.') },
+  6: { icon: sfIcon('review'), text: t('Hover any red marker to see what is missing. Once submitted the release goes to review and can no longer be edited.') },
+};
 
 export const ReleaseWizard: React.FC<{ recordId?: number | null; apiScope?: Scope }> = ({
   recordId = null,
   apiScope = 'customer',
 }) => {
-  const [currentStep, setCurrentStep] = useState(1);
+  // Staff get one extra step in front (owner and status); numbered 0 so the shared steps keep theirs.
+  const firstStep = apiScope === 'admin' ? 0 : 1;
+  const [currentStep, setCurrentStep] = useState(firstStep);
   // Kept as state, not derived, so the bootstrap refetches when the customer
   // changes: in admin scope the release and its track catalogue belong to the
   // chosen customer, so picking a different one must reload the form.
@@ -83,9 +101,16 @@ export const ReleaseWizard: React.FC<{ recordId?: number | null; apiScope?: Scop
     toLines: releaseDeleteLines,
     redirectTo: '/admin/releases',
   });
-  const steps = ALL_STEPS.filter((s) => !(formData.type === 'single' && s.n === 3));
+  const steps = [
+    ...(isAdmin ? [{ n: 0, title: t('Admin Setup'), hint: t('Owner and status') }] : []),
+    ...ALL_STEPS.filter((s) => !(formData.type === 'single' && s.n === 4))
+      .map((s) => (isAdmin && s.n === 6 ? { ...s, hint: t('Check and save') } : s)),
+  ];
 
   useUnsavedChanges(dirty || uploading, isNavigatingRef);
+
+  const stepIndex = steps.findIndex((s) => s.n === currentStep);
+  const StepIcon = STEP_HEADS[currentStep].icon;
 
   const goToStep = useCallback(
     (step: number) => {
@@ -93,10 +118,10 @@ export const ReleaseWizard: React.FC<{ recordId?: number | null; apiScope?: Scop
         notify('error', t('Wait for the track upload to finish before moving on.'));
         return;
       }
-      if (formData.type === 'single' && step === 3) return;
-      setCurrentStep(Math.min(5, Math.max(1, step)));
+      if (formData.type === 'single' && step === 4) return;
+      setCurrentStep(Math.min(6, Math.max(firstStep, step)));
     },
-    [formData.type, uploading],
+    [formData.type, uploading, firstStep],
   );
 
   const handleNext = useCallback(() => {
@@ -104,12 +129,12 @@ export const ReleaseWizard: React.FC<{ recordId?: number | null; apiScope?: Scop
       notify('error', t('Choose a release type to continue.'));
       return;
     }
-    // Albums list tracks on their own step; singles edit theirs inside step 2.
-    goToStep(currentStep === 2 && formData.type === 'single' ? 4 : currentStep + 1);
+    // Albums list tracks on their own step; singles edit theirs on the assets and metadata steps.
+    goToStep(currentStep === 3 && formData.type === 'single' ? 5 : currentStep + 1);
   }, [currentStep, formData.type, goToStep]);
 
   const handleBack = useCallback(() => {
-    goToStep(currentStep === 4 && formData.type === 'single' ? 2 : currentStep - 1);
+    goToStep(currentStep === 5 && formData.type === 'single' ? 3 : currentStep - 1);
   }, [currentStep, formData.type, goToStep]);
 
   const handleSaveDraft = useCallback(async () => {
@@ -132,6 +157,20 @@ export const ReleaseWizard: React.FC<{ recordId?: number | null; apiScope?: Scop
         isNavigatingRef.current = true;
         window.location.href = editUrl(result.id);
       }
+    } catch (e) {
+      errors.capture(e);
+    }
+  }, [formData, save, errors, adoptSavedRelease]);
+
+  // Staff save exactly as the flat staff form does: no submit step, no completeness gate.
+  const handleStaffSave = useCallback(async () => {
+    errors.clear();
+    if (!(await confirmStaffSave(formData))) return;
+    try {
+      const result = await save(() => buildReleaseFormData(formData));
+      adoptSavedRelease(result);
+      isNavigatingRef.current = true;
+      window.location.href = editUrl(result.id);
     } catch (e) {
       errors.capture(e);
     }
@@ -160,7 +199,7 @@ export const ReleaseWizard: React.FC<{ recordId?: number | null; apiScope?: Scop
 
   return (
     <BootstrapProvider value={bootstrap}>
-      <div className="container-lg py-3 pb-5">
+      <div className="sf-wz container-lg py-3 pb-5">
         <div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-3">
           <div>
             <nav aria-label="breadcrumb">
@@ -188,15 +227,6 @@ export const ReleaseWizard: React.FC<{ recordId?: number | null; apiScope?: Scop
                 </button>
               )}
 
-              <button
-                type="button"
-                onClick={handleSaveDraft}
-                disabled={saving || submitting || uploading}
-                className="btn btn-outline-primary btn-sm d-flex align-items-center gap-2"
-              >
-                {saving && <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true" />}
-                <span>{saving ? t('Saving…') : releaseId ? t('Save Draft') : t('Create Draft')}</span>
-              </button>
             </div>
           )}
         </div>
@@ -220,36 +250,81 @@ export const ReleaseWizard: React.FC<{ recordId?: number | null; apiScope?: Scop
         )}
 
         {bootstrap.error && <div className="alert alert-warning py-2 small">{bootstrap.error}</div>}
-        {errors.message && <div className="alert alert-danger py-2 small">{errors.message}</div>}
 
         {!bootstrap.loading && !bootstrap.error && (
           <>
-            {/* Who the record belongs to and what state it is in decide what every
-                later step offers, so staff set them before touching the steps. */}
-            <AdminAssignmentFields
-              profileId={formData.profileid}
-              onProfileChange={changeProfile}
-              hasCustomerData={formData.tracks.length > 0}
-              status={formData.status}
-              statuses={RELEASE_STATUSES}
-              onStatusChange={(status) => updateFormData({ status })}
-              fieldError={errors.fieldError}
-            />
-
             <WizardStepper steps={steps} currentStep={currentStep} onStepClick={goToStep} />
 
-            <div className="d-flex align-items-center justify-content-between mb-3">
+            <section className="sf-wz-panel" aria-labelledby="sf-wz-step-title">
+              <div className="sf-wz-top">
+                <span className="sf-wz-icon" aria-hidden="true"><StepIcon size={40} /></span>
+                <div>
+                  <div className="sf-wz-count">{t('Step :current of :total', { current: stepIndex + 1, total: steps.length })}</div>
+                  <h2 id="sf-wz-step-title" className="h4 fw-bold mb-1">{steps[stepIndex]?.title}</h2>
+                  <p className="small mb-0 sf-wz-desc">
+                    {isAdmin && currentStep === 6 ? t('Check everything, then save the release.') : STEP_HEADS[currentStep].text}
+                  </p>
+                </div>
+              </div>
+            <div className="d-flex flex-column gap-4">
+              {currentStep === 0 && (
+                <>
+                  <div className="sf-wz-note small" role="note">
+                    <InfoIcon size={24} />
+                    <div>
+                      <strong className="d-block">{t('Administrative override')}</strong>
+                      <span className="d-block">{t('You can edit any field at any status, and the record is saved as the customer rather than as you.')}</span>
+                      <span className="d-block">{t('Draft validation is informational here — it does not block saving.')}</span>
+                    </div>
+                  </div>
+                  <AdminAssignmentFields
+                    profileId={formData.profileid}
+                    onProfileChange={changeProfile}
+                    hasCustomerData={formData.tracks.length > 0 || Boolean(formData.title || formData.cover.file || formData.cover.url)}
+                    status={formData.status}
+                    statuses={RELEASE_STATUSES}
+                    onStatusChange={(status) => updateFormData({ status })}
+                    fieldError={errors.fieldError}
+                  />
+                </>
+              )}
+              {isAdmin && currentStep === 6 && validateDraft(formData).issues.length > 0 && (
+                <div className="alert alert-warning py-2 small mb-0">
+                  <strong className="d-block">{t('Worth checking before you save')}</strong>
+                  <ul className="mb-0 ps-3">{validateDraft(formData).issues.map((i) => <li key={i.field + i.message}>{i.message}</li>)}</ul>
+                </div>
+              )}
+              {currentStep === 1 && <Step1Type formData={formData} handleTypeChange={handleTypeChange} />}
+              {(currentStep === 2 || currentStep === 3) && <Step2Metadata part={currentStep === 2 ? 'assets' : 'details'} formData={formData} updateFormData={updateFormData} updateTrack={updateTrack} fieldError={errors.fieldError} scopedErrors={errors.scopedErrors} scope={apiScope} profileId={formOwnerProfileId} />}
+              {currentStep === 4 && formData.type === 'album' && (<Step3Track formData={formData} updateFormData={updateFormData} updateTrack={updateTrack} fieldError={errors.fieldError} scopedErrors={errors.scopedErrors} scope={apiScope} profileId={formOwnerProfileId} />)}
+              {currentStep === 5 && <Step4Details formData={formData} updateFormData={updateFormData} fieldError={errors.fieldError} scope={bootstrap.scope} />}
+              {currentStep === 6 && <Step5Review formData={formData} />}
+            </div>
+            </section>
+
+            <div className="sf-wz-nav">
+              {!(isAdmin && currentStep === 6) && (
+                <button
+                  type="button"
+                  onClick={isAdmin ? handleStaffSave : handleSaveDraft}
+                  disabled={saving || submitting || uploading}
+                  className="btn btn-outline-primary btn-sm d-flex align-items-center gap-2 me-auto"
+                >
+                  {saving && <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true" />}
+                  <span>{saving ? t('Saving…') : isAdmin ? t('Save release') : releaseId ? t('Save Draft') : t('Create Draft')}</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={handleBack}
-                disabled={currentStep === 1 || uploading}
-                className="btn btn-outline-secondary btn-sm"
+                disabled={currentStep === firstStep || uploading}
+                className="btn btn-outline-secondary btn-sm ms-auto"
                 style={{ minWidth: "100px" }}
               >
                 {t('Previous')}
               </button>
 
-              {currentStep < 5 ? (
+              {currentStep < 6 ? (
                 <button
                   type="button"
                   onClick={handleNext}
@@ -258,11 +333,12 @@ export const ReleaseWizard: React.FC<{ recordId?: number | null; apiScope?: Scop
                   style={{ minWidth: "100px" }}
                 >
                   {t('Next')}
+                  <ChevronRight size={16} className="ms-2" aria-hidden="true" />
                 </button>
               ) : (
                 <button
                   type="button"
-                  onClick={handleSubmit}
+                  onClick={isAdmin ? handleStaffSave : handleSubmit}
                   disabled={submitting || saving || uploading}
                   className="btn btn-success text-white fw-bold btn-sm d-flex align-items-center gap-2"
                   style={{ minWidth: "100px" }}
@@ -277,14 +353,6 @@ export const ReleaseWizard: React.FC<{ recordId?: number | null; apiScope?: Scop
                   </span>
                 </button>
               )}
-            </div>
-
-            <div className="d-flex flex-column gap-4 mb-4">
-              {currentStep === 1 && <Step1Type formData={formData} handleTypeChange={handleTypeChange} />}
-              {currentStep === 2 && <Step2Metadata formData={formData} updateFormData={updateFormData} updateTrack={updateTrack} fieldError={errors.fieldError} scopedErrors={errors.scopedErrors} scope={apiScope} profileId={formOwnerProfileId} />}
-              {currentStep === 3 && formData.type === 'album' && (<Step3Track formData={formData} updateFormData={updateFormData} updateTrack={updateTrack} fieldError={errors.fieldError} scopedErrors={errors.scopedErrors} scope={apiScope} profileId={formOwnerProfileId} />)}
-              {currentStep === 4 && <Step4Details formData={formData} updateFormData={updateFormData} fieldError={errors.fieldError} scope={bootstrap.scope} />}
-              {currentStep === 5 && <Step5Review formData={formData} />}
             </div>
           </>
         )}

@@ -23,12 +23,12 @@
             <div class="col-lg-12">
                 <div class="card">
                     <div class="card-header p-3">
-                        <h6 class="card-title mb-0 fw-bold">Personal Details</h6>
+                        <h6 class="card-title mb-0 fw-bold">{{ __('Personal Details') }}</h6>
                     </div>
                     <div class="card-body">
                         <div class="row mb-2">
                             <div class="col-lg-6">
-                                <label for="firstname" class="form-label">First Name <span class="text-danger">*</span></label>
+                                <label for="firstname" class="form-label">{{ __('First Name') }} <span class="text-danger">*</span></label>
                             </div>
                             <div class="col-lg-6">
                                 <input type="text" class="form-control form-control-sm" name="firstname" id="firstname" autocomplete="on" value="{{ old('firstname', $songwriter->firstname ?? '') }}" required>
@@ -36,7 +36,7 @@
                         </div>
                         <div class="row mb-2">
                             <div class="col-lg-6">
-                                <label for="lastname" class="form-label">Last Name</label>
+                                <label for="lastname" class="form-label">{{ __('Last Name') }}</label>
                             </div>
                             <div class="col-lg-6">
                                 <input type="text" class="form-control form-control-sm" name="lastname" id="lastname" autocomplete="on" value="{{ old('lastname', $songwriter->lastname ?? '') }}">
@@ -44,7 +44,7 @@
                         </div>
                         <div class="row mb-2">
                             <div class="col-lg-6">
-                                <label for="email" class="form-label">Email Address <span class="text-danger">*</span></label>
+                                <label for="email" class="form-label">{{ __('Email Address') }} <span class="text-danger">*</span></label>
                             </div>
                             <div class="col-lg-6">
                                 <input type="email" class="form-control form-control-sm" name="email" id="email" autocomplete="on" value="{{ old('email', $songwriter->email ?? '') }}" required>
@@ -52,7 +52,7 @@
                         </div>
                         <div class="row mb-2">
                             <div class="col-lg-6">
-                                <label for="phone" class="form-label">Phone Number <span class="text-danger">*</span></label>
+                                <label for="phone" class="form-label">{{ __('Phone Number') }} <span class="text-danger">*</span></label>
                             </div>
                             <div class="col-lg-6">
                                 <input type="text" class="form-control form-control-sm" name="phone" id="phone" autocomplete="on" oninput="this.value = this.value.replace(/[^0-9]/g, '');" inputmode="numeric" value="{{ old('phone', $songwriter->phone ?? '') }}" required>
@@ -60,7 +60,7 @@
                         </div>
                         <div class="row mb-2">
                             <div class="col-lg-6">
-                                <label for="ktp_num" class="form-label">Citizen ID Number (KTP/NIK) <span class="text-danger">*</span></label>
+                                <label for="ktp_num" class="form-label">{{ __('Citizen ID Number (KTP/NIK)') }} <span class="text-danger">*</span></label>
                             </div>
                             <div class="col-lg-6">
                                 <input type="text" class="form-control form-control-sm" name="ktp_num" id="ktp_num" autocomplete="on" value="{{ old('ktp_num', $songwriter->ktp_num ?? '') }}" required>
@@ -68,7 +68,7 @@
                         </div>
                         <div class="row mb-2">
                             <div class="col-lg-6">
-                                <label for="npwppersonal_num" class="form-label">Personal Tax ID Number (NPWP Pribadi) <span class="text-danger">*</span></label>
+                                <label for="npwppersonal_num" class="form-label">{{ __('Personal Tax ID Number (NPWP Pribadi)') }} <span class="text-danger">*</span></label>
                             </div>
                             <div class="col-lg-6">
                                 <input type="text" class="form-control form-control-sm" name="npwppersonal_num" id="npwppersonal_num" autocomplete="on" value="{{ old('npwppersonal_num', $songwriter->npwppersonal_num ?? '') }}" required>
@@ -88,17 +88,17 @@
             <div class="col-lg-6">
                 <div class="card">
                     <div class="card-header p-3">
-                        <h6 class="card-title mb-0 fw-bold">Address</h6>
+                        <h6 class="card-title mb-0 fw-bold">{{ __('Address') }}</h6>
                     </div>
                     <div class="card-body">
                         <fieldset>
                             <div class="row mb-2">
                                 <div class="col-lg-6">
-                                    <label for="country" class="form-label">Country </label>
+                                    <label for="country" class="form-label">{{ __('Country') }} </label>
                                 </div>
                                 <div class="col-lg-6">
                                     <select class="form-select form-select-sm" name="country" id="country" autocomplete="on">
-                                        <option disabled value="">-- Choose --</option>
+                                        <option disabled value="">{{ __('-- Choose --') }}</option>
                                         @foreach (Monarobase\CountryList\CountryListFacade::getList() as $code => $country)
                                             <option value="{{ $code }}" {{ $code == old('country', $songwriter->country ?? 'ID') ? 'selected' : '' }}>{{ $country }}</option>
                                         @endforeach
@@ -108,51 +108,51 @@
                             <fieldset id="automatic">
                                 <div class="row mb-2">
                                     <div class="col-lg-6">
-                                        <label for="provinceid" class="form-label">State </label>
+                                        <label for="provinceid" class="form-label">{{ __('State') }} </label>
                                     </div>
                                     <div class="col-lg-6">
                                         <select class="form-control form-control-sm select2" name="provinceid" id="provinceid" data-value="{{ old('provinceid', $songwriter->provinceid ?? '') }}">
-                                            <option disabled value="">-- Choose --</option>
+                                            <option disabled value="">{{ __('-- Choose --') }}</option>
                                         </select>
                                     </div>
                                 </div>
                                 <div class="row mb-2">
                                     <div class="col-lg-6">
-                                        <label for="cityid" class="form-label">City (Kabupaten/Kota) </label>
+                                        <label for="cityid" class="form-label">{{ __('City (Kabupaten/Kota)') }} </label>
                                     </div>
                                     <div class="col-lg-6">
                                         <select class="form-control form-control-sm select2" name="cityid" id="cityid" data-value="{{ old('cityid', $songwriter->cityid ?? '') }}">
-                                            <option disabled value="">-- Choose --</option>
+                                            <option disabled value="">{{ __('-- Choose --') }}</option>
                                         </select>
                                     </div>
                                 </div>
                                 <div class="row mb-2">
                                     <div class="col-lg-6">
-                                        <label for="districtid" class="form-label">District (Kecamatan) </label>
+                                        <label for="districtid" class="form-label">{{ __('District (Kecamatan)') }} </label>
                                     </div>
                                     <div class="col-lg-6">
                                         <select class="form-control form-control-sm select2" name="districtid" id="districtid" data-value="{{ old('districtid', $songwriter->districtid ?? '') }}">
-                                            <option disabled value="">-- Choose --</option>
+                                            <option disabled value="">{{ __('-- Choose --') }}</option>
                                         </select>
                                     </div>
                                 </div>
                                 <div class="row mb-2">
                                     <div class="col-lg-6">
-                                        <label for="villageid" class="form-label">Village (Kelurahan) </label>
+                                        <label for="villageid" class="form-label">{{ __('Village (Kelurahan)') }} </label>
                                     </div>
                                     <div class="col-lg-6">
                                         <select class="form-control form-control-sm select2" name="villageid" id="villageid" data-value="{{ old('villageid', $songwriter->villageid ?? '') }}">
-                                            <option disabled value="">-- Choose --</option>
+                                            <option disabled value="">{{ __('-- Choose --') }}</option>
                                         </select>
                                     </div>
                                 </div>
                                 <div class="row mb-2">
                                     <div class="col-lg-6">
-                                        <label for="zip2" class="form-label">Postal Code </label>
+                                        <label for="zip2" class="form-label">{{ __('Postal Code') }} </label>
                                     </div>
                                     <div class="col-lg-6">
                                         <select class="form-control form-control-sm select2" name="zip2" id="zip2" autocomplete="off" data-value="{{ old('zip2', $songwriter->zip ?? '') }}">
-                                            <option disabled value="">-- Choose --</option>
+                                            <option disabled value="">{{ __('-- Choose --') }}</option>
                                         </select>
                                     </div>
                                 </div>
@@ -160,7 +160,7 @@
                             <fieldset id="manual">
                                 <div class="row mb-2">
                                     <div class="col-lg-6">
-                                        <label for="state" class="form-label">State </label>
+                                        <label for="state" class="form-label">{{ __('State') }} </label>
                                     </div>
                                     <div class="col-lg-6">
                                         <input class="form-control form-control-sm" name="state" id="state" value="{{ old('state', $songwriter->state ?? '') }}">
@@ -168,7 +168,7 @@
                                 </div>
                                 <div class="row mb-2">
                                     <div class="col-lg-6">
-                                        <label for="city" class="form-label">City </label>
+                                        <label for="city" class="form-label">{{ __('City') }} </label>
                                     </div>
                                     <div class="col-lg-6">
                                         <input class="form-control form-control-sm" name="city" id="city" value="{{ old('city', $songwriter->city ?? '') }}">
@@ -176,7 +176,7 @@
                                 </div>
                                 <div class="row mb-2">
                                     <div class="col-lg-6">
-                                        <label for="zip" class="form-label">Postal Code </label>
+                                        <label for="zip" class="form-label">{{ __('Postal Code') }} </label>
                                     </div>
                                     <div class="col-lg-6">
                                         <input class="form-control form-control-sm" name="zip" id="zip" value="{{ old('zip', $songwriter->zip ?? '') }}">
@@ -185,7 +185,7 @@
                             </fieldset>
                             <div class="row mb-2">
                                 <div class="col-lg-6">
-                                    <label for="address1" class="form-label">Address 1 </label>
+                                    <label for="address1" class="form-label">{{ __('Address 1') }} </label>
                                 </div>
                                 <div class="col-lg-6">
                                     <input type="text" class="form-control form-control-sm" name="address1" id="address1" autocomplete="on" value="{{ old('address1', $songwriter->address1 ?? '') }}">
@@ -193,7 +193,7 @@
                             </div>
                             <div class="row mb-2">
                                 <div class="col-lg-6">
-                                    <label for="address2" class="form-label">Address 2</label>
+                                    <label for="address2" class="form-label">{{ __('Address 2') }}</label>
                                 </div>
                                 <div class="col-lg-6">
                                     <input type="text" class="form-control form-control-sm" name="address2" id="address2" autocomplete="on" value="{{ old('address2', $songwriter->address2 ?? '') }}">
@@ -206,13 +206,13 @@
             <div class="col-lg-6">
                 <div class="card">
                     <div class="card-header p-3">
-                        <h6 class="card-title mb-0 fw-bold">Bank Details</h6>
+                        <h6 class="card-title mb-0 fw-bold">{{ __('Bank Details') }}</h6>
                     </div>
                     <div class="card-body">
                         <fieldset>
                             <div class="row mb-2">
                                 <div class="col-lg-6">
-                                    <label for="bankname" class="form-label">Bank Name </label>
+                                    <label for="bankname" class="form-label">{{ __('Bank Name') }} </label>
                                 </div>
                                 <div class="col-lg-6">
                                     <input type="text" class="form-control form-control-sm" name="bankname" id="bankname" value="{{ old('bankname', $songwriter->bankname ?? '') }}">
@@ -220,7 +220,7 @@
                             </div>
                             <div class="row mb-2">
                                 <div class="col-lg-6">
-                                    <label for="bankbranch" class="form-label">Bank Branch </label>
+                                    <label for="bankbranch" class="form-label">{{ __('Bank Branch') }} </label>
                                 </div>
                                 <div class="col-lg-6">
                                     <input type="text" class="form-control form-control-sm" name="bankbranch" id="bankbranch" value="{{ old('bankbranch', $songwriter->bankbranch ?? '') }}">
@@ -228,7 +228,7 @@
                             </div>
                             <div class="row mb-2">
                                 <div class="col-lg-6">
-                                    <label for="accountname" class="form-label">Account Name </label>
+                                    <label for="accountname" class="form-label">{{ __('Account Name') }} </label>
                                 </div>
                                 <div class="col-lg-6">
                                     <input type="text" class="form-control form-control-sm" name="accountname" id="accountname" value="{{ old('accountname', $songwriter->accountname ?? '') }}">
@@ -236,7 +236,7 @@
                             </div>
                             <div class="row mb-2">
                                 <div class="col-lg-6">
-                                    <label for="accountnumber" class="form-label">Account Number </label>
+                                    <label for="accountnumber" class="form-label">{{ __('Account Number') }} </label>
                                 </div>
                                 <div class="col-lg-6">
                                     <input type="text" class="form-control form-control-sm" name="accountnumber" id="accountnumber" value="{{ old('accountnumber', $songwriter->accountnumber ?? '') }}">
@@ -248,7 +248,7 @@
             </div>
         </div>
         <div class="d-flex justify-content-end mt-4">
-            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <button type="submit" class="btn btn-primary">{{ __('Save Changes') }}</button>
         </div>
     </form>
 @endsection
@@ -260,15 +260,15 @@
                 @method('DELETE')
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="confirm-delete-document-modal-title">Confirm Delete Document</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <h5 class="modal-title" id="confirm-delete-document-modal-title">{{ __('Confirm Delete Document') }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                     </div>
                     <div class="modal-body">
-                        <p>Are you sure you want to delete this document?</p>
+                        <p>{{ __('Are you sure you want to delete this document?') }}</p>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-danger" id="confirm-delete-document-btn">Delete Document</button>
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                        <button type="submit" class="btn btn-danger" id="confirm-delete-document-btn">{{ __('Delete Document') }}</button>
                     </div>
                 </div>
             </form>

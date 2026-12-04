@@ -7,20 +7,20 @@ Broadcast Details
         <div>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-0 p-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.broadcast.index') }}">Broadcast Messages</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Details</li>
+                    <li class="breadcrumb-item"><a href="{{ route('admin.broadcast.index') }}">{{ __('Broadcast Messages') }}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ __('Details') }}</li>
                 </ol>
             </nav>
         </div>
     </div>
     <div class="d-flex flex-row align-items-center justify-content-between mb-5">
-        <h4 class="mb-0 fs-2">Broadcast Details</h4>
+        <h4 class="mb-0 fs-2">{{ __('Broadcast Details') }}</h4>
         <div class="d-flex gap-2">
             @can('broadcast')
                 @if($broadcast->status === 'draft')
                     <a href="{{ route('admin.broadcast.edit', $broadcast->id) }}" class="btn btn-outline-primary d-flex align-items-center">
                         <span class="material-icons-outlined me-1">edit</span>
-                        Edit
+                        {{ __('Edit') }}
                     </a>
                     <form action="{{ route('admin.broadcast.destroy', $broadcast->id) }}" method="POST" style="display: inline;">
                         @csrf
@@ -28,7 +28,7 @@ Broadcast Details
                         <button type="submit" class="btn btn-outline-danger d-flex align-items-center"
                                 onclick="return confirm('Are you sure you want to delete this broadcast?')">
                             <span class="material-icons-outlined me-1">delete</span>
-                            Delete
+                            {{ __('Delete') }}
                         </button>
                     </form>
                 @endif
@@ -41,16 +41,16 @@ Broadcast Details
         <div class="col-lg-8">
             <div class="card mb-3">
                 <div class="card-header">
-                    <h6 class="card-title mb-0 fw-bold">Message Content</h6>
+                    <h6 class="card-title mb-0 fw-bold">{{ __('Message Content') }}</h6>
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Status</label>
+                        <label class="form-label fw-bold">{{ __('Status') }}</label>
                         <div>
                             @if($broadcast->status === 'draft')
-                                <span class="badge bg-secondary">Draft</span>
+                                <span class="badge bg-secondary">{{ __('Draft') }}</span>
                             @elseif($broadcast->status === 'pending')
-                                <span class="badge bg-warning">Sending...</span>
+                                <span class="badge bg-warning">{{ __('Sending...') }}</span>
                                 <small class="text-muted ms-2">
                                     Broadcast is being sent in the background
                                     @if($broadcast->total_chunks > 0)
@@ -58,7 +58,7 @@ Broadcast Details
                                     @endif
                                 </small>
                             @elseif($broadcast->status === 'failed')
-                                <span class="badge bg-danger">Failed</span>
+                                <span class="badge bg-danger">{{ __('Failed') }}</span>
                                 @if($broadcast->total_chunks > 0)
                                     <small class="text-muted ms-2">
                                         {{ $broadcast->completed_chunks }} of {{ $broadcast->total_chunks }} chunks completed.
@@ -66,7 +66,7 @@ Broadcast Details
                                     </small>
                                 @endif
                             @else
-                                <span class="badge bg-success">Sent</span>
+                                <span class="badge bg-success">{{ __('Sent') }}</span>
                                 @if($broadcast->sent_at)
                                     <small class="text-muted ms-2">Sent on {{ $broadcast->sent_at->format('F d, Y H:i') }}</small>
                                 @endif
@@ -74,11 +74,11 @@ Broadcast Details
                         </div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Subject</label>
+                        <label class="form-label fw-bold">{{ __('Subject') }}</label>
                         <p>{{ $broadcast->subject }}</p>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Message</label>
+                        <label class="form-label fw-bold">{{ __('Message') }}</label>
                         <div class="p-3 bg-body-secondary rounded">
                             {!! nl2br(e($broadcast->message)) !!}
                         </div>
@@ -103,19 +103,19 @@ Broadcast Details
         <div class="col-lg-4">
             <div class="card mb-3">
                 <div class="card-header">
-                    <h6 class="card-title mb-0 fw-bold">Broadcast Information</h6>
+                    <h6 class="card-title mb-0 fw-bold">{{ __('Broadcast Information') }}</h6>
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Created By</label>
+                        <label class="form-label fw-bold">{{ __('Created By') }}</label>
                         <p>{{ $broadcast->creator->name }}</p>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Created Date</label>
+                        <label class="form-label fw-bold">{{ __('Created Date') }}</label>
                         <p>{{ $broadcast->created_at->format('F d, Y H:i') }}</p>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Last Updated</label>
+                        <label class="form-label fw-bold">{{ __('Last Updated') }}</label>
                         <p>{{ $broadcast->updated_at->format('F d, Y H:i') }}</p>
                     </div>
                 </div>
@@ -123,21 +123,21 @@ Broadcast Details
 
             <div class="card">
                 <div class="card-header">
-                    <h6 class="card-title mb-0 fw-bold">Recipients</h6>
+                    <h6 class="card-title mb-0 fw-bold">{{ __('Recipients') }}</h6>
                 </div>
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="text-muted">Selection Mode:</span>
+                        <span class="text-muted">{{ __('Selection Mode:') }}</span>
                         <strong>
                             @if($broadcast->selection_mode === 'include')
-                                <span class="badge bg-success">Include Mode</span>
+                                <span class="badge bg-success">{{ __('Include Mode') }}</span>
                             @else
-                                <span class="badge bg-info">Exclude Mode</span>
+                                <span class="badge bg-info">{{ __('Exclude Mode') }}</span>
                             @endif
                         </strong>
                     </div>
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="text-muted">Total Users:</span>
+                        <span class="text-muted">{{ __('Total Users:') }}</span>
                         <strong>{{ $totalUsers }}</strong>
                     </div>
                     <div class="d-flex justify-content-between align-items-center mb-2">
@@ -152,7 +152,7 @@ Broadcast Details
                     </div>
                     <hr>
                     <div class="d-flex justify-content-between align-items-center">
-                        <span class="fw-bold">Recipients:</span>
+                        <span class="fw-bold">{{ __('Recipients:') }}</span>
                         <strong class="text-primary fs-5">{{ $broadcast->recipient_count }}</strong>
                     </div>
 
@@ -181,7 +181,7 @@ Broadcast Details
                                             @endforeach
                                         </ul>
                                     @else
-                                        <small class="text-muted">No users selected</small>
+                                        <small class="text-muted">{{ __('No users selected') }}</small>
                                     @endif
                                 </div>
                             </details>

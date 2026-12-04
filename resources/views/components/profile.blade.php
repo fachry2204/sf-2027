@@ -13,17 +13,17 @@
     <div class="card">
         <div class="card-header p-3">
             <div class="d-flex align-items-center justify-content-between">
-                <h6 class="card-title mb-0 fw-bold">Customer Profile</h6>
+                <h6 class="card-title mb-0 fw-bold">{{ __('Customer Profile') }}</h6>
                 @if($user->profile->status == 'verified')
-                    <span class="badge bg-success text-dark">Verified</span>
+                    <span class="badge bg-success text-dark">{{ __('Verified') }}</span>
                 @elseif($user->profile->status == 'pending')
-                    <span class="badge bg-warning text-dark">Pending</span>
+                    <span class="badge bg-warning text-dark">{{ __('Pending') }}</span>
                 @elseif($user->profile->status == 'needs_revision')
-                    <span class="badge bg-info text-dark">Needs Revision</span>
+                    <span class="badge bg-info text-dark">{{ __('Needs Revision') }}</span>
                 @elseif($user->profile->status == 'blocked')
-                    <span class="badge bg-danger text-light">Blocked</span>
+                    <span class="badge bg-danger text-light">{{ __('Blocked') }}</span>
                 @else
-                    <span class="badge bg-grd-royal">Unknown</span>
+                    <span class="badge bg-grd-royal">{{ __('Unknown') }}</span>
                 @endif
             </div>
         </div>
@@ -32,7 +32,7 @@
                 @csrf
                 @method('put')
                 <fieldset>
-                    <h4 class="mb-3">Registration Type</h4>
+                    <h4 class="mb-3">{{ __('Registration Type') }}</h4>
                     <div class="row g-3 mb-3">
                         <div class="col-12">
                             @php
@@ -48,89 +48,87 @@
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" name="registrationtype" value="personal"
                                     id="registrationtype-personal" {{ $personal }} required>
-                                <label class="form-check-label" for="registrationtype-personal">Daftar sebagai
-                                    personal</label>
+                                <label class="form-check-label" for="registrationtype-personal">{{ __('Daftar sebagai personal') }}</label>
                             </div>
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" name="registrationtype" value="company"
                                     id="registrationtype-company" {{ $company }}>
-                                <label class="form-check-label" for="registrationtype-company">Daftar sebagai
-                                    perusahaan</label>
+                                <label class="form-check-label" for="registrationtype-company">{{ __('Daftar sebagai perusahaan') }}</label>
                             </div>
                         </div>
                     </div>
                     <div class="mb-3 mt-5">
-                        <h4>Company Information</h4>
-                        <p>Please fill in the company information if you are registering as a company.</p>
+                        <h4>{{ __('Company Information') }}</h4>
+                        <p>{{ __('Please fill in the company information if you are registering as a company.') }}</p>
                     </div>
                     <fieldset class="company-only">
                         <div class="row g-3 mb-3">
                             <div class="col-lg-6">
-                                <label for="companyname" class="form-label">Nama Perusahaan <span
+                                <label for="companyname" class="form-label">{{ __('Nama Perusahaan') }} <span
                                         class="text-danger">*</span></label>
                                 <input type="text" class="form-control form-control-sm" id="companyname" name="companyname"
                                     value="{{ old('companyname', $user->profile->companyname ?? '') }}" required>
                             </div>
                             <div class="col-lg-6">
-                                <label for="nibcompany_num" class="form-label">Nomor Induk Berusaha (NIB) <span
+                                <label for="nibcompany_num" class="form-label">{{ __('Nomor Induk Berusaha (NIB)') }} <span
                                         class="text-danger">*</span></label>
                                 <input type="text" class="form-control form-control-sm" name="nibcompany_num"
                                     id="nibcompany_num"
                                     value="{{ old('nibcompany_num', $user->profile->nibcompany_num ?? '') }}" required>
                             </div>
                             <div class="col-lg-6">
-                                <label for="npwpcompany_num" class="form-label">Nomor Pokok Wajib Pajak (NPWP) Perusahaan
+                                <label for="npwpcompany_num" class="form-label">{{ __('Nomor Pokok Wajib Pajak (NPWP) Perusahaan') }}
                                     <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control form-control-sm" name="npwpcompany_num"
                                     id="npwpcompany_num"
                                     value="{{ old('npwpcompany_num', $user->profile->npwpcompany_num ?? '') }}" required>
                             </div>
                             <div class="col-lg-6">
-                                <label for="position" class="form-label">Jabatan PIC <span
+                                <label for="position" class="form-label">{{ __('Jabatan PIC') }} <span
                                         class="text-danger">*</span></label>
                                 <select class="form-select form-select-sm" name="position" id="position" required>
-                                    <option value="" disabled selected>Pilih Jabatan</option>
-                                    <option value="direktur_utama" {{ old('position', $user->profile->position ?? '') == 'direktur_utama' ? 'selected' : '' }}>Direktur Utama</option>
-                                    <option value="direktur" {{ old('position', $user->profile->position ?? '') == 'direktur' ? 'selected' : '' }}>Direktur</option>
+                                    <option value="" disabled selected>{{ __('Pilih Jabatan') }}</option>
+                                    <option value="direktur_utama" {{ old('position', $user->profile->position ?? '') == 'direktur_utama' ? 'selected' : '' }}>{{ __('Direktur Utama') }}</option>
+                                    <option value="direktur" {{ old('position', $user->profile->position ?? '') == 'direktur' ? 'selected' : '' }}>{{ __('Direktur') }}</option>
                                 </select>
                             </div>
                         </div>
                     </fieldset>
                     <div class="mb-3 mt-5">
-                        <h4>PIC Information</h4>
-                        <p>Contact person information.</p>
+                        <h4>{{ __('PIC Information') }}</h4>
+                        <p>{{ __('Contact person information.') }}</p>
                     </div>
                     <div class="row g-3 mb-3">
                         <div class="col-lg-6">
-                            <label for="firstname" class="form-label">Nama Depan <span class="text-danger">*</span></label>
+                            <label for="firstname" class="form-label">{{ __('Nama Depan') }} <span class="text-danger">*</span></label>
                             <input type="text" class="form-control form-control-sm" name="firstname" id="firstname"
                                 autocomplete="on" value="{{ old('firstname', $user->profile->firstname ?? '') }}" required>
                         </div>
                         <div class="col-lg-6">
-                            <label for="lastname" class="form-label">Nama Belakang</label>
+                            <label for="lastname" class="form-label">{{ __('Nama Belakang') }}</label>
                             <input type="text" class="form-control form-control-sm" name="lastname" id="lastname"
                                 autocomplete="on" value="{{ old('lastname', $user->profile->lastname ?? '') }}">
                         </div>
                         <div class="col-lg-6">
-                            <label for="email" class="form-label">Alamat Email <span class="text-danger">*</span></label>
+                            <label for="email" class="form-label">{{ __('Alamat Email') }} <span class="text-danger">*</span></label>
                             <input type="email" class="form-control form-control-sm" name="email" id="email"
                                 autocomplete="on" value="{{ old('email', $user->email ?? '') }}" disabled>
                         </div>
                         <div class="col-lg-6">
-                            <label for="phone" class="form-label">Nomor Handphone <span class="text-danger">*</span></label>
+                            <label for="phone" class="form-label">{{ __('Nomor Handphone') }} <span class="text-danger">*</span></label>
                             <input type="text" class="form-control form-control-sm" name="phone" id="phone"
                                 autocomplete="on" oninput="this.value = this.value.replace(/[^0-9]/g, '');"
                                 inputmode="numeric" value="{{ old('phone', $user->profile->phone ?? '') }}" required>
                         </div>
                         <div class="col-lg-6">
-                            <label for="ktp_num" class="form-label">Nomor Induk Kependudukan (NIK) <span
+                            <label for="ktp_num" class="form-label">{{ __('Nomor Induk Kependudukan (NIK)') }} <span
                                     class="text-danger">*</span></label>
                             <input type="text" class="form-control form-control-sm" name="ktp_num" id="ktp_num"
                                 autocomplete="on" value="{{ old('ktp_num', $user->profile->ktp_num ?? '') }}" required>
                         </div>
                         <div class="col-lg-6">
                             <fieldset class="personal-only">
-                                <label for="npwppersonal_num" class="form-label">Nomor Pokok Wajib Pajak (NPWP) Pribadi
+                                <label for="npwppersonal_num" class="form-label">{{ __('Nomor Pokok Wajib Pajak (NPWP) Pribadi') }}
                                     <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control form-control-sm" name="npwppersonal_num"
                                     id="npwppersonal_num" autocomplete="on"
@@ -141,16 +139,16 @@
                         </div>
                     </div>
                     <div class="mb-3 mt-5">
-                        <h4>Address Information</h4>
-                        <p>Enter your address based on your KTP or your company address.</p>
+                        <h4>{{ __('Address Information') }}</h4>
+                        <p>{{ __('Enter your address based on your KTP or your company address.') }}</p>
                     </div>
                     <div class="row g-3 mb-3">
                         <div class="col-lg-6">
-                            <label for="country" class="form-label">Negara <span class="text-danger">*</span></label>
+                            <label for="country" class="form-label">{{ __('Negara') }} <span class="text-danger">*</span></label>
                             <select class="form-select form-select-sm" name="country" id="country"
-                                aria-label="Default select example" autocomplete="on"
+                                aria-label="{{ __('Default select example') }}" autocomplete="on"
                                 value="{{ old('country', $user->profile->country ?? '') }}" required>
-                                <option disabled value="">Pilih Negara</option>
+                                <option disabled value="">{{ __('Pilih Negara') }}</option>
                                 @foreach (Monarobase\CountryList\CountryListFacade::getList() as $code => $country)
                                     <option value="{{ $code }}" {{ $code == old('country', $user->profile->country ?? '') ? 'selected' : '' }}>{{ $country }}</option>
                                 @endforeach
@@ -159,63 +157,63 @@
                     </div>
                     <fieldset class="row g-3 mb-3" id="automatic">
                         <div class="col-lg-6">
-                            <label for="provinceid" class="form-label">Provinsi <span class="text-danger">*</span></label>
+                            <label for="provinceid" class="form-label">{{ __('Provinsi') }} <span class="text-danger">*</span></label>
                             <select class="form-control form-control-sm select2" name="provinceid" id="provinceid"
                                 data-value="{{ old('provinceid', $user->profile->provinceid ?? '') }}" required></select>
                         </div>
 
                         <div class="col-lg-6">
-                            <label for="cityid" class="form-label">Kabupaten/Kota <span class="text-danger">*</span></label>
+                            <label for="cityid" class="form-label">{{ __('Kabupaten/Kota') }} <span class="text-danger">*</span></label>
                             <select class="form-control form-control-sm select2" name="cityid" id="cityid"
                                 data-value="{{ old('cityid', $user->profile->cityid ?? '') }}" required></select>
                         </div>
 
                         <div class="col-lg-6">
-                            <label for="districtid" class="form-label">Kecamatan <span class="text-danger">*</span></label>
+                            <label for="districtid" class="form-label">{{ __('Kecamatan') }} <span class="text-danger">*</span></label>
                             <select class="form-control form-control-sm select2" name="districtid" id="districtid"
                                 data-value="{{ old('districtid', $user->profile->districtid ?? '') }}" required></select>
                         </div>
 
                         <div class="col-lg-6">
-                            <label for="villageid" class="form-label">Kelurahan <span class="text-danger">*</span></label>
+                            <label for="villageid" class="form-label">{{ __('Kelurahan') }} <span class="text-danger">*</span></label>
                             <select class="form-control form-control-sm select2" name="villageid" id="villageid"
                                 data-value="{{ old('villageid', $user->profile->villageid ?? '') }}" required></select>
                         </div>
 
                         <div class="col-lg-6">
-                            <label for="zip" class="form-label">Kode Pos <span class="text-danger">*</span></label>
+                            <label for="zip" class="form-label">{{ __('Kode Pos') }} <span class="text-danger">*</span></label>
                             <select class="form-control form-control-sm select2" name="zip" id="postcode"
                                 data-value="{{ old('zip', $user->profile->zip ?? '') }}" required></select>
                         </div>
                     </fieldset>
                     <fieldset class="row g-3 mb-3" id="manual">
                         <div class="col-lg-6">
-                            <label for="state" class="form-label">Provinsi <span class="text-danger">*</span></label>
+                            <label for="state" class="form-label">{{ __('Provinsi') }} <span class="text-danger">*</span></label>
                             <input type="text" class="form-control form-control-sm" name="state" id="state"
                                 autocomplete="on" value="{{ old('state', $user->profile->state ?? '') }}" required>
                         </div>
 
                         <div class="col-lg-6">
-                            <label for="city" class="form-label">Kota <span class="text-danger">*</span></label>
+                            <label for="city" class="form-label">{{ __('Kota') }} <span class="text-danger">*</span></label>
                             <input type="text" class="form-control form-control-sm" name="city" id="city" autocomplete="on"
                                 value="{{ old('city', $user->profile->city ?? '') }}" required>
                         </div>
 
                         <div class="col-lg-6">
-                            <label for="zip" class="form-label">Kode Pos <span class="text-danger">*</span></label>
+                            <label for="zip" class="form-label">{{ __('Kode Pos') }} <span class="text-danger">*</span></label>
                             <input type="text" class="form-control form-control-sm" name="zip" id="zip" autocomplete="on"
                                 value="{{ old('zip', $user->profile->zip ?? '') }}" required>
                         </div>
                     </fieldset>
                     <div class="row g-3 mb-3">
                         <div class="col-lg-6">
-                            <label for="address1" class="form-label">Alamat Baris 1 <span
+                            <label for="address1" class="form-label">{{ __('Alamat Baris 1') }} <span
                                     class="text-danger">*</span></label>
                             <input type="text" class="form-control form-control-sm" name="address1" id="address1"
                                 autocomplete="on" value="{{ old('address1', $user->profile->address1 ?? '') }}" required>
                         </div>
                         <div class="col-lg-6">
-                            <label for="address2" class="form-label">Alamat Baris 2</label>
+                            <label for="address2" class="form-label">{{ __('Alamat Baris 2') }}</label>
                             <input type="text" class="form-control form-control-sm" name="address2" id="address2"
                                 autocomplete="on" value="{{ old('address2', $user->profile->address2 ?? '') }}">
                         </div>
@@ -223,36 +221,36 @@
                     </div>
 
                     <div class="mb-3 mt-5">
-                        <h4>Bank Account Information</h4>
-                        <p>Please fill in the bank account information for withdrawal purpose.</p>
+                        <h4>{{ __('Bank Account Information') }}</h4>
+                        <p>{{ __('Please fill in the bank account information for withdrawal purpose.') }}</p>
                     </div>
                     <div class="row g-3 mb-3">
                         <div class="col-lg-6">
-                            <label for="bankname" class="form-label">Nama Bank <span class="text-danger">*</span></label>
+                            <label for="bankname" class="form-label">{{ __('Nama Bank') }} <span class="text-danger">*</span></label>
                             <input type="text" class="form-control form-control-sm" name="bankname" id="bankname"
                                 value="{{ old('bankname', $user->profile->bankname ?? '') }}" required>
                         </div>
                         <div class="col-lg-6">
-                            <label for="bankbranch" class="form-label">Cabang Bank <span
+                            <label for="bankbranch" class="form-label">{{ __('Cabang Bank') }} <span
                                     class="text-danger">*</span></label>
                             <input type="text" class="form-control form-control-sm" name="bankbranch" id="bankbranch"
                                 value="{{ old('bankbranch', $user->profile->bankbranch ?? '') }}" required>
                         </div>
                         <div class="col-lg-6">
-                            <label for="accountname" class="form-label">Nama Pemilik Rekening <span
+                            <label for="accountname" class="form-label">{{ __('Nama Pemilik Rekening') }} <span
                                     class="text-danger">*</span></label>
                             <input type="text" class="form-control form-control-sm" name="accountname" id="accountname"
                                 value="{{ old('accountname', $user->profile->accountname ?? '') }}" required>
                         </div>
                         <div class="col-lg-6">
-                            <label for="accountnumber" class="form-label">Nomor Rekening <span
+                            <label for="accountnumber" class="form-label">{{ __('Nomor Rekening') }} <span
                                     class="text-danger">*</span></label>
                             <input type="text" class="form-control form-control-sm" name="accountnumber" id="accountnumber"
                                 value="{{ old('accountnumber', $user->profile->accountnumber ?? '') }}" required>
                         </div>
                     </div>
                     <div class="d-flex justify-content-end mt-4">
-                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                        <button type="submit" class="btn btn-primary">{{ __('Save Changes') }}</button>
                     </div>
 
                 </fieldset>
@@ -262,7 +260,7 @@
 
     <div class="card">
         <div class="card-header p-3">
-            <h6 class="card-title mb-0 fw-bold">Identity Documents</h6>
+            <h6 class="card-title mb-0 fw-bold">{{ __('Identity Documents') }}</h6>
         </div>
         <div class="card-body">
             <div class="row">
@@ -280,7 +278,7 @@
                                             style="background-color: #ffffff" @endif>
                                         <div class="document" id="{{ $identity->type }}-spinner">
                                             <div class="spinner-grow " style="width: 3rem; height: 3rem;">
-                                                <span class="visually-hidden">Loading...</span>
+                                                <span class="visually-hidden">{{ __('Loading...') }}</span>
                                             </div>
                                         </div>
                                         <div class="" style="height: 50px">
@@ -310,11 +308,11 @@
                     @endforeach
                 @else
                     <div class="d-flex align-items-center justify-content-center w-100" style="height: 200px">
-                        <h6 class="text-muted">No documents found</h6>
+                        <h6 class="text-muted">{{ __('No documents found') }}</h6>
                     </div>
                 @endif
                 <div>
-                    <strong>Action:</strong>
+                    <strong>{{ __('Action:') }}</strong>
                     <form action="{{ route($profileidentityupdate) }}" id="identity-form" method="POST"
                         enctype="multipart/form-data">
                         @csrf
@@ -332,10 +330,10 @@
                                     <td class="pe-2">
                                         @if ($doc == 'signature')
                                             <a href="javascript:void(0)" data-bs-toggle="modal"
-                                                data-bs-target="#signature-modal">Upload</a>
+                                                data-bs-target="#signature-modal">{{ __('Upload') }}</a>
                                         @else
                                             <a href="javascript:void(0)" class="identity-upload-btn"
-                                                data-type="{{ $doc }}">Upload</a>
+                                                data-type="{{ $doc }}">{{ __('Upload') }}</a>
                                         @endif
                                     </td>
                                     @if($type == 'admin')
@@ -346,7 +344,7 @@
                                                 @method('delete')
                                                 <input type="hidden" name="userid" id="userid" value="{{ $user->id }}">
                                                 <input type="hidden" name="type" id="type" value="{{ $doc }}">
-                                                <button type="submit" class="btn p-0 text-danger">Delete</button>
+                                                <button type="submit" class="btn p-0 text-danger">{{ __('Delete') }}</button>
                                             </form>
                                         </td>
                                     @endif
@@ -364,7 +362,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header border-bottom-0 py-2">
-                    <h5 class="modal-title">Upload Signature</h5>
+                    <h5 class="modal-title">{{ __('Upload Signature') }}</h5>
                     <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
                         <i class="material-icons-outlined">close</i>
                     </a>
@@ -374,8 +372,7 @@
                         enctype="multipart/form-data">
                         @csrf
                         @method('put')
-                        <p>You can <label for="signature-upload" class="text-primary" style="cursor: pointer">upload a
-                                digital signature image</label> or directly sign below</p>
+                        <p>{{ __('You can') }} <label for="signature-upload" class="text-primary" style="cursor: pointer">{{ __('upload a digital signature image') }}</label> {{ __('or directly sign below') }}</p>
                         <input type="file" class="form-control" name="signature-upload" id="signature-upload"
                             accept=".jpg, .jpeg, .png" style="display: none;">
                         <input type="hidden" name="signature" id="signature">
@@ -392,8 +389,8 @@
                     </form>
                 </div>
                 <div class="modal-footer border-top-0">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-primary" form="signature-form">Save Signature</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ __('Close') }}</button>
+                    <button type="submit" class="btn btn-primary" form="signature-form">{{ __('Save Signature') }}</button>
                 </div>
             </div>
         </div>

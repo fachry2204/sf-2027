@@ -125,15 +125,15 @@ class OverviewPageTest extends TestCase
 
         $this->actingAs($admin)->get('/admin')->assertOk()
             ->assertSee('class="sf-mode"', false)->assertDontSee('Release Queue')->assertDontSee('Recent Activity')->assertSee('8.234')
-            ->assertSee('class="sf-search"', false)->assertSee('Administrative Tools')->assertDontSee('My Transactions');
+            ->assertSee('class="sf-search"', false)->assertSee('Alat Administrasi')->assertDontSee('Transaksi Saya');
         $this->get('/overview')->assertOk()
-            ->assertSee('class="sf-mode"', false)->assertSee('1.234')->assertSee('My Transactions')
-            ->assertDontSee('Lagu Orang Lain')->assertDontSee('8.234')->assertDontSee('Administrative Tools')
+            ->assertSee('class="sf-mode"', false)->assertSee('1.234')->assertSee('Transaksi Saya')
+            ->assertDontSee('Lagu Orang Lain')->assertDontSee('8.234')->assertDontSee('Alat Administrasi')
             ->assertDontSee('Release Queue')->assertDontSee('class="sf-search"', false);
         // A shared page keeps the side the person came from.
-        $this->get('/profile')->assertOk()->assertDontSee('Administrative Tools');
+        $this->get('/profile')->assertOk()->assertDontSee('Alat Administrasi');
         $this->get('/admin');
-        $this->get('/profile')->assertOk()->assertSee('Administrative Tools')->assertDontSee('My Transactions');
+        $this->get('/profile')->assertOk()->assertSee('Alat Administrasi')->assertDontSee('Transaksi Saya');
     }
 
     public function test_the_switch_is_only_offered_to_staff_with_their_own_music(): void
@@ -142,7 +142,7 @@ class OverviewPageTest extends TestCase
 
         $artist = $this->user('ARTIS');
         $this->catalogue($artist, 'Lagu', 'released', 1);
-        $this->actingAs($artist)->get('/overview')->assertOk()->assertDontSee('class="sf-mode"', false)->assertDontSee('Administrative Tools');
+        $this->actingAs($artist)->get('/overview')->assertOk()->assertDontSee('class="sf-mode"', false)->assertDontSee('Alat Administrasi');
         $this->get('/admin')->assertForbidden();
     }
 
@@ -170,7 +170,7 @@ class OverviewPageTest extends TestCase
         Release::create(['profileid' => $user->profile->id, 'title' => 'Lagu Diperiksa', 'type' => 'single', 'status' => 'review']);
 
         $this->actingAs($user)->get('/overview')->assertOk()
-            ->assertSee('Pending')->assertSee('Under Review')->assertDontSee('Diproses')->assertDontSee('Didistribusikan');
+            ->assertSee('Menunggu')->assertSee('Sedang Ditinjau')->assertDontSee('Diproses')->assertDontSee('Didistribusikan');
         $this->get('/overview')->assertSee('releases=uploading', false)->assertDontSee('releases=revision', false)->assertDontSee('releases=rejected', false);
         $this->get('/overview?releases=review')->assertSee('Lagu Diperiksa')->assertDontSee('Lagu Antre');
     }

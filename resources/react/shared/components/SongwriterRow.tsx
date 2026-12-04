@@ -93,7 +93,7 @@ export const SongwriterRow: React.FC<SongwriterRowProps> = ({
 
         <div className="d-flex align-items-center gap-2">
           <div
-            className="d-flex align-items-center border border-primary rounded overflow-hidden"
+            className="d-flex align-items-center gap-1"
           >
             <label className="px-2 py-1 text-primary-emphasis fw-bold text-uppercase" style={{ fontSize: '10px' }}>
               {t('Share')} <span className="text-danger">*</span>
@@ -105,9 +105,9 @@ export const SongwriterRow: React.FC<SongwriterRowProps> = ({
               step="0.01"
               value={songwriter.share || ''}
               onChange={(e) => onUpdate({ share: parseFloat(e.target.value) || 0 })}
-              className={`form-control form-control-sm border-0 border-start border-primary text-center fw-bold ${errorFor('share') ? 'is-invalid' : ''
+              className={`form-control form-control-sm text-center fw-bold ${errorFor('share') ? 'is-invalid' : ''
                 }`}
-              style={{ width: '72px', borderRadius: 0, boxShadow: 'none' }}
+              style={{ width: '84px', borderRadius: '999px' }}
             />
             <span className="px-2 fw-bold text-primary-emphasis">%</span>
           </div>

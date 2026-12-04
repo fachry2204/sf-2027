@@ -29,8 +29,16 @@ export const Step3Track = ({
   profileId?: number | null;
 }) => {
   const [addModalOpen, setAddModalOpen] = useState(false);
+  // One open track at a time; albums start closed, a single starts open.
+  const [openUid, setOpenUid] = useState<string | null>(
+    formData.type === 'single' ? formData.tracks[0]?.uid ?? null : null,
+  );
 
-  const appendTrack = (track: Track) => updateFormData({ tracks: [...formData.tracks, track] });
+  // A newly added track opens straight away, closing the others.
+  const appendTrack = (track: Track) => {
+    updateFormData({ tracks: [...formData.tracks, track] });
+    setOpenUid(track.uid);
+  };
 
   const handleAddNew = () => appendTrack(createEmptyTrack());
   const handleAddExisting = (summary: TrackSummary) =>
@@ -39,7 +47,7 @@ export const Step3Track = ({
   return (
     <div className="d-flex flex-column gap-4 align-items-center">
       {allowAdd && (
-        <div style={{ maxWidth: '800px', width: 'stretch' }}>
+        <div className="sf-wz-own-head" style={{ width: '100%' }}>
           <h2 className="h4 fw-bold">{t('Track Information')}</h2>
           <p className="text-muted small m-0">
             {t('Add each track on the release, with its audio, credits and songwriters.')}
@@ -47,7 +55,7 @@ export const Step3Track = ({
         </div>
       )}
 
-      <div className="d-flex flex-column align-items-center" style={{ maxWidth: '800px', width: 'stretch' }}>
+      {formData.tracks.length > 0 && <div className="d-flex flex-column align-items-center" style={{ width: '100%' }}>
         {formData.tracks.map((track, index) => {
           const moveTrack = (dir: -1 | 1) => {
             const target = index + dir;
@@ -61,6 +69,8 @@ export const Step3Track = ({
             return (
               <ExistingTrackCard
                 key={track.uid}
+                expanded={openUid === track.uid}
+                onToggle={() => setOpenUid(openUid === track.uid ? null : track.uid)}
                 track={track}
                 index={index}
                 canMoveUp={index > 0}
@@ -79,6 +89,8 @@ export const Step3Track = ({
           return (
             <TrackForm
               key={track.uid}
+              expanded={openUid === track.uid}
+              onToggle={() => setOpenUid(openUid === track.uid ? null : track.uid)}
               track={track}
               index={index}
               releaseType={formData.type}
@@ -99,16 +111,18 @@ export const Step3Track = ({
             />
           );
         })}
-      </div>
+      </div>}
 
       {allowAdd && (
         <>
           <button
             type="button"
             onClick={() => setAddModalOpen(true)}
-            className="btn btn-primary d-flex align-items-center gap-2 fw-bold px-4 py-2"
+            className={formData.tracks.length === 0
+              ? 'btn btn-primary sf-add sf-addtrack-big d-flex align-items-center gap-3 fw-bold px-5 py-3 my-5'
+              : 'btn btn-primary sf-add d-flex align-items-center gap-2 fw-bold px-4 py-2'}
           >
-            <Plus size={18} strokeWidth={3} /> {t('Add Track')}
+            <Plus size={formData.tracks.length === 0 ? 28 : 18} strokeWidth={3} /> {t('Add Track')}
           </button>
 
           <AddTrackModal

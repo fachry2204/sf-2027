@@ -7,52 +7,52 @@
         <div>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-0 p-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.releases.index') }}">All Releases</a></li>
+                    <li class="breadcrumb-item"><a href="{{ route('admin.releases.index') }}">{{ __('All Releases') }}</a></li>
                     <li class="breadcrumb-item active" aria-current="page"></li>
                 </ol>
             </nav>
-            <h4 class="mb-0 font-weight-bold fs-2">View Release</h4>
+            <h4 class="mb-0 font-weight-bold fs-2">{{ __('View Release') }}</h4>
         </div>
 
         <div class="d-flex flex-row gap-2">
             @can('edit-releases')
-                <a href="{{ route('admin.releases.edit', $release->id) }}" class="btn admin-release-action admin-release-action--edit"><i class="material-icons-outlined">edit</i> Edit Release</a>
+                <a href="{{ route('admin.releases.edit', $release->id) }}" class="btn admin-release-action admin-release-action--edit"><i class="material-icons-outlined">edit</i> {{ __('Edit Release') }}</a>
             @endcan
             @can('manage-releases-status')
 
                 {{-- For wide viewport --}}
                 @if(in_array($release->status, ['pending', 'revision', 'review', 'uploading']))
-                    <button type="button" class="d-none d-md-block btn admin-release-action admin-release-action--reject" data-bs-toggle="modal" data-bs-target="#reject-modal"><i class="material-icons-outlined">block</i> Reject Release</button>
+                    <button type="button" class="d-none d-md-block btn admin-release-action admin-release-action--reject" data-bs-toggle="modal" data-bs-target="#reject-modal"><i class="material-icons-outlined">block</i> {{ __('Reject Release') }}</button>
                 @endif
 
                 @if($release->status == 'revision')
-                    <button type="button" class="d-none d-md-block btn admin-release-action admin-release-action--review" data-bs-toggle="modal" data-bs-target="#accept-modal"><i class="material-icons-outlined">check</i> Accept Revision</button>
+                    <button type="button" class="d-none d-md-block btn admin-release-action admin-release-action--review" data-bs-toggle="modal" data-bs-target="#accept-modal"><i class="material-icons-outlined">check</i> {{ __('Accept Revision') }}</button>
                 @elseif($release->status == 'pending')
-                    <button type="button" class="d-none d-md-block btn admin-release-action admin-release-action--review" data-bs-toggle="modal" data-bs-target="#review-modal"><i class="material-icons-outlined">check</i> Review Release</button>
+                    <button type="button" class="d-none d-md-block btn admin-release-action admin-release-action--review" data-bs-toggle="modal" data-bs-target="#review-modal"><i class="material-icons-outlined">check</i> {{ __('Review Release') }}</button>
                 @elseif($release->status == 'review')
-                    <button type="button" class="d-none d-md-block btn admin-release-action admin-release-action--review" data-bs-toggle="modal" data-bs-target="#uploading-modal"><i class="material-icons-outlined">cloud_upload</i> Upload Release</button>
+                    <button type="button" class="d-none d-md-block btn admin-release-action admin-release-action--review" data-bs-toggle="modal" data-bs-target="#uploading-modal"><i class="material-icons-outlined">cloud_upload</i> {{ __('Upload Release') }}</button>
                 @elseif($release->status == 'uploading')
-                    <button type="button" class="d-none d-md-block btn admin-release-action admin-release-action--review" data-bs-toggle="modal" data-bs-target="#verify-modal"><i class="material-icons-outlined">verified</i> Verify Release</button>
+                    <button type="button" class="d-none d-md-block btn admin-release-action admin-release-action--review" data-bs-toggle="modal" data-bs-target="#verify-modal"><i class="material-icons-outlined">verified</i> {{ __('Verify Release') }}</button>
                 @endif
 
                 {{-- For narrow viewport --}}
                 @if(in_array($release->status, ['pending', 'revision', 'review', 'uploading']))
                 <div class="d-md-none btn-group ms-auto">
                     @if($release->status == 'revision')
-                        <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#accept-modal">Accept Revision</button>
+                        <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#accept-modal">{{ __('Accept Revision') }}</button>
                     @elseif($release->status == 'pending')
-                        <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#review-modal">Review Release</button>
+                        <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#review-modal">{{ __('Review Release') }}</button>
                     @elseif($release->status == 'review')
-                        <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#uploading-modal">Upload Release</button>
+                        <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#uploading-modal">{{ __('Upload Release') }}</button>
                     @elseif($release->status == 'uploading')
-                        <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#verify-modal">Verify Release</button>
+                        <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#verify-modal">{{ __('Verify Release') }}</button>
                     @endif
 
                     <button type="button" class="btn btn-sm btn-outline-success split-bg-success dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
-                        <span class="visually-hidden">Toggle Dropdown</span>
+                        <span class="visually-hidden">{{ __('Toggle Dropdown') }}</span>
                     </button>
                     <div class="dropdown-menu dropdown-menu-right dropdown-menu-lg-end" style="">
-                        <button type="button" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#reject-modal">Reject Release</button>
+                        <button type="button" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#reject-modal">{{ __('Reject Release') }}</button>
                     </div>
                 </div>
                 @endif
@@ -89,7 +89,7 @@
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header border-bottom-0 py-2">
-                        <h5 class="modal-title">Review Release</h5>
+                        <h5 class="modal-title">{{ __('Review Release') }}</h5>
                         <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
                             <i class="material-icons-outlined">close</i>
                         </a>
@@ -98,18 +98,18 @@
                         <form id="review-form" action="{{ route('admin.releases.review', $release->id) }}" method="POST">
                             @csrf
                             @method('PUT')
-                            <p>Please select an aggregator to review this release:</p>
+                            <p>{{ __('Please select an aggregator to review this release:') }}</p>
                             <select class="form-select" name="aggregator" id="aggregator">
-                                <option value="">-- Unassigned --</option>
-                                <option value="Believe" @if($release->aggregator == 'Believe') selected @endif>Believe</option>
-                                <option value="SoundOn" @if($release->aggregator == 'SoundOn') selected @endif>SoundOn</option>
-                                <option value="Lokamusik" @if($release->aggregator == 'Lokamusik') selected @endif>Lokamusik</option>
+                                <option value="">{{ __('-- Unassigned --') }}</option>
+                                <option value="Believe" @if($release->aggregator == 'Believe') selected @endif>{{ __('Believe') }}</option>
+                                <option value="SoundOn" @if($release->aggregator == 'SoundOn') selected @endif>{{ __('SoundOn') }}</option>
+                                <option value="Lokamusik" @if($release->aggregator == 'Lokamusik') selected @endif>{{ __('Lokamusik') }}</option>
                             </select>
                         </form>
                     </div>
                     <div class="modal-footer border-top-0">
-                        <button type="button" class="btn btn-outline-success" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-success" form="review-form">Review Release</button>
+                        <button type="button" class="btn btn-outline-success" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                        <button type="submit" class="btn btn-success" form="review-form">{{ __('Review Release') }}</button>
                     </div>
                 </div>
             </div>
@@ -121,7 +121,7 @@
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header border-bottom-0 py-2">
-                        <h5 class="modal-title">Reject Release</h5>
+                        <h5 class="modal-title">{{ __('Reject Release') }}</h5>
                         <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
                             <i class="material-icons-outlined">close</i>
                         </a>
@@ -130,15 +130,14 @@
                         <form action="{{ route('admin.releases.reject', $release->id) }}" method="POST" id="reject-form">
                             @csrf
                             @method('PUT')
-                            <p>Are you sure you want to reject this release? Rejecting release let the user submit revision
-                                within 5 days.</p>
+                            <p>{{ __('Are you sure you want to reject this release? Rejecting release let the user submit revision within 5 days.') }}</p>
                             <textarea class="form-control" name="reason" id="" cols="30" rows="3"
                                 placeholder="Provide your message to the user" required></textarea>
                         </form>
                     </div>
                     <div class="modal-footer border-top-0">
-                        <button type="button" class="btn btn-outline-danger" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-danger" form="reject-form">Reject Release</button>
+                        <button type="button" class="btn btn-outline-danger" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                        <button type="submit" class="btn btn-danger" form="reject-form">{{ __('Reject Release') }}</button>
                     </div>
                 </div>
             </div>
@@ -150,7 +149,7 @@
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header border-bottom-0 py-2">
-                        <h5 class="modal-title">Accept Revision</h5>
+                        <h5 class="modal-title">{{ __('Accept Revision') }}</h5>
                         <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
                             <i class="material-icons-outlined">close</i>
                         </a>
@@ -163,8 +162,8 @@
                         </form>
                     </div>
                     <div class="modal-footer border-top-0">
-                        <button type="button" class="btn btn-outline-success" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-success" form="accept-form">Accept Revision</button>
+                        <button type="button" class="btn btn-outline-success" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                        <button type="submit" class="btn btn-success" form="accept-form">{{ __('Accept Revision') }}</button>
                     </div>
                 </div>
             </div>
@@ -176,7 +175,7 @@
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header border-bottom-0 py-2">
-                        <h5 class="modal-title">Publish Release</h5>
+                        <h5 class="modal-title">{{ __('Publish Release') }}</h5>
                         <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
                             <i class="material-icons-outlined">close</i>
                         </a>
@@ -185,12 +184,12 @@
                         <form action="{{ route('admin.releases.uploading', $release->id) }}" method="POST" id="uploading-form">
                             @csrf
                             @method('PUT')
-                            <p>Set release status to uploading?</p>
+                            <p>{{ __('Set release status to uploading?') }}</p>
                         </form>
                     </div>
                     <div class="modal-footer border-top-0">
-                        <button type="button" class="btn btn-outline-success" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-success" form="uploading-form">Upload Release</button>
+                        <button type="button" class="btn btn-outline-success" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                        <button type="submit" class="btn btn-success" form="uploading-form">{{ __('Upload Release') }}</button>
                     </div>
                 </div>
             </div>
@@ -202,7 +201,7 @@
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header border-bottom-0 py-2">
-                        <h5 class="modal-title">Publish Release</h5>
+                        <h5 class="modal-title">{{ __('Publish Release') }}</h5>
                         <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
                             <i class="material-icons-outlined">close</i>
                         </a>
@@ -211,8 +210,7 @@
                         <form action="{{ route('admin.releases.verify', $release->id) }}" method="POST" id="verify-form">
                             @csrf
                             @method('PUT')
-                            <p>Before you can verify this release, please make sure that the release UPC and tracks ISRCs are
-                                correct.</p>
+                            <p>{{ __('Before you can verify this release, please make sure that the release UPC and tracks ISRCs are correct.') }}</p>
                             <div class="form-group mb-3">
                                 <label for="upc" class="form-label">UPC</label>
                                 <input type="text" name="upc" id="upc" class="form-control" value="{{ $release->upc }}"
@@ -229,8 +227,8 @@
                         </form>
                     </div>
                     <div class="modal-footer border-top-0">
-                        <button type="button" class="btn btn-outline-success" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-success" form="verify-form">Verify Release</button>
+                        <button type="button" class="btn btn-outline-success" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                        <button type="submit" class="btn btn-success" form="verify-form">{{ __('Verify Release') }}</button>
                     </div>
                 </div>
             </div>
@@ -238,51 +236,49 @@
     @endif
 @endpush
 @section('offcanvas-title')
-    <h5 class="mb-0">Release Help</h5>
+    <h5 class="mb-0">{{ __('Release Help') }}</h5>
 @endsection
 
 @section('offcanvas-content')
-    <p>In this page, you can view the details of a release, such as the title, artist name, and track list. You can also
-        edit and/or change the status of the release.</p>
-    <p>Below you can see the status of the release and the description of each status.</p>
+    <p>{{ __('In this page, you can view the details of a release, such as the title, artist name, and track list. You can also edit and/or change the status of the release.') }}</p>
+    <p>{{ __('Below you can see the status of the release and the description of each status.') }}</p>
     <table class="table table-bordered">
         <thead>
-            <th>Status</th>
-            <th>Description</th>
+            <th>{{ __('Status') }}</th>
+            <th>{{ __('Description') }}</th>
         </thead>
         <tbody>
             <tr>
                 <td>@include('components.badge-release', ['status' => 'draft'])</td>
                 <td>
-                    <p>The release is still in draft.</p>
+                    <p>{{ __('The release is still in draft.') }}</p>
                 </td>
             </tr>
             <tr>
                 <td>@include('components.badge-release', ['status' => 'pending'])</td>
                 <td>
-                    <p>Pending verification from the admin.</p>
+                    <p>{{ __('Pending verification from the admin.') }}</p>
                 </td>
             </tr>
             <tr>
                 <td>@include('components.badge-release', ['status' => 'review'])</td>
                 <td>
-                    <p>The release is being reviewed by the admin.</p>
+                    <p>{{ __('The release is being reviewed by the admin.') }}</p>
                 </td>
             </tr>
             <tr>
                 <td>@include('components.badge-release', ['status' => 'released'])</td>
                 <td>
-                    <p>The release has been released to the public.</p>
-                    <p>Admin have to input UPC and individual ISRCs for each track.</p>
-                    <p>When the release is published, the user can no longer edit the release.</p>
+                    <p>{{ __('The release has been released to the public.') }}</p>
+                    <p>{{ __('Admin have to input UPC and individual ISRCs for each track.') }}</p>
+                    <p>{{ __('When the release is published, the user can no longer edit the release.') }}</p>
                 </td>
             </tr>
             <tr>
                 <td>@include('components.badge-release', ['status' => 'rejected'])</td>
                 <td>
-                    <p>The release has been rejected by the admin. The user has 5 days to edit and resubmit the release.</p>
-                    <p>Resubmitted release will have the status of pending, and the process will repeat until the release is
-                        approved and published.</p>
+                    <p>{{ __('The release has been rejected by the admin. The user has 5 days to edit and resubmit the release.') }}</p>
+                    <p>{{ __('Resubmitted release will have the status of pending, and the process will repeat until the release is approved and published.') }}</p>
                 </td>
             </tr>
         </tbody>

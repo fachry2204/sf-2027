@@ -5,6 +5,7 @@ import type { Option } from '../../shared/types/common';
 import { Input, Select } from '../../shared/components/ui';
 import { generateId } from '../utils';
 import { t } from '../../shared/lib/i18n';
+import { SectionHead } from '../../shared/components/SectionHead';
 
 /** Swap item at `index` with its neighbour in direction `dir`; no-op at the ends. */
 function moveItem<T>(list: T[], index: number, dir: -1 | 1): T[] {
@@ -25,6 +26,7 @@ export const ContributorManager = ({
   title,
   emptyText,
   roles,
+  icon = 'group',
 }: {
   entries: RoleEntry[];
   onChange: (entries: RoleEntry[]) => void;
@@ -32,18 +34,19 @@ export const ContributorManager = ({
   /** Whole translated sentence shown when there are no entries. */
   emptyText: string;
   roles: Option[];
+  icon?: string;
 }) => {
   const update = (id: string, patch: Partial<RoleEntry>) =>
     onChange(entries.map((c) => (c.id === id ? { ...c, ...patch } : c)));
 
   return (
-    <div className="bg-light border rounded p-4 shadow-sm mb-4">
+    <div className="sf-sec bg-light border rounded p-4 shadow-sm mb-4">
       <div className="d-flex align-items-center justify-content-between mb-3">
-        <h4 className="h6 fw-bold mb-0">{title}</h4>
+        <SectionHead icon={icon} title={title} />
         <button
           type="button"
           onClick={() => onChange([...entries, { id: generateId(), name: '', role: null }])}
-          className="btn btn-primary btn-sm d-flex align-items-center gap-1 rounded-pill fw-bold"
+          className="btn btn-primary sf-add btn-sm d-flex align-items-center gap-1 rounded-pill fw-bold"
           style={{ fontSize: '12px' }}
         >
           <Plus size={14} /> {t('Add')}

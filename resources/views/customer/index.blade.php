@@ -7,7 +7,7 @@
     $placeholder = URL::asset('build/images/album-placeholder.webp');
     // The same names and colours as the release list.
     $statuses = config('release-status');
-    $states = collect($statuses)->except('draft')->map(fn ($status) => [$status[0], $status[1]])->all();
+    $states = collect($statuses)->except('draft')->map(fn ($status) => [__($status[0]), $status[1]])->all();
     $releaseUrl = fn ($release) => $platform
         ? (Gate::check('view-releases-all') ? route('v2.admin.release.show', $release->id) : null)
         : (current_user()->profile?->feature_aggregator ? route('v2.release.show', $release->id) : null);
@@ -101,9 +101,9 @@
                     <div class="ov-name"><span class="material-icons-outlined" aria-hidden="true">bar_chart</span><div><h2>{{ __('Streams & Royalty Performance') }}</h2><p>{{ __('Monthly streaming and royalty trend') }}</p></div></div>
                     <div class="ov-tabs" role="group" aria-label="{{ __('Chart data') }}">
                         @if ($money)
-                        <button type="button" data-chart="streams" aria-pressed="true">Streams</button>
+                        <button type="button" data-chart="streams" aria-pressed="true">{{ __('Streams') }}</button>
                         @endif
-                        <button type="button" data-chart="tracks" aria-pressed="{{ $money ? 'false' : 'true' }}">Track</button>
+                        <button type="button" data-chart="tracks" aria-pressed="{{ $money ? 'false' : 'true' }}">{{ __('Track') }}</button>
                         <button type="button" data-chart="releases" aria-pressed="false">{{ __('Catalogue') }}</button>
                         @if ($money)
                         <button type="button" data-chart="revenue" aria-pressed="false">{{ __('Royalty') }}</button>
@@ -124,7 +124,7 @@
                         <nav class="ov-tabs" aria-label="{{ __('Filter releases') }}">
                             @foreach (['all' => 'All Releases'] + array_map(fn ($status) => $status[0], \Illuminate\Support\Arr::except($states, ['revision', 'rejected'])) as $key => $label)
                                 @continue($releasedOnly && !in_array($key, ['all', 'released']))
-                                <a href="{{ route($platform ? 'admin.home' : 'home', array_filter(['releases' => $key === 'all' ? null : $key, 'from' => $range['from'], 'to' => $range['to'], 'range' => $range['all'] ? 'all' : null])) }}#releases" @if($filter === $key) aria-current="true" @endif>{{ $label }}</a>
+                                <a href="{{ route($platform ? 'admin.home' : 'home', array_filter(['releases' => $key === 'all' ? null : $key, 'from' => $range['from'], 'to' => $range['to'], 'range' => $range['all'] ? 'all' : null])) }}#releases" @if($filter === $key) aria-current="true" @endif>{{ __($label) }}</a>
                             @endforeach
                         </nav>
                     </div>
@@ -133,7 +133,7 @@
                     @else
                         <div class="table-responsive">
                             <table class="table ov-table align-middle mb-0">
-                                <thead><tr><th>#</th><th>{{ __('Release title') }}</th><th>{{ __('Artist') }}</th><th>{{ __('Type') }}</th><th>{{ __('Submitted') }}</th><th>Status</th><th><span class="visually-hidden">{{ __('Open') }}</span></th></tr></thead>
+                                <thead><tr><th>#</th><th>{{ __('Release title') }}</th><th>{{ __('Artist') }}</th><th>{{ __('Type') }}</th><th>{{ __('Submitted') }}</th><th>{{ __('Status') }}</th><th><span class="visually-hidden">{{ __('Open') }}</span></th></tr></thead>
                                 <tbody>
                                     @foreach ($recentReleases as $release)
                                         @php
@@ -146,7 +146,7 @@
                                             <td>{{ $artists ?: '-' }}</td>
                                             <td>{{ ucfirst($release->type) }}</td>
                                             <td>{{ $release->created_at?->translatedFormat('d M Y, H:i') }}</td>
-                                            <td><span class="ov-status {{ $state }}">{{ $statuses[$state][0] }}</span></td>
+                                            <td><span class="ov-status {{ $state }}">{{ __($statuses[$state][0]) }}</span></td>
                                             <td>@if ($url = $releaseUrl($release))<a class="ov-open" href="{{ $url }}" aria-label="{{ __('Open') }} {{ $release->title }}"><span class="material-icons-outlined" aria-hidden="true">chevron_right</span></a>@endif</td>
                                         </tr>
                                     @endforeach
@@ -163,7 +163,7 @@
                     <div class="ov-head"><h2>{{ __('Top performing songs') }}</h2><a class="ov-link" href="{{ route('analytics.index') }}">{{ __('View analytics') }} →</a></div>
                     <div class="table-responsive">
                         <table class="table ov-table align-middle mb-0">
-                            <thead><tr><th>#</th><th>{{ __('Song') }}</th><th class="text-end">Streams</th><th class="text-end">{{ __('Royalty (Rp)') }}</th></tr></thead>
+                            <thead><tr><th>#</th><th>{{ __('Song') }}</th><th class="text-end">{{ __('Streams') }}</th><th class="text-end">{{ __('Royalty (Rp)') }}</th></tr></thead>
                             <tbody>
                                 @foreach ($mostplayed as $row)
                                     <tr><td>{{ $loop->iteration }}</td><td><strong>{{ $row['track']->title }}</strong></td><td class="text-end">{{ $number($row['streams']) }}</td><td class="text-end">{{ $number($row['revenue']) }}</td></tr>
@@ -437,7 +437,7 @@ html[data-bs-theme="dark"] .ov-pie svg { filter:drop-shadow(0 0 8px rgba(255,255
 .ov-actions a:hover { border-color:#ff9629; } 
 /* The light theme recolours every plain link, so this has to be more specific than that rule. */
 html[data-bs-theme] body.sf-app .ov .ov-actions a.primary[href]:not(.btn):not(.nav-link):not([class*="button"]):not([class*="badge"]),
-html[data-bs-theme] body.sf-app .ov .ov-actions a.primary[href] span { border-color:#d62a1f; background:#d62a1f !important; color:#fff !important; -webkit-text-fill-color:#fff; }
+html[data-bs-theme] body.sf-app .ov .ov-actions a.primary[href] span:not([data-sf]) { border-color:#d62a1f; background:#d62a1f !important; color:#fff !important; -webkit-text-fill-color:#fff; }
 .ov-feed { margin:0; padding:0; list-style:none; }
 .ov-feed li { display:flex; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--ref-line); font-size:13px; } .ov-feed li:first-child { border-top:0; }
 .ov-feed .ov-icon { flex-basis:36px; width:36px; height:36px; font-size:19px !important; }

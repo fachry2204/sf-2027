@@ -30,7 +30,7 @@
             ],
             // Admin-only stages inside status `review`.
             'process_upload' => [
-                'name' => 'Process Upload',
+                'name' => __('Process Upload'),
                 'icon' => 'pending_actions'
             ],
             'uploading' => [

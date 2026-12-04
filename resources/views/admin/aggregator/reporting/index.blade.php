@@ -5,15 +5,15 @@
 @section('header')
     <div class="reporting-page-heading">
         <div>
-            <h4 class="mb-1 fs-2">Aggregator Reporting</h4>
-            <p class="mb-0">Upload, review, and manage your aggregator reporting batches.</p>
+            <h4 class="mb-1 fs-2">{{ __('Aggregator Reporting') }}</h4>
+            <p class="mb-0">{{ __('Upload, review, and manage your aggregator reporting batches.') }}</p>
         </div>
         @can('upload-reporting')
             <div class="reporting-page-actions">
                 <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal"
-                    data-bs-target="#recheck-modal"><i class="material-icons-outlined">sync</i>Recheck New ISRCs</button>
+                    data-bs-target="#recheck-modal"><i class="material-icons-outlined">sync</i>{{ __('Recheck New ISRCs') }}</button>
                 <button type="button" class="btn btn-primary" data-bs-toggle="modal"
-                    data-bs-target="#upload-modal"><i class="material-icons-outlined">upload</i>Upload Report</button>
+                    data-bs-target="#upload-modal"><i class="material-icons-outlined">upload</i>{{ __('Upload Report') }}</button>
             </div>
         @endcan
     </div>
@@ -22,30 +22,30 @@
     <div class="reporting-summary-grid">
         <article class="reporting-summary-card reporting-summary-card--batches">
             <div class="reporting-summary-icon"><i class="material-icons-outlined">inventory_2</i></div>
-            <div><span>Total Report Batches</span><strong>{{ number_format($reportingSummary['total_batches']) }}</strong><small>All uploaded report files</small></div>
+            <div><span>{{ __('Total Report Batches') }}</span><strong>{{ number_format($reportingSummary['total_batches']) }}</strong><small>{{ __('All uploaded report files') }}</small></div>
         </article>
         <article class="reporting-summary-card reporting-summary-card--rows">
             <div class="reporting-summary-icon"><i class="material-icons-outlined">table_rows</i></div>
-            <div><span>Rows Processed</span><strong>{{ number_format($reportingSummary['total_rows']) }}</strong><small>Total rows across all batches</small></div>
+            <div><span>{{ __('Rows Processed') }}</span><strong>{{ number_format($reportingSummary['total_rows']) }}</strong><small>{{ __('Total rows across all batches') }}</small></div>
         </article>
         <article class="reporting-summary-card reporting-summary-card--completed">
             <div class="reporting-summary-icon"><i class="material-icons-outlined">task_alt</i></div>
-            <div><span>Completed</span><strong>{{ number_format($reportingSummary['completed']) }}</strong><small>Ready to use in reporting</small></div>
+            <div><span>{{ __('Completed') }}</span><strong>{{ number_format($reportingSummary['completed']) }}</strong><small>{{ __('Ready to use in reporting') }}</small></div>
         </article>
         <article class="reporting-summary-card reporting-summary-card--attention">
             <div class="reporting-summary-icon"><i class="material-icons-outlined">warning_amber</i></div>
-            <div><span>Needs Attention</span><strong>{{ number_format($reportingSummary['needs_attention']) }}</strong><small>Awaiting a processing step</small></div>
+            <div><span>{{ __('Needs Attention') }}</span><strong>{{ number_format($reportingSummary['needs_attention']) }}</strong><small>{{ __('Awaiting a processing step') }}</small></div>
         </article>
     </div>
 
     <ul class="nav nav-pills reporting-tabs fw-bold" id="batch">
         <li class="nav-item">
             <button class="nav-link active" id="batches-tab" data-bs-toggle="tab" data-bs-target="#batches" type="button"
-                role="tab" aria-controls="batches" aria-selected="true">Report Batches</button>
+                role="tab" aria-controls="batches" aria-selected="true">{{ __('Report Batches') }}</button>
         </li>
         <li class="nav-item" id="row">
             <button class="nav-link" id="rows-tab" data-bs-toggle="tab" data-bs-target="#rows" type="button" role="tab"
-                aria-controls="rows" aria-selected="false">Data</button>
+                aria-controls="rows" aria-selected="false">{{ __('Data') }}</button>
         </li>
     </ul>
 
@@ -55,13 +55,13 @@
             <div class="table-responsive">
                 <table id="batches-table" class="table table-stripped table-sm" style="width: 100%">
                     <thead>
-                        <th>File Name</th>
-                        <th>Sheet</th>
-                        <th># of Rows</th>
-                        <th>Uploaded By</th>
-                        <th>Uploaded At</th>
-                        <th>Status</th>
-                        <th>Action</th>
+                        <th>{{ __('File Name') }}</th>
+                        <th>{{ __('Sheet') }}</th>
+                        <th>{{ __('# of Rows') }}</th>
+                        <th>{{ __('Uploaded By') }}</th>
+                        <th>{{ __('Uploaded At') }}</th>
+                        <th>{{ __('Status') }}</th>
+                        <th>{{ __('Action') }}</th>
                     </thead>
                 </table>
             </div>
@@ -72,11 +72,10 @@
                 <div class="col-12">
                     <div class="card rounded-4 reporting-filter-card">
                         <div class="card-header p-3">
-                            <h6 class="card-title mb-0 fw-bold">Earnings Report Filter</h6>
+                            <h6 class="card-title mb-0 fw-bold">{{ __('Earnings Report Filter') }}</h6>
                         </div>
                         <div class="card-body">
-                            <p>Use the filter below to view detailed earnings report. The data is filtered based on the
-                                reporting month.</p>
+                            <p>{{ __('Use the filter below to view detailed earnings report. The data is filtered based on the reporting month.') }}</p>
                             <form id="filter-report">
                                 {{-- <div class="row mb-3">
                                     <div class="col-lg-4 mb-3 mb-lg-0">
@@ -98,18 +97,18 @@
                                 </div> --}}
                                 <div class="row mb-3 justify-content-center">
                                     <div class="col-lg-3 mb-3 mb-lg-0">
-                                        <label for="profileid" class="form-label">User</label>
+                                        <label for="profileid" class="form-label">{{ __('User') }}</label>
                                         <select name="profileid" id="profileid" class="form-select form-select-sm">
-                                            <option value="">Any</option>
+                                            <option value="">{{ __('Any') }}</option>
                                             @foreach ($userprofiles as $userprofile)
                                                 <option value="{{ $userprofile->id }}">{{ $userprofile->full_name }}</option>
                                             @endforeach
                                         </select>
                                     </div>
                                     <div class="col-lg-3 mb-3 mb-lg-0">
-                                        <label for="artist" class="form-label">Artist</label>
+                                        <label for="artist" class="form-label">{{ __('Artist') }}</label>
                                         <select name="artist" id="artist" class="form-select form-select-sm">
-                                            <option value="">Any</option>
+                                            <option value="">{{ __('Any') }}</option>
                                             @foreach ($artists as $artist)
                                                 <option value="{{ $artist }}">{{ $artist }}</option>
                                             @endforeach
@@ -118,7 +117,7 @@
                                 </div>
                                 <div class="row mb-3 justify-content-center">
                                     <div class="col-lg-2 col-sm-6 mb-3 mb-lg-0">
-                                        <label for="period" class="form-label">Period</label>
+                                        <label for="period" class="form-label">{{ __('Period') }}</label>
                                         <select name="period" id="period" class="form-select form-select-sm">
                                             @foreach ($years as $year)
                                                 <option value="{{ $year }}">{{ $year }}</option>
@@ -126,7 +125,7 @@
                                         </select>
                                     </div>
                                     <div class="col-lg-2 col-sm-6 mb-3 mb-lg-0">
-                                        <label for="quarter" class="form-label">Quarter</label>
+                                        <label for="quarter" class="form-label">{{ __('Quarter') }}</label>
                                         <select name="quarter" id="quarter" class="form-select form-select-sm">
                                             <option value="1">Q1</option>
                                             <option value="2">Q2</option>
@@ -135,18 +134,18 @@
                                         </select>
                                     </div>
                                     <div class="col-lg-2 col-sm-6 mb-3 mb-lg-0">
-                                        <label for="platform" class="form-label">Platform</label>
+                                        <label for="platform" class="form-label">{{ __('Platform') }}</label>
                                         <select name="platform" id="platform" class="form-select form-select-sm">
-                                            <option value="">Any</option>
+                                            <option value="">{{ __('Any') }}</option>
                                             @foreach ($platforms as $platform)
                                                 <option value="{{ $platform }}">{{ $platform }}</option>
                                             @endforeach
                                         </select>
                                     </div>
                                     <div class="col-lg-3 col-sm-6 mb-3 mb-lg-0">
-                                        <label for="region" class="form-label">Country/Region</label>
+                                        <label for="region" class="form-label">{{ __('Country/Region') }}</label>
                                         <select name="region" id="region" class="form-select form-select-sm">
-                                            <option value="">Any</option>
+                                            <option value="">{{ __('Any') }}</option>
                                             @foreach ($regions as $region)
                                                 <option value="{{ $region }}">{{ $region }}</option>
                                             @endforeach
@@ -154,11 +153,11 @@
                                     </div>
                                 </div>
                                 <div class="d-flex gap-2 justify-content-center">
-                                    <button type="submit" class="btn btn-primary btn-sm">Get Data</button>
+                                    <button type="submit" class="btn btn-primary btn-sm">{{ __('Get Data') }}</button>
                                     <button type="submit" form="export-report" class="btn btn-outline-secondary btn-sm">
                                         <i class="material-icons-outlined material-symbols-outlined me-1"
                                             style="font-size: 16px; vertical-align: middle;">download</i>
-                                        Export Report
+                                        {{ __('Export Report') }}
                                     </button>
                                 </div>
                             </form>
@@ -187,8 +186,8 @@
                                             <span class="material-icons-outlined">payments</span>
                                         </div>
                                         <div class="">
-                                            <h5 class="mb-0" id="sum-total">Waiting for data...</h5>
-                                            <p class="mb-0">Total Revenue</p>
+                                            <h5 class="mb-0" id="sum-total">{{ __('Waiting for data...') }}</h5>
+                                            <p class="mb-0">{{ __('Total Revenue') }}</p>
                                         </div>
                                     </div>
                                 </div>
@@ -204,8 +203,8 @@
                                             <span class="material-icons-outlined">corporate_fare</span>
                                         </div>
                                         <div class="">
-                                            <h5 class="mb-0" id="sum-aggregator">Waiting for data...</h5>
-                                            <p class="mb-0">Aggregator Share</p>
+                                            <h5 class="mb-0" id="sum-aggregator">{{ __('Waiting for data...') }}</h5>
+                                            <p class="mb-0">{{ __('Aggregator Share') }}</p>
                                         </div>
                                     </div>
                                 </div>
@@ -221,8 +220,8 @@
                                             <span class="material-symbols-outlined">artist</span>
                                         </div>
                                         <div class="">
-                                            <h5 class="mb-0" id="sum-client">Waiting for data...</h5>
-                                            <p class="mb-0">Client Share</p>
+                                            <h5 class="mb-0" id="sum-client">{{ __('Waiting for data...') }}</h5>
+                                            <p class="mb-0">{{ __('Client Share') }}</p>
                                         </div>
                                     </div>
                                 </div>
@@ -236,16 +235,16 @@
                     <div class="table-responsive">
                         <table id="rows-table" class="table table-stripped table-sm" style="width: 100%">
                             <thead>
-                                <th>Quarter</th>
-                                <th>Month</th>
-                                <th>Title</th>
-                                <th>Artist</th>
+                                <th>{{ __('Quarter') }}</th>
+                                <th>{{ __('Month') }}</th>
+                                <th>{{ __('Title') }}</th>
+                                <th>{{ __('Artist') }}</th>
                                 <th>UPC</th>
                                 <th>ISRC</th>
-                                <th>Platform</th>
-                                <th>Qty</th>
-                                <th>Country</th>
-                                <th>Total Revenue (Rupiah)</th>
+                                <th>{{ __('Platform') }}</th>
+                                <th>{{ __('Qty') }}</th>
+                                <th>{{ __('Country') }}</th>
+                                <th>{{ __('Total Revenue (Rupiah)') }}</th>
                             </thead>
                         </table>
                     </div>
@@ -263,39 +262,39 @@
                 @csrf
                 <div class="modal-content">
                     <div class="modal-header border-bottom-0 py-2">
-                        <h5 class="modal-title">Upload Report</h5>
+                        <h5 class="modal-title">{{ __('Upload Report') }}</h5>
                         <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
                             <i class="material-icons-outlined">close</i>
                         </a>
                     </div>
                     <div class="modal-body">
                         <div class="mb-3">
-                            <label for="source" class="form-label">Report Source</label>
+                            <label for="source" class="form-label">{{ __('Report Source') }}</label>
                             <select name="source" id="source" class="form-select" required>
-                                <option value="believe">Believe</option>
-                                <option value="soundon">SoundOn</option>
-                                <option value="lokamusik">Lokamusik</option>
+                                <option value="believe">{{ __('Believe') }}</option>
+                                <option value="soundon">{{ __('SoundOn') }}</option>
+                                <option value="lokamusik">{{ __('Lokamusik') }}</option>
                             </select>
 
                         </div>
                         <div id="alert-believe" class="source-alert alert alert-warning fade show">
                             <div class="d-flex align-items-center">
                                 <div class="ms-3">
-                                    <h6 class="mb-0 text-warning">Attention!</h6>
-                                    <div>Report must be in Excel format and has the following columns:
+                                    <h6 class="mb-0 text-warning">{{ __('Attention!') }}</h6>
+                                    <div>{{ __('Report must be in Excel format and has the following columns:') }}
                                         <ul>
-                                            <li>Reporting Month</li>
-                                            <li>Sales Month</li>
-                                            <li>Platform</li>
-                                            <li>Country / Region</li>
-                                            <li>Label Name</li>
-                                            <li>Artist Name</li>
-                                            <li>Release Title</li>
-                                            <li>Track Title</li>
+                                            <li>{{ __('Reporting Month') }}</li>
+                                            <li>{{ __('Sales Month') }}</li>
+                                            <li>{{ __('Platform') }}</li>
+                                            <li>{{ __('Country / Region') }}</li>
+                                            <li>{{ __('Label Name') }}</li>
+                                            <li>{{ __('Artist Name') }}</li>
+                                            <li>{{ __('Release Title') }}</li>
+                                            <li>{{ __('Track Title') }}</li>
                                             <li>UPC</li>
                                             <li>ISRC</li>
-                                            <li>Quantity</li>
-                                            <li>Net Revenue</li>
+                                            <li>{{ __('Quantity') }}</li>
+                                            <li>{{ __('Net Revenue') }}</li>
                                         </ul>
                                     </div>
                                 </div>
@@ -304,20 +303,20 @@
                         <div id="alert-soundon" class="source-alert alert alert-warning fade d-none">
                             <div class="d-flex align-items-center">
                                 <div class="ms-3">
-                                    <h6 class="mb-0 text-warning">Attention!</h6>
-                                    <div>Report must be in Excel format and has the following columns:
+                                    <h6 class="mb-0 text-warning">{{ __('Attention!') }}</h6>
+                                    <div>{{ __('Report must be in Excel format and has the following columns:') }}
                                         <ul>
-                                            <li>Sales Period</li>
-                                            <li>Reporting Period</li>
-                                            <li>Track Title</li>
+                                            <li>{{ __('Sales Period') }}</li>
+                                            <li>{{ __('Reporting Period') }}</li>
+                                            <li>{{ __('Track Title') }}</li>
                                             <li>ISRC</li>
-                                            <li>Track Artists</li>
-                                            <li>UPC Code</li>
-                                            <li>Album Title</li>
-                                            <li>Store Name</li>
-                                            <li>Sales Region</li>
-                                            <li>Units of Sold</li>
-                                            <li>Final Royalty</li>
+                                            <li>{{ __('Track Artists') }}</li>
+                                            <li>{{ __('UPC Code') }}</li>
+                                            <li>{{ __('Album Title') }}</li>
+                                            <li>{{ __('Store Name') }}</li>
+                                            <li>{{ __('Sales Region') }}</li>
+                                            <li>{{ __('Units of Sold') }}</li>
+                                            <li>{{ __('Final Royalty') }}</li>
                                         </ul>
                                     </div>
                                 </div>
@@ -326,8 +325,8 @@
                         <div id="alert-lokamusik" class="source-alert alert alert-warning fade d-none">
                             <div class="d-flex align-items-center">
                                 <div class="ms-3">
-                                    <h6 class="mb-0 text-warning">Attention!</h6>
-                                    <div>Report must be in Excel format and has the following columns:
+                                    <h6 class="mb-0 text-warning">{{ __('Attention!') }}</h6>
+                                    <div>{{ __('Report must be in Excel format and has the following columns:') }}
                                         <ul>
                                             <li>period</li>
                                             <li>sales_period</li>
@@ -347,18 +346,18 @@
                             </div>
                         </div>
                         <div class="mb-3">
-                            <label for="report" class="form-label">Upload Excel File</label>
+                            <label for="report" class="form-label">{{ __('Upload Excel File') }}</label>
                             <input type="file" class="form-control" id="report" name="report"
                                 accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
                                 required>
                         </div>
                         <div class="mb-3">
-                            <label for="sheet" class="form-label">Sheet Name (optional)</label>
-                            <input type="text" class="form-control" id="sheet" name="sheet" placeholder="Sheet1">
+                            <label for="sheet" class="form-label">{{ __('Sheet Name (optional)') }}</label>
+                            <input type="text" class="form-control" id="sheet" name="sheet" placeholder="{{ __('Sheet1') }}">
                         </div>
                     </div>
                     <div class="modal-footer border-top-0">
-                        <button type="submit" class="btn btn-primary">Upload</button>
+                        <button type="submit" class="btn btn-primary">{{ __('Upload') }}</button>
                     </div>
                 </div>
             </form>
@@ -372,17 +371,17 @@
                     @csrf
                     @method('DELETE')
                     <div class="modal-header border-bottom-0 py-2">
-                        <h5 class="modal-title">Delete Report</h5>
+                        <h5 class="modal-title">{{ __('Delete Report') }}</h5>
                         <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
                             <i class="material-icons-outlined">close</i>
                         </a>
                     </div>
                     <div class="modal-body">
-                        <p>Are you sure you want to delete this report?</p>
+                        <p>{{ __('Are you sure you want to delete this report?') }}</p>
                     </div>
                     <div class="modal-footer border-top-0">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-danger">Delete</button>
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                        <button type="submit" class="btn btn-danger">{{ __('Delete') }}</button>
                     </div>
                 </form>
             </div>
@@ -395,17 +394,17 @@
                 <form id="recheck-form" method="POST" action="{{ route('admin.releases.reporting.recheck') }}">
                     @csrf
                     <div class="modal-header border-bottom-0 py-2">
-                        <h5 class="modal-title">Recheck Report</h5>
+                        <h5 class="modal-title">{{ __('Recheck Report') }}</h5>
                         <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
                             <i class="material-icons-outlined">close</i>
                         </a>
                     </div>
                     <div class="modal-body">
-                        <p>Are you sure you want to recheck existing report?</p>
+                        <p>{{ __('Are you sure you want to recheck existing report?') }}</p>
                     </div>
                     <div class="modal-footer border-top-0">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-primary">Proceed Recheck</button>
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                        <button type="submit" class="btn btn-primary">{{ __('Proceed Recheck') }}</button>
                     </div>
                 </form>
             </div>
@@ -539,13 +538,13 @@
                             @can('delete-reporting')
                                 var url = "{{ route('admin.releases.reporting.show', ':id') }}".replace(':id', row.id);
                                 return `<div class="d-flex justify-content-end">
-                                                                                    <a href="${url}" class="btn btn-outline-primary btn-sm mx-1 w-100">View</a>
-                                                                                    <button class="btn btn-outline-danger btn-sm mx-1 w-100" onclick="deleteReport(${row.id})">Delete</button>
+                                                                                    <a href="${url}" class="btn btn-outline-primary btn-sm mx-1 w-100">{{ __('View') }}</a>
+                                                                                    <button class="btn btn-outline-danger btn-sm mx-1 w-100" onclick="deleteReport(${row.id})">{{ __('Delete') }}</button>
                                                                                 </div>`;
                             @else
                                                                         var url = "{{ route('admin.releases.reporting.show', ':id') }}".replace(':id', row.id);
                                 return `<div class="d-flex justify-content-end">
-                                                                                    <a href="${url}" class="btn btn-outline-primary btn-sm mx-1 w-100">View</a>
+                                                                                    <a href="${url}" class="btn btn-outline-primary btn-sm mx-1 w-100">{{ __('View') }}</a>
                                                                                 </div>`;
                             @endcan
                                             }

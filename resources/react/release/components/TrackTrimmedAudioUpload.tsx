@@ -1,19 +1,23 @@
 import React from 'react';
-import { FileAudio, Music } from 'lucide-react';
+import { FileAudio } from 'lucide-react';
+import { sfIcon } from '../../shared/components/SfIcon';
 import { FileDropzone, FormGroup } from '../../shared/components/ui';
 import { useTrackUpload } from '../../shared/hooks/useTrackUpload';
 import { toFileValue, revokeFileUrl } from '../../shared/lib/fileValue';
 import type { FileValue } from '../../shared/types/common';
 import type { Track } from '../types/release';
+import { AudioCard, FormatNote, assetLabel } from './AssetCards';
 import { t } from '../../shared/lib/i18n';
 
 export interface TrackTrimmedAudioUploadProps {
   track: Track;
   onChange: (updates: Partial<Track>) => void;
   error?: string;
+  /** Wizard asset step: file card and format note. */
+  rich?: boolean;
 }
 
-export const TrackTrimmedAudioUpload: React.FC<TrackTrimmedAudioUploadProps> = ({ track, onChange, error }) => {
+export const TrackTrimmedAudioUpload: React.FC<TrackTrimmedAudioUploadProps> = ({ track, onChange, error, rich }) => {
   const upload = useTrackUpload();
 
   const clear = () => {
@@ -39,16 +43,19 @@ export const TrackTrimmedAudioUpload: React.FC<TrackTrimmedAudioUploadProps> = (
   };
 
   return (
-    <FormGroup label={t('TikTok / Short-Form Reference')} required error={error} classes='d-flex flex-column'>
+    <FormGroup label={rich ? assetLabel('audio', t('TikTok / Short-Form Reference')) : t('TikTok / Short-Form Reference')} required error={error} classes='d-flex flex-column'>
       <div className="d-flex flex-column gap-2">
         <FileDropzone
           label={t('Upload Short-Form Reference')}
           accept=".wav,.flac"
-          icon={Music}
+          icon={sfIcon('audio')}
           value={track.trimmedAudio}
           disabled={upload.uploading}
-          helpText={t('Choose a WAV or FLAC clip (max 60 seconds).')}
+          helpText={rich ? undefined : t('Choose a WAV or FLAC clip (max 59 seconds).')}
           onChange={handleSelect}
+          renderFilled={rich ? ({ remove }) => (
+            <AudioCard value={track.trimmedAudio} ready={t('Short-form reference is ready to use')} busy={upload.uploading} remove={remove} />
+          ) : undefined}
           slot={track.trimmedAudio.url && <audio controls src={track.trimmedAudio.url} />}
         />
 
@@ -64,7 +71,7 @@ export const TrackTrimmedAudioUpload: React.FC<TrackTrimmedAudioUploadProps> = (
           </div>
         )}
 
-        {track.trimmedAudio.temp && !upload.uploading && (
+        {!rich && track.trimmedAudio.temp && !upload.uploading && (
           <div className="d-flex align-items-center gap-2 text-success small">
             <FileAudio size={16} />
             <span>{track.trimmedAudio.name}</span>
@@ -72,6 +79,7 @@ export const TrackTrimmedAudioUpload: React.FC<TrackTrimmedAudioUploadProps> = (
         )}
 
         {upload.error && <div className="text-danger small">{upload.error}</div>}
+        {rich && <FormatNote>{t('WAV or FLAC, maximum 59 seconds.')}</FormatNote>}
       </div>
     </FormGroup>
   );

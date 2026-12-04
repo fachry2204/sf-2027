@@ -7,9 +7,38 @@ use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 
 use App\V2\Domains\Common\Services\CommonService;
+use App\V2\Domains\Common\Services\SpotifyArtistService;
 
 class CommonController extends Controller
 {
+    public function check_spotify_artist(SpotifyArtistService $spotify, Request $request)
+    {
+        $id = SpotifyArtistService::artistId($request->input('url'));
+        if (! $id) {
+            return response()->json(['message' => __('This is not a Spotify artist link.')], 422);
+        }
+
+        $name = null;
+        if ($spotify->configured()) {
+            try {
+                $name = $spotify->name($id);
+            } catch (\Throwable $e) {
+                // The status only: the exception text may carry request headers.
+                Log::warning('Spotify artist check failed', ['type' => get_class($e), 'code' => $e->getCode()]);
+
+                return response()->json(['message' => __('Spotify could not be reached. Try again later.')], 422);
+            }
+            if ($name === null) {
+                return response()->json(['message' => __('Spotify has no artist with this link.')], 422);
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => ['id' => $id, 'name' => $name, 'url' => "https://open.spotify.com/artist/{$id}"],
+        ]);
+    }
+
     public function get_genre(CommonService $service, Request $request)
     {
         $current = $request->input('current');

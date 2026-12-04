@@ -14,15 +14,15 @@
     <div class="col-lg-5 p-2 flex-grow-1">
         <table class="table table-sm table-borderless table-details">
             <tr>
-                <td>Song Title</td>
+                <td>{{ __('Song Title') }}</td>
                 <td>{{ $publishing->title }}</td>
             </tr>
             <tr>
-                <td>Other Title</td>
+                <td>{{ __('Other Title') }}</td>
                 <td>{{ $publishing->other_title }}</td>
             </tr>
             <tr>
-                <td>Sample</td>
+                <td>{{ __('Sample') }}</td>
                 <td><a href="{{ $publishing->sample }}" target="_blank">{{ $publishing->sample }}</a></td>
             </tr>
             <tr>
@@ -30,25 +30,25 @@
                 <td>{{ $publishing->isrc }}</td>
             </tr>
             <tr>
-                <td>ISWC</td>
+                <td>{{ __('ISWC') }}</td>
                 <td>{{ $publishing->iswc }}</td>
             </tr>
             <tr>
-                <td>Performer/Artist</td>
+                <td>{{ __('Performer/Artist') }}</td>
                 <td>{{ $publishing->performer }}</td>
             </tr>
             <tr>
-                <td>Duration</td>
+                <td>{{ __('Duration') }}</td>
                 <td>
                     {{ $publishing->duration_minute . ':' . $publishing->duration_second }}
                 </td>
             </tr>
             <tr>
-                <td>Language</td>
+                <td>{{ __('Language') }}</td>
                 <td>{{ $publishing->language_name }}</td>
             </tr>
             <tr>
-                <td>Genre</td>
+                <td>{{ __('Genre') }}</td>
                 <td>{{ $publishing->genre_name }}</td>
             </tr>
         </table>
@@ -56,26 +56,26 @@
     <div class="col-lg-5 p-2 flex-grow-1">
         <div class="alert alert-info">
             <small>
-                This request automatically includes the following rights:
+                {{ __('This request automatically includes the following rights:') }}
                 <ul class="mb-0">
-                    <li>Synchronization</li>
-                    <li>Mechanical</li>
-                    <li>Performing</li>
-                    <li>Print</li>
-                    <li>Other</li>
+                    <li>{{ __('Synchronization') }}</li>
+                    <li>{{ __('Mechanical') }}</li>
+                    <li>{{ __('Performing') }}</li>
+                    <li>{{ __('Print') }}</li>
+                    <li>{{ __('Other') }}</li>
                 </ul>
             </small>
         </div>
 
         @if($showSyncLicense)
-            <div class="fw-normal">Synchronization Licensing Type:</div>
+            <div class="fw-normal">{{ __('Synchronization Licensing Type:') }}</div>
             <div>
                 @if($publishing->sync_license_type === 'exclusive')
-                    <span class="fw-bold">Exclusive</span></br>
-                    <small class="fw-normal">Only the Publisher shall have the exclusive right to negotiate synchronization licensing of the Composition with third parties, subject to written notice to the Author/Composer.</small>
+                    <span class="fw-bold">{{ __('Exclusive') }}</span></br>
+                    <small class="fw-normal">{{ __('Only the Publisher shall have the exclusive right to negotiate synchronization licensing of the Composition with third parties, subject to written notice to the Author/Composer.') }}</small>
                 @else
-                    <span class="fw-bold">Non-Exclusive</span></br>
-                    <small class="fw-normal">The Author/Composer may negotiate synchronization licensing of the Composition with third parties, subject to written notice to the Publisher.</small>
+                    <span class="fw-bold">{{ __('Non-Exclusive') }}</span></br>
+                    <small class="fw-normal">{{ __('The Author/Composer may negotiate synchronization licensing of the Composition with third parties, subject to written notice to the Publisher.') }}</small>
                 @endif
             </div>
         @endif
@@ -97,8 +97,8 @@
                                         <span class="songwriter-email text-muted">{{ $signee->email }}</span>
                                     </div>
                                     <div class="d-flex align-items-center gap-3 mt-1">
-                                        <span class="songwriter-role"><span class="text-muted me-1">Role:</span>{{ $signee->role_name }}</span>
-                                        <span class="songwriter-share"><span class="text-muted me-1">Share:</span>{{ $signee->share % 1 === 0 ? number_format($signee->share, 0, ',', '.') : number_format($signee->share, 2, ',', '.') }}%</span>
+                                        <span class="songwriter-role"><span class="text-muted me-1">{{ __('Role:') }}</span>{{ $signee->role_name }}</span>
+                                        <span class="songwriter-share"><span class="text-muted me-1">{{ __('Share:') }}</span>{{ $signee->share % 1 === 0 ? number_format($signee->share, 0, ',', '.') : number_format($signee->share, 2, ',', '.') }}%</span>
                                         @if($allowEdit)
                                             <span class="songwriter-status">@include('components.badge-publishing-signee', ['status' => $signee->status])</span>
                                         @endif
@@ -113,26 +113,26 @@
                         <div class="songwriter-detail accordion-body">
                             <div class="row">
                                 <div class="col-md-6 mb-3">
-                                    <strong class="d-block mb-2 text-primary">Personal & Publishing Details</strong>
-                                    <div class="mb-2"><strong>Name:</strong> {{ $signee->full_name }}</div>
-                                    <div class="mb-2"><strong>Email:</strong> {{ $signee->email }}</div>
-                                    @if($signee->ktp_num)<div class="mb-2"><strong>NIK:</strong> {{ $signee->ktp_num }}</div>@endif
-                                    @if($signee->phone)<div class="mb-2"><strong>Phone:</strong> {{ $signee->phone }}</div>@endif
-                                    <div class="mb-2"><strong>Role:</strong> {{ $signee->role_name }}</div>
-                                    <div class="mb-2"><strong>Share:</strong> {{ $signee->share }}%</div>
-                                    @if($signee->publisher)<div class="mb-2"><strong>Publisher:</strong> {{ $signee->publisher }}</div>@endif
-                                    @if($signee->lmk)<div class="mb-2"><strong>LMK:</strong> {{ $signee->lmk }}</div>@endif
+                                    <strong class="d-block mb-2 text-primary">{{ __('Personal & Publishing Details') }}</strong>
+                                    <div class="mb-2"><strong>{{ __('Name:') }}</strong> {{ $signee->full_name }}</div>
+                                    <div class="mb-2"><strong>{{ __('Email:') }}</strong> {{ $signee->email }}</div>
+                                    @if($signee->ktp_num)<div class="mb-2"><strong>{{ __('NIK:') }}</strong> {{ $signee->ktp_num }}</div>@endif
+                                    @if($signee->phone)<div class="mb-2"><strong>{{ __('Phone:') }}</strong> {{ $signee->phone }}</div>@endif
+                                    <div class="mb-2"><strong>{{ __('Role:') }}</strong> {{ $signee->role_name }}</div>
+                                    <div class="mb-2"><strong>{{ __('Share:') }}</strong> {{ $signee->share }}%</div>
+                                    @if($signee->publisher)<div class="mb-2"><strong>{{ __('Publisher:') }}</strong> {{ $signee->publisher }}</div>@endif
+                                    @if($signee->lmk)<div class="mb-2"><strong>{{ __('LMK:') }}</strong> {{ $signee->lmk }}</div>@endif
 
                                     @if($showSignatures)
                                         <div class="mt-3">
-                                            <strong class="d-block mb-2 text-primary">Signature</strong>
+                                            <strong class="d-block mb-2 text-primary">{{ __('Signature') }}</strong>
                                             @if(!$signee->signature)
-                                                <div class="text-muted small">None Provided</div>
+                                                <div class="text-muted small">{{ __('None Provided') }}</div>
                                             @else
                                                 <div class="mt-2">
                                                     <a href="{{ route('file.access', ['file' => $signee->signature, 'hash' => sha1($signee->signature->id . '|' . $signee->signature->updated_at)]) }}" target="_blank" class="d-inline-block border rounded-3 p-2 bg-white">
                                                         @if(Str::startsWith($signee->signature->mime_type, 'image/'))
-                                                            <img src="{{ route('file.access', ['file' => $signee->signature, 'hash' => sha1($signee->signature->id . '|' . $signee->signature->updated_at)]) }}" alt="Signature" style="max-height: 120px; max-width: 100%; display: block; object-fit: contain;">
+                                                            <img src="{{ route('file.access', ['file' => $signee->signature, 'hash' => sha1($signee->signature->id . '|' . $signee->signature->updated_at)]) }}" alt="{{ __('Signature') }}" style="max-height: 120px; max-width: 100%; display: block; object-fit: contain;">
                                                         @else
                                                             <div class="document flex-column justify-content-end rounded-4" style="border: 2px solid #FF8C00; max-height: 120px; width: 150px; height: 100px;">
                                                                 <div class="d-flex flex-grow-1">
@@ -148,14 +148,14 @@
                                     @endif
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <strong class="d-block mb-2 text-primary">Timeline</strong>
+                                    <strong class="d-block mb-2 text-primary">{{ __('Timeline') }}</strong>
                                     <div class="timeline">
                                         <div class="timeline-item">
                                             <div class="timeline-marker"></div>
                                             <div class="timeline-content">
                                                 <div class="timeline-title">Signee Created
                                                     @if ($signee->status == 'pending' && !empty($resendRoute))
-                                                       <a href="{{ route($resendRoute, $signee->id) }}" class="btn btn-sm btn-outline-primary">Resend Request</a>
+                                                       <a href="{{ route($resendRoute, $signee->id) }}" class="btn btn-sm btn-outline-primary">{{ __('Resend Request') }}</a>
                                                     @endif
                                                 </div>
                                                 <div class="timeline-date">{{ \Carbon\Carbon::parse($signee->created_at)->format('j F Y, H:i') }}</div>
@@ -165,7 +165,7 @@
                                             <div class="timeline-item">
                                                 <div class="timeline-marker bg-success"></div>
                                                 <div class="timeline-content">
-                                                    <div class="timeline-title">Request Accepted</div>
+                                                    <div class="timeline-title">{{ __('Request Accepted') }}</div>
                                                     <div class="timeline-date">{{ \Carbon\Carbon::parse($signee->accepted_at ?? $signee->updated_at)->format('j F Y, H:i') }}</div>
                                                 </div>
                                             </div>
@@ -173,7 +173,7 @@
                                             <div class="timeline-item">
                                                 <div class="timeline-marker bg-danger"></div>
                                                 <div class="timeline-content">
-                                                    <div class="timeline-title">Request Rejected</div>
+                                                    <div class="timeline-title">{{ __('Request Rejected') }}</div>
                                                     <div class="timeline-date">{{ \Carbon\Carbon::parse($signee->updated_at)->format('j F Y, H:i') }}</div>
                                                 </div>
                                             </div>
@@ -183,14 +183,14 @@
                                                 <div class="timeline-marker bg-primary"></div>
                                                 <div class="timeline-content">
                                                     <div class="timeline-title">
-                                                        Contract Generated
+                                                        {{ __('Contract Generated') }}
                                                         <span class="badge bg-primary ms-2">{{ $signee->contract->docnum }}</span>
                                                     </div>
                                                     <div class="timeline-date">{{ \Carbon\Carbon::parse($signee->contract->created_at)->format('j F Y, H:i') }}</div>
                                                     <div class="mt-2">
                                                         <a href="{{ route($contractRoute, ['id' => $signee->contract->id]) }}" target="_blank" class="btn btn-sm btn-outline-primary">
                                                             <span class="material-icons-outlined me-1" style="font-size: 14px;">visibility</span>
-                                                            View Contract
+                                                            {{ __('View Contract') }}
                                                         </a>
                                                     </div>
                                                 </div>
@@ -210,14 +210,14 @@
     <div class="table-responsive">
         <table class="table table-sm table-details-2">
             <thead>
-                <th>Songwriter</th>
+                <th>{{ __('Songwriter') }}</th>
                 <th>Email</th>
-                <th>Role</th>
-                <th>Share</th>
+                <th>{{ __('Role') }}</th>
+                <th>{{ __('Share') }}</th>
                 @if ($allowEdit)
-                    <th>Publishers</th>
-                    <th>Status</th>
-                    <th>Action</th>
+                    <th>{{ __('Publishers') }}</th>
+                    <th>{{ __('Status') }}</th>
+                    <th>{{ __('Action') }}</th>
                 @endif
             </thead>
             <tbody>
@@ -227,14 +227,14 @@
                             <td>{{ $signee->full_name }}</td>
                             <td>{{ $signee->email }}</td>
                         @else
-                            <td colspan="2">Deleted Songwriter</td>
+                            <td colspan="2">{{ __('Deleted Songwriter') }}</td>
                         @endif
                         <td>{{ $signee->role_name }}</td>
                         <td>{{ $signee->share % 1 === 0 ? number_format($signee->share, 0, ',', '.') : number_format($signee->share, 2, ',', '.') }}%</td>
                         @if ($allowEdit)
                             <td><i class="bi bi-info-circle" style="cursor: pointer" data-bs-toggle="modal" data-bs-target="#publishers-{{ $signee->id }}"></i></td>
                             <td>@include('components.badge-publishing-signee', ['status' => $signee->status])</td>
-                            <td><a href="{{ route($resendRoute, $signee->id) }}" class="btn btn-sm btn-outline-primary">Resend Request</a></td>
+                            <td><a href="{{ route($resendRoute, $signee->id) }}" class="btn btn-sm btn-outline-primary">{{ __('Resend Request') }}</a></td>
                         @endif
                     </tr>
                 @endforeach

@@ -11,10 +11,10 @@
                     <div class="card rounded-0 m-3 mb-0 border-0 shadow-none bg-none">
                         <div class="card-body p-5">
                             <a href="{{ url('/') }}">
-                                <img src="{{ URL::asset('build/images/logo-soundfresh-full-white.webp') }}" class="mb-4" width="145" alt="SoundFresh Logo">
+                                <img src="{{ URL::asset('build/images/logo-soundfresh-full-white.webp') }}" class="mb-4" width="145" alt="{{ __('SoundFresh Logo') }}">
                             </a>
-                            <h4 class="fw-bold">Lost Your Rhythm?</h4>
-                            <p class="mb-0">Don't worry, we'll help you get back on track. You can reset your password by setting a new one below.</p>
+                            <h4 class="fw-bold">{{ __('Lost Your Rhythm?') }}</h4>
+                            <p class="mb-0">{{ __('Don\'t worry, we\'ll help you get back on track. You can reset your password by setting a new one below.') }}</p>
                             <div class="form-body mt-4">
                                 <form method="POST" action="{{ route('password.update') }}" class="row g-3">
                                     @csrf
@@ -22,7 +22,7 @@
                                     <input type="hidden" name="token" value="{{ $token }}">
 
                                     <div class="col-12">
-                                        <label class="form-label" for="email">Email Address<span class="text-danger">*</span></label>
+                                        <label class="form-label" for="email">{{ __('Email Address') }}<span class="text-danger">*</span></label>
                                         <input id="email" type="email"
                                             class="form-control @error('email') is-invalid @enderror" name="email"
                                             value="{{ $email ?? old('email') }}" required autocomplete="email" autofocus>
@@ -35,7 +35,7 @@
                                     </div>
 
                                     <div class="col-12">
-                                        <label class="form-label" for="password">Password <span class="text-danger">*</span></label>
+                                        <label class="form-label" for="password">{{ __('Password') }} <span class="text-danger">*</span></label>
                                         <input id="password" type="password"
                                             class="form-control @error('password') is-invalid @enderror" name="password"
                                             required autocomplete="new-password">
@@ -48,15 +48,15 @@
                                     </div>
 
                                     <div class="col-12">
-                                        <label class="form-label" for="password-confirm">Confirm Password <span class="text-danger">*</span></label>
+                                        <label class="form-label" for="password-confirm">{{ __('Confirm Password') }} <span class="text-danger">*</span></label>
                                         <input id="password-confirm" type="password" class="form-control"
                                             name="password_confirmation" required autocomplete="new-password">
                                     </div>
 
                                     <div class="col-12">
                                         <div class="d-grid gap-2">
-                                            <button type="submit" class="btn btn-grd-branding">Change Password</button>
-                                            <a href="{{ route('login') }}" class="btn btn-grd-royal">Back to Login</a>
+                                            <button type="submit" class="btn btn-grd-branding">{{ __('Change Password') }}</button>
+                                            <a href="{{ route('login') }}" class="btn btn-grd-royal">{{ __('Back to Login') }}</a>
                                         </div>
                                     </div>
                                 </form>

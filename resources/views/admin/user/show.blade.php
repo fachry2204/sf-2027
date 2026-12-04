@@ -6,8 +6,8 @@ View User
     <div class="admin-user-hero">
         <nav aria-label="breadcrumb" class="admin-user-breadcrumb">
             <ol class="breadcrumb mb-0 p-0">
-                <li class="breadcrumb-item"><a href="{{ route('admin.users.index') }}">User Management</a></li>
-                <li class="breadcrumb-item active" aria-current="page">View User</li>
+                <li class="breadcrumb-item"><a href="{{ route('admin.users.index') }}">{{ __('User Management') }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ __('View User') }}</li>
             </ol>
         </nav>
 
@@ -36,17 +36,17 @@ View User
             @can('manage-user-status')
                 @if($user->profile && $user->profile->status == 'pending')
                     <div class="btn-group admin-user-actions">
-                        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#verify-modal">Verify User</button>
+                        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#verify-modal">{{ __('Verify User') }}</button>
                         <button type="button" class="btn btn-outline-success split-bg-success dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
-                            <span class="visually-hidden">Toggle Dropdown</span>
+                            <span class="visually-hidden">{{ __('Toggle Dropdown') }}</span>
                         </button>
                         <div class="dropdown-menu dropdown-menu-right dropdown-menu-lg-end" style="">
-                            <a href="{{ route('admin.users.edit', $user->id) }}" class="dropdown-item text-primary">Edit User</a>
-                            <button type="button" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#block-modal">Block User</button>
-                            <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#notify-modal">Send Notification</button>
+                            <a href="{{ route('admin.users.edit', $user->id) }}" class="dropdown-item text-primary">{{ __('Edit User') }}</a>
+                            <button type="button" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#block-modal">{{ __('Block User') }}</button>
+                            <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#notify-modal">{{ __('Send Notification') }}</button>
                             @can('delete-users')
                                 <div class="dropdown-divider"></div>
-                                <button type="button" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#delete-modal">Delete</button>
+                                <button type="button" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#delete-modal">{{ __('Delete') }}</button>
                             @endcan
                         </div>
                     </div>
@@ -56,24 +56,24 @@ View User
                 <div class="admin-user-action-buttons">
                     @can('manage-user-status')
                         @if($user->profile->status == 'blocked')
-                            <button type="button" class="btn admin-user-action-btn is-success" data-bs-toggle="modal" data-bs-target="#unblock-modal"><i class="material-icons-outlined">lock_open</i> Unblock</button>
+                            <button type="button" class="btn admin-user-action-btn is-success" data-bs-toggle="modal" data-bs-target="#unblock-modal"><i class="material-icons-outlined">lock_open</i> {{ __('Unblock') }}</button>
                         @else
-                            <button type="button" class="btn admin-user-action-btn is-warning" data-bs-toggle="modal" data-bs-target="#block-modal"><i class="material-icons-outlined">block</i> Block</button>
+                            <button type="button" class="btn admin-user-action-btn is-warning" data-bs-toggle="modal" data-bs-target="#block-modal"><i class="material-icons-outlined">block</i> {{ __('Block') }}</button>
                         @endif
                         @if($user->email_verified_at == null)
-                            <button type="button" class="btn admin-user-action-btn" data-bs-toggle="modal" data-bs-target="#verify-email-modal"><i class="material-icons-outlined">verified</i> Verify email</button>
+                            <button type="button" class="btn admin-user-action-btn" data-bs-toggle="modal" data-bs-target="#verify-email-modal"><i class="material-icons-outlined">verified</i> {{ __('Verify email') }}</button>
                         @endif
-                        <button type="button" class="btn admin-user-action-btn" data-bs-toggle="modal" data-bs-target="#notify-modal"><i class="material-icons-outlined">send</i> Message</button>
+                        <button type="button" class="btn admin-user-action-btn" data-bs-toggle="modal" data-bs-target="#notify-modal"><i class="material-icons-outlined">send</i> {{ __('Message') }}</button>
                     @endcan
                     @can('impersonate-users')
-                        <button type="button" class="btn admin-user-action-btn" data-bs-toggle="modal" data-bs-target="#impersonate-modal"><i class="material-icons-outlined">visibility</i> Impersonate</button>
+                        <button type="button" class="btn admin-user-action-btn" data-bs-toggle="modal" data-bs-target="#impersonate-modal"><i class="material-icons-outlined">visibility</i> {{ __('Impersonate') }}</button>
                     @endcan
                     @can('edit-users')
-                        <a href="{{ route('admin.users.edit', $user->id) }}" class="btn admin-user-action-btn"><i class="material-icons-outlined">edit</i> Edit</a>
+                        <a href="{{ route('admin.users.edit', $user->id) }}" class="btn admin-user-action-btn"><i class="material-icons-outlined">edit</i> {{ __('Edit') }}</a>
                     @endcan
                     @can('delete-users')
                         @if(auth()->user()->id != $user->id)
-                            <button type="button" class="btn admin-user-action-btn is-danger" data-bs-toggle="modal" data-bs-target="#delete-modal"><i class="material-icons-outlined">delete</i> Delete</button>
+                            <button type="button" class="btn admin-user-action-btn is-danger" data-bs-toggle="modal" data-bs-target="#delete-modal"><i class="material-icons-outlined">delete</i> {{ __('Delete') }}</button>
                         @endif
                     @endcan
                 </div>
@@ -92,8 +92,8 @@ View User
         <section class="admin-user-documents">
             <div class="admin-user-section-heading">
                 <div>
-                    <h2>Identity Documents</h2>
-                    <p>Review the verification files submitted by this user.</p>
+                    <h2>{{ __('Identity Documents') }}</h2>
+                    <p>{{ __('Review the verification files submitted by this user.') }}</p>
                 </div>
                 <span class="admin-user-document-count">{{ $user->profile->identities->count() }} uploaded</span>
             </div>
@@ -111,7 +111,7 @@ View User
                                     <img alt="{{ $identity->type }}" class="document d-none" id="{{ $identity->type }}" data-url="{{ $identity->url }}" @if($identity->type == 'signature') style="background-color: #ffffff" @endif>
                                     <div class="document" id="{{ $identity->type }}-spinner">
                                         <div class="spinner-grow " style="width: 3rem; height: 3rem;">
-                                            <span class="visually-hidden">Loading...</span>
+                                            <span class="visually-hidden">{{ __('Loading...') }}</span>
                                         </div>
                                     </div>
                                     </div>
@@ -134,7 +134,7 @@ View User
                 @endforeach
             @else
                 <div class="d-flex align-items-center justify-content-center w-100">
-                    <h6 class="text-muted">No identity documents found</h6>
+                    <h6 class="text-muted">{{ __('No identity documents found') }}</h6>
                 </div>
             @endif
         </div>
@@ -145,7 +145,7 @@ View User
             <div class="alert alert-danger">
                 <div class="d-flex align-items-center">
                     <div class="ms-3">
-                        <h6 class="mb-0 text-danger">Blocked Reason</h6>
+                        <h6 class="mb-0 text-danger">{{ __('Blocked Reason') }}</h6>
                         <div>
                             {{ $user->profile->reason }}
                         </div>
@@ -161,7 +161,7 @@ View User
                     <div class="d-flex align-items-center">
                         <div class="tab-icon"><i class="material-icons-outlined me-1">info</i>
                         </div>
-                        <div class="tab-title">Profile Details</div>
+                        <div class="tab-title">{{ __('Profile Details') }}</div>
                     </div>
                 </a>
             </li>
@@ -170,7 +170,7 @@ View User
                     <div class="d-flex align-items-center">
                         <div class="tab-icon"><i class="material-icons-outlined me-1">description</i>
                         </div>
-                        <div class="tab-title">Contracts</div>
+                        <div class="tab-title">{{ __('Contracts') }}</div>
                     </div>
                 </a>
             </li>
@@ -187,13 +187,13 @@ View User
                             <div class="col-12">
                                 <div class="card">
                                     <div class="card-body">
-                                        <h5 class="fw-bold">Personal Info</h5>
+                                        <h5 class="fw-bold">{{ __('Personal Info') }}</h5>
                                         <table class="table table-sm table-borderless mb-0">
-                                            <tr><td class="text-muted">First Name</td><td>{{ $user->profile->firstname }}</td></tr>
-                                            <tr><td class="text-muted">Last Name</td><td>{{ $user->profile->lastname }}</td></tr>
+                                            <tr><td class="text-muted">{{ __('First Name') }}</td><td>{{ $user->profile->firstname }}</td></tr>
+                                            <tr><td class="text-muted">{{ __('Last Name') }}</td><td>{{ $user->profile->lastname }}</td></tr>
                                             <tr><td class="text-muted">Email</td><td>{{ $user->email }}</td></tr>
                                             <tr>
-                                                <td class="text-muted">Phone</td>
+                                                <td class="text-muted">{{ __('Phone') }}</td>
                                                 <td>
                                                     {{ $user->profile->phone }}
                                                     <a href="https://wa.me/{{ $user->profile->phone[0] == '0' ? '62' . substr($user->profile->phone, 1) : $user->profile->phone }}" target="_blank">
@@ -208,23 +208,23 @@ View User
                             <div class="col-12">
                                 <div class="card">
                                     <div class="card-body">
-                                        <h5 class="fw-bold">Address</h5>
+                                        <h5 class="fw-bold">{{ __('Address') }}</h5>
                                         <table class="table table-sm table-borderless mb-0">
-                                            <tr><td class="text-muted">Address 1</td><td>{{ $user->profile->address1 }}</td></tr>
-                                            <tr><td class="text-muted">Address 2</td><td>{{ $user->profile->address2 }}</td></tr>
+                                            <tr><td class="text-muted">{{ __('Address 1') }}</td><td>{{ $user->profile->address1 }}</td></tr>
+                                            <tr><td class="text-muted">{{ __('Address 2') }}</td><td>{{ $user->profile->address2 }}</td></tr>
 
                                             @if($user->profile->country == 'ID')
-                                                <tr><td class="text-muted">Kecamatan</td><td>{{ $user->profile->kecamatan }}</td></tr>
-                                                <tr><td class="text-muted">Kelurahan</td><td>{{ $user->profile->kelurahan }}</td></tr>
-                                                <tr><td class="text-muted">Kota</td><td>{{ $user->profile->kota }}</td></tr>
-                                                <tr><td class="text-muted">Provinsi</td><td>{{ $user->profile->provinsi }}</td></tr>
-                                                <tr><td class="text-muted">Kode Pos</td><td>{{ $user->profile->zip }}</td></tr>
+                                                <tr><td class="text-muted">{{ __('Kecamatan') }}</td><td>{{ $user->profile->kecamatan }}</td></tr>
+                                                <tr><td class="text-muted">{{ __('Kelurahan') }}</td><td>{{ $user->profile->kelurahan }}</td></tr>
+                                                <tr><td class="text-muted">{{ __('Kota') }}</td><td>{{ $user->profile->kota }}</td></tr>
+                                                <tr><td class="text-muted">{{ __('Provinsi') }}</td><td>{{ $user->profile->provinsi }}</td></tr>
+                                                <tr><td class="text-muted">{{ __('Kode Pos') }}</td><td>{{ $user->profile->zip }}</td></tr>
                                             @else
-                                                <tr><td class="text-muted">City</td><td>{{ $user->profile->city }}</td></tr>
-                                                <tr><td class="text-muted">State</td><td>{{ $user->profile->state }}</td></tr>
-                                                <tr><td class="text-muted">Zip</td><td>{{ $user->profile->zip }}</td></tr>
+                                                <tr><td class="text-muted">{{ __('City') }}</td><td>{{ $user->profile->city }}</td></tr>
+                                                <tr><td class="text-muted">{{ __('State') }}</td><td>{{ $user->profile->state }}</td></tr>
+                                                <tr><td class="text-muted">{{ __('Zip') }}</td><td>{{ $user->profile->zip }}</td></tr>
                                             @endif
-                                            <tr><td class="text-muted">Country</td><td>{{ $user->profile->countryname }}</td></tr>
+                                            <tr><td class="text-muted">{{ __('Country') }}</td><td>{{ $user->profile->countryname }}</td></tr>
                                         </table>
                                     </div>
                                 </div>
@@ -232,12 +232,12 @@ View User
                             <div class="col-12">
                                 <div class="card">
                                     <div class="card-body">
-                                        <h5 class="fw-bold">Bank Account</h5>
+                                        <h5 class="fw-bold">{{ __('Bank Account') }}</h5>
                                         <table class="table table-sm table-borderless mb-0">
-                                            <tr><td class="text-muted">Nama Bank</td><td>{{ $user->profile->bankname }}</td></tr>
-                                            <tr><td class="text-muted">Cabang Bank</td><td>{{ $user->profile->bankbranch }}</td></tr>
-                                            <tr><td class="text-muted">Nama Pemilik Rekening</td><td>{{ $user->profile->accountname }}</td></tr>
-                                            <tr><td class="text-muted">Nomor Rekening</td><td>{{ $user->profile->accountnumber }}</td></tr>
+                                            <tr><td class="text-muted">{{ __('Nama Bank') }}</td><td>{{ $user->profile->bankname }}</td></tr>
+                                            <tr><td class="text-muted">{{ __('Cabang Bank') }}</td><td>{{ $user->profile->bankbranch }}</td></tr>
+                                            <tr><td class="text-muted">{{ __('Nama Pemilik Rekening') }}</td><td>{{ $user->profile->accountname }}</td></tr>
+                                            <tr><td class="text-muted">{{ __('Nomor Rekening') }}</td><td>{{ $user->profile->accountnumber }}</td></tr>
                                         </table>
                                     </div>
                                 </div>
@@ -249,16 +249,16 @@ View User
                             <div class="col-12">
                                 <div class="card">
                                     <div class="card-body">
-                                        <h5 class="fw-bold">Registration Info</h5>
+                                        <h5 class="fw-bold">{{ __('Registration Info') }}</h5>
                                         <table class="table table-sm table-borderless mb-0">
                                             <tr>
-                                                <td class="text-muted">Type</td><td>{{ $user->profile->is_company ? 'Company' : 'Personal' }}</td>
+                                                <td class="text-muted">{{ __('Type') }}</td><td>{{ $user->profile->is_company ? 'Company' : 'Personal' }}</td>
                                             </tr>
                                             @if($user->profile->is_company)
-                                                <tr><td class="text-muted">Company Name</td><td>{{ $user->profile->companyname }}</td></tr>
+                                                <tr><td class="text-muted">{{ __('Company Name') }}</td><td>{{ $user->profile->companyname }}</td></tr>
                                             @endif
                                             <tr>
-                                                <td class="text-muted">Features</td>
+                                                <td class="text-muted">{{ __('Features') }}</td>
                                                 <td>
                                                     <ul class="list-unstyled">
                                                         @if($user->profile->feature_aggregator)
@@ -268,7 +268,7 @@ View User
                                                             <li>Publishing</li>
                                                         @endif
                                                         @if($user->profile->feature_mcn)
-                                                            <li>Multi-Channel Network</li>
+                                                            <li>{{ __('Multi-Channel Network') }}</li>
                                                         @endif
                                                     </ul>
                                                 </td>
@@ -276,22 +276,22 @@ View User
 
                                             @can('manage-user-features')
                                                 @if(!$user->profile->feature_aggregator)
-                                                    <tr><td colspan="2"><a href="javascript:;" data-bs-toggle="modal" data-bs-target="#enable-aggregator-modal">Enable aggregator feature</a></td></tr>
+                                                    <tr><td colspan="2"><a href="javascript:;" data-bs-toggle="modal" data-bs-target="#enable-aggregator-modal">{{ __('Enable aggregator feature') }}</a></td></tr>
                                                 @endif
                                                 @if($user->profile->feature_aggregator)
-                                                    <tr><td colspan="2"><a href="javascript:;" data-bs-toggle="modal" data-bs-target="#disable-aggregator-modal">Disable aggregator feature</a></td></tr>
+                                                    <tr><td colspan="2"><a href="javascript:;" data-bs-toggle="modal" data-bs-target="#disable-aggregator-modal">{{ __('Disable aggregator feature') }}</a></td></tr>
                                                 @endif
                                                 @if(!$user->profile->feature_publishing)
-                                                    <tr><td colspan="2"><a href="javascript:;" data-bs-toggle="modal" data-bs-target="#enable-publishing-modal">Enable publishing feature</a></td></tr>
+                                                    <tr><td colspan="2"><a href="javascript:;" data-bs-toggle="modal" data-bs-target="#enable-publishing-modal">{{ __('Enable publishing feature') }}</a></td></tr>
                                                 @endif
                                                 @if($user->profile->feature_publishing)
-                                                    <tr><td colspan="2"><a href="javascript:;" data-bs-toggle="modal" data-bs-target="#disable-publishing-modal">Disable publishing feature</a></td></tr>
+                                                    <tr><td colspan="2"><a href="javascript:;" data-bs-toggle="modal" data-bs-target="#disable-publishing-modal">{{ __('Disable publishing feature') }}</a></td></tr>
                                                 @endif
                                                 @if(!$user->profile->feature_mcn)
-                                                    <tr><td colspan="2"><a href="javascript:;" data-bs-toggle="modal" data-bs-target="#enable-mcn-modal">Enable Multi-Channel Network feature</a></td></tr>
+                                                    <tr><td colspan="2"><a href="javascript:;" data-bs-toggle="modal" data-bs-target="#enable-mcn-modal">{{ __('Enable Multi-Channel Network feature') }}</a></td></tr>
                                                 @endif
                                                 @if($user->profile->feature_mcn)
-                                                    <tr><td colspan="2"><a href="javascript:;" data-bs-toggle="modal" data-bs-target="#disable-mcn-modal">Disable Multi-Channel Network feature</a></td></tr>
+                                                    <tr><td colspan="2"><a href="javascript:;" data-bs-toggle="modal" data-bs-target="#disable-mcn-modal">{{ __('Disable Multi-Channel Network feature') }}</a></td></tr>
                                                 @endif
                                             @endcan
                                         </table>
@@ -342,11 +342,11 @@ View User
                 <div class="card">
                     <div class="card-body">
                         <div class="d-flex align-items-center justify-content-between mb-3">
-                            <h5 class="fw-bold mb-0">Contracts</h5>
+                            <h5 class="fw-bold mb-0">{{ __('Contracts') }}</h5>
                             @can('generate-contracts')
                                 <div class="d-flex flex-wrap justify-content-end" style="gap: 8px">
-                                    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#aggregator-contract-modal">New Aggregator Contract</button>
-                                    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#publishing-contract-modal">New Publishing Contract</button>
+                                    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#aggregator-contract-modal">{{ __('New Aggregator Contract') }}</button>
+                                    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#publishing-contract-modal">{{ __('New Publishing Contract') }}</button>
                                 </div>
                             @endcan
                         </div>
@@ -355,10 +355,10 @@ View User
                                 <table class="table table-sm align-middle mb-0">
                                     <thead>
                                         <tr>
-                                            <th>Document Number</th>
-                                            <th>Type</th>
-                                            <th>Date Created</th>
-                                            <th class="text-center">Actions</th>
+                                            <th>{{ __('Document Number') }}</th>
+                                            <th>{{ __('Type') }}</th>
+                                            <th>{{ __('Date Created') }}</th>
+                                            <th class="text-center">{{ __('Actions') }}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -404,10 +404,10 @@ View User
                                                         <i class="bx bx-dots-vertical-rounded" data-bs-toggle="dropdown" aria-expanded="false" style="font-size: 1.5em; cursor: pointer"></i>
                                                         <div class="dropdown-menu dropdown-menu-right dropdown-menu-lg-end">
                                                             @can('view-contracts')
-                                                                <a class="dropdown-item" href="{{ $actions['raw'] }}" target="_blank">Print Raw</a>
-                                                                <a class="dropdown-item" href="{{ $actions['rawv2'] }}" target="_blank">Print Raw (v2)</a>
+                                                                <a class="dropdown-item" href="{{ $actions['raw'] }}" target="_blank">{{ __('Print Raw') }}</a>
+                                                                <a class="dropdown-item" href="{{ $actions['rawv2'] }}" target="_blank">{{ __('Print Raw (v2)') }}</a>
                                                                 @if ($contract->file)
-                                                                    <a class="dropdown-item" href="{{ $actions['uploaded'] }}" target="_blank">Print Uploaded</a>
+                                                                    <a class="dropdown-item" href="{{ $actions['uploaded'] }}" target="_blank">{{ __('Print Uploaded') }}</a>
                                                                 @endif
                                                             @endcan
                                                             @can('upload-contracts')
@@ -416,7 +416,7 @@ View User
                                                                     @if ($actions['upload_method'])
                                                                         @method($actions['upload_method'])
                                                                     @endif
-                                                                    <label for="upload-pdf-{{ $contract->id }}" class="dropdown-item text-primary">Upload document</label>
+                                                                    <label for="upload-pdf-{{ $contract->id }}" class="dropdown-item text-primary">{{ __('Upload document') }}</label>
                                                                     <input name="file" id="upload-pdf-{{ $contract->id }}" type="file" class="d-none upload-pdf-input" accept=".pdf">
                                                                 </form>
                                                             @endcan
@@ -425,7 +425,7 @@ View User
                                                                 <form action="{{ $actions['destroy'] }}" method="POST">
                                                                     @csrf
                                                                     @method('DELETE')
-                                                                    <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                                                    <button type="submit" class="dropdown-item text-danger">{{ __('Delete') }}</button>
                                                                 </form>
                                                             @endcan
                                                         </div>
@@ -440,7 +440,7 @@ View User
                             </div>
                         @else
                             <div class="d-flex align-items-center justify-content-center w-100" style="height: 200px">
-                                <h6 class="text-muted">No contract found</h6>
+                                <h6 class="text-muted">{{ __('No contract found') }}</h6>
                             </div>
                         @endif
                     </div>
@@ -457,45 +457,45 @@ View User
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
                         <div class="modal-header border-bottom-0 py-2">
-                            <h5 class="modal-title">Aggregator Contract</h5>
+                            <h5 class="modal-title">{{ __('Aggregator Contract') }}</h5>
                             <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
                                 <i class="material-icons-outlined">close</i>
                             </a>
                         </div>
                         <div class="modal-body">
-                            <p>Please input the contract details</p>
+                            <p>{{ __('Please input the contract details') }}</p>
                             <form id="aggregator-contract-form" action="{{ route('admin.releases.contract.store') }}" method="POST" enctype="multipart/form-data">
                                 @csrf
                                 <input type="hidden" name="profileid" value="{{ $user->profile->id }}">
                                 <input type="hidden" name="type" value="aggregator">
                                 <div class="row">
                                     <div class="col-md-5 mb-3">
-                                        <label for="number">Document Number <span class="text-danger">*</span></label>
+                                        <label for="number">{{ __('Document Number') }} <span class="text-danger">*</span></label>
                                         <input type="number" name="number" class="form-control" required>
                                     </div>
                                     <div class="col-md-4 mb-3">
-                                        <label for="month">Month <span class="text-danger">*</span></label>
+                                        <label for="month">{{ __('Month') }} <span class="text-danger">*</span></label>
                                         <select type="text" name="month" class="form-control" required>
-                                            <option value="1">January (I)</option>
-                                            <option value="2">February (II)</option>
-                                            <option value="3">March (III)</option>
-                                            <option value="4">April (IV)</option>
-                                            <option value="5">May (V)</option>
-                                            <option value="6">June (VI)</option>
-                                            <option value="7">July (VII)</option>
-                                            <option value="8">August (VIII)</option>
-                                            <option value="9">September (IX)</option>
-                                            <option value="10">October (X)</option>
-                                            <option value="11">November (XI)</option>
-                                            <option value="12">December (XII)</option>
+                                            <option value="1">{{ __('January (I)') }}</option>
+                                            <option value="2">{{ __('February (II)') }}</option>
+                                            <option value="3">{{ __('March (III)') }}</option>
+                                            <option value="4">{{ __('April (IV)') }}</option>
+                                            <option value="5">{{ __('May (V)') }}</option>
+                                            <option value="6">{{ __('June (VI)') }}</option>
+                                            <option value="7">{{ __('July (VII)') }}</option>
+                                            <option value="8">{{ __('August (VIII)') }}</option>
+                                            <option value="9">{{ __('September (IX)') }}</option>
+                                            <option value="10">{{ __('October (X)') }}</option>
+                                            <option value="11">{{ __('November (XI)') }}</option>
+                                            <option value="12">{{ __('December (XII)') }}</option>
                                         </select>
                                     </div>
                                     <div class="col-md-3 mb-3">
-                                        <label for="year">Year <span class="text-danger">*</span></label>
+                                        <label for="year">{{ __('Year') }} <span class="text-danger">*</span></label>
                                         <input type="text" name="year" class="form-control" required>
                                     </div>
                                     <div class="col-12 mb-3">
-                                        <label for="pdf">PDF file (optional)</label>
+                                        <label for="pdf">{{ __('PDF file (optional)') }}</label>
                                         <input type="file" name="pdf" class="form-control" accept="application/pdf">
                                     </div>
                                 </div>
@@ -503,7 +503,7 @@ View User
                             </form>
                         </div>
                         <div class="modal-footer border-top-0">
-                            <button class="btn btn-primary" type="submit" form="aggregator-contract-form">Create Contract</button>
+                            <button class="btn btn-primary" type="submit" form="aggregator-contract-form">{{ __('Create Contract') }}</button>
                         </div>
                     </div>
                 </div>
@@ -514,45 +514,45 @@ View User
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
                         <div class="modal-header border-bottom-0 py-2">
-                            <h5 class="modal-title">Publishing Contract</h5>
+                            <h5 class="modal-title">{{ __('Publishing Contract') }}</h5>
                             <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
                                 <i class="material-icons-outlined">close</i>
                             </a>
                         </div>
                         <div class="modal-body">
-                            <p>Please input the contract details</p>
+                            <p>{{ __('Please input the contract details') }}</p>
                             <form id="publishing-contract-form" action="{{ route('admin.publishing.contract.store') }}" method="POST" enctype="multipart/form-data">
                                 @csrf
                                 <input type="hidden" name="profileid" value="{{ $user->profile->id }}">
                                 <input type="hidden" name="type" value="publishing">
                                 <div class="row">
                                     <div class="col-md-5 mb-3">
-                                        <label for="number">Document Number <span class="text-danger">*</span></label>
+                                        <label for="number">{{ __('Document Number') }} <span class="text-danger">*</span></label>
                                         <input type="number" name="number" class="form-control" required>
                                     </div>
                                     <div class="col-md-4 mb-3">
-                                        <label for="month">Month <span class="text-danger">*</span></label>
+                                        <label for="month">{{ __('Month') }} <span class="text-danger">*</span></label>
                                         <select type="text" name="month" class="form-control" required>
-                                            <option value="1">January (I)</option>
-                                            <option value="2">February (II)</option>
-                                            <option value="3">March (III)</option>
-                                            <option value="4">April (IV)</option>
-                                            <option value="5">May (V)</option>
-                                            <option value="6">June (VI)</option>
-                                            <option value="7">July (VII)</option>
-                                            <option value="8">August (VIII)</option>
-                                            <option value="9">September (IX)</option>
-                                            <option value="10">October (X)</option>
-                                            <option value="11">November (XI)</option>
-                                            <option value="12">December (XII)</option>
+                                            <option value="1">{{ __('January (I)') }}</option>
+                                            <option value="2">{{ __('February (II)') }}</option>
+                                            <option value="3">{{ __('March (III)') }}</option>
+                                            <option value="4">{{ __('April (IV)') }}</option>
+                                            <option value="5">{{ __('May (V)') }}</option>
+                                            <option value="6">{{ __('June (VI)') }}</option>
+                                            <option value="7">{{ __('July (VII)') }}</option>
+                                            <option value="8">{{ __('August (VIII)') }}</option>
+                                            <option value="9">{{ __('September (IX)') }}</option>
+                                            <option value="10">{{ __('October (X)') }}</option>
+                                            <option value="11">{{ __('November (XI)') }}</option>
+                                            <option value="12">{{ __('December (XII)') }}</option>
                                         </select>
                                     </div>
                                     <div class="col-md-3 mb-3">
-                                        <label for="year">Year <span class="text-danger">*</span></label>
+                                        <label for="year">{{ __('Year') }} <span class="text-danger">*</span></label>
                                         <input type="text" name="year" class="form-control" required>
                                     </div>
                                     <div class="col-12 mb-3">
-                                        <label for="pdf">PDF file (optional)</label>
+                                        <label for="pdf">{{ __('PDF file (optional)') }}</label>
                                         <input type="file" name="pdf" class="form-control" accept="application/pdf">
                                     </div>
                                 </div>
@@ -560,7 +560,7 @@ View User
                             </form>
                         </div>
                         <div class="modal-footer border-top-0">
-                            <button class="btn btn-primary" type="submit" form="publishing-contract-form">Create Contract</button>
+                            <button class="btn btn-primary" type="submit" form="publishing-contract-form">{{ __('Create Contract') }}</button>
                         </div>
                     </div>
                 </div>
@@ -574,7 +574,7 @@ View User
                     <div class="modal-dialog modal-dialog-centered">
                         <div class="modal-content">
                             <div class="modal-header border-bottom-0 py-2">
-                                <h5 class="modal-title">Verify User</h5>
+                                <h5 class="modal-title">{{ __('Verify User') }}</h5>
                                 <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
                                     <i class="material-icons-outlined">close</i>
                                 </a>
@@ -583,12 +583,12 @@ View User
                                 <form action="{{ route('admin.users.verify', $user->id) }}" method="POST" id="verify-form">
                                     @csrf
                                     @method('PUT')
-                                    <p>Are you sure you want to verify this user?</p>
+                                    <p>{{ __('Are you sure you want to verify this user?') }}</p>
                                 </form>
                             </div>
                             <div class="modal-footer border-top-0">
-                                <button type="button" class="btn btn-outline-success" data-bs-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-success" form="verify-form">Verify User</button>
+                                <button type="button" class="btn btn-outline-success" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                                <button type="submit" class="btn btn-success" form="verify-form">{{ __('Verify User') }}</button>
                             </div>
                         </div>
                     </div>
@@ -601,7 +601,7 @@ View User
                     <div class="modal-dialog modal-dialog-centered">
                         <div class="modal-content">
                             <div class="modal-header border-bottom-0 py-2">
-                                <h5 class="modal-title">Verify Email</h5>
+                                <h5 class="modal-title">{{ __('Verify Email') }}</h5>
                                 <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
                                     <i class="material-icons-outlined">close</i>
                                 </a>
@@ -610,12 +610,12 @@ View User
                                 <form action="{{ route('admin.users.verify_email', $user->id) }}" method="POST" id="verify-email-form">
                                     @csrf
                                     @method('PUT')
-                                    <p>Are you sure you want to verify this user's email?</p>
+                                    <p>{{ __('Are you sure you want to verify this user\'s email?') }}</p>
                                 </form>
                             </div>
                             <div class="modal-footer border-top-0">
-                                <button type="button" class="btn btn-outline-success" data-bs-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-success" form="verify-email-form">Verify Email</button>
+                                <button type="button" class="btn btn-outline-success" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                                <button type="submit" class="btn btn-success" form="verify-email-form">{{ __('Verify Email') }}</button>
                             </div>
                         </div>
                     </div>
@@ -628,7 +628,7 @@ View User
                     <div class="modal-dialog modal-dialog-centered">
                         <div class="modal-content">
                             <div class="modal-header border-bottom-0 py-2">
-                                <h5 class="modal-title">Block User</h5>
+                                <h5 class="modal-title">{{ __('Block User') }}</h5>
                                 <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
                                     <i class="material-icons-outlined">close</i>
                                 </a>
@@ -637,13 +637,13 @@ View User
                                 <form action="{{ route('admin.users.block', $user->id) }}" method="POST" id="block-form">
                                     @csrf
                                     @method('PUT')
-                                    <p>Are you sure you want to block this user?</p>
+                                    <p>{{ __('Are you sure you want to block this user?') }}</p>
                                     <textarea class="form-control" name="reason" id="" cols="30" rows="3" placeholder="Provide your message to the user" required></textarea>
                                 </form>
                             </div>
                             <div class="modal-footer border-top-0">
-                                <button type="button" class="btn btn-outline-danger" data-bs-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-danger" form="block-form">Block User</button>
+                                <button type="button" class="btn btn-outline-danger" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                                <button type="submit" class="btn btn-danger" form="block-form">{{ __('Block User') }}</button>
                             </div>
                         </div>
                     </div>
@@ -652,7 +652,7 @@ View User
                     <div class="modal-dialog modal-dialog-centered">
                         <div class="modal-content">
                             <div class="modal-header border-bottom-0 py-2">
-                                <h5 class="modal-title">Impersonate User</h5>
+                                <h5 class="modal-title">{{ __('Impersonate User') }}</h5>
                                 <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
                                     <i class="material-icons-outlined">close</i>
                                 </a>
@@ -660,12 +660,12 @@ View User
                             <div class="modal-body">
                                 <form action="{{ route('admin.impersonate', $user->id) }}" method="POST" id="impersonate-form">
                                     @csrf
-                                    <p>Do you want to impersonate this user?</p>
+                                    <p>{{ __('Do you want to impersonate this user?') }}</p>
                                 </form>
                             </div>
                             <div class="modal-footer border-top-0">
-                                <button type="button" class="btn btn-outline-danger" data-bs-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-danger" form="impersonate-form">Impersonate User</button>
+                                <button type="button" class="btn btn-outline-danger" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                                <button type="submit" class="btn btn-danger" form="impersonate-form">{{ __('Impersonate User') }}</button>
                             </div>
                         </div>
                     </div>
@@ -677,7 +677,7 @@ View User
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
                         <div class="modal-header border-bottom-0 py-2">
-                            <h5 class="modal-title">Notify User</h5>
+                            <h5 class="modal-title">{{ __('Notify User') }}</h5>
                             <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
                                 <i class="material-icons-outlined">close</i>
                             </a>
@@ -690,8 +690,8 @@ View User
                             </form>
                         </div>
                         <div class="modal-footer border-top-0">
-                            <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancel</button>
-                            <button type="submit" class="btn btn-primary" form="notify-form">Notify User</button>
+                            <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                            <button type="submit" class="btn btn-primary" form="notify-form">{{ __('Notify User') }}</button>
                         </div>
                     </div>
                 </div>
@@ -703,7 +703,7 @@ View User
                     <div class="modal-dialog modal-dialog-centered">
                         <div class="modal-content">
                             <div class="modal-header border-bottom-0 py-2">
-                                <h5 class="modal-title">Unblock User</h5>
+                                <h5 class="modal-title">{{ __('Unblock User') }}</h5>
                                 <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
                                     <i class="material-icons-outlined">close</i>
                                 </a>
@@ -712,13 +712,13 @@ View User
                                 <form action="{{ route('admin.users.unblock', $user->id) }}" method="POST" id="unblock-form">
                                     @csrf
                                     @method('PUT')
-                                    <p>Are you sure you want to unblock this user?</p>
+                                    <p>{{ __('Are you sure you want to unblock this user?') }}</p>
                                     <textarea class="form-control" name="reason" id="" cols="30" rows="3" placeholder="Provide your message to the user" required></textarea>
                                 </form>
                             </div>
                             <div class="modal-footer border-top-0">
-                                <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-danger" form="unblock-form">Unblock User</button>
+                                <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                                <button type="submit" class="btn btn-danger" form="unblock-form">{{ __('Unblock User') }}</button>
                             </div>
                         </div>
                     </div>
@@ -733,7 +733,7 @@ View User
                     <div class="modal-dialog modal-dialog-centered">
                         <div class="modal-content">
                             <div class="modal-header border-bottom-0 py-2">
-                                <h5 class="modal-title">Enable aggregator feature</h5>
+                                <h5 class="modal-title">{{ __('Enable aggregator feature') }}</h5>
                                 <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
                                     <i class="material-icons-outlined">close</i>
                                 </a>
@@ -742,12 +742,12 @@ View User
                                 <form action="{{ route('admin.users.aggregator.enable', [$user->id]) }}" method="POST" id="enable-aggregator-form">
                                     @csrf
                                     @method('PUT')
-                                    <p>Are you sure you want to enable aggregator feature for this user?</p>
+                                    <p>{{ __('Are you sure you want to enable aggregator feature for this user?') }}</p>
                                 </form>
                             </div>
                             <div class="modal-footer border-top-0">
-                                <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-primary" form="enable-aggregator-form">Enable aggregator</button>
+                                <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                                <button type="submit" class="btn btn-primary" form="enable-aggregator-form">{{ __('Enable aggregator') }}</button>
                             </div>
                         </div>
                     </div>
@@ -760,7 +760,7 @@ View User
                     <div class="modal-dialog modal-dialog-centered">
                         <div class="modal-content">
                             <div class="modal-header border-bottom-0 py-2">
-                                <h5 class="modal-title">Disable aggregator feature</h5>
+                                <h5 class="modal-title">{{ __('Disable aggregator feature') }}</h5>
                                 <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
                                     <i class="material-icons-outlined">close</i>
                                 </a>
@@ -769,12 +769,12 @@ View User
                                 <form action="{{ route('admin.users.aggregator.disable', [$user->id]) }}" method="POST" id="disable-aggregator-form">
                                     @csrf
                                     @method('PUT')
-                                    <p>Are you sure you want to disable aggregator feature for this user?</p>
+                                    <p>{{ __('Are you sure you want to disable aggregator feature for this user?') }}</p>
                                 </form>
                             </div>
                             <div class="modal-footer border-top-0">
-                                <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-danger" form="disable-aggregator-form">Disable feature</button>
+                                <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                                <button type="submit" class="btn btn-danger" form="disable-aggregator-form">{{ __('Disable feature') }}</button>
                             </div>
                         </div>
                     </div>
@@ -787,7 +787,7 @@ View User
                     <div class="modal-dialog modal-dialog-centered">
                         <div class="modal-content">
                             <div class="modal-header border-bottom-0 py-2">
-                                <h5 class="modal-title">Enable publishing feature</h5>
+                                <h5 class="modal-title">{{ __('Enable publishing feature') }}</h5>
                                 <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
                                     <i class="material-icons-outlined">close</i>
                                 </a>
@@ -796,12 +796,12 @@ View User
                                 <form action="{{ route('admin.users.publishing.enable', [$user->id]) }}" method="POST" id="enable-publishing-form">
                                     @csrf
                                     @method('PUT')
-                                    <p>Are you sure you want to enable publishing feature for this user?</p>
+                                    <p>{{ __('Are you sure you want to enable publishing feature for this user?') }}</p>
                                 </form>
                             </div>
                             <div class="modal-footer border-top-0">
-                                <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-primary" form="enable-publishing-form">Enable publishing</button>
+                                <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                                <button type="submit" class="btn btn-primary" form="enable-publishing-form">{{ __('Enable publishing') }}</button>
                             </div>
                         </div>
                     </div>
@@ -814,7 +814,7 @@ View User
                     <div class="modal-dialog modal-dialog-centered">
                         <div class="modal-content">
                             <div class="modal-header border-bottom-0 py-2">
-                                <h5 class="modal-title">Disable publishing feature</h5>
+                                <h5 class="modal-title">{{ __('Disable publishing feature') }}</h5>
                                 <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
                                     <i class="material-icons-outlined">close</i>
                                 </a>
@@ -823,12 +823,12 @@ View User
                                 <form action="{{ route('admin.users.publishing.disable', [$user->id]) }}" method="POST" id="disable-publishing-form">
                                     @csrf
                                     @method('PUT')
-                                    <p>Are you sure you want to disable publishing feature for this user?</p>
+                                    <p>{{ __('Are you sure you want to disable publishing feature for this user?') }}</p>
                                 </form>
                             </div>
                             <div class="modal-footer border-top-0">
-                                <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-danger" form="disable-publishing-form">Disable feature</button>
+                                <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                                <button type="submit" class="btn btn-danger" form="disable-publishing-form">{{ __('Disable feature') }}</button>
                             </div>
                         </div>
                     </div>
@@ -841,7 +841,7 @@ View User
                     <div class="modal-dialog modal-dialog-centered">
                         <div class="modal-content">
                             <div class="modal-header border-bottom-0 py-2">
-                                <h5 class="modal-title">Enable Multi-Channel Network feature</h5>
+                                <h5 class="modal-title">{{ __('Enable Multi-Channel Network feature') }}</h5>
                                 <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
                                     <i class="material-icons-outlined">close</i>
                                 </a>
@@ -850,12 +850,12 @@ View User
                                 <form action="{{ route('admin.users.mcn.enable', [$user->id]) }}" method="POST" id="enable-mcn-form">
                                     @csrf
                                     @method('PUT')
-                                    <p>Are you sure you want to enable Multi-Channel Network feature for this user?</p>
+                                    <p>{{ __('Are you sure you want to enable Multi-Channel Network feature for this user?') }}</p>
                                 </form>
                             </div>
                             <div class="modal-footer border-top-0">
-                                <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-primary" form="enable-mcn-form">Enable mcn</button>
+                                <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                                <button type="submit" class="btn btn-primary" form="enable-mcn-form">{{ __('Enable mcn') }}</button>
                             </div>
                         </div>
                     </div>
@@ -868,7 +868,7 @@ View User
                     <div class="modal-dialog modal-dialog-centered">
                         <div class="modal-content">
                             <div class="modal-header border-bottom-0 py-2">
-                                <h5 class="modal-title">Disable Multi-Channel Network feature</h5>
+                                <h5 class="modal-title">{{ __('Disable Multi-Channel Network feature') }}</h5>
                                 <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
                                     <i class="material-icons-outlined">close</i>
                                 </a>
@@ -877,12 +877,12 @@ View User
                                 <form action="{{ route('admin.users.mcn.disable', [$user->id]) }}" method="POST" id="disable-mcn-form">
                                     @csrf
                                     @method('PUT')
-                                    <p>Are you sure you want to disable Multi-Channel Network feature for this user?</p>
+                                    <p>{{ __('Are you sure you want to disable Multi-Channel Network feature for this user?') }}</p>
                                 </form>
                             </div>
                             <div class="modal-footer border-top-0">
-                                <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-danger" form="disable-mcn-form">Disable feature</button>
+                                <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                                <button type="submit" class="btn btn-danger" form="disable-mcn-form">{{ __('Disable feature') }}</button>
                             </div>
                         </div>
                     </div>
@@ -897,7 +897,7 @@ View User
                     <div class="modal-dialog modal-dialog-centered">
                         <div class="modal-content">
                             <div class="modal-header border-bottom-0 py-2">
-                                <h5 class="modal-title">Delete User</h5>
+                                <h5 class="modal-title">{{ __('Delete User') }}</h5>
                                 <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
                                     <i class="material-icons-outlined">close</i>
                                 </a>
@@ -906,12 +906,12 @@ View User
                                 <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" id="delete-form">
                                     @csrf
                                     @method('DELETE')
-                                    <p>Are you sure you want to delete this user?</p>
+                                    <p>{{ __('Are you sure you want to delete this user?') }}</p>
                                 </form>
                             </div>
                             <div class="modal-footer border-top-0">
-                                <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-danger" form="delete-form">Delete User</button>
+                                <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                                <button type="submit" class="btn btn-danger" form="delete-form">{{ __('Delete User') }}</button>
                             </div>
                         </div>
                     </div>

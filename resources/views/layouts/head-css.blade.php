@@ -124,7 +124,8 @@ html[data-bs-theme=light] .sf-app [class*="table-head"] {
     background-color:#f8fafc!important;
     border-color:#e2e8f0!important;
 }
-html[data-bs-theme=light] .sf-app input,
+/* radios and checkboxes keep their own fill, or a checked one looks empty */
+html[data-bs-theme=light] .sf-app input:not(:where([type=radio],[type=checkbox])),
 html[data-bs-theme=light] .sf-app select,
 html[data-bs-theme=light] .sf-app textarea,
 html[data-bs-theme=light] .sf-app .form-control,
@@ -435,10 +436,12 @@ html:not([data-bs-theme="light"]) .sf-app .earn-balance > a:hover {
     filter: brightness(1.08);
 }
 </style>
-<link href="{{ URL::asset('css/light-theme-overrides.css') }}" rel="stylesheet">
+<link href="{{ URL::asset('css/light-theme-overrides.css') }}?v={{ filemtime(public_path('css/light-theme-overrides.css')) }}" rel="stylesheet">
 <link href="{{ URL::asset('css/dark-text-overrides.css') }}" rel="stylesheet">
 <link href="{{ URL::asset('css/sf-reference.css') }}" rel="stylesheet">
 <link href="{{ URL::asset('css/sf-layout.css') }}?v={{ filemtime(public_path('css/sf-layout.css')) }}" rel="stylesheet">
 <link href="{{ URL::asset('css/sf-tokens.css') }}" rel="stylesheet">
 <link href="{{ URL::asset('css/sf-components.css') }}" rel="stylesheet">
 <script src="{{ asset('js/sf-picker.js') }}?v={{ filemtime(public_path('js/sf-picker.js')) }}" defer></script>
+<link href="{{ asset('css/sf-icons.css') }}?v={{ filemtime(public_path('css/sf-icons.css')) }}" rel="stylesheet">
+<script src="{{ asset('js/sf-icons.js') }}?v={{ filemtime(public_path('js/sf-icons.js')) }}" defer></script>

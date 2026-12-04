@@ -5,26 +5,26 @@ Log Activity
 @section('header')
     <div class="admin-list-header">
         <div>
-            <h1>Log Activity</h1>
-            <p>Pantau tindakan penting pada sistem dan buka baris untuk melihat detailnya.</p>
+            <h1>{{ __('Log Activity') }}</h1>
+            <p>{{ __('Pantau tindakan penting pada sistem dan buka baris untuk melihat detailnya.') }}</p>
         </div>
-        <span class="admin-header-note"><i class="material-icons-outlined">history</i> Diperbarui real-time</span>
+        <span class="admin-header-note"><i class="material-icons-outlined">history</i> {{ __('Diperbarui real-time') }}</span>
     </div>
 @endsection
 @section('content')
     <div class="admin-summary-grid activity-summary-grid">
-        <article><span class="admin-summary-icon blue"><i class="material-icons-outlined">today</i></span><div><small>Aktivitas hari ini</small><strong>{{ number_format($activitySummary['today']) }}</strong><em>Tercatat sejak 00.00</em></div></article>
-        <article><span class="admin-summary-icon purple"><i class="material-icons-outlined">date_range</i></span><div><small>Minggu ini</small><strong>{{ number_format($activitySummary['this_week']) }}</strong><em>Sejak hari Senin</em></div></article>
-        <article><span class="admin-summary-icon green"><i class="material-icons-outlined">storage</i></span><div><small>Total aktivitas</small><strong>{{ number_format($activitySummary['total']) }}</strong><em>Seluruh riwayat sistem</em></div></article>
-        <article><span class="admin-summary-icon orange"><i class="material-icons-outlined">priority_high</i></span><div><small>Perlu perhatian</small><strong>{{ number_format($activitySummary['attention']) }}</strong><em>Error dan peringatan</em></div></article>
+        <article><span class="admin-summary-icon blue"><i class="material-icons-outlined">today</i></span><div><small>{{ __('Aktivitas hari ini') }}</small><strong>{{ number_format($activitySummary['today']) }}</strong><em>{{ __('Tercatat sejak 00.00') }}</em></div></article>
+        <article><span class="admin-summary-icon purple"><i class="material-icons-outlined">date_range</i></span><div><small>{{ __('Minggu ini') }}</small><strong>{{ number_format($activitySummary['this_week']) }}</strong><em>{{ __('Sejak hari Senin') }}</em></div></article>
+        <article><span class="admin-summary-icon green"><i class="material-icons-outlined">storage</i></span><div><small>{{ __('Total aktivitas') }}</small><strong>{{ number_format($activitySummary['total']) }}</strong><em>{{ __('Seluruh riwayat sistem') }}</em></div></article>
+        <article><span class="admin-summary-icon orange"><i class="material-icons-outlined">priority_high</i></span><div><small>{{ __('Perlu perhatian') }}</small><strong>{{ number_format($activitySummary['attention']) }}</strong><em>{{ __('Error dan peringatan') }}</em></div></article>
     </div>
 
     <section class="admin-data-panel log-data-panel">
-        <header><div><h2>Riwayat aktivitas</h2><p>Gunakan pencarian untuk menemukan tindakan, pengguna, atau pesan tertentu.</p></div><span><i class="material-icons-outlined">touch_app</i> Klik baris untuk detail</span></header>
+        <header><div><h2>{{ __('Riwayat aktivitas') }}</h2><p>{{ __('Gunakan pencarian untuk menemukan tindakan, pengguna, atau pesan tertentu.') }}</p></div><span><i class="material-icons-outlined">touch_app</i> {{ __('Klik baris untuk detail') }}</span></header>
         <div class="table-responsive">
             <table class="table" id="logactivity-table">
                 <thead>
-                    <tr><th>Level</th><th>Aktivitas</th><th>Pengguna</th><th>Waktu</th></tr>
+                    <tr><th>{{ __('Level') }}</th><th>{{ __('Aktivitas') }}</th><th>{{ __('Pengguna') }}</th><th>{{ __('Waktu') }}</th></tr>
                 </thead>
             </table>
         </div>
@@ -35,20 +35,20 @@ Log Activity
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="logDetailsModalLabel">Log Details</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title" id="logDetailsModalLabel">{{ __('Log Details') }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 <div class="modal-body">
                     <div id="logDetailsContent">
                         <div class="text-center">
                             <div class="spinner-border" role="status">
-                                <span class="visually-hidden">Loading...</span>
+                                <span class="visually-hidden">{{ __('Loading...') }}</span>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('Close') }}</button>
                 </div>
             </div>
         </div>

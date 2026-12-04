@@ -33,7 +33,7 @@
                 </a>
                 <div class="dropdown-menu dropdown-notify dropdown-menu-end shadow">
                     <div class="px-3 py-1 d-flex align-items-center border-bottom">
-                        <h5 class="notiy-title mb-0">Notifications</h5>
+                        <h5 class="notiy-title mb-0">{{ __('Notifications') }}</h5>
                         <button type="button" id="markall" class="ms-auto btn btn-secondary dropdown-toggle dropdown-toggle-nocaret option" type="button">
                             <span class="material-icons-outlined">done_all</span>
                         </button>
@@ -56,7 +56,7 @@
                                     <div class="d-flex align-items-start gap-3">
                                         @if($image)
                                             <div class="">
-                                                <img src="{{ $image }}" class="rounded-circle" style="object-fit: cover;" width="50" height="50" alt="Notification" onerror="this.onerror=null;this.src='{{ URL::asset('build/images/album-placeholder.webp') }}';">
+                                                <img src="{{ $image }}" class="rounded-circle" style="object-fit: cover;" width="50" height="50" alt="{{ __('Notification') }}" onerror="this.onerror=null;this.src='{{ URL::asset('build/images/album-placeholder.webp') }}';">
                                             </div>
                                         @endif
                                         <div class="">
@@ -73,19 +73,19 @@
                         @endif
                         <div id="no-notification">
                             <a class="dropdown-item border-bottom py-2" href="javascript:;">
-                                <h5 class="notify-title text-center">No new notifications</h5>
+                                <h5 class="notify-title text-center">{{ __('No new notifications') }}</h5>
                             </a>
                         </div>
                     </div>
                     <a href="{{ route('notifications.index') }}" class="p-3 d-flex align-items-center justify-content-center">
-                        <h5 class="notiy-title mb-0">All Notifications</h5>
+                        <h5 class="notiy-title mb-0">{{ __('All Notifications') }}</h5>
                     </a>
                 </div>
                 
             </li>
             @include('layouts.locale-toggle')
             <li class="nav-item">
-                <button type="button" id="mode-switcher" class="nav-link theme-switcher" title="Gunakan tema terang" aria-label="Gunakan tema terang" aria-pressed="false">
+                <button type="button" id="mode-switcher" class="nav-link theme-switcher" title="{{ __('Gunakan tema terang') }}" aria-label="{{ __('Gunakan tema terang') }}" aria-pressed="false">
                     <i class="material-icons-outlined" aria-hidden="true">dark_mode</i>
                 </button>
             </li>
@@ -98,7 +98,7 @@
                     <span class="topbar-who"><strong>{{ current_user()->full_name }}</strong><small>{{ $role }}</small></span>
                 </a>
             </li>
-            <li class="nav-item"><form action="{{ route('logout') }}" method="POST" class="topbar-logout">@csrf<button type="submit" class="nav-link" title="Logout"><i class="material-icons-outlined">logout</i><span>Logout</span></button></form></li>
+            <li class="nav-item"><form action="{{ route('logout') }}" method="POST" class="topbar-logout">@csrf<button type="submit" class="nav-link" title="{{ __('Logout') }}"><i class="material-icons-outlined">logout</i><span>{{ __('Logout') }}</span></button></form></li>
         </ul>
 
     </nav>
@@ -109,10 +109,10 @@
             </form>
             <div class="impersonation-banner__message">
                 <span class="material-icons-outlined" aria-hidden="true">visibility</span>
-                <span>You are viewing Soundfresh as <strong>{{ session()->get('impersonate_name') }}</strong>.</span>
+                <span>{{ __('You are viewing Soundfresh as') }} <strong>{{ session()->get('impersonate_name') }}</strong>.</span>
             </div>
             <button type="submit" form="stop-impersonate-form" class="btn impersonation-banner__stop">
-                <span class="material-icons-outlined">undo</span> Stop impersonating
+                <span class="material-icons-outlined">undo</span> {{ __('Stop impersonating') }}
             </button>
         </div>
     @endif
@@ -124,7 +124,7 @@
     <script>
         // Live release suggestions, from the same endpoint (and permissions) as the release table.
         (function () {
-            var statusNames = @json(array_map(fn ($status) => $status[0], config('release-status')));
+            var statusNames = @json(array_map(fn ($status) => __($status[0]), config('release-status')));
             var form = document.querySelector('.sf-search[data-suggest]');
             if (!form) return;
             var input = form.querySelector('input'), list = form.querySelector('.sf-suggest');

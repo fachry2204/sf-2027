@@ -4,7 +4,7 @@ All Publishing
 @endsection
 @section('header')
     <div class="d-flex flex-row align-items-center justify-content-between mb-5">
-        <h4 class="mb-0 fs-2">All Publishing</h4>
+        <h4 class="mb-0 fs-2">{{ __('All Publishing') }}</h4>
         {{-- @can('create-releases')
             <a href="{{ route('admin.publishing.create') }}" class="btn btn-primary btn-sm">Create Publishing for User</a>
         @endcan --}}
@@ -62,14 +62,14 @@ All Publishing
                 <table class="table albums table-striped" id="{{ $key }}" style="width: 100%">
                     <thead>
                         <tr>
-                            <th>Track Title</th>
-                            <th>Status</th>
-                            <th>Due Date</th>
-                            <th>Finished At</th>
-                            <th>Uploaded By</th>
-                            <th>Uploaded At</th>
-                            <th>Contract Expired At</th>
-                            <th>Action</th>
+                            <th>{{ __('Track Title') }}</th>
+                            <th>{{ __('Status') }}</th>
+                            <th>{{ __('Due Date') }}</th>
+                            <th>{{ __('Finished At') }}</th>
+                            <th>{{ __('Uploaded By') }}</th>
+                            <th>{{ __('Uploaded At') }}</th>
+                            <th>{{ __('Contract Expired At') }}</th>
+                            <th>{{ __('Action') }}</th>
                         </tr>
                     </thead>
                 </table>
@@ -235,7 +235,7 @@ All Publishing
                             data: "id",
                             render: function(data, type, row) {
                                 var link = "{{ route('admin.publishing.show', ':id') }}".replace(':id', data);
-                                return `<div class="actions"><a href="${link}" class="btn btn-sm btn-outline-primary">View</a>`;
+                                return `<div class="actions"><a href="${link}" class="btn btn-sm btn-outline-primary">{{ __('View') }}</a>`;
                             }
                         }
                     ],

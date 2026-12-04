@@ -6,6 +6,13 @@ export const existingTrackFromSummary = (t: TrackSummary): Partial<Track> => ({
   isExisting: true,
   existingTrackId: t.id,
   title: t.title,
+  // For display only: the server attaches the catalogue row by id and copies nothing from here.
+  titlelang: t.language || 'id',
+  genre: t.genre || null,
+  isrc: t.isrc ?? '',
+  iswc: t.iswc ?? '',
+  instrumental: Boolean(t.instrumental),
+  songwriters: t.songwriters ?? [],
   duration: (t.duration_minute ?? 0) * 60 + (t.duration_second ?? 0),
   primaryartists: t.performer
     ? t.performer.split(', ').filter(Boolean).map((name) => ({ id: generateId(), name, social: '', spotify: '' }))
@@ -65,6 +72,10 @@ export const createEmptyTrack = (): Track => ({
   fullAudio: { file: null, name: '', size: 0, url: '', temp: '', duration: 0 },
   trimmedAudio: { file: null, name: '', size: 0, url: '', temp: '', duration: 0 },
 });
+
+/** True while nothing has been entered, so the placeholder can be dropped without losing work. */
+export const isUntouchedTrack = (track: Track): boolean =>
+  JSON.stringify({ ...track, uid: '' }) === JSON.stringify({ ...createEmptyTrack(), uid: '' });
 
 export const createEmptyRelease = (): ReleaseData => ({
   type: 'single',

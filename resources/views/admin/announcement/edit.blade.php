@@ -7,14 +7,14 @@ Edit Announcement
         <div>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-0 p-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.announcement.index') }}">Announcements</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Edit Announcement</li>
+                    <li class="breadcrumb-item"><a href="{{ route('admin.announcement.index') }}">{{ __('Announcements') }}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ __('Edit Announcement') }}</li>
                 </ol>
             </nav>
         </div>
     </div>
     <div class="d-flex flex-row align-items-center justify-content-between mb-5">
-        <h4 class="mb-0 fs-2">Edit Announcement</h4>
+        <h4 class="mb-0 fs-2">{{ __('Edit Announcement') }}</h4>
     </div>
 @endsection
 @section('content')
@@ -26,11 +26,11 @@ Edit Announcement
         <div class="col-lg-12">
             <div class="card">
                 <div class="card-header">
-                    <h6 class="card-title mb-0 fw-bold">Announcement Details</h6>
+                    <h6 class="card-title mb-0 fw-bold">{{ __('Announcement Details') }}</h6>
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
-                        <label for="title" class="form-label">Title <span class="text-danger">*</span></label>
+                        <label for="title" class="form-label">{{ __('Title') }} <span class="text-danger">*</span></label>
                         <input type="text" class="form-control @error('title') is-invalid @enderror"
                                id="title" name="title" value="{{ old('title', $announcement->title) }}" maxlength="255" required>
                         @error('title')
@@ -39,7 +39,7 @@ Edit Announcement
                     </div>
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <label for="start_date" class="form-label">Start Date <span class="text-danger">*</span></label>
+                            <label for="start_date" class="form-label">{{ __('Start Date') }} <span class="text-danger">*</span></label>
                             <input type="date" class="form-control @error('start_date') is-invalid @enderror"
                                    id="start_date" name="start_date"
                                    value="{{ old('start_date', $announcement->start_date->format('Y-m-d')) }}" required>
@@ -48,7 +48,7 @@ Edit Announcement
                             @enderror
                         </div>
                         <div class="col-md-6">
-                            <label for="end_date" class="form-label">End Date <span class="text-danger">*</span></label>
+                            <label for="end_date" class="form-label">{{ __('End Date') }} <span class="text-danger">*</span></label>
                             <input type="date" class="form-control @error('end_date') is-invalid @enderror"
                                    id="end_date" name="end_date"
                                    value="{{ old('end_date', $announcement->end_date->format('Y-m-d')) }}" required>
@@ -58,7 +58,7 @@ Edit Announcement
                         </div>
                     </div>
                     <div class="mb-3">
-                        <label for="content" class="form-label">Content <span class="text-danger">*</span></label>
+                        <label for="content" class="form-label">{{ __('Content') }} <span class="text-danger">*</span></label>
                         <div id="quill-editor" style="height: 300px;"></div>
                         <input type="hidden" name="content" id="content" value="{{ old('content', json_encode($announcement->content)) }}">
                         @error('content')
@@ -72,11 +72,11 @@ Edit Announcement
 
     <div class="d-flex justify-content-end gap-2">
         <button type="button" class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#previewModal">
-            Preview
+            {{ __('Preview') }}
         </button>
-        <a href="{{ route('admin.announcement.index') }}" class="btn btn-outline-secondary">Cancel</a>
+        <a href="{{ route('admin.announcement.index') }}" class="btn btn-outline-secondary">{{ __('Cancel') }}</a>
         <button type="submit" class="btn btn-primary">
-            Update Announcement
+            {{ __('Update Announcement') }}
         </button>
     </div>
 </form>
@@ -87,16 +87,16 @@ Edit Announcement
 
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title fw-bold" id="preview-title-display">Untitled Announcement</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h5 class="modal-title fw-bold" id="preview-title-display">{{ __('Untitled Announcement') }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
             </div>
             <div class="modal-body">
                 <div id="preview-content-display" class="preview-content">
-                    <p class="text-muted">No content yet. Start typing to see the preview.</p>
+                    <p class="text-muted">{{ __('No content yet. Start typing to see the preview.') }}</p>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('Close') }}</button>
             </div>
         </div>
     </div>

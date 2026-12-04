@@ -13,11 +13,10 @@
                     <h2 class="headline text-warning"> 403</h2>
                 
                     <div class="error-content">
-                        <h3><i class="fas fa-exclamation-triangle text-warning"></i> Oops! Unauthorized.</h3>
+                        <h3><i class="fas fa-exclamation-triangle text-warning"></i> {{ __('Oops! Unauthorized.') }}</h3>
                 
                         <p>
-                            You are not authorized to access this page.
-                            Meanwhile, you may return to <a href="{{ route('login') }}">main page</a>.
+                            {{ __('You are not authorized to access this page. Meanwhile, you may return to') }} <a href="{{ route('login') }}">{{ __('main page') }}</a>.
                         </p>
                         
                     </div>

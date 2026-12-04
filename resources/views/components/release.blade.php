@@ -4,7 +4,7 @@
             <div class="alert alert-danger mb-4">
                 <div class="d-flex align-items-center">
                     <div class="ms-3">
-                        <h6 class="mb-1 text-danger">Rejection Reason</h6>
+                        <h6 class="mb-1 text-danger">{{ __('Rejection Reason') }}</h6>
                         <div>
                             {{ $release->reason }}
                             @if($release->previous_rejected_status)
@@ -22,15 +22,15 @@
         <div class="row justify-content-start g-4">
             <div class="col-md-4 d-flex flex-column align-items-center release-cover-column">
                 @if($release->cover_url)
-                    <img class="album-cover mb-3" src="{{ $release->cover_url }}" loading="lazy" alt="Album Cover"
+                    <img class="album-cover mb-3" src="{{ $release->cover_url }}" loading="lazy" alt="{{ __('Album Cover') }}"
                         onerror="this.onerror=null;this.src='/build/images/album-placeholder.webp';">
                 @else
                     <img class="album-cover mb-3" src="{{ URL::asset('build/images/album-placeholder.webp') }}"
-                        loading="lazy" alt="Album Cover">
+                        loading="lazy" alt="{{ __('Album Cover') }}">
                 @endif
                 @if($canDownload ?? true)
                     <a href="{{ $release->cover_url }}" download="release-{{$release->id}}-cover"
-                        class="btn release-cover-download mb-3"><i class="bx bx-download"></i> Album Cover</a>
+                        class="btn release-cover-download mb-3"><i class="bx bx-download"></i> {{ __('Album Cover') }}</a>
                 @endif
             </div>
             <div class="col-md-8 release-metadata-column">
@@ -58,29 +58,29 @@
                         <table class="table table-borderless album-items release-items-table">
                             <tbody>
                                 <tr>
-                                    <td>Planned Release Date</td>
+                                    <td>{{ __('Planned Release Date') }}</td>
                                     <td>{{ \Carbon\Carbon::parse($release->releaseon)->format('F j, Y') }}</td>
                                 </tr>
                                 @if($release->released)
                                     <tr>
-                                        <td>Original Released Date</td>
+                                        <td>{{ __('Original Released Date') }}</td>
                                         <td>{{ \Carbon\Carbon::parse($release->releaseddate)->format('F j, Y') }}</td>
                                     </tr>
                                 @endif
                                 @if($release->tiktok_ytmusic_rerelease_date)
                                     <tr>
-                                        <td>TikTok & YouTube Music Pre-Release Date</td>
+                                        <td>{{ __('TikTok & YouTube Music Pre-Release Date') }}</td>
                                         <td>{{ \Carbon\Carbon::parse($release->tiktok_ytmusic_rerelease_date)->format('F j, Y') }}</td>
                                     </tr>
                                 @endif
                                 <tr>
-                                    <td>Version</td>
+                                    <td>{{ __('Version') }}</td>
                                     <td>{{ $release->versionname }} @if($release->ipl_url) <small><a
-                                    href="{{ $release->ipl_url }}" target="_blank">IPL</a></small> @endif
+                                    href="{{ $release->ipl_url }}" target="_blank">{{ __('IPL') }}</a></small> @endif
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td>Genre</td>
+                                    <td>{{ __('Genre') }}</td>
                                     <td>{{ $release->genrename }}</td>
                                 </tr>
                             </tbody>
@@ -90,11 +90,11 @@
                         <table class="table table-borderless album-items release-items-table release-artists-table">
                             <tbody>
                                 <tr>
-                                    <td>Subgenre</td>
+                                    <td>{{ __('Subgenre') }}</td>
                                     <td>{{ $release->subgenrename }}</td>
                                 </tr>
                                 <tr>
-                                    <td>Title Language</td>
+                                    <td>{{ __('Title Language') }}</td>
                                     <td>{{ $release->titlelangname }}</td>
                                 </tr>
                                 <tr>
@@ -102,11 +102,11 @@
                                     <td>{{ $release->upc ?: '—' }}</td>
                                 </tr>
                                 <tr>
-                                    <td>Record Label</td>
+                                    <td>{{ __('Record Label') }}</td>
                                     <td>{{ $release->recordlabel }}</td>
                                 </tr>
                                 <tr>
-                                    <td>Primary Artists</td>
+                                    <td>{{ __('Primary Artists') }}</td>
                                     <td>
                                         <ul>
                                             @php $artist = null; @endphp
@@ -148,7 +148,7 @@
                                 </tr>
                                 @if($release->contract_expired_at)
                                     <tr>
-                                        <td>Contract Expiry Date</td>
+                                        <td>{{ __('Contract Expiry Date') }}</td>
                                         <td>{{ \Carbon\Carbon::parse($release->contract_expired_at)->format('F j, Y') }}</td>
                                     </tr>
                                 @endif
@@ -164,13 +164,13 @@
             <h3 class="section-toggle-heading">
                 <button type="button" class="section-toggle-btn" data-bs-toggle="collapse"
                     data-bs-target="#track-info-collapse" aria-expanded="{{ ($type ?? '') === 'admin' ? 'true' : 'false' }}" aria-controls="track-info-collapse">
-                    Track Information
+                    {{ __('Track Information') }}
                     <span class="section-toggle-icon" aria-hidden="true"></span>
                 </button>
             </h3>
         @else
             <h3 class="section-toggle-heading static-heading">
-                <span>Track Information</span>
+                <span>{{ __('Track Information') }}</span>
             </h3>
         @endif
         <div id="track-info-collapse" class="{{ $release->type === 'single' ? '' : 'collapse '.(($type ?? '') === 'admin' ? 'show' : '') }}">
@@ -215,7 +215,7 @@
                                             <div class="row justify-content-around text-center">
                                                 <div class="col-lg-4 mb-2">
                                                     @if($track->full_exists)
-                                                        <span class="fw-bold">Full Track</span>
+                                                        <span class="fw-bold">{{ __('Full Track') }}</span>
                                                         @if($track->full_file->identifier)
                                                             <p class="text-center my-0">{{ $track->full_name }}</p>
                                                             <audio preload="none" controls src="{{ $track->full_url }}" class="w-100"></audio>
@@ -224,12 +224,12 @@
                                                             download="release-{{ $release->id }}-track-{{ $track->id }}"
                                                             class="btn btn-sm btn-download btn-outline-primary m-1"
                                                             onclick="event.stopImmediatePropagation();"><i
-                                                                class="bx bx-download"></i> Track</a>
+                                                                class="bx bx-download"></i> {{ __('Track') }}</a>
                                                     @endif
                                                 </div>
                                                 <div class="col-lg-4 mb-2">
                                                     @if($track->trimmed_exists)
-                                                        <span class="fw-bold">Trimmed Track</span>
+                                                        <span class="fw-bold">{{ __('Trimmed Track') }}</span>
                                                         @if($track->trimmed_file->identifier)
                                                             <p class="text-center my-0">{{ $track->trimmed_name }}</p>
                                                             <audio preload="none" controls src="{{ $track->trimmed_url }}" class="w-100"></audio>
@@ -238,7 +238,7 @@
                                                             download="release-{{ $release->id }}-track-{{ $track->id }}-trimmed"
                                                             class="btn btn-sm btn-download btn-outline-primary m-1"
                                                             onclick="event.stopImmediatePropagation();"><i
-                                                                class="bx bx-download"></i> Trimmed</a>
+                                                                class="bx bx-download"></i> {{ __('Trimmed') }}</a>
                                                     @endif
                                                 </div>
                                             </div>
@@ -247,23 +247,23 @@
                                     <div class="col-lg-4">
                                         <table class="table table-borderless album-items">
                                             <tr>
-                                                <td>Title</td>
+                                                <td>{{ __('Title') }}</td>
                                                 <td>{{ $track->title }}</td>
                                             </tr>
                                             <tr>
-                                                <td>Title language</td>
+                                                <td>{{ __('Title language') }}</td>
                                                 <td>{{ $track->titlelangname }}</td>
                                             </tr>
                                             <tr>
-                                                <td>Version</td>
+                                                <td>{{ __('Version') }}</td>
                                                 <td>{{ $track->versionname }}</td>
                                             </tr>
                                             <tr>
-                                                <td>Genre</td>
+                                                <td>{{ __('Genre') }}</td>
                                                 <td>{{ $track->genrename }}</td>
                                             </tr>
                                             <tr>
-                                                <td>Subgenre</td>
+                                                <td>{{ __('Subgenre') }}</td>
                                                 <td>{{ $track->subgenrename }}</td>
                                             </tr>
                                             <tr>
@@ -271,16 +271,16 @@
                                                 <td>{{ $track->isrc }}</td>
                                             </tr>
                                             <tr>
-                                                <td>Instrumental</td>
+                                                <td>{{ __('Instrumental') }}</td>
                                                 <td>{{ $track->instrumental ? 'Yes' : 'No' }}</td>
                                             </tr>
                                             @if(!$track->instrumental)
                                                 <tr>
-                                                    <td>Lyrics Language</td>
+                                                    <td>{{ __('Lyrics Language') }}</td>
                                                     <td>{{ $track->lyriclangname }}</td>
                                                 </tr>
                                                 <tr>
-                                                    <td>Explicit content</td>
+                                                    <td>{{ __('Explicit content') }}</td>
                                                     <td>{{ $track->explicitname }}</td>
                                                 </tr>
                                             @endif
@@ -289,7 +289,7 @@
                                     <div class="col-lg-4">
                                         <table class="table table-borderless album-items">
                                             <tr>
-                                                <td>Primary artists</td>
+                                                <td>{{ __('Primary artists') }}</td>
                                                 <td>
                                                     @if(!empty($track->primaryartists))
                                                         <ul class="ps-0 mb-0" style="list-style: none;">
@@ -329,7 +329,7 @@
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td>Featured artists</td>
+                                                <td>{{ __('Featured artists') }}</td>
                                                 <td>
                                                     @if(!empty($track->featuredartists))
                                                         <ul class="ps-0 mb-0" style="list-style: none;">
@@ -369,7 +369,7 @@
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td>Songwriter</td>
+                                                <td>{{ __('Songwriter') }}</td>
                                                 <td>
                                                     @if($track->songwriters)
                                                         <ul class="ps-0 mb-0" style="list-style: none;">
@@ -394,7 +394,7 @@
                                     <div class="col-lg-4">
                                         <table class="table table-borderless album-items">
                                             <tr>
-                                                <td>Contributors</td>
+                                                <td>{{ __('Contributors') }}</td>
                                                 <td>
                                                     @if(!empty($track->contributors_pretty))
                                                         <ul class="ps-0 mb-0" style="list-style: none;">
@@ -406,7 +406,7 @@
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td>Production / Engineering</td>
+                                                <td>{{ __('Production / Engineering') }}</td>
                                                 <td>
                                                     @if(!empty($track->productions))
                                                         <ul class="ps-0 mb-0" style="list-style: none;">
@@ -425,7 +425,7 @@
                                         <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse"
                                             data-bs-target="#lyrics-{{$track->id}}" aria-expanded="false"
                                             aria-controls="lyrics-{{$track->id}}">
-                                            Show/Hide Lyrics
+                                            {{ __('Show/Hide Lyrics') }}
                                         </button>
                                     </div>
                                     <div class="collapse" id="lyrics-{{$track->id}}">
@@ -447,7 +447,7 @@
                 <button type="button" class="section-toggle-btn" data-bs-toggle="collapse"
                     data-bs-target="#release-history-collapse" aria-expanded="false"
                     aria-controls="release-history-collapse">
-                    Release History
+                    {{ __('Release History') }}
                     <span class="section-toggle-icon" aria-hidden="true"></span>
                 </button>
             </h3>

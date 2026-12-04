@@ -4,14 +4,14 @@
 @endsection
 @section('header')
     <div class="release-index-hero">
-        <div><p>Music Distribution</p><h1>All Releases</h1></div>
+        <div><p>{{ __('Music Distribution') }}</p><h1>{{ __('All Releases') }}</h1></div>
         <div class="release-index-toolbar">
             <form action="{{ route('admin.releases.export.releases') }}" method="POST" class="d-inline">
                 @csrf
                 <button type="submit" class="btn release-toolbar-button">
                     <i class="material-icons-outlined material-symbols-outlined me-1"
                         style="font-size: 16px; vertical-align: middle;">download</i>
-                    Export Releases
+                    {{ __('Export Releases') }}
                 </button>
             </form>
             <form action="{{ route('admin.releases.export.tracks') }}" method="POST" class="d-inline">
@@ -19,11 +19,11 @@
                 <button type="submit" class="btn release-toolbar-button">
                     <i class="material-icons-outlined material-symbols-outlined me-1"
                         style="font-size: 16px; vertical-align: middle;">download</i>
-                    Export Tracks
+                    {{ __('Export Tracks') }}
                 </button>
             </form>
             @can('create-releases')
-                <a href="{{ route('admin.releases.create') }}" class="btn release-create-button"><i class="material-icons-outlined">add_circle</i> Create Release for User</a>
+                <a href="{{ route('admin.releases.create') }}" class="btn release-create-button"><i class="material-icons-outlined">add_circle</i> {{ __('Create Release for User') }}</a>
             @endcan
         </div>
     </div>
@@ -89,7 +89,7 @@
                         </div>
                         <div class="">
                             <h4 class="mb-0">{{ $by_type['album'] ?? 0 }}</h4>
-                            <p class="mb-0">Albums Released</p>
+                            <p class="mb-0">{{ __('Albums Released') }}</p>
                         </div>
                     </div>
                 </div>
@@ -104,7 +104,7 @@
                         </div>
                         <div class="">
                             <h4 class="mb-0">{{ $by_type['single'] ?? 0 }}</h4>
-                            <p class="mb-0">Singles Released</p>
+                            <p class="mb-0">{{ __('Singles Released') }}</p>
                         </div>
                     </div>
                 </div>
@@ -119,7 +119,7 @@
                         </div>
                         <div class="">
                             <h4 class="mb-0">{{ $by_type['tracks'] ?? 0 }}</h4>
-                            <p class="mb-0">Total Tracks</p>
+                            <p class="mb-0">{{ __('Total Tracks') }}</p>
                         </div>
                     </div>
                 </div>
@@ -157,14 +157,14 @@
                     <table class="table albums table-striped" id="{{ $key }}" style="width: 100%">
                         <thead>
                             <tr>
-                                <th>Album</th>
-                                <th>Release Type</th>
-                                <th>Release Status</th>
-                                <th>Release Date</th>
-                                <th>Uploaded By</th>
+                                <th>{{ __('Album') }}</th>
+                                <th>{{ __('Release Type') }}</th>
+                                <th>{{ __('Release Status') }}</th>
+                                <th>{{ __('Release Date') }}</th>
+                                <th>{{ __('Uploaded By') }}</th>
                                 <th>Aggregator</th>
-                                <th>Uploaded At</th>
-                                <th>Action</th>
+                                <th>{{ __('Uploaded At') }}</th>
+                                <th>{{ __('Action') }}</th>
                             </tr>
                         </thead>
                     </table>
@@ -336,7 +336,7 @@
                             data: "id",
                             render: function (data, type, row) {
                                 var link = "{{ route('admin.releases.show', ':id') }}".replace(':id', data);
-                                return `<div class="actions"><a href="${link}" class="btn btn-sm btn-outline-primary">View</a>`;
+                                return `<div class="actions"><a href="${link}" class="btn btn-sm btn-outline-primary">{{ __('View') }}</a>`;
                             }
                         }
                     ];
@@ -420,7 +420,7 @@
                                 data: "id",
                                 render: function (data, type, row) {
                                     var link = "{{ route('admin.releases.show', ':id') }}".replace(':id', data);
-                                    return `<div class="actions"><a href="${link}" class="btn btn-sm btn-outline-primary">View</a>`;
+                                    return `<div class="actions"><a href="${link}" class="btn btn-sm btn-outline-primary">{{ __('View') }}</a>`;
                                 }
                             }
                         ];

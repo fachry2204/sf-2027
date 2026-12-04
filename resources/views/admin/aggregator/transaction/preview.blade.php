@@ -7,11 +7,11 @@ Review Generated Transactions
         <div>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-0 p-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.releases.settlement.index') }}">Aggregator Transactions</a></li>
+                    <li class="breadcrumb-item"><a href="{{ route('admin.releases.settlement.index') }}">{{ __('Aggregator Transactions') }}</a></li>
                     <li class="breadcrumb-item active" aria-current="page"></li>
                 </ol>
             </nav>
-            <h4 class="mb-0 font-weight-bold fs-2">Review Generated Transactions</h4>
+            <h4 class="mb-0 font-weight-bold fs-2">{{ __('Review Generated Transactions') }}</h4>
         </div>
     </div>
 @endsection
@@ -19,8 +19,8 @@ Review Generated Transactions
     <div class="alert alert-warning fade show">
         <div class="d-flex align-items-center">
             <div class="ms-3">
-                <h6 class="mb-0 text-warning">Warning!</h6>
-                <div>The amount might be different from the calculation in the excel sheet due to rounding. Please check it manually.</div>
+                <h6 class="mb-0 text-warning">{{ __('Warning!') }}</h6>
+                <div>{{ __('The amount might be different from the calculation in the excel sheet due to rounding. Please check it manually.') }}</div>
             </div>
         </div>
     </div>
@@ -78,14 +78,14 @@ Review Generated Transactions
 
     <table class="table table-striped">
         <thead>
-            <th>User Name</th>
-            <th>Bank Name</th>
-            <th>Account Number</th>
-            <th>Subtotal</th>
-            <th>Carried Over</th>
-            <th>Tax</th>
-            <th>Total</th>
-            <th>Status</th>
+            <th>{{ __('User Name') }}</th>
+            <th>{{ __('Bank Name') }}</th>
+            <th>{{ __('Account Number') }}</th>
+            <th>{{ __('Subtotal') }}</th>
+            <th>{{ __('Carried Over') }}</th>
+            <th>{{ __('Tax') }}</th>
+            <th>{{ __('Total') }}</th>
+            <th>{{ __('Status') }}</th>
         </thead>
         <tbody>
             @foreach($transactions as $transaction)
@@ -101,7 +101,7 @@ Review Generated Transactions
             </tr>
             @endforeach
             <tr>
-                <td colspan="3" class="text-end"><b>Total</b></td>
+                <td colspan="3" class="text-end"><b>{{ __('Total') }}</b></td>
                 <td><b>Rp{{ number_format( round($transactions->sum('subtotal'),0) , 0 , ',' , '.' ) }}</b></td>
                 <td><b>Rp{{ number_format( round($transactions->sum('carryover'),0) , 0 , ',' , '.' ) }}</b></td>
                 <td><b>Rp{{ number_format( round($transactions->sum('tax'),0) , 0 , ',' , '.' ) }}</b></td>
@@ -116,7 +116,7 @@ Review Generated Transactions
         <input type="hidden" name="quarter" value="{{ $quarter }}">
         <input type="hidden" name="year" value="{{ $year }}">
         <div class="d-flex justify-content-center">
-            <button type="submit" class="btn btn-primary">Finalize Transactions</button>
+            <button type="submit" class="btn btn-primary">{{ __('Finalize Transactions') }}</button>
         </div>
     </form>
 @endsection

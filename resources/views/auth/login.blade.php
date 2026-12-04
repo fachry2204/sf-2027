@@ -5,25 +5,25 @@
 
 @section('content')
 <main class="lg-page">
-    <section class="lg-hero" aria-label="Tentang Soundfresh">
+    <section class="lg-hero" aria-label="{{ __('Tentang Soundfresh') }}">
         <a class="lg-hero-brand" href="{{ url('/') }}"><img src="{{ URL::asset('images/soundfresh-logo.webp') }}" alt="Soundfresh"></a>
-        <p class="lg-title">Distribusi Musik <span>Tanpa Batas</span></p>
-        <p class="lg-lead">Platform aggregator dan publishing musik untuk musisi, label, dan kreator Indonesia.</p>
-        <ul class="lg-platforms" aria-label="Platform distribusi">
-            <li><i class="bx bxl-spotify lg-spotify" aria-hidden="true"></i>Spotify</li><li><i class="bx bxl-apple" aria-hidden="true"></i>Apple Music</li><li><i class="bx bxl-youtube lg-youtube" aria-hidden="true"></i>YouTube Music</li><li><i class="bx bxl-tiktok" aria-hidden="true"></i>TikTok</li><li class="lg-more">100+ platform lainnya</li>
+        <p class="lg-title">{{ __('Distribusi Musik') }} <span>{{ __('Tanpa Batas') }}</span></p>
+        <p class="lg-lead">{{ __('Platform aggregator dan publishing musik untuk musisi, label, dan kreator Indonesia.') }}</p>
+        <ul class="lg-platforms" aria-label="{{ __('Platform distribusi') }}">
+            <li><i class="bx bxl-spotify lg-spotify" aria-hidden="true"></i>Spotify</li><li><i class="bx bxl-apple" aria-hidden="true"></i>Apple Music</li><li><i class="bx bxl-youtube lg-youtube" aria-hidden="true"></i>YouTube Music</li><li><i class="bx bxl-tiktok" aria-hidden="true"></i>TikTok</li><li class="lg-more">{{ __('100+ platform lainnya') }}</li>
         </ul>
         <ul class="lg-features">
-            <li><span class="material-icons-outlined" aria-hidden="true">rocket_launch</span><strong>Distribusi Global</strong>Ke 100+ platform</li>
-            <li><span class="material-icons-outlined" aria-hidden="true">paid</span><strong>Royalti Transparan</strong>Monitoring dan laporan royalti</li>
-            <li><span class="material-icons-outlined" aria-hidden="true">insert_chart</span><strong>Publishing &amp; Manajemen Katalog</strong>Pengelolaan katalog musik</li>
+            <li><span class="material-icons-outlined" aria-hidden="true">rocket_launch</span><strong>{{ __('Distribusi Global') }}</strong>{{ __('Ke 100+ platform') }}</li>
+            <li><span class="material-icons-outlined" aria-hidden="true">paid</span><strong>{{ __('Royalti Transparan') }}</strong>{{ __('Monitoring dan laporan royalti') }}</li>
+            <li><span class="material-icons-outlined" aria-hidden="true">insert_chart</span><strong>Publishing &amp; Manajemen Katalog</strong>{{ __('Pengelolaan katalog musik') }}</li>
         </ul>
     </section>
 
     <section class="lg-panel" aria-labelledby="login-title">
         <div class="lg-card">
             <a class="lg-brand" href="{{ url('/') }}"><img src="{{ URL::asset('build/images/logo-soundfresh-vertical.png') }}" alt="Soundfresh"></a>
-            <h1 id="login-title" class="visually-hidden">Masuk</h1>
-            <p class="lg-sub">Kelola katalog, distribusi, publishing, dan royalti.</p>
+            <h1 id="login-title" class="visually-hidden">{{ __('Masuk') }}</h1>
+            <p class="lg-sub">{{ __('Kelola katalog, distribusi, publishing, dan royalti.') }}</p>
 
             <form method="POST" action="{{ route('login') }}" id="login-form">
                 @csrf
@@ -36,27 +36,27 @@
                     @error('email')<small class="lg-error" id="email-error" role="alert">{{ $message }}</small>@enderror
                 </div>
                 <div class="lg-field">
-                    <label class="visually-hidden" for="password">Password</label>
+                    <label class="visually-hidden" for="password">{{ __('Password') }}</label>
                     <div class="lg-input @error('password') lg-invalid @enderror">
                         <span class="material-icons-outlined" aria-hidden="true">lock</span>
-                        <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="Password" @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
-                        <button type="button" id="toggle-password" aria-label="Tampilkan kata sandi" aria-pressed="false"><span class="material-icons-outlined" aria-hidden="true">visibility_off</span></button>
+                        <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="{{ __('Password') }}" @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
+                        <button type="button" id="toggle-password" aria-label="{{ __('Tampilkan kata sandi') }}" aria-pressed="false"><span class="material-icons-outlined" aria-hidden="true">visibility_off</span></button>
                     </div>
                     @error('password')<small class="lg-error" id="password-error" role="alert">{{ $message }}</small>@enderror
                 </div>
                 <div class="lg-options">
-                    <label><input type="checkbox" role="switch" name="remember" value="1" {{ old('remember') ? 'checked' : '' }}><span>Ingat saya</span></label>
-                    @if (Route::has('password.request'))<a href="{{ route('password.request') }}" data-forgot>Lupa password?</a>@endif
+                    <label><input type="checkbox" role="switch" name="remember" value="1" {{ old('remember') ? 'checked' : '' }}><span>{{ __('Ingat saya') }}</span></label>
+                    @if (Route::has('password.request'))<a href="{{ route('password.request') }}" data-forgot>{{ __('Lupa password?') }}</a>@endif
                 </div>
                 <button type="submit" class="lg-submit" id="login-submit">
                     <span class="lg-spinner" aria-hidden="true"></span>
-                    <span class="lg-submit-text">Masuk</span>
+                    <span class="lg-submit-text">{{ __('Masuk') }}</span>
                     <span class="material-icons-outlined lg-arrow" aria-hidden="true">arrow_forward</span>
                 </button>
             </form>
 
             {{-- No Google button: the application has no OAuth login to connect it to. --}}
-            <p class="lg-signup">Baru di Soundfresh? <a href="{{ route('register') }}">Buat akun</a></p>
+            <p class="lg-signup">{{ __('Baru di Soundfresh?') }} <a href="{{ route('register') }}">{{ __('Buat akun') }}</a></p>
             <p class="lg-copy">© {{ date('Y') }} Soundfresh Aggregator. All rights reserved.</p>
         </div>
     </section>
@@ -69,23 +69,23 @@
         <h2 id="login-modal-title">{{ $isMismatch ? 'Login gagal' : 'Data belum sesuai' }}</h2>
         <p id="login-modal-text">{{ $isMismatch ? 'Email atau password yang Anda masukkan tidak cocok.' : $loginError }}</p>
         <ul>
-            <li>Periksa ejaan alamat email.</li>
-            <li>Pastikan Caps Lock tidak aktif saat mengetik password.</li>
-            <li>Gunakan "Lupa password?" jika Anda tidak ingat password.</li>
+            <li>{{ __('Periksa ejaan alamat email.') }}</li>
+            <li>{{ __('Pastikan Caps Lock tidak aktif saat mengetik password.') }}</li>
+            <li>{{ __('Gunakan "Lupa password?" jika Anda tidak ingat password.') }}</li>
         </ul>
         <div class="lg-modal-actions">
-            <form method="dialog"><button class="lg-modal-primary">Coba lagi</button></form>
-            @if (Route::has('password.request'))<a href="{{ route('password.request') }}" data-forgot>Lupa password?</a>@endif
+            <form method="dialog"><button class="lg-modal-primary">{{ __('Coba lagi') }}</button></form>
+            @if (Route::has('password.request'))<a href="{{ route('password.request') }}" data-forgot>{{ __('Lupa password?') }}</a>@endif
         </div>
     </dialog>
 
     {{-- Forgot password without leaving the page; posts to the existing password.email route. --}}
     @if (Route::has('password.email'))
     <dialog class="lg-modal" id="forgot-modal" aria-labelledby="forgot-title">
-        <button type="button" class="lg-modal-close" data-close aria-label="Tutup"><span class="material-icons-outlined" aria-hidden="true">close</span></button>
+        <button type="button" class="lg-modal-close" data-close aria-label="{{ __('Tutup') }}"><span class="material-icons-outlined" aria-hidden="true">close</span></button>
         <span class="material-icons-outlined lg-modal-icon lg-modal-icon-brand" aria-hidden="true">lock_reset</span>
-        <h2 id="forgot-title">Lupa password?</h2>
-        <p>Masukkan email akun Anda. Kami akan mengirim tautan untuk membuat password baru.</p>
+        <h2 id="forgot-title">{{ __('Lupa password?') }}</h2>
+        <p>{{ __('Masukkan email akun Anda. Kami akan mengirim tautan untuk membuat password baru.') }}</p>
         <form method="POST" action="{{ route('password.email') }}" id="forgot-form" novalidate>
             @csrf
             <label class="visually-hidden" for="forgot-email">Email</label>
@@ -94,7 +94,7 @@
                 <input id="forgot-email" name="email" type="email" required autocomplete="email" placeholder="Email">
             </div>
             <p class="lg-forgot-message" id="forgot-message" role="status" aria-live="polite"></p>
-            <button type="submit" class="lg-modal-primary" id="forgot-submit">Kirim tautan reset</button>
+            <button type="submit" class="lg-modal-primary" id="forgot-submit">{{ __('Kirim tautan reset') }}</button>
         </form>
     </dialog>
     @endif

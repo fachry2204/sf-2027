@@ -3,24 +3,24 @@
 Automation Status
 @endsection
 @section('header')
-    <div class="automation-header"><div><h1>Automation</h1><p>Pantau batch, antrean pekerjaan, dan pekerjaan yang perlu dicoba ulang.</p></div><span><i class="material-icons-outlined">settings_suggest</i> Job monitor</span></div>
+    <div class="automation-header"><div><h1>{{ __('Automation') }}</h1><p>{{ __('Pantau batch, antrean pekerjaan, dan pekerjaan yang perlu dicoba ulang.') }}</p></div><span><i class="material-icons-outlined">settings_suggest</i> {{ __('Job monitor') }}</span></div>
 @endsection
 @section('content')
-    <div class="automation-summary"><article><i class="material-icons-outlined blue">queue</i><div><small>Menunggu diproses</small><strong>{{ count($jobs) }}</strong><span>Job dalam antrean</span></div></article><article><i class="material-icons-outlined green">task_alt</i><div><small>Batch tersedia</small><strong>{{ count($batches) }}</strong><span>Riwayat batch</span></div></article><article><i class="material-icons-outlined orange">warning_amber</i><div><small>Gagal diproses</small><strong>{{ count($fails) }}</strong><span>Memerlukan retry</span></div></article></div>
+    <div class="automation-summary"><article><i class="material-icons-outlined blue">queue</i><div><small>{{ __('Menunggu diproses') }}</small><strong>{{ count($jobs) }}</strong><span>{{ __('Job dalam antrean') }}</span></div></article><article><i class="material-icons-outlined green">task_alt</i><div><small>{{ __('Batch tersedia') }}</small><strong>{{ count($batches) }}</strong><span>{{ __('Riwayat batch') }}</span></div></article><article><i class="material-icons-outlined orange">warning_amber</i><div><small>{{ __('Gagal diproses') }}</small><strong>{{ count($fails) }}</strong><span>{{ __('Memerlukan retry') }}</span></div></article></div>
     <div class="row automation-page">
         <div class="col-12 mb-3">
             <div class="card automation-panel">
                 <div class="card-header">
-                    <h6 class="card-title mb-0 fw-bold">Job Batches</h6>
+                    <h6 class="card-title mb-0 fw-bold">{{ __('Job Batches') }}</h6>
                 </div>
                 <div class="card-body">
                     <table class="table table-sm" id="batches-table">
                         <thead>
-                            <th>Name</th>
-                            <th>Queued At</th>
-                            <th>Failed At</th>
-                            <th>Status</th>
-                            <th>Action</th>
+                            <th>{{ __('Name') }}</th>
+                            <th>{{ __('Queued At') }}</th>
+                            <th>{{ __('Failed At') }}</th>
+                            <th>{{ __('Status') }}</th>
+                            <th>{{ __('Action') }}</th>
                         </thead>
                     </table>
                 </div>
@@ -30,13 +30,13 @@ Automation Status
         <div class="col-12 mb-3">
             <div class="card automation-panel">
                 <div class="card-header">
-                    <h6 class="card-title mb-0 fw-bold">Pending Jobs</h6>
+                    <h6 class="card-title mb-0 fw-bold">{{ __('Pending Jobs') }}</h6>
                 </div>
                 <div class="card-body">
                     <table class="table table-sm" id="jobs-table">
                         <thead>
-                            <th>Name</th>
-                            <th>Queued At</th>
+                            <th>{{ __('Name') }}</th>
+                            <th>{{ __('Queued At') }}</th>
                         </thead>
                     </table>
                 </div>
@@ -46,14 +46,14 @@ Automation Status
         <div class="col-12 mb-3">
             <div class="card automation-panel">
                 <div class="card-header">
-                    <h6 class="card-title mb-0 fw-bold">Failed Jobs</h6>
+                    <h6 class="card-title mb-0 fw-bold">{{ __('Failed Jobs') }}</h6>
                 </div>
                 <div class="card-body">
                     <table class="table table-sm" id="fails-table">
                         <thead>
-                            <th>Name</th>
-                            <th>Failed At</th>
-                            <th>Action</th>
+                            <th>{{ __('Name') }}</th>
+                            <th>{{ __('Failed At') }}</th>
+                            <th>{{ __('Action') }}</th>
                         </thead>
                     </table>
                 </div>
@@ -67,19 +67,19 @@ Automation Status
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="retryJobModalLabel">Retry Job</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title" id="retryJobModalLabel">{{ __('Retry Job') }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 <form action="#" method="POST" id="retry-job-form">
                     @csrf
                     @method('POST')
                     <input type="hidden" name="job_id" id="job-id">
                     <div class="modal-body">
-                        <p>Are you sure you want to retry this job?</p>
+                        <p>{{ __('Are you sure you want to retry this job?') }}</p>
                     </div>
                     <div class="modal-footer border-top-0">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-primary">Retry</button>
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                        <button type="submit" class="btn btn-primary">{{ __('Retry') }}</button>
                     </div>
                 </form>
             </div>
@@ -91,18 +91,18 @@ Automation Status
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="retryBatchModalLabel">Retry Batch</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title" id="retryBatchModalLabel">{{ __('Retry Batch') }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 <form action="#" method="POST" id="retry-batch-form">
                     @csrf
                     @method('POST')
                     <div class="modal-body">
-                        <p>Are you sure you want to retry this batch?</p>
+                        <p>{{ __('Are you sure you want to retry this batch?') }}</p>
                     </div>
                     <div class="modal-footer border-top-0">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-primary">Retry</button>
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                        <button type="submit" class="btn btn-primary">{{ __('Retry') }}</button>
                     </div>
                 </form>
             </div>

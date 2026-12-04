@@ -81,7 +81,7 @@ class ValidationErrorException extends Exception
             if ($locale === 'id') {
                 $attrs = [
                     'primaryartists' => 'Artis Utama',
-                    'featuredartists' => 'Artis Unggulan',
+                    'featuredartists' => 'Featuring',
                     'songwriters' => 'Penulis Lagu',
                     'contributors' => 'Kontributor',
                     'productions' => 'Tim Produksi',

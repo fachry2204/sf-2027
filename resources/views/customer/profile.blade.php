@@ -4,8 +4,8 @@
 
 @section('header')
 <div class="ds pf-top">
-    <div><p>Workspace <span aria-hidden="true">/</span> Profil saya</p><h1>Profil saya</h1></div>
-    <a href="#profile-verification" class="ds-btn">Kelola profil</a>
+    <div><p>{{ __('Workspace') }} <span aria-hidden="true">/</span> {{ __('Profil saya') }}</p><h1>{{ __('Profil saya') }}</h1></div>
+    <a href="#profile-verification" class="ds-btn">{{ __('Kelola profil') }}</a>
 </div>
 @endsection
 
@@ -65,11 +65,11 @@
             </div>
         </div>
         <div class="pf-progress">
-            <div><strong>Kelengkapan profil</strong><strong>{{ $completion }}%</strong></div>
-            <div class="pf-bar" role="progressbar" aria-label="Kelengkapan profil" aria-valuenow="{{ $completion }}" aria-valuemin="0" aria-valuemax="100"><span style="width:{{ $completion }}%"></span></div>
-            <p>Lengkapi data untuk membuka seluruh fitur Soundfresh.</p>
+            <div><strong>{{ __('Kelengkapan profil') }}</strong><strong>{{ $completion }}%</strong></div>
+            <div class="pf-bar" role="progressbar" aria-label="{{ __('Kelengkapan profil') }}" aria-valuenow="{{ $completion }}" aria-valuemin="0" aria-valuemax="100"><span style="width:{{ $completion }}%"></span></div>
+            <p>{{ __('Lengkapi data untuk membuka seluruh fitur Soundfresh.') }}</p>
         </div>
-        <a href="#profile-verification" class="ds-btn ds-primary"><span class="material-icons-outlined" aria-hidden="true">edit</span>Edit profil</a>
+        <a href="#profile-verification" class="ds-btn ds-primary"><span class="material-icons-outlined" aria-hidden="true">edit</span>{{ __('Edit profil') }}</a>
     </section>
 
     <div class="pf-grid">
@@ -84,7 +84,7 @@
             </section>
         @endforeach
         <section class="ds-tile">
-            <div class="pf-group"><span class="ds-orb material-icons-outlined" aria-hidden="true">verified_user</span><div><h3>Status akun</h3><p>Pantau kelengkapan verifikasi akun Anda.</p></div></div>
+            <div class="pf-group"><span class="ds-orb material-icons-outlined" aria-hidden="true">verified_user</span><div><h3>{{ __('Status akun') }}</h3><p>{{ __('Pantau kelengkapan verifikasi akun Anda.') }}</p></div></div>
             <ul>
                 @foreach ($checks as [$name, $done, $note, $label, $waitIcon])
                     <li>
@@ -98,7 +98,7 @@
     </div>
 </div>
 
-<details id="profile-verification" class="profile-legacy-details"><summary><span class="material-icons-outlined">folder_shared</span><span><strong>Dokumen verifikasi dan kontrak</strong><small>Kontrak yang telah dibuat serta dokumen pendukung akun.</small></span><span class="material-icons-outlined arrow">expand_more</span></summary><div class="profile-contract-content"><h5>Kontrak saya</h5><p>Semua perjanjian tersedia pada halaman kontrak.</p><a class="btn btn-outline-primary mb-3" href="{{ route('profile.contracts') }}">Lihat kontrak saya</a><h5 class="profile-uploaded-title">Dokumen yang telah diunggah</h5><p>File verifikasi yang tersimpan pada akun Anda.</p><div class="profile-contract-list">@forelse($uploadedDocuments as $document)<a href="{{ $document->url }}" target="_blank" class="profile-contract-row"><span class="material-icons-outlined">{{ str_contains((string) $document->mime_type, 'pdf') ? 'picture_as_pdf' : 'image' }}</span><div><strong>{{ $identitymap[$document->type] ?? ucfirst($document->type ?: 'Dokumen verifikasi') }}</strong><small>{{ $document->original_name ?: 'Dokumen diunggah' }}</small></div><span class="profile-contract-open">Buka <span class="material-icons-outlined">open_in_new</span></span></a>@empty<div class="profile-contract-empty"><span class="material-icons-outlined">upload_file</span><div><strong>Belum ada dokumen diunggah</strong><small>Dokumen yang Anda unggah akan muncul di sini.</small></div></div>@endforelse</div></div></details>
+<details id="profile-verification" class="profile-legacy-details"><summary><span class="material-icons-outlined">folder_shared</span><span><strong>{{ __('Dokumen verifikasi dan kontrak') }}</strong><small>{{ __('Kontrak yang telah dibuat serta dokumen pendukung akun.') }}</small></span><span class="material-icons-outlined arrow">expand_more</span></summary><div class="profile-contract-content"><h5>{{ __('Kontrak saya') }}</h5><p>{{ __('Semua perjanjian tersedia pada halaman kontrak.') }}</p><a class="btn btn-outline-primary mb-3" href="{{ route('profile.contracts') }}">{{ __('Lihat kontrak saya') }}</a><h5 class="profile-uploaded-title">{{ __('Dokumen yang telah diunggah') }}</h5><p>{{ __('File verifikasi yang tersimpan pada akun Anda.') }}</p><div class="profile-contract-list">@forelse($uploadedDocuments as $document)<a href="{{ $document->url }}" target="_blank" class="profile-contract-row"><span class="material-icons-outlined">{{ str_contains((string) $document->mime_type, 'pdf') ? 'picture_as_pdf' : 'image' }}</span><div><strong>{{ $identitymap[$document->type] ?? ucfirst($document->type ?: 'Dokumen verifikasi') }}</strong><small>{{ $document->original_name ?: 'Dokumen diunggah' }}</small></div><span class="profile-contract-open">{{ __('Buka') }} <span class="material-icons-outlined">open_in_new</span></span></a>@empty<div class="profile-contract-empty"><span class="material-icons-outlined">upload_file</span><div><strong>{{ __('Belum ada dokumen diunggah') }}</strong><small>{{ __('Dokumen yang Anda unggah akan muncul di sini.') }}</small></div></div>@endforelse</div></div></details>
 @endsection
 
 @push('css')

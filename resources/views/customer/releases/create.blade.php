@@ -14,7 +14,7 @@
         <div class="release-create-title-block">
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-0 p-0">
-                    <li class="breadcrumb-item"><a href="{{ route('releases.index') }}">My Releases</a></li>
+                    <li class="breadcrumb-item"><a href="{{ route('releases.index') }}">{{ __('My Releases') }}</a></li>
                     <li class="breadcrumb-item active" aria-current="page"></li>
                 </ol>
             </nav>
@@ -23,7 +23,7 @@
             <p>{{ $release->id ? 'Lengkapi informasi rilis Anda sebelum dikirim.' : 'Siapkan karya Anda dalam beberapa langkah sederhana.' }}</p>
         </div>
         <button type="button" class="btn release-save-draft" onclick="saveDraft()">
-            <i class="material-icons-outlined">save</i> Save Draft
+            <i class="material-icons-outlined">save</i> {{ __('Save Draft') }}
         </button>
     </div>
 @endsection
@@ -38,7 +38,7 @@
                         <div class="bs-stepper-circle">1</div>
                         <div class="">
                             <h5 class="mb-0 steper-title">{{$print_type}} Information</h5>
-                            <p class="mb-0 steper-sub-title">Title, Cover Art, Label, UPC</p>
+                            <p class="mb-0 steper-sub-title">{{ __('Title, Cover Art, Label, UPC') }}</p>
                         </div>
                     </div>
                 </div>
@@ -48,8 +48,8 @@
                         <div class="step-trigger" role="tab" id="stepper1trigger2" aria-controls="step-2">
                             <div class="bs-stepper-circle">2</div>
                             <div class="">
-                                <h5 class="mb-0 steper-title">Release Detail</h5>
-                                <p class="mb-0 steper-sub-title">Release Date, Publisher</p>
+                                <h5 class="mb-0 steper-title">{{ __('Release Detail') }}</h5>
+                                <p class="mb-0 steper-sub-title">{{ __('Release Date, Publisher') }}</p>
                             </div>
                         </div>
                     </div>
@@ -69,8 +69,8 @@
                     <div class="step-trigger" role="tab" id="stepper1trigger4" aria-controls="step-4">
                         <div class="bs-stepper-circle">{{ $release->type == 'single' ? 3 : 4 }}</div>
                         <div class="">
-                            <h5 class="mb-0 steper-title">Review</h5>
-                            <p class="mb-0 steper-sub-title">Finalize Release</p>
+                            <h5 class="mb-0 steper-title">{{ __('Review') }}</h5>
+                            <p class="mb-0 steper-sub-title">{{ __('Finalize Release') }}</p>
                         </div>
                     </div>
                 </div>
@@ -92,35 +92,35 @@
                         <div class="release-step-heading">
                             <span class="release-step-kicker">Step 1 of {{ $release->type == 'single' ? 3 : 4 }}</span>
                             <h2>{{ $print_type }} Information</h2>
-                            <p>Upload artwork dan lengkapi detail utama untuk memulai rilis.</p>
+                            <p>{{ __('Upload artwork dan lengkapi detail utama untuk memulai rilis.') }}</p>
                         </div>
 
                         <!-- Cover Art -->
                         <div class="form-group release-cover-section">
-                            <label for="cover-input" class="form-label">Cover Art <span>Required</span></label>
+                            <label for="cover-input" class="form-label">{{ __('Cover Art') }} <span>{{ __('Required') }}</span></label>
                             <input type="file" name="cover" id="cover-input" style="display: none" accept="image/jpeg"
                                 @change="$store.release.methods.uploadCover()">
                             <div class="release-cover-layout">
                                 <div class="text-center release-cover-upload" id="cover-input-element">
                                     <label for="cover-input">
                                         <img class="album-cover" :src="$store.release.coverImage" id="cover-placeholder"
-                                            alt="Album Cover Input">
+                                            alt="{{ __('Album Cover Input') }}">
                                     </label>
                                     <div class="release-cover-actions">
-                                        <label for="cover-input" class="btn release-upload-button"><i class="material-icons-outlined">upload</i> Upload artwork</label>
+                                        <label for="cover-input" class="btn release-upload-button"><i class="material-icons-outlined">upload</i> {{ __('Upload artwork') }}</label>
                                         <button type="button" class="btn release-remove-button"
-                                            @click="$store.release.methods.removeCover()">Remove</button>
+                                            @click="$store.release.methods.removeCover()">{{ __('Remove') }}</button>
                                     </div>
                                 </div>
                                 <div class="release-cover-guidelines">
                                     <div class="release-guideline-icon"><i class="material-icons-outlined">album</i></div>
                                     <div>
-                                        <h3>Artwork requirements</h3>
-                                        <p>Gunakan artwork persegi <strong>JPG atau JPEG</strong>, minimal <strong>3000 × 3000 px</strong>, tajam, dan siap edar.</p>
+                                        <h3>{{ __('Artwork requirements') }}</h3>
+                                        <p>{{ __('Gunakan artwork persegi') }} <strong>{{ __('JPG atau JPEG') }}</strong>{{ __(', minimal') }} <strong>{{ __('3000 × 3000 px') }}</strong>{{ __(', tajam, dan siap edar.') }}</p>
                                         <ul>
-                                            <li>Nama artis dan judul harus sesuai dengan data rilis.</li>
-                                            <li>Jangan gunakan logo, handle media sosial, atau informasi kontak.</li>
-                                            <li>Hindari iklan, alamat toko, atau elemen yang tidak terkait musik.</li>
+                                            <li>{{ __('Nama artis dan judul harus sesuai dengan data rilis.') }}</li>
+                                            <li>{{ __('Jangan gunakan logo, handle media sosial, atau informasi kontak.') }}</li>
+                                            <li>{{ __('Hindari iklan, alamat toko, atau elemen yang tidak terkait musik.') }}</li>
                                         </ul>
                                     </div>
                                 </div>
@@ -130,9 +130,9 @@
                         <section class="release-metadata-section">
                             <header>
                                 <div>
-                                    <span class="release-step-kicker">Release metadata</span>
-                                    <h3>Informasi rilis</h3>
-                                    <p>Lengkapi informasi karya, artis, dan audio Anda.</p>
+                                    <span class="release-step-kicker">{{ __('Release metadata') }}</span>
+                                    <h3>{{ __('Informasi rilis') }}</h3>
+                                    <p>{{ __('Lengkapi informasi karya, artis, dan audio Anda.') }}</p>
                                 </div>
                                 <i class="material-icons-outlined">music_note</i>
                             </header>
@@ -143,9 +143,9 @@
                             @endif
                         </section>
                         <div class="release-step-footer">
-                            <span><i class="material-icons-outlined">info</i> Anda dapat menyimpan draf kapan saja.</span>
+                            <span><i class="material-icons-outlined">info</i> {{ __('Anda dapat menyimpan draf kapan saja.') }}</span>
                             <button type="button" class="btn release-next-button" onclick="stepper.next()">
-                                Next: Release Detail <i class='bx bx-right-arrow-alt ms-2'></i>
+                                {{ __('Next: Release Detail') }} <i class='bx bx-right-arrow-alt ms-2'></i>
                             </button>
                         </div>
                     </div>
@@ -154,39 +154,39 @@
                             <section class="release-tracks-card">
                                 <header class="release-tracks-heading">
                                     <div>
-                                        <span class="release-step-kicker">Step 3 of 4</span>
-                                        <h2>Track Information</h2>
-                                        <p>Tambahkan lagu untuk EP atau Album Anda, lalu isi detail setiap track.</p>
+                                        <span class="release-step-kicker">{{ __('Step 3 of 4') }}</span>
+                                        <h2>{{ __('Track Information') }}</h2>
+                                        <p>{{ __('Tambahkan lagu untuk EP atau Album Anda, lalu isi detail setiap track.') }}</p>
                                     </div>
                                     <button type="button" class="btn release-add-track" id="add-track"
-                                        @click="$store.release.methods.addTrack()"><i class="material-icons-outlined">add</i> Add Track</button>
+                                        @click="$store.release.methods.addTrack()"><i class="material-icons-outlined">add</i> {{ __('Add Track') }}</button>
                                 </header>
                                 <div class="release-tracks-summary">
-                                    <div><i class="material-icons-outlined">queue_music</i><span><small>Jumlah track</small><strong x-text="$store.release.tracks.length + ' track'"></strong></span></div>
-                                    <div><i class="material-icons-outlined">schedule</i><span><small>Total durasi</small><strong x-text="$store.release.methods.totalDuration" id="totalDuration"></strong></span></div>
+                                    <div><i class="material-icons-outlined">queue_music</i><span><small>{{ __('Jumlah track') }}</small><strong x-text="$store.release.tracks.length + ' track'"></strong></span></div>
+                                    <div><i class="material-icons-outlined">schedule</i><span><small>{{ __('Total durasi') }}</small><strong x-text="$store.release.methods.totalDuration" id="totalDuration"></strong></span></div>
                                 </div>
                                 <div class="release-track-list">
                                     <template x-if="$store.release.tracks.length === 0">
-                                        <div class="release-track-empty"><i class="material-icons-outlined">library_music</i><strong>Belum ada track</strong><span>Tambahkan track pertama untuk melanjutkan.</span></div>
+                                        <div class="release-track-empty"><i class="material-icons-outlined">library_music</i><strong>{{ __('Belum ada track') }}</strong><span>{{ __('Tambahkan track pertama untuk melanjutkan.') }}</span></div>
                                     </template>
                                     <template x-for="(track, index) in $store.release.tracks" :key="index">
                                         <article class="release-track-item">
                                             <button type="button" class="release-track-main" @click="$store.release.methods.editTrack(index)">
                                                 <span class="release-track-number" x-text="index + 1"></span>
-                                                <span class="release-track-name"><strong x-text="track.title || 'Untitled Track'"></strong><small>Click untuk mengubah informasi track</small></span>
+                                                <span class="release-track-name"><strong x-text="track.title || 'Untitled Track'"></strong><small>{{ __('Click untuk mengubah informasi track') }}</small></span>
                                                 <span class="release-track-duration"><i class="material-icons-outlined">schedule</i><span x-text="$store.release.methods.humanizeDuration(track.duration)"></span></span>
                                             </button>
                                             <div class="release-track-actions">
-                                                <button type="button" title="Pindah ke atas" @click="$store.release.methods.moveUp(index, 'tracks')"><i class="bx bx-chevron-up"></i></button>
-                                                <button type="button" title="Pindah ke bawah" @click="$store.release.methods.moveDown(index, 'tracks')"><i class="bx bx-chevron-down"></i></button>
-                                                <button type="button" class="release-track-remove" title="Hapus track" @click="$store.release.methods.remove(index, 'tracks')"><i class="bx bx-x"></i></button>
+                                                <button type="button" title="{{ __('Pindah ke atas') }}" @click="$store.release.methods.moveUp(index, 'tracks')"><i class="bx bx-chevron-up"></i></button>
+                                                <button type="button" title="{{ __('Pindah ke bawah') }}" @click="$store.release.methods.moveDown(index, 'tracks')"><i class="bx bx-chevron-down"></i></button>
+                                                <button type="button" class="release-track-remove" title="{{ __('Hapus track') }}" @click="$store.release.methods.remove(index, 'tracks')"><i class="bx bx-x"></i></button>
                                             </div>
                                         </article>
                                     </template>
                                 </div>
                                 <footer class="release-detail-footer">
-                                    <button type="button" class="btn release-previous-button" onclick="stepper.previous()"><i class='bx bx-left-arrow-alt me-2'></i> Previous</button>
-                                    <button type="button" class="btn release-next-button" onclick="stepper.next()">Next: Review <i class='bx bx-right-arrow-alt ms-2'></i></button>
+                                    <button type="button" class="btn release-previous-button" onclick="stepper.previous()"><i class='bx bx-left-arrow-alt me-2'></i> {{ __('Previous') }}</button>
+                                    <button type="button" class="btn release-next-button" onclick="stepper.next()">{{ __('Next: Review') }} <i class='bx bx-right-arrow-alt ms-2'></i></button>
                                 </footer>
                             </section>
                         </div>
@@ -196,59 +196,59 @@
                             <header class="release-detail-heading">
                                 <div>
                                     <span class="release-step-kicker">Step 2 of {{ $release->type == 'single' ? 3 : 4 }}</span>
-                                    <h2>Release Detail</h2>
-                                    <p>Tentukan status dan jadwal perilisan karya Anda.</p>
+                                    <h2>{{ __('Release Detail') }}</h2>
+                                    <p>{{ __('Tentukan status dan jadwal perilisan karya Anda.') }}</p>
                                 </div>
                                 <span class="release-heading-icon material-icons-outlined">calendar_month</span>
                             </header>
                             <div class="release-detail-body">
                                 <div class="release-status-choice">
-                                    <p class="form-label">Apakah rilis ini sudah pernah didistribusikan di luar Soundfresh?</p>
+                                    <p class="form-label">{{ __('Apakah rilis ini sudah pernah didistribusikan di luar Soundfresh?') }}</p>
                                     <div class="release-radio-options">
                                         <label class="release-radio-option" for="released-no">
                                             <input class="form-check-input" type="radio" name="released" value="0" id="released-no"
                                                 x-model="$store.release.released" @if(old('released', $release->released) == 0) checked @endif required>
-                                            <span><strong>Belum, ini rilis baru</strong><small>Belum pernah dipublikasikan pada layanan lain.</small></span>
+                                            <span><strong>{{ __('Belum, ini rilis baru') }}</strong><small>{{ __('Belum pernah dipublikasikan pada layanan lain.') }}</small></span>
                                         </label>
                                         <label class="release-radio-option" for="released-yes">
                                             <input class="form-check-input" type="radio" name="released" value="1" id="released-yes"
                                                 x-model="$store.release.released" @if(old('released', $release->released) == 1) checked @endif>
-                                            <span><strong>Sudah, pernah dirilis</strong><small>Masukkan tanggal rilis awal dan UPC jika tersedia.</small></span>
+                                            <span><strong>{{ __('Sudah, pernah dirilis') }}</strong><small>{{ __('Masukkan tanggal rilis awal dan UPC jika tersedia.') }}</small></span>
                                         </label>
                                     </div>
                                     <fieldset class="release-previous-fields" :disabled="$store.release.released == 0" x-show="$store.release.released == 1" x-transition>
                                         <div class="form-group">
-                                            <label for="releaseddate" class="form-label">Original Release Date</label>
+                                            <label for="releaseddate" class="form-label">{{ __('Original Release Date') }}</label>
                                             <input type="date" class="form-control" name="releaseddate" id="releaseddate"
                                                 value="{{ old('releaseddate', $release->releaseddate) }}" required>
                                         </div>
                                         <div class="form-group">
-                                            <label class="form-label" for="upc">UPC <span class="release-required-label">Required</span></label>
+                                            <label class="form-label" for="upc">UPC <span class="release-required-label">{{ __('Required') }}</span></label>
                                             <input type="text" class="form-control" name="upc" id="upc"
                                                 x-model="$store.release.upc" :required="$store.release.released == 1">
                                         </div>
                                         @if($release->type == 'single')
                                             <div class="form-group">
-                                                <label class="form-label" for="isrc">ISRC <span class="release-required-label">Required</span></label>
+                                                <label class="form-label" for="isrc">ISRC <span class="release-required-label">{{ __('Required') }}</span></label>
                                                 <input type="text" class="form-control" id="isrc"
                                                     x-model="$store.release.tracks[0].isrc" :required="$store.release.released == 1"
-                                                    maxlength="15" placeholder="Contoh: IDABC2400001">
+                                                    maxlength="15" placeholder="{{ __('Contoh: IDABC2400001') }}">
                                             </div>
                                         @endif
                                     </fieldset>
                                 </div>
                                 <div class="release-schedule-grid">
                                     <div class="form-group release-date-field">
-                                        <label for="releaseon" class="form-label">Planned Release Date</label>
-                                        <p>Pilih tanggal setidaknya 14 hari dari hari ini.</p>
+                                        <label for="releaseon" class="form-label">{{ __('Planned Release Date') }}</label>
+                                        <p>{{ __('Pilih tanggal setidaknya 14 hari dari hari ini.') }}</p>
                                         <input type="date" class="form-control" name="releaseon" id="releaseon"
                                             @change="$store.release.methods.determinePreRelease()"
                                             x-model="$store.release.releaseon" required
                                             min="{{ date('Y-m-d', strtotime('+14 days')) }}">
                                     </div>
                                     <div class="form-group release-date-field">
-                                        <label for="tiktok_ytmusic_rerelease_date" class="form-label">TikTok & YouTube Music Pre-Release Date <em>Optional</em></label>
-                                        <p>Atur antara 1–7 hari sebelum tanggal rilis utama.</p>
+                                        <label for="tiktok_ytmusic_rerelease_date" class="form-label">{{ __('TikTok & YouTube Music Pre-Release Date') }} <em>{{ __('Optional') }}</em></label>
+                                        <p>{{ __('Atur antara 1–7 hari sebelum tanggal rilis utama.') }}</p>
                                         <input type="date" class="form-control" name="tiktok_ytmusic_rerelease_date"
                                             id="tiktok_ytmusic_rerelease_date" x-model="$store.release.tiktok_ytmusic_rerelease_date">
                                     </div>
@@ -256,10 +256,10 @@
                             </div>
                             <footer class="release-detail-footer">
                                 <button type="button" class="btn release-previous-button" onclick="stepper.previous()">
-                                    <i class='bx bx-left-arrow-alt me-2'></i> Previous
+                                    <i class='bx bx-left-arrow-alt me-2'></i> {{ __('Previous') }}
                                 </button>
                                 <button type="button" class="btn release-next-button" onclick="stepper.next()">
-                                    Next: Review <i class='bx bx-right-arrow-alt ms-2'></i>
+                                    {{ __('Next: Review') }} <i class='bx bx-right-arrow-alt ms-2'></i>
                                 </button>
                             </footer>
                         </section>
@@ -267,43 +267,41 @@
                     <div id="step-4" role="tabpanel" class="bs-stepper-pane content" aria-labelledby="stepper1trigger4">
                         <div class="release-review-topbar">
                             <div>
-                                <span class="release-step-kicker">Final step</span>
-                                <h2>Review & Submit</h2>
-                                <p>Periksa kembali detail rilis sebelum mengirimkannya untuk verifikasi.</p>
+                                <span class="release-step-kicker">{{ __('Final step') }}</span>
+                                <h2>{{ __('Review & Submit') }}</h2>
+                                <p>{{ __('Periksa kembali detail rilis sebelum mengirimkannya untuk verifikasi.') }}</p>
                             </div>
                             <button type="button" class="btn release-previous-button" onclick="stepper.previous()">
                                 <i class='bx bx-left-arrow-alt me-2'></i>
-                                Previous
+                                {{ __('Previous') }}
                             </button>
                         </div>
                         <div class="alert alert-warning">
                             <div class="d-flex align-items-center">
                                 <div class="ms-3">
-                                    <div class="">Please review the following information. After you submit the release, you
-                                        will not be able to edit it. Our admin will verify your release and contact you if
-                                        there are any issues.</div>
+                                    <div class="">{{ __('Please review the following information. After you submit the release, you will not be able to edit it. Our admin will verify your release and contact you if there are any issues.') }}</div>
                                 </div>
                             </div>
                         </div>
                         <div class="row justify-content-evenly">
                             <div class="col-md-4 p-2 text-center" id="cover-input-element">
-                                <img class="album-cover" :src="$store.release.coverImage" alt="Album Cover Final">
+                                <img class="album-cover" :src="$store.release.coverImage" alt="{{ __('Album Cover Final') }}">
                             </div>
                             <div class="col-md-6 p-2">
                                 <table class="table table-borderless album-items">
                                     <thead class="d-none">
                                         <tr>
-                                            <th scope="col">Field</th>
-                                            <th scope="col">Value</th>
+                                            <th scope="col">{{ __('Field') }}</th>
+                                            <th scope="col">{{ __('Value') }}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr>
-                                            <td>Title</td>
+                                            <td>{{ __('Title') }}</td>
                                             <td x-text="$store.release.title"></td>
                                         </tr>
                                         <tr>
-                                            <td>Artists</td>
+                                            <td>{{ __('Artists') }}</td>
                                             <td>
                                                 <ul style="list-style:none; padding-left: 0px; margin-bottom: 0px;">
                                                     <template x-for="artist in $store.release.primaryartists">
@@ -313,7 +311,7 @@
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td>Record Label</td>
+                                            <td>{{ __('Record Label') }}</td>
                                             <td x-text="$store.release.recordlabel"></td>
                                         </tr>
                                         <tr>
@@ -321,15 +319,15 @@
                                             <td x-text="$store.release.upc"></td>
                                         </tr>
                                         <tr>
-                                            <td>Number of tracks</td>
+                                            <td>{{ __('Number of tracks') }}</td>
                                             <td x-text="$store.release.tracks.length"></td>
                                         </tr>
                                         <tr>
-                                            <td>Total Duration</td>
+                                            <td>{{ __('Total Duration') }}</td>
                                             <td x-text="$store.release.methods.totalDuration"></td>
                                         </tr>
                                         <tr>
-                                            <td>Release Date</td>
+                                            <td>{{ __('Release Date') }}</td>
                                             <td
                                                 x-text="new Intl.DateTimeFormat('default', {year: 'numeric', month: 'long', day: '2-digit'}).format(new Date($store.release.releaseon))">
                                             </td>
@@ -341,9 +339,9 @@
                         <section class="release-review-tracks">
                             <header>
                                 <div>
-                                    <span class="release-step-kicker">Uploaded tracks</span>
-                                    <h3>Preview track</h3>
-                                    <p>Dengarkan File Master yang telah diunggah sebelum mengirim rilis.</p>
+                                    <span class="release-step-kicker">{{ __('Uploaded tracks') }}</span>
+                                    <h3>{{ __('Preview track') }}</h3>
+                                    <p>{{ __('Dengarkan File Master yang telah diunggah sebelum mengirim rilis.') }}</p>
                                 </div>
                                 <span class="material-icons-outlined">headphones</span>
                             </header>
@@ -360,16 +358,16 @@
                                         <div class="release-review-audio">
                                             <audio controls preload="metadata" :src="track.filefullcontent || track.full_url || ''"
                                                 x-show="track.filefullcontent || track.full_url"></audio>
-                                            <span x-show="!(track.filefullcontent || track.full_url)"><i class="material-icons-outlined">audio_file</i> File Master belum tersedia untuk preview</span>
+                                            <span x-show="!(track.filefullcontent || track.full_url)"><i class="material-icons-outlined">audio_file</i> {{ __('File Master belum tersedia untuk preview') }}</span>
                                         </div>
                                     </article>
                                 </template>
                             </div>
                         </section>
                         <div class="release-review-footer">
-                            <span><i class="material-icons-outlined">verified</i> Pastikan semua informasi sudah benar.</span>
+                            <span><i class="material-icons-outlined">verified</i> {{ __('Pastikan semua informasi sudah benar.') }}</span>
                             <button type="submit" class="btn release-submit-button"
-                                @click.prevent="$store.release.methods.submit()">Submit Release <i class="bx bx-right-arrow-alt ms-2"></i></button>
+                                @click.prevent="$store.release.methods.submit()">{{ __('Submit Release') }} <i class="bx bx-right-arrow-alt ms-2"></i></button>
                         </div>
                     </div>
                     <input type="hidden" name="tracks_json" id="tracks-json-input">
@@ -385,8 +383,8 @@
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">Validation Error</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <h5 class="modal-title">{{ __('Validation Error') }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                     </div>
                     <div class="modal-body">
                         <p x-text="$store.validation.methods.validationHeader"></p>
@@ -407,9 +405,9 @@
             <div class="modal-content">
                 <div class="modal-body text-center">
                     <span class="release-upload-error-icon material-icons-outlined">error_outline</span>
-                    <h5 id="uploadErrorModalTitle">Upload ditolak</h5>
+                    <h5 id="uploadErrorModalTitle">{{ __('Upload ditolak') }}</h5>
                     <p id="uploadErrorModalMessage" class="mb-0"></p>
-                    <button type="button" class="btn release-upload-error-close" data-bs-dismiss="modal">Mengerti</button>
+                    <button type="button" class="btn release-upload-error-close" data-bs-dismiss="modal">{{ __('Mengerti') }}</button>
                 </div>
             </div>
         </div>
@@ -422,8 +420,8 @@
                 <div class="modal-dialog">
                     <div class="modal-content">
                         <div class="modal-header border-bottom-0 py-2">
-                            <h5 class="modal-title" x-show="$store.tray.trackTrayMode == 'add'">Add Track</h5>
-                            <h5 class="modal-title" x-show="$store.tray.trackTrayMode == 'edit'">Edit Track</h5>
+                            <h5 class="modal-title" x-show="$store.tray.trackTrayMode == 'add'">{{ __('Add Track') }}</h5>
+                            <h5 class="modal-title" x-show="$store.tray.trackTrayMode == 'edit'">{{ __('Edit Track') }}</h5>
 
                             <a href="javascript:;" data-bs-dismiss="modal">
                                 <i class="material-icons-outlined">close</i>
@@ -440,9 +438,9 @@
                         <div class="modal-footer">
                             <div class="d-md-flex d-grid align-items-center gap-3">
                                 <button type="submit" form="track-form" class="btn btn-primary px-4 ms-auto"
-                                    x-show="$store.tray.trackTrayMode == 'add'"><i class="material-icons-outlined">library_add</i> Tambahkan track</button>
+                                    x-show="$store.tray.trackTrayMode == 'add'"><i class="material-icons-outlined">library_add</i> {{ __('Tambahkan track') }}</button>
                                 <button type="submit" form="track-form" class="btn btn-primary px-4 ms-auto"
-                                    x-show="$store.tray.trackTrayMode == 'edit'"><i class="material-icons-outlined">save</i> Simpan perubahan</button>
+                                    x-show="$store.tray.trackTrayMode == 'edit'"><i class="material-icons-outlined">save</i> {{ __('Simpan perubahan') }}</button>
                             </div>
                         </div>
                     </div>
@@ -453,7 +451,7 @@
         <div :class="'overlay-custom fade' + ($store.tray.overlayActive ? ' show' : '')">
             <div class="d-flex align-items-center justify-content-center h-100 flex-column">
                 <div class="spinner-border text-primary" style="width: 6rem; height: 6rem">
-                    <span class="visually-hidden">Loading...</span>
+                    <span class="visually-hidden">{{ __('Loading...') }}</span>
                 </div>
                 <div class="ms-2">
                     <p class="mb-0 text-light text-center" x-text="$store.tray.overlayText"></p>

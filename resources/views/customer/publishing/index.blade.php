@@ -6,7 +6,7 @@
     <div class="d-flex flex-row align-items-center justify-content-between mb-5">
         <h4 class="mb-0 fs-2">Publishing</h4>
         <div class="d-flex justify-content-end gap-2">
-            <a href="{{ route('publishing.create') }}" class="btn btn-primary btn-sm">Add Publishing Request</a>
+            <a href="{{ route('publishing.create') }}" class="btn btn-primary btn-sm">{{ __('Add Publishing Request') }}</a>
         </div>
     </div>
 @endsection
@@ -17,7 +17,7 @@
                 <div class="d-flex align-items-center">
                     <div class="tab-icon"><i class="material-icons-outlined me-1">description</i>
                     </div>
-                    <div class="tab-title">Publishing Requests</div>
+                    <div class="tab-title">{{ __('Publishing Requests') }}</div>
                 </div>
             </a>
         </li>
@@ -28,12 +28,12 @@
                 <table class="table table-striped" id="requests-table" style="width:100%">
                     <thead>
                         <tr>
-                            <th>Title</th>
-                            <th>Artist</th>
-                            <th>Status</th>
-                            <th>Created At</th>
-                            <th>Due Date</th>
-                            <th style="width: 20%">Action</th>
+                            <th>{{ __('Title') }}</th>
+                            <th>{{ __('Artist') }}</th>
+                            <th>{{ __('Status') }}</th>
+                            <th>{{ __('Created At') }}</th>
+                            <th>{{ __('Due Date') }}</th>
+                            <th style="width: 20%">{{ __('Action') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -50,19 +50,18 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="deletePublishingLabel">Confirmation</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title" id="deletePublishingLabel">{{ __('Confirmation') }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 <div class="modal-body">
-                    Are you sure you want to delete this publishing request? This action cannot be undone, and all
-                    songwriter entries on this request will be removed.
+                    {{ __('Are you sure you want to delete this publishing request? This action cannot be undone, and all songwriter entries on this request will be removed.') }}
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
                     <form method="POST" id="delete-publishing-form">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn btn-danger">Delete Publishing</button>
+                        <button type="submit" class="btn btn-danger">{{ __('Delete Publishing') }}</button>
                     </form>
                 </div>
             </div>
@@ -153,7 +152,7 @@
                             let actions = `<a href="${url}" class="btn btn-outline-primary btn-sm">${btn}</a>`;
                             if (row.status == 'draft' || row.status == 'rejected') {
                                 actions += `<a href="javascript:void(0)" class="btn btn-outline-danger btn-sm ms-2" `
-                                         + `data-url="${deleteUrl}" onclick="deletePublishing(event)">Delete</a>`;
+                                         + `data-url="${deleteUrl}" onclick="deletePublishing(event)">{{ __('Delete') }}</a>`;
                             }
                             return actions;
                         }

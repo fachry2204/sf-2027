@@ -4,15 +4,15 @@
     <div class="sidebar-header">
         <div class="logo-icon">
             <a href="{{ $workspace['home'] }}">
-                <img src="{{ URL::asset('build/images/logo-soundfresh-150.webp') }}" alt="SoundFresh Logo" class="py-3"
+                <img src="{{ URL::asset('build/images/logo-soundfresh-150.webp') }}" alt="{{ __('SoundFresh Logo') }}" class="py-3"
                     style="max-width: 100%;">
             </a>
         </div>
         <div class="logo-name">
             <a href="{{ $workspace['home'] }}">
-                <img src="{{ URL::asset('build/images/logo-putih.webp') }}" alt="SoundFresh Logo"
+                <img src="{{ URL::asset('build/images/logo-putih.webp') }}" alt="{{ __('SoundFresh Logo') }}"
                     class="sidebar-theme-logo sidebar-theme-logo-dark py-3">
-                <img src="{{ URL::asset('build/images/logo-oranges.webp') }}" alt="SoundFresh Logo"
+                <img src="{{ URL::asset('build/images/logo-oranges.webp') }}" alt="{{ __('SoundFresh Logo') }}"
                     class="sidebar-theme-logo sidebar-theme-logo-light py-3">
             </a>
         </div>
@@ -31,48 +31,48 @@
         <ul class="metismenu" id="sidenav">
             @can('customer')
             @if($workspace['mode'] === 'artist')
-                <li class="menu-label">Home</li>
+                <li class="menu-label">{{ __('Home') }}</li>
                 <li>
                     <a href="{{ route('home') }}">
                         <div class="parent-icon">
-                            <span class="material-icons-outlined">home</span>
+                            <x-sf-icon name="home" />
                         </div>
-                        <div class="menu-title">Overview</div>
+                        <div class="menu-title">{{ __('Overview') }}</div>
                     </a>
                 </li>
                 <li>
                     <a href="{{ route('profile') }}">
                         <div class="parent-icon">
-                            <span class="material-icons-outlined">person</span>
+                            <x-sf-icon name="person" />
                         </div>
-                        <div class="menu-title">My Profile</div>
+                        <div class="menu-title">{{ __('My Profile') }}</div>
                     </a>
                 </li>
                 @can('customer.verified')
                     <li>
                         <a href="{{ route('profile.contracts') }}">
-                            <div class="parent-icon"><span class="material-icons-outlined" aria-hidden="true">handshake</span></div>
+                            <div class="parent-icon"><x-sf-icon name="contract" /></div>
                             <div class="menu-title">{{ __('My Contracts') }}</div>
                         </a>
                     </li>
                     <li>
                         <a class="has-arrow" href="javascript:;">
                             <div class="parent-icon">
-                                <span class="material-symbols-outlined">finance_mode</span>
+                                <x-sf-icon name="finance" />
                             </div>
-                            <div class="menu-title">Analytics & Earnings</div>
+                            <div class="menu-title">{{ __('Analytics & Earnings') }}</div>
                         </a>
                         <ul class="mm-collapse">
                             <li style="padding-left:30px">
                                 <a href="{{ route('analytics.index') }}">
-                                    <span class="material-symbols-outlined">analytics</span>
-                                    <div class="menu-title">Analytics</div>
+                                    <x-sf-icon name="analytics" />
+                                    <div class="menu-title">{{ __('Analytics') }}</div>
                                 </a>
                             </li>
                             <li style="padding-left:30px">
                                 <a href="{{ route('home.earnings') }}">
-                                    <span class="material-icons-outlined">paid</span>
-                                    <div class="menu-title">My Earnings</div>
+                                    <x-sf-icon name="earnings" />
+                                    <div class="menu-title">{{ __('My Earnings') }}</div>
                                 </a>
                             </li>
                         </ul>
@@ -80,19 +80,19 @@
                     <li>
                         <a href="{{ route('settlements.index') }}">
                             <div class="parent-icon">
-                                <span class="material-icons-outlined">payments</span>
+                                <x-sf-icon name="payments" />
                             </div>
-                            <div class="menu-title">My Transactions</div>
+                            <div class="menu-title">{{ __('My Transactions') }}</div>
                         </a>
                     </li>
-                    <li class="menu-label">Activity</li>
+                    <li class="menu-label">{{ __('Activity') }}</li>
                     @if(current_user()->profile->feature_aggregator)
                         <li>
                             <a href="{{ route('v2.release.index') }}">
                                 <div class="parent-icon">
-                                    <span class="material-icons-outlined">music_note</span>
+                                    <x-sf-icon name="music" />
                                 </div>
-                                <div class="menu-title">Releases</div>
+                                <div class="menu-title">{{ __('Releases') }}</div>
                             </a>
                         </li>
                     @endif
@@ -100,7 +100,7 @@
                         <li>
                             <a href="{{ route('v2.publishing.index') }}">
                                 <div class="parent-icon">
-                                    <span class="material-symbols-outlined">captive_portal</span>
+                                    <x-sf-icon name="publishing" />
                                 </div>
                                 <div class="menu-title">Publishing</div>
                             </a>
@@ -110,7 +110,7 @@
                         <li>
                             <a href="{{ route('mcn.index') }}">
                                 <div class="parent-icon">
-                                    <span class="material-icons-outlined">live_tv</span>
+                                    <x-sf-icon name="tv" />
                                 </div>
                                 <div class="menu-title">MCN</div>
                             </a>
@@ -120,19 +120,19 @@
                     <li>
                         <a href="#">
                             <div class="parent-icon">
-                                <span class="material-icons-outlined">local_activity</span>
+                                <x-sf-icon name="ticket" />
                             </div>
                             <div class="menu-title">Support Ticket</div>
                         </a>
                     </li> --}}
                     @if(env('FAQS_URL'))
-                        <li class="menu-label">Help & Support</li>
+                        <li class="menu-label">{{ __('Help & Support') }}</li>
                         <li>
                             <a href="{{ env('FAQS_URL') }}" target="_blank">
                                 <div class="parent-icon">
-                                    <span class="material-symbols-outlined">help</span>
+                                    <x-sf-icon name="help" />
                                 </div>
-                                <div class="menu-title">FAQs</div>
+                                <div class="menu-title">{{ __('FAQs') }}</div>
                             </a>
                         </li>
                     @endif
@@ -143,13 +143,13 @@
             {{-- Start Admin Menu --}}
             @can('admin')
             @if($workspace['mode'] === 'admin')
-                <li class="menu-label">Administrative Tools</li>
+                <li class="menu-label">{{ __('Administrative Tools') }}</li>
                 <li>
                     <a href="{{route('admin.home')}}">
                         <div class="parent-icon">
-                            <span class="material-icons-outlined">home</span>
+                            <x-sf-icon name="home" />
                         </div>
-                        <div class="menu-title">Overview</div>
+                        <div class="menu-title">{{ __('Overview') }}</div>
                     </a>
                 </li>
 
@@ -158,7 +158,7 @@
                     <li>
                         <a class="has-arrow" href="javascript:;">
                             <div class="parent-icon">
-                                <span class="material-symbols-outlined">music_note</span>
+                                <x-sf-icon name="music" />
                             </div>
                             <div class="menu-title">Aggregator</div>
                         </a>
@@ -166,9 +166,9 @@
                             <li style="padding-left:30px">
                                 <a href="{{route('v2.admin.release.index')}}">
                                     <div class="parent-icon">
-                                        <span class="material-symbols-outlined">all_inclusive</span>
+                                        <x-sf-icon name="catalog" />
                                     </div>
-                                    <div class="menu-title">All Releases</div>
+                                    <div class="menu-title">{{ __('All Releases') }}</div>
 
                                 </a>
                             </li>
@@ -176,9 +176,9 @@
                                 <li style="padding-left:30px">
                                     <a href="{{route('admin.releases.contract.index')}}">
                                         <div class="parent-icon">
-                                            <span class="material-icons-outlined">handshake</span>
+                                            <x-sf-icon name="contract" />
                                         </div>
-                                        <div class="menu-title">Contracts</div>
+                                        <div class="menu-title">{{ __('Contracts') }}</div>
                                     </a>
                                 </li>
                             @endcan
@@ -186,9 +186,9 @@
                                 <li style="padding-left:30px">
                                     <a href="{{route('admin.releases.reporting.index')}}">
                                         <div class="parent-icon">
-                                            <span class="material-icons-outlined">receipt_long</span>
+                                            <x-sf-icon name="receipt" />
                                         </div>
-                                        <div class="menu-title">Reporting</div>
+                                        <div class="menu-title">{{ __('Reporting') }}</div>
                                     </a>
                                 </li>
                             @endcan
@@ -196,9 +196,9 @@
                                 <li style="padding-left:30px">
                                     <a href="{{route('admin.releases.settlement.index')}}">
                                         <div class="parent-icon">
-                                            <span class="material-icons-outlined">payments</span>
+                                            <x-sf-icon name="payments" />
                                         </div>
-                                        <div class="menu-title">Transactions</div>
+                                        <div class="menu-title">{{ __('Transactions') }}</div>
                                     </a>
                                 </li>
                             @endcan
@@ -211,7 +211,7 @@
                     <li>
                         <a class="has-arrow" href="javascript:;">
                             <div class="parent-icon">
-                                <span class="material-symbols-outlined">captive_portal</span>
+                                <x-sf-icon name="publishing" />
                             </div>
                             <div class="menu-title">Publishing</div>
                         </a>
@@ -219,18 +219,18 @@
                             <li style="padding-left:30px">
                                 <a href="{{route('v2.admin.publishing.index')}}">
                                     <div class="parent-icon">
-                                        <span class="material-symbols-outlined">all_inclusive</span>
+                                        <x-sf-icon name="catalog" />
                                     </div>
-                                    <div class="menu-title">All Publishing</div>
+                                    <div class="menu-title">{{ __('All Publishing') }}</div>
                                 </a>
                             </li>
                             @can('view-contracts')
                                 <li style="padding-left:30px">
                                     <a href="{{route('admin.publishing.contract.index')}}">
                                         <div class="parent-icon">
-                                            <span class="material-icons-outlined">handshake</span>
+                                            <x-sf-icon name="contract" />
                                         </div>
-                                        <div class="menu-title">Contracts</div>
+                                        <div class="menu-title">{{ __('Contracts') }}</div>
                                     </a>
                                 </li>
                             @endcan
@@ -238,9 +238,9 @@
                                 <li style="padding-left:30px">
                                     <a href="{{route('admin.publishing.reporting.index')}}">
                                         <div class="parent-icon">
-                                            <span class="material-icons-outlined">receipt_long</span>
+                                            <x-sf-icon name="receipt" />
                                         </div>
-                                        <div class="menu-title">Reporting <span class="badge bg-danger">TBA</span></div>
+                                        <div class="menu-title">{{ __('Reporting') }} <span class="badge bg-danger">{{ __('TBA') }}</span></div>
                                     </a>
                                 </li>
                             @endcan
@@ -248,9 +248,9 @@
                                 <li style="padding-left:30px">
                                     <a href="{{route('admin.publishing.settlement.index')}}">
                                         <div class="parent-icon">
-                                            <span class="material-icons-outlined">payments</span>
+                                            <x-sf-icon name="payments" />
                                         </div>
-                                        <div class="menu-title">Transactions <span class="badge bg-danger">TBA</span></div>
+                                        <div class="menu-title">{{ __('Transactions') }} <span class="badge bg-danger">{{ __('TBA') }}</span></div>
                                     </a>
                                 </li>
                             @endcan
@@ -262,9 +262,9 @@
                     <li>
                         <a href="{{route('admin.users.index')}}">
                             <div class="parent-icon">
-                                <span class="material-icons-outlined">group</span>
+                                <x-sf-icon name="group" />
                             </div>
-                            <div class="menu-title">User Management</div>
+                            <div class="menu-title">{{ __('User Management') }}</div>
                         </a>
                     </li>
                 @endcan
@@ -275,7 +275,7 @@
                             <div class="parent-icon">
                                 <span class="material-icons-outlined">campaign</span>
                             </div>
-                            <div class="menu-title">Broadcast Message</div>
+                            <div class="menu-title">{{ __('Broadcast Message') }}</div>
                         </a>
                     </li>
                     <li>
@@ -283,7 +283,7 @@
                             <div class="parent-icon">
                                 <span class="material-symbols-outlined"> pinboard </span>
                             </div>
-                            <div class="menu-title">Announcements</div>
+                            <div class="menu-title">{{ __('Announcements') }}</div>
                         </a>
                     </li>
                 @endcan
@@ -294,19 +294,19 @@
                             <div class="parent-icon">
                                 <span class="material-icons-outlined">history</span>
                             </div>
-                            <div class="menu-title">Logging</div>
+                            <div class="menu-title">{{ __('Logging') }}</div>
                         </a>
                     </li>
                 @endcan
                 @canany(['view-roles', 'manage-automation'])
-                    <li class="menu-label">Server Management</li>
+                    <li class="menu-label">{{ __('Server Management') }}</li>
                     @can('manage-automation')
                         <li>
                             <a href="{{route('admin.automation.index')}}">
                                 <div class="parent-icon">
                                     <span class="material-symbols-outlined">automation</span>
                                 </div>
-                                <div class="menu-title">Automation Status</div>
+                                <div class="menu-title">{{ __('Automation Status') }}</div>
                             </a>
                         </li>
                     @endcan
@@ -316,7 +316,7 @@
                                 <div class="parent-icon">
                                     <span class="material-icons-outlined">groups</span>
                                 </div>
-                                <div class="menu-title">Admin Roles and Permissions</div>
+                                <div class="menu-title">{{ __('Admin Roles and Permissions') }}</div>
                             </a>
                         </li>
                     @endcan

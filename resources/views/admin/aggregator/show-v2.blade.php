@@ -11,7 +11,7 @@
                     <li class="breadcrumb-item active" aria-current="page"></li>
                 </ol>
             </nav>
-            <h4 class="mb-0 font-weight-bold fs-2">{{ __('View Release') }}</h4>
+            <h4 class="mb-0 font-weight-bold fs-2">{{ __('Release Detail') }}</h4>
         </div>
 
         <div class="d-flex flex-row gap-2">
@@ -96,9 +96,9 @@
                             <p>{{ __('Please select an aggregator to review this release:') }}</p>
                             <select class="form-select" name="aggregator" id="aggregator">
                                 <option value="">{{ __('-- Unassigned --') }}</option>
-                                <option value="Believe" @if($release->aggregator == 'Believe') selected @endif>Believe</option>
-                                <option value="SoundOn" @if($release->aggregator == 'SoundOn') selected @endif>SoundOn</option>
-                                <option value="Lokamusik" @if($release->aggregator == 'Lokamusik') selected @endif>Lokamusik</option>
+                                <option value="Believe" @if($release->aggregator == 'Believe') selected @endif>{{ __('Believe') }}</option>
+                                <option value="SoundOn" @if($release->aggregator == 'SoundOn') selected @endif>{{ __('SoundOn') }}</option>
+                                <option value="Lokamusik" @if($release->aggregator == 'Lokamusik') selected @endif>{{ __('Lokamusik') }}</option>
                             </select>
                         </form>
                     </div>

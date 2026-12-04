@@ -98,7 +98,7 @@ export const AdminAssignmentFields = ({
   return (
     <div className="card">
       <div className='card-body'>
-        <h6 className="fw-bold text-uppercase mb-3">
+        <h6 className="fw-bold text-uppercase mb-3 sf-wz-bar">
           {t('Admin only')}
         </h6>
 

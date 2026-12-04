@@ -3,7 +3,7 @@
 Admin Roles and Permissions
 @endsection
 @section('header')
-    <div class="roles-page-header"><div><h1>User Roles</h1><p>Kelola peran, akses, dan administrator pada sistem.</p></div>@can('manage-roles')<a href="{{ route('admin.user-roles.create') }}"><i class="material-icons-outlined">add</i> Create role</a>@endcan</div>
+    <div class="roles-page-header"><div><h1>{{ __('User Roles') }}</h1><p>{{ __('Kelola peran, akses, dan administrator pada sistem.') }}</p></div>@can('manage-roles')<a href="{{ route('admin.user-roles.create') }}"><i class="material-icons-outlined">add</i> {{ __('Create role') }}</a>@endcan</div>
 @endsection
 @section('content')
     {{-- <ul class="nav nav-pills mb-3" id="roles-permission-tab">
@@ -48,16 +48,16 @@ Admin Roles and Permissions
         </div>
     </div> --}}
 
-    <div class="roles-summary"><article><i class="material-icons-outlined blue">admin_panel_settings</i><div><small>Total role</small><strong>{{ $roles->count() }}</strong><span>Role tersedia</span></div></article><article><i class="material-icons-outlined purple">verified_user</i><div><small>Admin</small><strong>{{ count($admins) }}</strong><span>Akses administratif</span></div></article><article><i class="material-icons-outlined green">group</i><div><small>Pengguna</small><strong>{{ count($users) }}</strong><span>Dapat ditugaskan</span></div></article></div>
+    <div class="roles-summary"><article><i class="material-icons-outlined blue">admin_panel_settings</i><div><small>{{ __('Total role') }}</small><strong>{{ $roles->count() }}</strong><span>{{ __('Role tersedia') }}</span></div></article><article><i class="material-icons-outlined purple">verified_user</i><div><small>Admin</small><strong>{{ count($admins) }}</strong><span>{{ __('Akses administratif') }}</span></div></article><article><i class="material-icons-outlined green">group</i><div><small>{{ __('Pengguna') }}</small><strong>{{ count($users) }}</strong><span>{{ __('Dapat ditugaskan') }}</span></div></article></div>
     <div class="mb-3 roles-panel-wrap">
         <div class="card roles-panel">
             <div class="card-header">
                 <div class="d-flex align-items-center justify-content-between">
                     <h6 class="card-title mb-0 fw-bold">
-                        User Roles
+                        {{ __('User Roles') }}
                     </h6>
                     @can('manage-roles')
-                        <a href="{{ route('admin.user-roles.create') }}" class="btn btn-primary btn-sm">Create New Role</a>
+                        <a href="{{ route('admin.user-roles.create') }}" class="btn btn-primary btn-sm">{{ __('Create New Role') }}</a>
                     @endcan
                 </div>
             </div>
@@ -66,11 +66,11 @@ Admin Roles and Permissions
                     <table class="table" id="roles-table">
                         <thead>
                             <tr>
-                                <th>Name</th>
-                                <th>Description</th>
-                                <th style="width: 45%">Members</th>
+                                <th>{{ __('Name') }}</th>
+                                <th>{{ __('Description') }}</th>
+                                <th style="width: 45%">{{ __('Members') }}</th>
                                 @can('manage-roles')
-                                    <th style="width: 15%">Actions</th>
+                                    <th style="width: 15%">{{ __('Actions') }}</th>
                                 @endcan
                             </tr>
                         </thead>
@@ -82,9 +82,9 @@ Admin Roles and Permissions
                                     <td>{{ implode(', ', $role->users()->pluck('name')->toArray()) }}</td>
                                     @can('manage-roles')
                                         <td>
-                                            <a href="{{ route('admin.user-roles.edit', $role->id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                            <a href="{{ route('admin.user-roles.edit', $role->id) }}" class="btn btn-sm btn-outline-primary">{{ __('Edit') }}</a>
                                             @if( $role->users()->count() == 0 )
-                                                <button class="btn btn-sm btn-outline-danger" onclick="deleteRole({{ $role->id }})">Delete</button>
+                                                <button class="btn btn-sm btn-outline-danger" onclick="deleteRole({{ $role->id }})">{{ __('Delete') }}</button>
                                             @endif
                                         </td>
                                     @endcan
@@ -101,10 +101,10 @@ Admin Roles and Permissions
             <div class="card-header">
                 <div class="d-flex align-items-center justify-content-between">
                     <h6 class="card-title mb-0 fw-bold">
-                        List Admins
+                        {{ __('List Admins') }}
                     </h6>
                     @can('manage-admins')
-                        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#create-admin-modal">Create New Admin</button>
+                        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#create-admin-modal">{{ __('Create New Admin') }}</button>
                     @endcan
                 </div>
             </div>
@@ -113,11 +113,11 @@ Admin Roles and Permissions
                     <table class="table" id="admins-table">
                         <thead>
                             <tr>
-                                <th>Name</th>
+                                <th>{{ __('Name') }}</th>
                                 <th>Email</th>
-                                <th>Role</th>
+                                <th>{{ __('Role') }}</th>
                                 @can('manage-admins')
-                                    <th style="width: 15%">Actions</th>
+                                    <th style="width: 15%">{{ __('Actions') }}</th>
                                 @endcan
                             </tr>
                         </thead>
@@ -129,7 +129,7 @@ Admin Roles and Permissions
                                     <td>@if ($admin->roles->first()) {{ $admin->roles->first()->name }} @endif</td>
                                     @can('manage-admins')
                                         <td>
-                                            <button class="btn btn-sm btn-outline-danger" onclick="revokeAdmin({{ $admin->id }})">Revoke</button>
+                                            <button class="btn btn-sm btn-outline-danger" onclick="revokeAdmin({{ $admin->id }})">{{ __('Revoke') }}</button>
                                         </td>
                                     @endcan
                                 </tr>
@@ -150,15 +150,15 @@ Admin Roles and Permissions
                         @csrf
                         @method('DELETE')
                         <div class="modal-header">
-                            <h5 class="modal-title" id="confirm-delete-role-modal-title">Confirm Delete Role</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            <h5 class="modal-title" id="confirm-delete-role-modal-title">{{ __('Confirm Delete Role') }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                         </div>
                         <div class="modal-body">
-                            <p>Are you sure you want to delete this role?</p>
+                            <p>{{ __('Are you sure you want to delete this role?') }}</p>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                            <button type="submit" class="btn btn-danger">Delete Role</button>
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                            <button type="submit" class="btn btn-danger">{{ __('Delete Role') }}</button>
                         </div>
                     </form>
                 </div>
@@ -171,17 +171,17 @@ Admin Roles and Permissions
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="create-admin-modal-title">Create New Admin</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <h5 class="modal-title" id="create-admin-modal-title">{{ __('Create New Admin') }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                     </div>
                     <div class="modal-body">
                         
                         <ul class="nav nav-pills mb-3" id="createAdmin">
                             <li class="nav-item">
-                                <button class="nav-link active" id="existing-tab" data-bs-toggle="tab" data-bs-target="#existing" type="button" role="tab" aria-controls="existing" aria-selected="true">Existing User</button>
+                                <button class="nav-link active" id="existing-tab" data-bs-toggle="tab" data-bs-target="#existing" type="button" role="tab" aria-controls="existing" aria-selected="true">{{ __('Existing User') }}</button>
                             </li>
                             <li class="nav-item">
-                                <button class="nav-link" id="new-tab" data-bs-toggle="tab" data-bs-target="#new" type="button" role="tab" aria-controls="new" aria-selected="false">New User</button>
+                                <button class="nav-link" id="new-tab" data-bs-toggle="tab" data-bs-target="#new" type="button" role="tab" aria-controls="new" aria-selected="false">{{ __('New User') }}</button>
                             </li>
                         </ul>
                         <div class="tab-content" id="createAdminContent">
@@ -190,16 +190,16 @@ Admin Roles and Permissions
                                     @csrf
                                     <input type="hidden" name="type" value="existing">
                                     <div class="mb-3">
-                                        <label for="user" class="form-label">Select Existing User</label>
+                                        <label for="user" class="form-label">{{ __('Select Existing User') }}</label>
                                         <select class="form-control" name="userid" required>
-                                            <option value="" selected disabled>Select User</option>
+                                            <option value="" selected disabled>{{ __('Select User') }}</option>
                                             @foreach ($users as $user)
                                                 <option value="{{ $user->id }}">{{ $user->full_name }} ({{ $user->email }})</option>
                                             @endforeach
                                         </select>
                                     </div>
                                     <div class="mb-3">
-                                        <label for="role" class="form-label">Admin Role</label>
+                                        <label for="role" class="form-label">{{ __('Admin Role') }}</label>
                                         <select class="form-control" name="role" required>
                                             @foreach ($roles as $role)
                                                 <option value="{{ $role->id }}">{{ $role->name }}</option>
@@ -207,8 +207,8 @@ Admin Roles and Permissions
                                         </select>
                                     </div>
                                     <div class="d-flex gap-2 justify-content-end">
-                                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                                        <button type="submit" class="btn btn-primary">Create Admin</button>
+                                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                                        <button type="submit" class="btn btn-primary">{{ __('Create Admin') }}</button>
                                     </div>
                                 </form>
                             </div>
@@ -217,7 +217,7 @@ Admin Roles and Permissions
                                     @csrf
                                     <input type="hidden" name="type" value="new">
                                     <div class="mb-3">
-                                        <label for="name" class="form-label">Name</label>
+                                        <label for="name" class="form-label">{{ __('Name') }}</label>
                                         <input type="text" class="form-control" name="name" required>
                                     </div>
                                     <div class="mb-3">
@@ -225,7 +225,7 @@ Admin Roles and Permissions
                                         <input type="email" class="form-control" name="email" required>
                                     </div>
                                     <div class="mb-3">
-                                        <label for="role" class="form-label">Admin Role</label>
+                                        <label for="role" class="form-label">{{ __('Admin Role') }}</label>
                                         <select class="form-control" name="role" required>
                                             @foreach ($roles as $role)
                                                 <option value="{{ $role->id }}">{{ $role->name }}</option>
@@ -233,13 +233,13 @@ Admin Roles and Permissions
                                         </select>
                                     </div>
                                     <div class="mb-3">
-                                        <label for="password" class="form-label">Password</label>
+                                        <label for="password" class="form-label">{{ __('Password') }}</label>
                                         <input type="password" class="form-control mb-3" id="password" name="password" required>
-                                        <input type="password" class="form-control" id="password_confirmation" name="password_confirmation" placeholder="Confirm Password" required>
+                                        <input type="password" class="form-control" id="password_confirmation" name="password_confirmation" placeholder="{{ __('Confirm Password') }}" required>
                                     </div>
                                     <div class="d-flex gap-2 justify-content-end">
-                                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                                        <button type="submit" class="btn btn-primary">Create Admin</button>
+                                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                                        <button type="submit" class="btn btn-primary">{{ __('Create Admin') }}</button>
                                     </div>
                                 </form>
                             </div>
@@ -256,16 +256,16 @@ Admin Roles and Permissions
                         @csrf
                         @method('DELETE')
                         <div class="modal-header">
-                            <h5 class="modal-title" id="revoke-admin-modal-title">Revoke Admin</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            <h5 class="modal-title" id="revoke-admin-modal-title">{{ __('Revoke Admin') }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                         </div>
                         <div class="modal-body">
-                            <p>Are you sure you want to revoke this admin?</p>
-                            <p>Revoking an admin will remove the admin role from the user, but will not delete the user.</p>
+                            <p>{{ __('Are you sure you want to revoke this admin?') }}</p>
+                            <p>{{ __('Revoking an admin will remove the admin role from the user, but will not delete the user.') }}</p>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                            <button type="submit" class="btn btn-danger" form="revoke-admin-form">Revoke Admin</button>
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                            <button type="submit" class="btn btn-danger" form="revoke-admin-form">{{ __('Revoke Admin') }}</button>
                         </div>
                     </form>
                 </div>

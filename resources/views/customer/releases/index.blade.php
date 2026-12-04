@@ -4,22 +4,22 @@ Releases
 @endsection
 @section('header')
     <div class="d-flex flex-row align-items-center justify-content-between mb-5">
-        <h4 class="mb-0 fs-2">My Releases</h4>
+        <h4 class="mb-0 fs-2">{{ __('My Releases') }}</h4>
         <div class="btn-group">
-            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#release-selector">Upload New Release</button>
+            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#release-selector">{{ __('Upload New Release') }}</button>
             <button type="button" class="btn btn-sm btn-outline-primary split-bg-primary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown"> 
-                <span class="visually-hidden">Toggle Dropdown</span>
+                <span class="visually-hidden">{{ __('Toggle Dropdown') }}</span>
             </button>
             <div class="dropdown-menu dropdown-menu-right dropdown-menu-lg-end"> 
-                <a class="dropdown-item fs-6" href="{{ route('releases.create', 'single') }}">Upload a single</a>
-                <a class="dropdown-item fs-6" href="{{ route('releases.create', 'album') }}">Upload an album</a>
+                <a class="dropdown-item fs-6" href="{{ route('releases.create', 'single') }}">{{ __('Upload a single') }}</a>
+                <a class="dropdown-item fs-6" href="{{ route('releases.create', 'album') }}">{{ __('Upload an album') }}</a>
             </div>
         </div>
     </div>
 @endsection
 @section('content')
 <script>document.addEventListener('DOMContentLoaded',function(){const tabs=document.querySelector('.nav-pills');const single=tabs?.querySelector('[href="#tabs-single"]')?.closest('li');if(single)tabs.prepend(single);const singleLink=tabs?.querySelector('[href="#tabs-single"]');if(singleLink){tabs.querySelectorAll('.nav-link').forEach(x=>x.classList.remove('active'));singleLink.classList.add('active');document.querySelectorAll('.tab-content>.tab-pane').forEach(x=>x.classList.remove('show','active'));document.querySelector('#tabs-single')?.classList.add('show','active');}});</script>
-<section class="release-summary" aria-label="Ringkasan rilis"><article><span class="material-icons-outlined">layers</span><div><small>Total releases</small><strong>{{ count($releases) }}</strong></div></article><article><span class="material-icons-outlined release-live">radio_button_checked</span><div><small>Live</small><strong>{{ collect($releases)->where('status','released')->count() }}</strong></div></article><article><span class="material-icons-outlined release-attention">priority_high</span><div><small>Needs attention</small><strong>{{ count($rejected) + count($draft) }}</strong></div></article></section>
+<section class="release-summary" aria-label="{{ __('Ringkasan rilis') }}"><article><span class="material-icons-outlined">layers</span><div><small>{{ __('Total releases') }}</small><strong>{{ count($releases) }}</strong></div></article><article><span class="material-icons-outlined release-live">radio_button_checked</span><div><small>{{ __('Live') }}</small><strong>{{ collect($releases)->where('status','released')->count() }}</strong></div></article><article><span class="material-icons-outlined release-attention">priority_high</span><div><small>{{ __('Needs attention') }}</small><strong>{{ count($rejected) + count($draft) }}</strong></div></article></section>
 
     <ul class="nav nav-pills mb-4" role="tablist">
         <li class="nav-item" role="presentation">
@@ -27,7 +27,7 @@ Releases
                 <div class="d-flex align-items-center">
                     <div class="tab-icon"><i class="material-icons-outlined me-1">album</i>
                     </div>
-                    <div class="tab-title">Albums</div>
+                    <div class="tab-title">{{ __('Albums') }}</div>
                 </div>
             </a>
         </li>
@@ -36,7 +36,7 @@ Releases
                 <div class="d-flex align-items-center">
                     <div class="tab-icon"><i class="material-icons-outlined me-1">music_note</i>
                     </div>
-                    <div class="tab-title">Singles</div>
+                    <div class="tab-title">{{ __('Singles') }}</div>
                 </div>
             </a>
         </li>
@@ -45,7 +45,7 @@ Releases
                 <div class="d-flex align-items-center">
                     <div class="tab-icon"><i class="material-icons-outlined me-1">cancel_presentation</i>
                     </div>
-                    <div class="tab-title">Rejected</div>
+                    <div class="tab-title">{{ __('Rejected') }}</div>
                 </div>
             </a>
         </li>
@@ -54,7 +54,7 @@ Releases
                 <div class="d-flex align-items-center">
                     <div class="tab-icon"><i class="material-icons-outlined me-1">all_inclusive</i>
                     </div>
-                    <div class="tab-title">All Releases</div>
+                    <div class="tab-title">{{ __('All Releases') }}</div>
                 </div>
             </a>
         </li>
@@ -63,7 +63,7 @@ Releases
                 <div class="d-flex align-items-center">
                     <div class="tab-icon"><i class="material-icons-outlined me-1">description</i>
                     </div>
-                    <div class="tab-title">Draft</div>
+                    <div class="tab-title">{{ __('Draft') }}</div>
                 </div>
             </a>
         </li>
@@ -73,11 +73,11 @@ Releases
             <table class="table albums" id="albums">
                 <thead>
                     <tr>
-                        <th>Album</th>
-                        <th>Number of Tracks</th>
-                        <th>Release Status</th>
-                        <th>Release Date</th>
-                        <th>Action</th>
+                        <th>{{ __('Album') }}</th>
+                        <th>{{ __('Number of Tracks') }}</th>
+                        <th>{{ __('Release Status') }}</th>
+                        <th>{{ __('Release Date') }}</th>
+                        <th>{{ __('Action') }}</th>
                     </tr>
                 </thead>
             </table>
@@ -86,10 +86,10 @@ Releases
             <table class="table albums" id="singles">
                 <thead>
                     <tr>
-                        <th>Single</th>
-                        <th>Release Status</th>
-                        <th>Release Date</th>
-                        <th>Action</th>
+                        <th>{{ __('Single') }}</th>
+                        <th>{{ __('Release Status') }}</th>
+                        <th>{{ __('Release Date') }}</th>
+                        <th>{{ __('Action') }}</th>
                     </tr>
                 </thead>
             </table>
@@ -98,18 +98,18 @@ Releases
             <div class="alert alert-danger">
                 <div class="d-flex align-items-center">
                     <div class="ms-3">
-                        All rejected releases will be deleted after 5 days from rejection date. Please make sure to submit your revision before deletion date.
+                        {{ __('All rejected releases will be deleted after 5 days from rejection date. Please make sure to submit your revision before deletion date.') }}
                     </div>
                 </div>
             </div>
             <table class="table albums" id="rejected">
                 <thead>
                     <tr>
-                        <th>Album/Single</th>
-                        <th>Type</th>
-                        <th>Reason</th>
-                        <th>Will Be Deleted By</th>
-                        <th>Action</th>
+                        <th>{{ __('Album/Single') }}</th>
+                        <th>{{ __('Type') }}</th>
+                        <th>{{ __('Reason') }}</th>
+                        <th>{{ __('Will Be Deleted By') }}</th>
+                        <th>{{ __('Action') }}</th>
                     </tr>
                 </thead>
             </table>
@@ -118,11 +118,11 @@ Releases
             <table class="table albums" id="all">
                 <thead>
                     <tr>
-                        <th>Album</th>
-                        <th>Number of Tracks</th>
-                        <th>Release Status</th>
-                        <th>Release Date</th>
-                        <th>Action</th>
+                        <th>{{ __('Album') }}</th>
+                        <th>{{ __('Number of Tracks') }}</th>
+                        <th>{{ __('Release Status') }}</th>
+                        <th>{{ __('Release Date') }}</th>
+                        <th>{{ __('Action') }}</th>
                     </tr>
                 </thead>
             </table>
@@ -131,17 +131,17 @@ Releases
             <div class="alert alert-danger">
                 <div class="d-flex align-items-center">
                     <div class="ms-3">
-                        All draft releases will be deleted after 5 days from last update. Please make sure to submit your draft release before deletion date.
+                        {{ __('All draft releases will be deleted after 5 days from last update. Please make sure to submit your draft release before deletion date.') }}
                     </div>
                 </div>
             </div>
             <table class="table albums" id="albums-draft">
                 <thead>
                     <tr>
-                        <th>Album</th>
-                        <th>Number of Tracks</th>
-                        <th>Will Be Deleted By</th>
-                        <th>Action</th>
+                        <th>{{ __('Album') }}</th>
+                        <th>{{ __('Number of Tracks') }}</th>
+                        <th>{{ __('Will Be Deleted By') }}</th>
+                        <th>{{ __('Action') }}</th>
                     </tr>
                 </thead>
             </table>
@@ -154,15 +154,15 @@ Releases
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">Delete Release</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <h5 class="modal-title">{{ __('Delete Release') }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                     </div>
                     <div class="modal-body">
-                        <p>Are you sure you want to delete this release?</p>
+                        <p>{{ __('Are you sure you want to delete this release?') }}</p>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-danger">Delete</button>
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                        <button type="submit" class="btn btn-danger">{{ __('Delete') }}</button>
                     </div>
                 </div>
             </div>
@@ -186,16 +186,16 @@ Releases
                 </div>
                 <div class="modal-body">
                     <div class="d-flex flex-column text-center release-picker">
-                        <span class="release-picker-kicker"><i class="material-icons-outlined">graphic_eq</i> RELEASE STUDIO</span>
-                        <h4>Pilih tipe rilis</h4>
-                        <p class="release-picker-subtitle">Mulai dengan format yang sesuai untuk musikmu.</p>
+                        <span class="release-picker-kicker"><i class="material-icons-outlined">graphic_eq</i> {{ __('RELEASE STUDIO') }}</span>
+                        <h4>{{ __('Pilih tipe rilis') }}</h4>
+                        <p class="release-picker-subtitle">{{ __('Mulai dengan format yang sesuai untuk musikmu.') }}</p>
                         <div class="row justify-content-center release-picker-options">
                             <div class="col-12 col-md-6 col-lg-3">
                                 <div class="card border-primary release-type release-type-single" data-link="{{ route('releases.create', 'single') }}">
                                     <div class="card-body d-flex flex-column justify-content-center">
                                         <i class="material-icons-outlined release-type-icon">music_note</i>
-                                        <p class="fw-bold fs-4">Single</p>
-                                        <p>Untuk satu lagu</p><div class="release-type-detail"><span><i class="material-icons-outlined">music_note</i></span> 1 track</div><div class="release-type-detail"><span><i class="material-icons-outlined">bolt</i></span> Rilis lebih cepat</div><button type="button" class="btn release-type-cta">Pilih Single <i class="material-icons-outlined">arrow_forward</i></button>
+                                        <p class="fw-bold fs-4">{{ __('Single') }}</p>
+                                        <p>{{ __('Untuk satu lagu') }}</p><div class="release-type-detail"><span><i class="material-icons-outlined">music_note</i></span> {{ __('1 track') }}</div><div class="release-type-detail"><span><i class="material-icons-outlined">bolt</i></span> {{ __('Rilis lebih cepat') }}</div><button type="button" class="btn release-type-cta">{{ __('Pilih Single') }} <i class="material-icons-outlined">arrow_forward</i></button>
                                     </div>
                                 </div>
                             </div>
@@ -203,12 +203,12 @@ Releases
                                 <div class="card border-primary release-type release-type-album" data-link="{{ route('releases.create', 'album') }}">
                                     <div class="card-body d-flex flex-column justify-content-center">
                                         <i class="material-icons-outlined release-type-icon">album</i>
-                                        <p class="fw-bold fs-4">EP / Album</p>
-                                        <p>Untuk dua lagu atau lebih</p><div class="release-type-detail"><span><i class="material-icons-outlined">queue_music</i></span> 2+ track</div><div class="release-type-detail"><span><i class="material-icons-outlined">library_music</i></span> Kelola satu proyek rilis</div><button type="button" class="btn release-type-cta">Pilih EP / Album <i class="material-icons-outlined">arrow_forward</i></button>
+                                        <p class="fw-bold fs-4">{{ __('EP / Album') }}</p>
+                                        <p>{{ __('Untuk dua lagu atau lebih') }}</p><div class="release-type-detail"><span><i class="material-icons-outlined">queue_music</i></span> {{ __('2+ track') }}</div><div class="release-type-detail"><span><i class="material-icons-outlined">library_music</i></span> {{ __('Kelola satu proyek rilis') }}</div><button type="button" class="btn release-type-cta">{{ __('Pilih EP / Album') }} <i class="material-icons-outlined">arrow_forward</i></button>
                                     </div>
                                 </div>
                             </div>
-                        </div><p class="release-picker-step">● ─ ● ─ ● ─ ●<br><span>Langkah 1 dari 4 — Tipe rilis</span></p>
+                        </div><p class="release-picker-step">● ─ ● ─ ● ─ ●<br><span>{{ __('Langkah 1 dari 4 — Tipe rilis') }}</span></p>
                     </div>
                 </div>
             </div>
@@ -398,7 +398,7 @@ Releases
                     }},
                     { render: function(data, type, row) {
                         var link = "{{ route('releases.show', ':id') }}".replace(':id', row.id);
-                        return `<div class="actions"><a href="${link}" class="btn btn-sm btn-outline-primary">View</a>`;
+                        return `<div class="actions"><a href="${link}" class="btn btn-sm btn-outline-primary">{{ __('View') }}</a>`;
                     }}
                 ],
             });
@@ -443,7 +443,7 @@ Releases
                     }},
                     { render: function(data, type, row) {
                         var link = "{{ route('releases.show', ':id') }}".replace(':id', row.id);
-                        return `<div class="actions"><a href="${link}" class="btn btn-sm btn-outline-primary">View</a>`;
+                        return `<div class="actions"><a href="${link}" class="btn btn-sm btn-outline-primary">{{ __('View') }}</a>`;
                     }}
                 ],
             });
@@ -488,8 +488,8 @@ Releases
                     }},
                     { render: function(data, type, row) {
                         var link = "{{ route('releases.edit', ':id') }}".replace(':id', row.id);
-                        return `<div class="actions"><a href="${link}" class="btn btn-sm btn-outline-primary">Edit</a>
-                            <a href="javascript:void(0)" class="btn btn-sm btn-outline-danger" onclick="deleteRelease(${row.id})">Delete</a></div>`;
+                        return `<div class="actions"><a href="${link}" class="btn btn-sm btn-outline-primary">{{ __('Edit') }}</a>
+                            <a href="javascript:void(0)" class="btn btn-sm btn-outline-danger" onclick="deleteRelease(${row.id})">{{ __('Delete') }}</a></div>`;
                     }}
                 ],
             });
@@ -536,7 +536,7 @@ Releases
                     }},
                     { render: function(data, type, row) {
                         var link = "{{ route('releases.show', ':id') }}".replace(':id', row.id);
-                        return `<div class="actions"><a href="${link}" class="btn btn-sm btn-outline-primary">View</a>`;
+                        return `<div class="actions"><a href="${link}" class="btn btn-sm btn-outline-primary">{{ __('View') }}</a>`;
                     }}
                 ],
             });
@@ -579,8 +579,8 @@ Releases
                     }},
                     { render: function(data, type, row) {
                         var link = "{{ route('releases.edit', ':id') }}".replace(':id', row.id);
-                        return `<div class="actions"><a href="${link}" class="btn btn-sm btn-outline-primary">Edit</a>
-                            <a href="#" class="btn btn-sm btn-outline-danger" onclick="deleteRelease(${row.id})">Delete</a></div>`;
+                        return `<div class="actions"><a href="${link}" class="btn btn-sm btn-outline-primary">{{ __('Edit') }}</a>
+                            <a href="#" class="btn btn-sm btn-outline-danger" onclick="deleteRelease(${row.id})">{{ __('Delete') }}</a></div>`;
                     }}
                 ],
             });

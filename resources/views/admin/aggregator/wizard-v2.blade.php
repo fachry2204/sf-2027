@@ -4,6 +4,7 @@
 @push('css')
     {{-- Lobibox is loaded per page, not by the layout. --}}
     <link href="{{ URL::asset('build/plugins/notifications/css/lobibox.css') }}" rel="stylesheet">
+    <link href="{{ URL::asset('css/sf-wizard.css') }}?v={{ filemtime(public_path('css/sf-wizard.css')) }}" rel="stylesheet">
 @endpush
 
 @section('content')

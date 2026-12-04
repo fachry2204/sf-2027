@@ -39,7 +39,7 @@
                 <div class="d-flex align-items-center">
                     <div class="tab-icon"><i class="material-icons-outlined me-1">cancel_presentation</i>
                     </div>
-                    <div class="tab-title">Rejected</div>
+                    <div class="tab-title">{{ __('Rejected') }}</div>
                 </div>
             </a>
         </li>
@@ -57,7 +57,7 @@
                 <div class="d-flex align-items-center">
                     <div class="tab-icon"><i class="material-icons-outlined me-1">description</i>
                     </div>
-                    <div class="tab-title">Draft</div>
+                    <div class="tab-title">{{ __('Draft') }}</div>
                 </div>
             </a>
         </li>

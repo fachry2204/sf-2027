@@ -16,6 +16,7 @@ import { useUnsavedChanges } from '../../shared/hooks/useUnsavedChanges';
 import { t } from '../../shared/lib/i18n';
 import { buildReleaseFormData } from '../utils';
 import { validateDraft } from '../validation';
+import { confirmStaffSave } from '../confirmStaffSave';
 import { useReleaseForm } from '../useReleaseForm';
 import { Step1Type } from './Step1Type';
 import { Step2Metadata } from './Step2Metadata';
@@ -77,6 +78,7 @@ export const AdminReleaseForm: React.FC<{ recordId?: number | null }> = ({ recor
 
   const handleSave = useCallback(async () => {
     errors.clear();
+    if (!(await confirmStaffSave(formData))) return;
 
     try {
       const result = await save(() => buildReleaseFormData(formData));
@@ -152,7 +154,6 @@ export const AdminReleaseForm: React.FC<{ recordId?: number | null }> = ({ recor
         )}
 
         {bootstrap.error && <div className="alert alert-warning py-2 small">{bootstrap.error}</div>}
-        {errors.message && <div className="alert alert-danger py-2 small">{errors.message}</div>}
 
         {!bootstrap.loading && !bootstrap.error && (
           <>

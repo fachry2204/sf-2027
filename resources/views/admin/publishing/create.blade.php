@@ -11,8 +11,8 @@
         <div>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-0 p-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.publishing.index') }}">All Publishing</a></li>
-                    @if ($publishing->id)<li class="breadcrumb-item"><a href="{{ route('admin.publishing.show', ['id' => $publishing->id]) }}">View Publishing</a></li>@endif
+                    <li class="breadcrumb-item"><a href="{{ route('admin.publishing.index') }}">{{ __('All Publishing') }}</a></li>
+                    @if ($publishing->id)<li class="breadcrumb-item"><a href="{{ route('admin.publishing.show', ['id' => $publishing->id]) }}">{{ __('View Publishing') }}</a></li>@endif
                     <li class="breadcrumb-item active" aria-current="page"></li>
                 </ol>
             </nav>
@@ -26,16 +26,16 @@
         <input type="hidden" name="id" value="{{ $publishing->id }}">
         <div class="card">
             <div class="card-header p-3">
-                <h6 class="card-title mb-0 fw-bold">User Assignment</h6>
+                <h6 class="card-title mb-0 fw-bold">{{ __('User Assignment') }}</h6>
             </div>
             <div class="card-body">
                 @php
                     $profiles = \App\Models\User\Profile::all()->sortBy('full_name');
                 @endphp
                 <div class="form-group mb-3">
-                    <label for="profileid" class="form-label">Assign User</label>
-                    <p>Select the user that will be assigned to this publishing</p>
-                    <p>Warning: Changing user will clear current songwriters and their shares in this request.</p>
+                    <label for="profileid" class="form-label">{{ __('Assign User') }}</label>
+                    <p>{{ __('Select the user that will be assigned to this publishing') }}</p>
+                    <p>{{ __('Warning: Changing user will clear current songwriters and their shares in this request.') }}</p>
                     <select name="profileid" id="profileid" class="form-select" required>
                         @foreach ($profiles as $profile)
                             <option value="{{ $profile->id }}" @if($profile->id == old('profileid', $publishing->profileid)) selected @endif>{{ $profile->full_name }}</option>
@@ -43,8 +43,8 @@
                     </select>
                 </div>
                 <div class="form-group mb-3">
-                    <label for="status" class="form-label">Release Status</label>
-                    <p>Giving the publishing a status of "Draft" or "Rejected" will let the system delete the publishing if the user does not complete the publishing in 5 days.</p>
+                    <label for="status" class="form-label">{{ __('Release Status') }}</label>
+                    <p>{{ __('Giving the publishing a status of "Draft" or "Rejected" will let the system delete the publishing if the user does not complete the publishing in 5 days.') }}</p>
                     <select name="status" id="status" class="form-select">
                         @foreach (['draft' => 'Draft', 'pending' => 'Pending', 'review' => 'Under Review', 'rejected' => 'Rejected', 'completed' => 'Completed'] as $code => $name)
                             <option value="{{ $code }}" @if(old('status', $publishing->status) == $code) selected @endif>{{ $name }}</option>
@@ -55,61 +55,61 @@
         </div>
         <div class="card">
             <div class="card-header p-3">
-                <h6 class="card-title mb-0 fw-bold">Request Details</h6>
+                <h6 class="card-title mb-0 fw-bold">{{ __('Request Details') }}</h6>
             </div>
             <div class="card-body">
                 <div class="row g-3 mb-4">
                     <div class="col-12">
-                        <label for="title" class="form-label">Title <span class="text-danger">*</span></label>
+                        <label for="title" class="form-label">{{ __('Title') }} <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" id="title" name="title" value="{{ old('title', $publishing->title) }}">
                     </div>
                     <div class="col-12">
-                        <label for="other_title" class="form-label">Other Title</label>
+                        <label for="other_title" class="form-label">{{ __('Other Title') }}</label>
                         <input type="text" class="form-control" id="other_title" name="other_title" value="{{ old('other_title', $publishing->other_title) }}">
                     </div>
                     <div class="col-12">
-                        <label for="sample" class="form-label">Link to song sample <span class="text-danger">*</span></label>
+                        <label for="sample" class="form-label">{{ __('Link to song sample') }} <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" id="sample" name="sample" value="{{ old('sample', $publishing->sample) }}">
                     </div>
                     <div class="col-md-12">
                         <div class="form-group">
-                            <p>Rights Granted <span class="text-danger">*</span></p>
+                            <p>{{ __('Rights Granted') }} <span class="text-danger">*</span></p>
                             <div class="alert alert-info" role="alert">
-                            <small>This request already includes the following rights:
+                            <small>{{ __('This request already includes the following rights:') }}
                                 <ul class="mb-0">
-                                    <li>Synchronization</li>
-                                    <li>Mechanical</li>
-                                    <li>Performing</li>
-                                    <li>Printing</li>
-                                    <li>Other Rights</li>
+                                    <li>{{ __('Synchronization') }}</li>
+                                    <li>{{ __('Mechanical') }}</li>
+                                    <li>{{ __('Performing') }}</li>
+                                    <li>{{ __('Printing') }}</li>
+                                    <li>{{ __('Other Rights') }}</li>
                                 </ul>
                             </small>
                         </div>
                         <div class="ms-3">
-                            Select synchronization licensing type:
+                            {{ __('Select synchronization licensing type:') }}
                             <div class="form-check mb-2">
                                 <input class="form-check-input" type="radio" name="sync_license_type" id="sync_license_type_exclusive" value="exclusive" @if( old('sync_license_type', $publishing->sync_license_type) == 'exclusive' || $publishing->sync_license_type == null ) checked @endif>
                                 <label class="form-check-label" for="sync_license_type_exclusive">
-                                    Exclusive License<br>
-                                    <small>Only the Publisher shall have the exclusive right to negotiate synchronization licensing of the Composition with third parties, subject to written notice to the Author/Composer.</small>
+                                    {{ __('Exclusive License') }}<br>
+                                    <small>{{ __('Only the Publisher shall have the exclusive right to negotiate synchronization licensing of the Composition with third parties, subject to written notice to the Author/Composer.') }}</small>
                                 </label>
                             </div>
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" name="sync_license_type" id="sync_license_type_non-exclusive" value="non-exclusive" @if( old('sync_license_type', $publishing->sync_license_type) == 'non-exclusive' ) checked @endif>
                                 <label class="form-check-label" for="sync_license_type_non-exclusive">
-                                    Non-Exclusive License<br>
-                                    <small>The Author/Composer may negotiate synchronization licensing of the Composition with third parties, subject to written notice to the Publisher.</small>
+                                    {{ __('Non-Exclusive License') }}<br>
+                                    <small>{{ __('The Author/Composer may negotiate synchronization licensing of the Composition with third parties, subject to written notice to the Publisher.') }}</small>
                                 </label>
                             </div>
                         </div>
                         </div>
                     </div>
                     <div class="col-12">
-                        <label for="" class="form-label">Performer <span class="text-danger">*</span></label>
+                        <label for="" class="form-label">{{ __('Performer') }} <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" id="performer" name="performer" value="{{ old('performer', $publishing->performer) }}">
                     </div>
                     <div class="col-lg-6">
-                        <label for="duration" class="form-label">Duration <span class="text-danger">*</span></label>
+                        <label for="duration" class="form-label">{{ __('Duration') }} <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <input type="text" class="form-control text-center" id="duration_minute" name="duration_minute" placeholder="mm" maxlength="2" style="max-width: 80px; font-variant-numeric: tabular-nums;" value="{{ old('duration_minute', $publishing->duration_minute) }}" oninput="this.value=this.value.replace(/[^0-9]/g,'').substring(0,2)">
                             <span class="input-group-text">:</span>
@@ -117,7 +117,7 @@
                         </div>
                     </div>
                     <div class="col-lg-6">
-                        <label for="genre" class="form-label">Genre <span class="text-danger">*</span></label>
+                        <label for="genre" class="form-label">{{ __('Genre') }} <span class="text-danger">*</span></label>
                         <select type="text" class="form-control" id="genre" name="genre">
                             @foreach( \App\Models\System\Genre::all() as $genre )
                                 @if($genre->is_active || old('genre', $publishing->genre) == $genre->id)
@@ -127,7 +127,7 @@
                         </select>
                     </div>
                     <div class="col-lg-6">
-                        <label for="language" class="form-label">Language <span class="text-danger">*</span></label>
+                        <label for="language" class="form-label">{{ __('Language') }} <span class="text-danger">*</span></label>
                         <select type="text" class="form-control" id="language" name="language">
                             @foreach (Symfony\Component\Intl\Languages::getNames() as $code => $language)
                                 <option value="{{ $code }}" @if( (old('language', $publishing->language) ?? 'id') == $code ) selected @endif>{{ $language }}</option>
@@ -135,7 +135,7 @@
                         </select>
                     </div>
                     <div class="col-lg-6">
-                        <label for="iswc" class="form-label">ISWC</label>
+                        <label for="iswc" class="form-label">{{ __('ISWC') }}</label>
                         <input type="text" class="form-control" id="iswc" name="iswc" value="{{ old('iswc', $publishing->iswc) }}">
                     </div>
                     <div class="col-lg-6">
@@ -143,17 +143,17 @@
                         <input type="text" class="form-control" id="isrc" name="isrc" value="{{ old('isrc', $publishing->isrc) }}">
                     </div>
                     <div class="col-12">
-                        <label for="note" class="form-label">Note</label>
+                        <label for="note" class="form-label">{{ __('Note') }}</label>
                         <textarea class="form-control" id="note" name="note">{{ old('note', $publishing->note) }}</textarea>
                     </div>
         
                     <div class="col-12">
-                        <p class="form-label">Songwriters</p>
+                        <p class="form-label">{{ __('Songwriters') }}</p>
                         <table class="table table-borderless table-responsive">
                             <thead>
-                                <th>Name / Email</th>
-                                <th>Role</th>
-                                <th style="width: 150px">Share</th>
+                                <th>{{ __('Name / Email') }}</th>
+                                <th>{{ __('Role') }}</th>
+                                <th style="width: 150px">{{ __('Share') }}</th>
                                 <th style="width: 50px"></th>
                             </thead>
                             <tbody>
@@ -161,7 +161,7 @@
                                     <tr>
                                         <td>
                                             <select class="form-select" x-model="songwriter.id" x-effect="$nextTick(() => $el.dispatchEvent(new Event('change')))">
-                                                <option value="">Select Songwriter</option>
+                                                <option value="">{{ __('Select Songwriter') }}</option>
                                                 {{-- <template x-for="songwriter in availableSongwriters">
                                                     <option :value="songwriter.id" x-text="songwriter.full_name + ' - ' + songwriter.email"></option>
                                                 </template> --}}
@@ -195,7 +195,7 @@
                             </tbody>
                             <tfoot>
                                 <tr>
-                                    <th colspan="2" style="text-align: right">Total Share</th>
+                                    <th colspan="2" style="text-align: right">{{ __('Total Share') }}</th>
                                     <th x-text="$store.publishing.methods.totalShare"></th>
                                     <th>
                                         <button type="button" class="btn btn-outline-primary btn-sm" style="width: fit-content" x-on:click="$store.publishing.methods.addSongwriter()">
@@ -210,18 +210,18 @@
                         </div>
                     </div>
                     <div class="col-12">
-                        Please read and agree to the following term:<br><br>
+                        {{ __('Please read and agree to the following term:') }}<br><br>
                         <div class="form-check">
                             <input class="form-check-input" type="checkbox" name="accept_terms" id="accept_terms" @if( old('accept_terms', $publishing->accept_terms) ) checked @endif>
                             <label class="form-check-label" for="accept_terms">
-                                <i>In the event the Author/Composer terminates the collaboration agreement prior to the expiration of the agreement term, such termination shall become effective <strong>one (1) year</strong> after the submission of the termination request by the Author/Composer, provided that it has been approved by all parties (<strong>Post Term Period</strong> applies to this agreement)</i>.  <span class="text-danger">*</span>
+                                <i>In the event the Author/Composer terminates the collaboration agreement prior to the expiration of the agreement term, such termination shall become effective <strong>{{ __('one (1) year') }}</strong> {{ __('after the submission of the termination request by the Author/Composer, provided that it has been approved by all parties (') }}<strong>{{ __('Post Term Period') }}</strong> {{ __('applies to this agreement)') }}</i>.  <span class="text-danger">*</span>
                             </label>
                         </div>
                     </div>
                 </div>
                 <div id="songwriters"></div>
                 <div class="d-flex justify-content-end">
-                    <button type="submit" class="btn btn-primary">Submit Publishing</button>
+                    <button type="submit" class="btn btn-primary">{{ __('Submit Publishing') }}</button>
                 </div>
             </div>
         </div>

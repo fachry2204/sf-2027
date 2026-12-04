@@ -2,6 +2,7 @@
 
 namespace App\V2\Domains\Aggregator\Services;
 
+use App\V2\Domains\Common\Services\SpotifyArtistService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\File;
@@ -139,6 +140,7 @@ class ReleaseService
                 'name' => (string) ($artist['name'] ?? ''),
                 'social' => (string) ($artist['social'] ?? ''),
                 'spotify' => (string) ($artist['spotify'] ?? ''),
+                'spotify_id' => SpotifyArtistService::artistId($artist['spotify'] ?? null) ?? '',
             ];
         }
         return $normalized;
@@ -158,7 +160,7 @@ class ReleaseService
             $release->aggregator        = $data['aggregator'] ?? null;
             $release->released          = ($data['released'] ?? '0') == '1' ? 1 : 0;
             $release->type              = ($data['type'] ?? 'album') === 'single' ? 'single' : 'album';
-            $release->primaryartists    = $data['primaryartists'] ?? [];
+            $release->primaryartists    = SpotifyArtistService::withIds($data['primaryartists'] ?? []);
             $release->tracknum          = count($data['tracks'] ?? []);
 
             // Bulk set scalar fields (nullable normalization for 0/'')
@@ -320,7 +322,7 @@ class ReleaseService
                 }
 
                 foreach (['primaryartists', 'featuredartists'] as $key) {
-                    $track->{$key} = array_values(array_filter($inputTrack[$key] ?? [], fn($v) => is_array($v)));
+                    $track->{$key} = SpotifyArtistService::withIds(array_values(array_filter($inputTrack[$key] ?? [], fn($v) => is_array($v))));
                 }
 
                 foreach (['contributors', 'productions'] as $key) {
@@ -641,7 +643,7 @@ class ReleaseService
 
     /**
      * Validate a track's merged temp audio files with getID3: must be wav/flac,
-     * 16/24-bit, and the trimmed (TikTok ref) must be at most 60 seconds.
+     * 16/24-bit, and the trimmed (TikTok ref) must be at most 59 seconds.
      * Errors are added to the validator keyed tracks.{index}.*.
      */
     public function audioErrors(array $track, \Illuminate\Validation\Validator $validator, int $index): void
@@ -663,8 +665,8 @@ class ReleaseService
                 $validator->errors()->add("tracks.{$index}.trimmedAudio", __('Unable to read the TikTok reference audio file. Please re-upload.'));
             } else {
                 $this->audioFormatErrors($validator, $trimInfo, "tracks.{$index}.trimmedAudio");
-                if (floor((float) ($trimInfo['playtime_seconds'] ?? 0)) > 60) {
-                    $validator->errors()->add("tracks.{$index}.trimmedAudio", __('The TikTok reference must be at most 60 seconds.'));
+                if ((float) ($trimInfo['playtime_seconds'] ?? 0) > 59) {
+                    $validator->errors()->add("tracks.{$index}.trimmedAudio", __('The TikTok reference must be at most 59 seconds.'));
                 }
             }
         }

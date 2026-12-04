@@ -2,11 +2,11 @@
 
 
 @if($status == 'pending')
-    <span class="badge bg-warning text-dark">Pending</span>
+    <span class="badge bg-warning text-dark">{{ __('Pending') }}</span>
 @elseif($status == 'carried_over')
-    <span class="badge bg-danger text-light">Carried Over</span>
+    <span class="badge bg-danger text-light">{{ __('Carried Over') }}</span>
 @elseif($status == 'completed')
-    <span class="badge bg-success text-light">Completed</span>
+    <span class="badge bg-success text-light">{{ __('Completed') }}</span>
 @else
     <span class="badge bg-secondary">{{ ucfirst($status) }}</span>
 @endif

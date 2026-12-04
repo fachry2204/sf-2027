@@ -27,20 +27,20 @@
                     @if($user->profile->status == 'verified')
                         <span class="badge bg-success text-white px-3 py-2 rounded-pill">
                             <i class="material-icons-outlined me-1" style="font-size: 14px; vertical-align: middle;">verified</i>
-                            Verified
+                            {{ __('Verified') }}
                         </span>
                     @elseif($user->profile->status == 'pending')
                         <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">
                             <i class="material-icons-outlined me-1" style="font-size: 14px; vertical-align: middle;">schedule</i>
-                            Pending
+                            {{ __('Pending') }}
                         </span>
                     @elseif($user->profile->status == 'blocked')
                         <span class="badge bg-danger text-white px-3 py-2 rounded-pill">
                             <i class="material-icons-outlined me-1" style="font-size: 14px; vertical-align: middle;">block</i>
-                            Blocked
+                            {{ __('Blocked') }}
                         </span>
                     @else
-                        <span class="badge bg-secondary px-3 py-2 rounded-pill">Unknown</span>
+                        <span class="badge bg-secondary px-3 py-2 rounded-pill">{{ __('Unknown') }}</span>
                     @endif
                 </div>
             </div>
@@ -51,23 +51,23 @@
                     <div class="col-lg-6 mb-4">
                         <h6 class="section-title">
                             <i class="material-icons-outlined me-2">business_center</i>
-                            Company Information
+                            {{ __('Company Information') }}
                         </h6>
                         <table class="table table-borderless profile-info-table">
                             <tr>
-                                <td class="text-muted"><i class="material-icons-outlined me-2">business</i>Nama Perusahaan</td>
+                                <td class="text-muted"><i class="material-icons-outlined me-2">business</i>{{ __('Nama Perusahaan') }}</td>
                                 <td>{{ $user->profile->companyname ?? '-' }}</td>
                             </tr>
                             <tr>
-                                <td class="text-muted"><i class="material-icons-outlined me-2">badge</i>Nomor Induk Berusaha (NIB)</td>
+                                <td class="text-muted"><i class="material-icons-outlined me-2">badge</i>{{ __('Nomor Induk Berusaha (NIB)') }}</td>
                                 <td>{{ $user->profile->nibcompany_num ?? '-' }}</td>
                             </tr>
                             <tr>
-                                <td class="text-muted"><i class="material-icons-outlined me-2">description</i>NPWP Perusahaan</td>
+                                <td class="text-muted"><i class="material-icons-outlined me-2">description</i>{{ __('NPWP Perusahaan') }}</td>
                                 <td>{{ $user->profile->npwpcompany_num ?? '-' }}</td>
                             </tr>
                             <tr>
-                                <td class="text-muted"><i class="material-icons-outlined me-2">work</i>Jabatan PIC</td>
+                                <td class="text-muted"><i class="material-icons-outlined me-2">work</i>{{ __('Jabatan PIC') }}</td>
                                 <td>
                                     @if($user->profile->position == 'direktur_utama')
                                         Direktur Utama
@@ -85,28 +85,28 @@
                 <div class="col-lg-6 mb-4">
                     <h6 class="section-title">
                         <i class="material-icons-outlined me-2">person</i>
-                        Contact Information
+                        {{ __('Contact Information') }}
                     </h6>
                     <table class="table table-borderless profile-info-table">
                         <tr>
-                            <td class="text-muted"><i class="material-icons-outlined me-2">person_outline</i>Nama Lengkap</td>
+                            <td class="text-muted"><i class="material-icons-outlined me-2">person_outline</i>{{ __('Nama Lengkap') }}</td>
                             <td>{{ $user->profile->firstname }} {{ $user->profile->lastname }}</td>
                         </tr>
                         <tr>
-                            <td class="text-muted"><i class="material-icons-outlined me-2">email</i>Alamat Email</td>
+                            <td class="text-muted"><i class="material-icons-outlined me-2">email</i>{{ __('Alamat Email') }}</td>
                             <td>{{ $user->email ?? '-' }}</td>
                         </tr>
                         <tr>
-                            <td class="text-muted"><i class="material-icons-outlined me-2">phone</i>Nomor Handphone</td>
+                            <td class="text-muted"><i class="material-icons-outlined me-2">phone</i>{{ __('Nomor Handphone') }}</td>
                             <td>{{ $user->profile->phone ?? '-' }}</td>
                         </tr>
                         <tr>
-                            <td class="text-muted"><i class="material-icons-outlined me-2">credit_card</i>NIK</td>
+                            <td class="text-muted"><i class="material-icons-outlined me-2">credit_card</i>{{ __('NIK') }}</td>
                             <td>{{ $user->profile->ktp_num ?? '-' }}</td>
                         </tr>
                         @if(!$user->profile->is_company)
                             <tr>
-                                <td class="text-muted"><i class="material-icons-outlined me-2">receipt_long</i>NPWP Pribadi</td>
+                                <td class="text-muted"><i class="material-icons-outlined me-2">receipt_long</i>{{ __('NPWP Pribadi') }}</td>
                                 <td>
                                     {{ $user->profile->npwppersonal_num ?? '-' }}
                                 </td>
@@ -118,11 +118,11 @@
                 <div class="col-lg-6 mb-4">
                     <h6 class="section-title">
                         <i class="material-icons-outlined me-2">location_on</i>
-                        Address Information
+                        {{ __('Address Information') }}
                     </h6>
                     <table class="table table-borderless profile-info-table">
                         <tr>
-                            <td class="text-muted"><i class="material-icons-outlined me-2">public</i>Negara</td>
+                            <td class="text-muted"><i class="material-icons-outlined me-2">public</i>{{ __('Negara') }}</td>
                             <td>
                                 @if($user->profile->country)
                                     {{ Monarobase\CountryList\CountryListFacade::getOne($user->profile->country, app()->getLocale()) }}
@@ -133,37 +133,37 @@
                         </tr>
                         @if($user->profile->country == 'ID')
                             <tr>
-                                <td class="text-muted"><i class="material-icons-outlined me-2">map</i>Provinsi</td>
+                                <td class="text-muted"><i class="material-icons-outlined me-2">map</i>{{ __('Provinsi') }}</td>
                                 <td>{{ $user->profile->provinsi ?? '-' }}</td>
                             </tr>
                             <tr>
-                                <td class="text-muted"><i class="material-icons-outlined me-2">location_city</i>Kabupaten/Kota</td>
+                                <td class="text-muted"><i class="material-icons-outlined me-2">location_city</i>{{ __('Kabupaten/Kota') }}</td>
                                 <td>{{ $user->profile->kota ?? '-' }}</td>
                             </tr>
                             <tr>
-                                <td class="text-muted"><i class="material-icons-outlined me-2">place</i>Kecamatan</td>
+                                <td class="text-muted"><i class="material-icons-outlined me-2">place</i>{{ __('Kecamatan') }}</td>
                                 <td>{{ $user->profile->kecamatan ?? '-' }}</td>
                             </tr>
                             <tr>
-                                <td class="text-muted"><i class="material-icons-outlined me-2">home</i>Kelurahan</td>
+                                <td class="text-muted"><i class="material-icons-outlined me-2">home</i>{{ __('Kelurahan') }}</td>
                                 <td>{{ $user->profile->kelurahan ?? '-' }}</td>
                             </tr>
                         @else
                             <tr>
-                                <td class="text-muted"><i class="material-icons-outlined me-2">map</i>Provinsi</td>
+                                <td class="text-muted"><i class="material-icons-outlined me-2">map</i>{{ __('Provinsi') }}</td>
                                 <td>{{ $user->profile->state ?? '-' }}</td>
                             </tr>
                             <tr>
-                                <td class="text-muted"><i class="material-icons-outlined me-2">location_city</i>Kota</td>
+                                <td class="text-muted"><i class="material-icons-outlined me-2">location_city</i>{{ __('Kota') }}</td>
                                 <td>{{ $user->profile->city ?? '-' }}</td>
                             </tr>
                         @endif
                         <tr>
-                            <td class="text-muted"><i class="material-icons-outlined me-2">markunread_mailbox</i>Kode Pos</td>
+                            <td class="text-muted"><i class="material-icons-outlined me-2">markunread_mailbox</i>{{ __('Kode Pos') }}</td>
                             <td>{{ $user->profile->zip ?? '-' }}</td>
                         </tr>
                         <tr>
-                            <td class="text-muted"><i class="material-icons-outlined me-2">home_work</i>Alamat Lengkap</td>
+                            <td class="text-muted"><i class="material-icons-outlined me-2">home_work</i>{{ __('Alamat Lengkap') }}</td>
                             <td>
                                 {{ $user->profile->address1 ?? '-' }}
                                 @if($user->profile->address2)
@@ -177,23 +177,23 @@
                 <div class="col-lg-6 mb-4">
                     <h6 class="section-title">
                         <i class="material-icons-outlined me-2">account_balance</i>
-                        Bank Account Information
+                        {{ __('Bank Account Information') }}
                     </h6>
                     <table class="table table-borderless profile-info-table">
                         <tr>
-                            <td class="text-muted"><i class="material-icons-outlined me-2">account_balance</i>Nama Bank</td>
+                            <td class="text-muted"><i class="material-icons-outlined me-2">account_balance</i>{{ __('Nama Bank') }}</td>
                             <td>{{ $user->profile->bankname ?? '-' }}</td>
                         </tr>
                         <tr>
-                            <td class="text-muted"><i class="material-icons-outlined me-2">store</i>Cabang Bank</td>
+                            <td class="text-muted"><i class="material-icons-outlined me-2">store</i>{{ __('Cabang Bank') }}</td>
                             <td>{{ $user->profile->bankbranch ?? '-' }}</td>
                         </tr>
                         <tr>
-                            <td class="text-muted"><i class="material-icons-outlined me-2">person</i>Nama Pemilik Rekening</td>
+                            <td class="text-muted"><i class="material-icons-outlined me-2">person</i>{{ __('Nama Pemilik Rekening') }}</td>
                             <td>{{ $user->profile->accountname ?? '-' }}</td>
                         </tr>
                         <tr>
-                            <td class="text-muted"><i class="material-icons-outlined me-2">credit_card</i>Nomor Rekening</td>
+                            <td class="text-muted"><i class="material-icons-outlined me-2">credit_card</i>{{ __('Nomor Rekening') }}</td>
                             <td>{{ $user->profile->accountnumber ?? '-' }}</td>
                         </tr>
                     </table>
@@ -208,7 +208,7 @@
                 <div class="icon-box me-3 bg-body-secondary">
                     <i class="material-icons-outlined text-primary">folder_open</i>
                 </div>
-                <h5 class="mb-0 fw-bold">Identity Documents</h5>
+                <h5 class="mb-0 fw-bold">{{ __('Identity Documents') }}</h5>
             </div>
         </div>
         <div class="card-body p-4">
@@ -228,12 +228,12 @@
                                                 <img alt="{{ $identity->type }}" class="document-img d-none" id="{{ $identity->type }}" data-url="{{ $identity->url }}" @if($identity->type == 'signature') style="background-color: #ffffff; padding: 10px;" @endif>
                                                 <div class="document-loading" id="{{ $identity->type }}-spinner">
                                                     <div class="spinner-border text-primary" role="status">
-                                                        <span class="visually-hidden">Loading...</span>
+                                                        <span class="visually-hidden">{{ __('Loading...') }}</span>
                                                     </div>
                                                 </div>
                                                 <div class="document-overlay text-white">
                                                     <i class="material-icons-outlined">visibility</i>
-                                                    <span>View Image</span>
+                                                    <span>{{ __('View Image') }}</span>
                                                 </div>
                                             </div>
                                         @else
@@ -257,7 +257,7 @@
                                                 </div>
                                                 <div class="document-overlay text-white">
                                                     <i class="material-icons-outlined">download</i>
-                                                    <span>Open File</span>
+                                                    <span>{{ __('Open File') }}</span>
                                                 </div>
                                             </div>
                                         @endif
@@ -266,7 +266,7 @@
                                                 <i class="material-icons-outlined me-1 success-icon text-success">check_circle</i>
                                                 <span class="document-name">{{ $identitymap[$identity->type] }}</span>
                                             </div>
-                                            <span class="document-status badge bg-success-subtle text-success">Uploaded</span>
+                                            <span class="document-status badge bg-success-subtle text-success">{{ __('Uploaded') }}</span>
                                         </div>
                                     </a>
                                 </div>
@@ -277,8 +277,8 @@
                     <div class="col-12">
                         <div class="empty-state bg-body-secondary">
                             <i class="material-icons-outlined text-muted" style="font-size: 4rem;">folder_off</i>
-                            <p class="text-muted mt-3 mb-0 fw-medium">No documents found</p>
-                            <p class="text-muted small">Upload your identity documents below</p>
+                            <p class="text-muted mt-3 mb-0 fw-medium">{{ __('No documents found') }}</p>
+                            <p class="text-muted small">{{ __('Upload your identity documents below') }}</p>
                         </div>
                     </div>
                 @endif
@@ -295,7 +295,7 @@
 
                 <h6 class="fw-bold mb-3">
                     <i class="material-icons-outlined me-2" style="font-size: 20px; vertical-align: middle;">upload_file</i>
-                    Document Actions
+                    {{ __('Document Actions') }}
                 </h6>
                 <div class="action-list">
                     @foreach ($required as $doc)
@@ -309,12 +309,12 @@
                                     @if ($doc == 'signature')
                                         <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#signature-modal">
                                             <i class="material-icons-outlined me-1" style="font-size: 16px; vertical-align: middle;">draw</i>
-                                            Upload
+                                            {{ __('Upload') }}
                                         </button>
                                     @else
                                         <button type="button" class="btn btn-sm btn-outline-primary identity-upload-btn" data-type="{{ $doc }}">
                                             <i class="material-icons-outlined me-1" style="font-size: 16px; vertical-align: middle;">cloud_upload</i>
-                                            Upload
+                                            {{ __('Upload') }}
                                         </button>
                                     @endif
                                 </div>
@@ -332,7 +332,7 @@
                 <div class="icon-box me-3 bg-body-secondary">
                     <i class="material-icons-outlined text-primary">handshake</i>
                 </div>
-                <h5 class="mb-0 fw-bold">Contracts</h5>
+                <h5 class="mb-0 fw-bold">{{ __('Contracts') }}</h5>
             </div>
         </div>
         <div class="card-body p-4">
@@ -365,7 +365,7 @@
                             <div class="d-flex align-items-center">
                                 <div class="tab-icon"><i class="material-icons-outlined me-1">live_tv</i>
                                 </div>
-                                <div class="tab-title">Multi-Channel Network</div>
+                                <div class="tab-title">{{ __('Multi-Channel Network') }}</div>
                             </div>
                         </a>
                     </li>
@@ -382,7 +382,7 @@
                             </ul>
                         @else
                             <div class="d-flex align-items-center justify-content-center w-100" style="height: 200px">
-                                <h6 class="text-muted">No documents found</h6>
+                                <h6 class="text-muted">{{ __('No documents found') }}</h6>
                             </div>
                         @endif
                     </div>
@@ -397,7 +397,7 @@
                             </ul>
                         @else
                             <div class="d-flex align-items-center justify-content-center w-100" style="height: 200px">
-                                <h6 class="text-muted">No documents found</h6>
+                                <h6 class="text-muted">{{ __('No documents found') }}</h6>
                             </div>
                         @endif
                     </div>
@@ -419,7 +419,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header border-bottom-0 py-2">
-                    <h5 class="modal-title">Upload Signature</h5>
+                    <h5 class="modal-title">{{ __('Upload Signature') }}</h5>
                     <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
                         <i class="material-icons-outlined">close</i>
                     </a>
@@ -428,7 +428,7 @@
                     <form action="{{ route('profile.identity.update') }}" id="signature-form" method="POST" enctype="multipart/form-data">
                         @csrf
                         @method('put')
-                        <p>You can <label for="signature-upload" class="text-primary" style="cursor: pointer">upload a digital signature image</label> or directly sign below</p>
+                        <p>{{ __('You can') }} <label for="signature-upload" class="text-primary" style="cursor: pointer">{{ __('upload a digital signature image') }}</label> {{ __('or directly sign below') }}</p>
                         <input type="file" class="form-control" name="signature-upload" id="signature-upload" accept=".jpg, .jpeg, .png" style="display: none;">
                         <input type="hidden" name="signature" id="signature">
                         <input type="hidden" name="type" value="signature">
@@ -442,8 +442,8 @@
                     </form>
                 </div>
                 <div class="modal-footer border-top-0">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-primary" form="signature-form">Save Signature</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ __('Close') }}</button>
+                    <button type="submit" class="btn btn-primary" form="signature-form">{{ __('Save Signature') }}</button>
                 </div>
             </div>
         </div>

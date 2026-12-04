@@ -7,11 +7,11 @@ View Publishing Request
         <div>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-0 p-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.publishing.index') }}">All Publishing</a></li>
+                    <li class="breadcrumb-item"><a href="{{ route('admin.publishing.index') }}">{{ __('All Publishing') }}</a></li>
                     <li class="breadcrumb-item active" aria-current="page"></li>
                 </ol>
             </nav>
-            <h4 class="mb-0 font-weight-bold fs-2">View Publishing Request</h4>
+            <h4 class="mb-0 font-weight-bold fs-2">{{ __('View Publishing Request') }}</h4>
         </div>
 
         <div class="d-flex flex-row gap-2">
@@ -22,12 +22,12 @@ View Publishing Request
             @can('manage-releases-status')
                 @if($publishing->status == 'review')
                     <div class="btn-group ms-auto">
-                        <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#verify-modal">Verify Publishing</button>
+                        <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#verify-modal">{{ __('Verify Publishing') }}</button>
                         <button type="button" class="btn btn-sm btn-outline-success split-bg-success dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
-                            <span class="visually-hidden">Toggle Dropdown</span>
+                            <span class="visually-hidden">{{ __('Toggle Dropdown') }}</span>
                         </button>
                         <div class="dropdown-menu dropdown-menu-right dropdown-menu-lg-end" style="">
-                            <button type="button" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#reject-modal">Reject Publishing</button>
+                            <button type="button" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#reject-modal">{{ __('Reject Publishing') }}</button>
                             {{-- <a href="{{ route('admin.publishing.edit', $publishing->id) }}" class="dropdown-item">Edit</a> --}}
                         </div>
                     </div>
@@ -59,9 +59,9 @@ View Publishing Request
             @if($publishing->rejectorid)
                 <div>This publishing contract has been rejected by {{ $publishing->rejector->full_name }} ({{ $publishing->rejector->email }}).</div>
             @else
-                <div>This publishing contract has been rejected.</div>
+                <div>{{ __('This publishing contract has been rejected.') }}</div>
             @endif
-            <div>Reason:</div>
+            <div>{{ __('Reason:') }}</div>
             <div class="mx-2"><i>{{ $publishing->reason }}</i></div>
         </div>
     @endif
@@ -72,7 +72,7 @@ View Publishing Request
                 <div class="d-flex align-items-center">
                     <div class="tab-icon"><i class="material-icons-outlined material-symbols-outlined me-1">confirmation_number</i>
                     </div>
-                    <div class="tab-title">Request</div>
+                    <div class="tab-title">{{ __('Request') }}</div>
                 </div>
             </a>
         </li>
@@ -81,7 +81,7 @@ View Publishing Request
                 <div class="d-flex align-items-center">
                     <div class="tab-icon"><i class="material-icons-outlined material-symbols-outlined me-1">handshake</i>
                     </div>
-                    <div class="tab-title">Contract & Statement</div>
+                    <div class="tab-title">{{ __('Contract & Statement') }}</div>
                 </div>
             </a>
         </li>
@@ -103,7 +103,7 @@ View Publishing Request
                         <div class="form-check">
                             <input type="checkbox" class="form-check-input" name="accept_terms" id="accept_terms" @if($publishing->accept_terms) checked @endif disabled>
                             <label class="form-check-label" for="accept_terms">
-                                <i>In the event the Author/Composer terminates the collaboration agreement prior to the expiration of the agreement term, such termination shall become effective <strong>one (1) year</strong> after the submission of the termination request by the Author/Composer, provided that it has been approved by all parties (<strong>Post Term Period</strong> applies to this agreement)</i>.
+                                <i>In the event the Author/Composer terminates the collaboration agreement prior to the expiration of the agreement term, such termination shall become effective <strong>{{ __('one (1) year') }}</strong> {{ __('after the submission of the termination request by the Author/Composer, provided that it has been approved by all parties (') }}<strong>{{ __('Post Term Period') }}</strong> {{ __('applies to this agreement)') }}</i>.
                             </label>
                         </div>
                     </div>
@@ -113,23 +113,23 @@ View Publishing Request
         <div class="tab-pane fade" id="tabs-contracts" role="tabpanel">
             <div class="card">
                 <div class="card-header">
-                    <h6 class="card-title mb-0 fw-bold">Documents</h6>
+                    <h6 class="card-title mb-0 fw-bold">{{ __('Documents') }}</h6>
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
                         <table class="table table-sm table-details-2">
                             <thead>
                                 <tr>
-                                    <th>Type</th>
-                                    <th>Doc No.</th>
+                                    <th>{{ __('Type') }}</th>
+                                    <th>{{ __('Doc No.') }}</th>
                                     <th>PDF</th>
-                                    <th>Action</th>
+                                    <th>{{ __('Action') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <!-- 1. Publishing Contract (PKS Contract) -->
                                 <tr>
-                                    <td>Publishing Contract</td>
+                                    <td>{{ __('Publishing Contract') }}</td>
                                     <td>
                                         @if($publishing->publishingContract)
                                             {{ $publishing->publishingContract->docnum }}
@@ -140,9 +140,9 @@ View Publishing Request
                                     <td>
                                         @if($publishing->publishingContract)
                                             <div class="mx-1" style="display: inline-block; vertical-align:middle">
-                                                <a href="{{ route('admin.publishing.contract.view', ['id' => $publishing->publishingContract->id]) }}" target="_blank" class="btn btn-sm btn-outline-primary my-1">Generate PDF</a>
+                                                <a href="{{ route('admin.publishing.contract.view', ['id' => $publishing->publishingContract->id]) }}" target="_blank" class="btn btn-sm btn-outline-primary my-1">{{ __('Generate PDF') }}</a>
                                                 @if($publishing->publishingContract->file)
-                                                    <a href="{{ route('admin.publishing.contract.view_uploaded', ['id' => $publishing->publishingContract->id]) }}" target="_blank" class="btn btn-sm btn-outline-primary my-1">View Uploaded PDF</a>
+                                                    <a href="{{ route('admin.publishing.contract.view_uploaded', ['id' => $publishing->publishingContract->id]) }}" target="_blank" class="btn btn-sm btn-outline-primary my-1">{{ __('View Uploaded PDF') }}</a>
                                                 @endif
                                             </div>
                                         @else
@@ -157,7 +157,7 @@ View Publishing Request
                                                         @csrf
                                                         @method('PUT')
                                                         <input type="file" name="file" class="upload-file d-none" accept="application/pdf">
-                                                        <a href="javascript:void(0)" class="upload-btn text-primary">Upload PDF</a>
+                                                        <a href="javascript:void(0)" class="upload-btn text-primary">{{ __('Upload PDF') }}</a>
                                                     </form>
                                                 </div>
                                                 @if($publishing->publishingContract->file)
@@ -165,7 +165,7 @@ View Publishing Request
                                                         <form action="{{ route('admin.publishing.contract.delete_pdf', ['id' => $publishing->publishingContract->id]) }}" method="POST">
                                                             @csrf
                                                             @method('DELETE')
-                                                            <a href="javascript:void(0)" class="delete-btn text-danger">Delete PDF</a>
+                                                            <a href="javascript:void(0)" class="delete-btn text-danger">{{ __('Delete PDF') }}</a>
                                                         </form>
                                                     </div>
                                                 @endif
@@ -178,7 +178,7 @@ View Publishing Request
 
                                 <!-- 2. Songwriter Statement -->
                                 <tr>
-                                    <td>Songwriter Statement</td>
+                                    <td>{{ __('Songwriter Statement') }}</td>
                                     <td>
                                         @if($publishing->statementContract)
                                             {{ $publishing->statementContract->docnum }}
@@ -188,9 +188,9 @@ View Publishing Request
                                     </td>
                                     <td>
                                         <div class="mx-1" style="display: inline-block; vertical-align:middle">
-                                            <a href="{{ route('admin.publishing.view_statement', ['id' => $publishing->id]) }}" target="_blank" class="btn btn-sm btn-outline-primary my-1">Generate PDF</a>
+                                            <a href="{{ route('admin.publishing.view_statement', ['id' => $publishing->id]) }}" target="_blank" class="btn btn-sm btn-outline-primary my-1">{{ __('Generate PDF') }}</a>
                                             @if($publishing->statement)
-                                                <a href="{{ route('admin.publishing.view_statement_pdf', ['id' => $publishing->id]) }}" target="_blank" class="btn btn-sm btn-outline-primary my-1">View Uploaded PDF</a>
+                                                <a href="{{ route('admin.publishing.view_statement_pdf', ['id' => $publishing->id]) }}" target="_blank" class="btn btn-sm btn-outline-primary my-1">{{ __('View Uploaded PDF') }}</a>
                                             @endif
                                         </div>
                                     </td>
@@ -201,7 +201,7 @@ View Publishing Request
                                                     @csrf
                                                     @method('PUT')
                                                     <input type="file" name="file" class="upload-file d-none" accept="application/pdf">
-                                                    <a href="javascript:void(0)" class="upload-btn text-primary">Upload PDF</a>
+                                                    <a href="javascript:void(0)" class="upload-btn text-primary">{{ __('Upload PDF') }}</a>
                                                 </form>
                                             </div>
                                             @if($publishing->statement)
@@ -209,7 +209,7 @@ View Publishing Request
                                                     <form action="{{ route('admin.publishing.delete_pdf', ['id' => $publishing->id, 'type' => 'statement']) }}" method="POST">
                                                         @csrf
                                                         @method('DELETE')
-                                                        <a href="javascript:void(0)" class="delete-btn text-danger">Delete PDF</a>
+                                                        <a href="javascript:void(0)" class="delete-btn text-danger">{{ __('Delete PDF') }}</a>
                                                     </form>
                                                 </div>
                                             @endif
@@ -219,13 +219,13 @@ View Publishing Request
 
                                 <!-- 3. NUON Statement -->
                                 <tr>
-                                    <td>NUON Statement</td>
+                                    <td>{{ __('NUON Statement') }}</td>
                                     <td>-</td>
                                     <td>
                                         <div class="mx-1" style="display: inline-block; vertical-align:middle">
-                                            <a href="{{ route('admin.publishing.view_nuon', ['id' => $publishing->id]) }}" target="_blank" class="btn btn-sm btn-outline-primary my-1">Generate PDF</a>
+                                            <a href="{{ route('admin.publishing.view_nuon', ['id' => $publishing->id]) }}" target="_blank" class="btn btn-sm btn-outline-primary my-1">{{ __('Generate PDF') }}</a>
                                             @if($publishing->nuon)
-                                                <a href="{{ route('admin.publishing.view_nuon_pdf', ['id' => $publishing->id]) }}" target="_blank" class="btn btn-sm btn-outline-primary my-1">View Uploaded PDF</a>
+                                                <a href="{{ route('admin.publishing.view_nuon_pdf', ['id' => $publishing->id]) }}" target="_blank" class="btn btn-sm btn-outline-primary my-1">{{ __('View Uploaded PDF') }}</a>
                                             @endif
                                         </div>
                                     </td>
@@ -236,7 +236,7 @@ View Publishing Request
                                                     @csrf
                                                     @method('PUT')
                                                     <input type="file" name="file" class="upload-file d-none" accept="application/pdf">
-                                                    <a href="javascript:void(0)" class="upload-btn text-primary">Upload PDF</a>
+                                                    <a href="javascript:void(0)" class="upload-btn text-primary">{{ __('Upload PDF') }}</a>
                                                 </form>
                                             </div>
                                             @if($publishing->nuon)
@@ -244,7 +244,7 @@ View Publishing Request
                                                     <form action="{{ route('admin.publishing.delete_pdf', ['id' => $publishing->id, 'type' => 'nuon']) }}" method="POST">
                                                         @csrf
                                                         @method('DELETE')
-                                                        <a href="javascript:void(0)" class="delete-btn text-danger">Delete PDF</a>
+                                                        <a href="javascript:void(0)" class="delete-btn text-danger">{{ __('Delete PDF') }}</a>
                                                     </form>
                                                 </div>
                                             @endif
@@ -266,7 +266,7 @@ View Publishing Request
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header border-bottom-0 py-2">
-                        <h5 class="modal-title">Reject Publishing</h5>
+                        <h5 class="modal-title">{{ __('Reject Publishing') }}</h5>
                         <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
                             <i class="material-icons-outlined">close</i>
                         </a>
@@ -275,13 +275,13 @@ View Publishing Request
                         <form action="{{ route('admin.publishing.reject', $publishing->id) }}" method="POST" id="reject-form">
                             @csrf
                             @method('PUT')
-                            <p>Are you sure you want to reject this publishing?</p>
+                            <p>{{ __('Are you sure you want to reject this publishing?') }}</p>
                             <textarea class="form-control" name="reason" id="" cols="30" rows="3" placeholder="Provide your message to the user" required></textarea>
                         </form>
                     </div>
                     <div class="modal-footer border-top-0">
-                        <button type="button" class="btn btn-outline-danger" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-danger" form="reject-form">Reject Publishing</button>
+                        <button type="button" class="btn btn-outline-danger" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                        <button type="submit" class="btn btn-danger" form="reject-form">{{ __('Reject Publishing') }}</button>
                     </div>
                 </div>
             </div>
@@ -291,7 +291,7 @@ View Publishing Request
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header border-bottom-0 py-2">
-                        <h5 class="modal-title">Verify Publishing</h5>
+                        <h5 class="modal-title">{{ __('Verify Publishing') }}</h5>
                         <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
                             <i class="material-icons-outlined">close</i>
                         </a>
@@ -300,34 +300,34 @@ View Publishing Request
                         <form action="{{ route('admin.publishing.approve', $publishing->id) }}" method="POST" id="verify-form">
                             @csrf
                             @method('PUT')
-                            <p>You are about to verify this publishing. Please provide the contract details below:</p>
+                            <p>{{ __('You are about to verify this publishing. Please provide the contract details below:') }}</p>
 
                             <div class="card">
                                 <div class="card-body">
-                                    <div class="mb-3 fw-bold">Publishing Contract Number</div>
+                                    <div class="mb-3 fw-bold">{{ __('Publishing Contract Number') }}</div>
                                     <div class="row">
                                         <div class="col-md-4 mb-3">
-                                            <input type="number" name="contract_number" class="form-control form-control-sm" placeholder="Number" required>
+                                            <input type="number" name="contract_number" class="form-control form-control-sm" placeholder="{{ __('Number') }}" required>
                                         </div>
                                         <div class="col-md-5 mb-3">
                                             <select name="contract_month" class="form-control form-control-sm" required>
-                                                <option value="" selected disabled>Month</option>
-                                                <option value="1">January (I)</option>
-                                                <option value="2">February (II)</option>
-                                                <option value="3">March (III)</option>
-                                                <option value="4">April (IV)</option>
-                                                <option value="5">May (V)</option>
-                                                <option value="6">June (VI)</option>
-                                                <option value="7">July (VII)</option>
-                                                <option value="8">August (VIII)</option>
-                                                <option value="9">September (IX)</option>
-                                                <option value="10">October (X)</option>
-                                                <option value="11">November (XI)</option>
-                                                <option value="12">December (XII)</option>
+                                                <option value="" selected disabled>{{ __('Month') }}</option>
+                                                <option value="1">{{ __('January (I)') }}</option>
+                                                <option value="2">{{ __('February (II)') }}</option>
+                                                <option value="3">{{ __('March (III)') }}</option>
+                                                <option value="4">{{ __('April (IV)') }}</option>
+                                                <option value="5">{{ __('May (V)') }}</option>
+                                                <option value="6">{{ __('June (VI)') }}</option>
+                                                <option value="7">{{ __('July (VII)') }}</option>
+                                                <option value="8">{{ __('August (VIII)') }}</option>
+                                                <option value="9">{{ __('September (IX)') }}</option>
+                                                <option value="10">{{ __('October (X)') }}</option>
+                                                <option value="11">{{ __('November (XI)') }}</option>
+                                                <option value="12">{{ __('December (XII)') }}</option>
                                             </select>
                                         </div>
                                         <div class="col-md-3 mb-3">
-                                            <input type="number" name="contract_year" class="form-control form-control-sm" placeholder="Year" required>
+                                            <input type="number" name="contract_year" class="form-control form-control-sm" placeholder="{{ __('Year') }}" required>
                                         </div>
                                     </div>
                                 </div>
@@ -335,30 +335,30 @@ View Publishing Request
 
                             <div class="card mt-3">
                                 <div class="card-body">
-                                    <div class="mb-3 fw-bold">Statement Document Number</div>
+                                    <div class="mb-3 fw-bold">{{ __('Statement Document Number') }}</div>
                                     <div class="row">
                                         <div class="col-md-4 mb-3">
-                                            <input type="number" name="statement_number" class="form-control form-control-sm" placeholder="Number" required>
+                                            <input type="number" name="statement_number" class="form-control form-control-sm" placeholder="{{ __('Number') }}" required>
                                         </div>
                                         <div class="col-md-5 mb-3">
                                             <select name="statement_month" class="form-control form-control-sm" required>
-                                                <option value="" selected disabled>Month</option>
-                                                <option value="1">January (I)</option>
-                                                <option value="2">February (II)</option>
-                                                <option value="3">March (III)</option>
-                                                <option value="4">April (IV)</option>
-                                                <option value="5">May (V)</option>
-                                                <option value="6">June (VI)</option>
-                                                <option value="7">July (VII)</option>
-                                                <option value="8">August (VIII)</option>
-                                                <option value="9">September (IX)</option>
-                                                <option value="10">October (X)</option>
-                                                <option value="11">November (XI)</option>
-                                                <option value="12">December (XII)</option>
+                                                <option value="" selected disabled>{{ __('Month') }}</option>
+                                                <option value="1">{{ __('January (I)') }}</option>
+                                                <option value="2">{{ __('February (II)') }}</option>
+                                                <option value="3">{{ __('March (III)') }}</option>
+                                                <option value="4">{{ __('April (IV)') }}</option>
+                                                <option value="5">{{ __('May (V)') }}</option>
+                                                <option value="6">{{ __('June (VI)') }}</option>
+                                                <option value="7">{{ __('July (VII)') }}</option>
+                                                <option value="8">{{ __('August (VIII)') }}</option>
+                                                <option value="9">{{ __('September (IX)') }}</option>
+                                                <option value="10">{{ __('October (X)') }}</option>
+                                                <option value="11">{{ __('November (XI)') }}</option>
+                                                <option value="12">{{ __('December (XII)') }}</option>
                                             </select>
                                         </div>
                                         <div class="col-md-3 mb-3">
-                                            <input type="number" name="statement_year" class="form-control form-control-sm" placeholder="Year" required>
+                                            <input type="number" name="statement_year" class="form-control form-control-sm" placeholder="{{ __('Year') }}" required>
                                         </div>
                                     </div>
                                 </div>
@@ -366,8 +366,8 @@ View Publishing Request
                         </form>
                     </div>
                     <div class="modal-footer border-top-0">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-success" form="verify-form">Verify Publishing</button>
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                        <button type="submit" class="btn btn-success" form="verify-form">{{ __('Verify Publishing') }}</button>
                     </div>
                 </div>
             </div>

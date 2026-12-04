@@ -249,6 +249,15 @@ export async function uploadAudioFile(file: File, options: UploadOptions): Promi
   const metadata = await parseAudioMetadata(file);
   const duration = await resolveDuration(file, metadata.duration);
 
+  // Rejected before sending anything; the server enforces the same limit.
+  if (type === 'trimmed' && (metadata.duration || duration) > 59) {
+    throw new AudioValidationError(
+      t('This file is :duration seconds long. The short version may be at most 59 seconds.', {
+        duration: Math.ceil(metadata.duration || duration),
+      }),
+    );
+  }
+
   onProgress?.(0);
 
   // Chunks are sliced from this in-memory copy, not from the File: the browser

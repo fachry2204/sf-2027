@@ -1,7 +1,7 @@
 <div class="row g-3">
     <!-- Album Title -->
     <div class="form-group col-12 col-md-6 mb-3">
-        <label for="release-title" class="form-label">Album Title</label>
+        <label for="release-title" class="form-label">{{ __('Album Title') }}</label>
         <input type="text" class="form-control" name="title" id="release-title" x-model="$store.release.title" required>
         <input type="hidden" name="type" value="album">
         <input type="hidden" name="id" x-model="$store.release.id">
@@ -9,7 +9,7 @@
 
     <!-- Title Language -->
     <div class="form-group col-12 col-md-6 mb-3">
-        <label for="titlelang" class="form-label">Title Language</label>
+        <label for="titlelang" class="form-label">{{ __('Title Language') }}</label>
         <select name="titlelang" id="titlelang" class="form-select" x-model="$store.release.titlelang" required>
             @foreach (Symfony\Component\Intl\Languages::getNames() as $code => $language)
                 <option value="{{ $code }}">{{ $language }}</option>
@@ -19,7 +19,7 @@
 
     <!-- Primary Artists -->
     <div class="form-group mb-3">
-        <p class="form-label">Primary Artist</p>
+        <p class="form-label">{{ __('Primary Artist') }}</p>
         <template x-if="$store.release.primaryartists.length">
             <div class="row flex-column flex-md-row px-md-3">
                 <div class="col-md-7">
@@ -38,18 +38,18 @@
                             </div>
                             <div class="d-flex gap-1 flex-column flex-grow-1 justify-content-center">
                                 <div class="mb-2">
-                                    <label class="form-label"><small>Artist Name</small></label>
-                                    <input type="text" class="form-control" placeholder="Artist name"
+                                    <label class="form-label"><small>{{ __('Artist Name') }}</small></label>
+                                    <input type="text" class="form-control" placeholder="{{ __('Artist name') }}"
                                         :name="'primaryartists[' + index + '][name]'" x-model="primaryartist.name">
                                 </div>
                                 <div class="mb-2">
-                                    <label class="form-label"><small>Social Media</small></label>
-                                    <input type="text" class="form-control" placeholder="Social media link"
+                                    <label class="form-label"><small>{{ __('Social Media') }}</small></label>
+                                    <input type="text" class="form-control" placeholder="{{ __('Social media link') }}"
                                         :name="'primaryartists[' + index + '][social]'" x-model="primaryartist.social">
                                 </div>
                                 <div class="mb-2">
-                                    <label class="form-label"><small>Spotify Link</small></label>
-                                    <input type="text" class="form-control" placeholder="Spotify link"
+                                    <label class="form-label"><small>{{ __('Spotify Link') }}</small></label>
+                                    <input type="text" class="form-control" placeholder="{{ __('Spotify link') }}"
                                         :name="'primaryartists[' + index + '][spotify]'"
                                         x-model="primaryartist.spotify">
                                 </div>
@@ -57,7 +57,7 @@
                             <div class="d-flex justify-content-end">
                                 <button class="btn btn-sm btn-outline-danger" type="button"
                                     @click="$store.release.methods.remove(index, 'primaryartists')"><i
-                                        class="bx bx-trash"></i> Remove</button>
+                                        class="bx bx-trash"></i> {{ __('Remove') }}</button>
                             </div>
                         </div>
                     </template>
@@ -66,15 +66,12 @@
                     <p>
                         <span>
                             <strong>
-                                For social media and Spotify link:
+                                {{ __('For social media and Spotify link:') }}
                             </strong>
                             <ul>
-                                <li>The social media and Spotify artist <strong>should have the same
-                                        name</strong> as artist name mentioned in the release</li>
-                                <li>Spotify link is optional, please fill if artist has a Spotify artist
-                                    account</li>
-                                <li>Use full URL, complete with https:// (e.g.
-                                    https://open.spotify.com/artist/...).</li>
+                                <li>{{ __('The social media and Spotify artist') }} <strong>{{ __('should have the same name') }}</strong> {{ __('as artist name mentioned in the release') }}</li>
+                                <li>{{ __('Spotify link is optional, please fill if artist has a Spotify artist account') }}</li>
+                                <li>{{ __('Use full URL, complete with https:// (e.g. https://open.spotify.com/artist/...).') }}</li>
                             </ul>
                         </span>
                     </p>
@@ -84,20 +81,20 @@
         <button type="button" class="btn release-add-artist-button"
             @click="$store.release.methods.add('primaryartists')">
             <i class="material-icons-outlined">person_add</i>
-            <span><strong>Tambah Primary Artist</strong><small>Tambahkan artis utama lainnya pada album ini</small></span>
+            <span><strong>{{ __('Tambah Primary Artist') }}</strong><small>{{ __('Tambahkan artis utama lainnya pada album ini') }}</small></span>
         </button>
     </div>
 
     <!-- Record Label -->
     <div class="form-group col-12 col-md-6 mb-3">
-        <label for="recordlabel" class="form-label">Record Label</label>
+        <label for="recordlabel" class="form-label">{{ __('Record Label') }}</label>
         <input type="text" class="form-control" name="recordlabel" id="recordlabel" x-model="$store.release.recordlabel"
             required>
     </div>
 
     <!-- Version -->
     <div class="form-group col-12 col-md-6 mb-3">
-        <label for="version" class="form-label">Version</label>
+        <label for="version" class="form-label">{{ __('Version') }}</label>
         <select name="version" class="form-select" id="version" x-model="$store.release.version" required>
             @foreach(\App\Models\System\Version::all() as $version)
                 @if($version->is_active)
@@ -117,10 +114,10 @@
             <div class="release-ipl-icon"><i class="material-icons-outlined">description</i></div>
             <div class="release-ipl-copy">
                 <div class="d-flex align-items-center gap-2 flex-wrap">
-                    <label for="ipl" class="form-label mb-0">Music Usage License (Izin Penggunaan Lagu - IPL)</label>
-                    <span class="release-required-label">Required</span>
+                    <label for="ipl" class="form-label mb-0">{{ __('Music Usage License (Izin Penggunaan Lagu - IPL)') }}</label>
+                    <span class="release-required-label">{{ __('Required') }}</span>
                 </div>
-                <p>Unggah dokumen izin penggunaan lagu dalam format PDF untuk versi album selain Original.</p>
+                <p>{{ __('Unggah dokumen izin penggunaan lagu dalam format PDF untuk versi album selain Original.') }}</p>
                 <div class="release-ipl-current" x-show="$store.release.iplUrl">
                     <i class="material-icons-outlined">task_alt</i>
                     <a :href="$store.release.iplUrl" target="_blank" x-text="$store.release.iplName"></a>
@@ -129,15 +126,15 @@
             <div class="release-ipl-action">
                 <input type="file" name="ipl" id="ipl" accept="application/pdf" :required="$store.release.version != 1"
                     @change="document.getElementById('ipl-file-name').textContent = $event.target.files[0] ? $event.target.files[0].name : 'PDF, maksimal sesuai ketentuan sistem'">
-                <label for="ipl" class="btn release-ipl-upload"><i class="material-icons-outlined">upload_file</i> Upload PDF</label>
-                <small id="ipl-file-name">PDF, maksimal sesuai ketentuan sistem</small>
+                <label for="ipl" class="btn release-ipl-upload"><i class="material-icons-outlined">upload_file</i> {{ __('Upload PDF') }}</label>
+                <small id="ipl-file-name">{{ __('PDF, maksimal sesuai ketentuan sistem') }}</small>
             </div>
         </div>
     </div>
 
     <!-- Genre -->
     <div class="form-group col-12 col-md-6 mb-3">
-        <label for="genre" class="form-label">Genre</label>
+        <label for="genre" class="form-label">{{ __('Genre') }}</label>
         <select name="genre" class="form-select" id="genre" x-model="$store.release.genre"
             @change="$store.release.methods.fetchSubgenres()" required>
             @foreach(\App\Models\System\Genre::all() as $genre)
@@ -153,9 +150,9 @@
 
     <!-- Subgenre -->
     <div class="form-group col-12 col-md-6 mb-3">
-        <label for="subgenre" class="form-label">Subgenre</label>
+        <label for="subgenre" class="form-label">{{ __('Subgenre') }}</label>
         <select name="subgenre" class="form-select" id="subgenre" x-model="$store.release.subgenre">
-            <option value="">No Subgenre</option>
+            <option value="">{{ __('No Subgenre') }}</option>
             <template x-for="sub in $store.release.subgenres" :key="sub.id">
                 <option :value="sub.id" x-text="sub.name" :selected="sub.id == $store.release.subgenre"></option>
             </template>

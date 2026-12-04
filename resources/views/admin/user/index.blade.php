@@ -5,14 +5,14 @@ User Management
 @section('header')
     <div class="user-management-heading">
         <div>
-            <h4 class="mb-1 fs-2">User Management</h4>
-            <p class="mb-0">Manage and monitor Soundfresh users from sign up to verified creators.</p>
+            <h4 class="mb-1 fs-2">{{ __('User Management') }}</h4>
+            <p class="mb-0">{{ __('Manage and monitor Soundfresh users from sign up to verified creators.') }}</p>
         </div>
         <form action="{{ route('admin.users.export') }}" method="POST" class="d-inline">
             @csrf
             <button type="submit" class="btn btn-outline-primary user-export-button">
                 <i class="material-icons-outlined">download</i>
-                Export Users
+                {{ __('Export Users') }}
             </button>
         </form>
     </div>
@@ -20,21 +20,21 @@ User Management
 @section('content')
     <div class="user-summary-grid" id="user-summary-cards">
         <button type="button" class="user-summary-card user-summary-card--total is-active" data-user-filter="all">
-            <span class="user-summary-icon"><i class="material-icons-outlined">groups</i></span><span><small>Total Users</small><strong>{{ number_format($userSummary['total']) }}</strong><em>All registered users</em></span><i class="material-icons-outlined user-summary-arrow">chevron_right</i>
+            <span class="user-summary-icon"><i class="material-icons-outlined">groups</i></span><span><small>{{ __('Total Users') }}</small><strong>{{ number_format($userSummary['total']) }}</strong><em>{{ __('All registered users') }}</em></span><i class="material-icons-outlined user-summary-arrow">chevron_right</i>
         </button>
         <button type="button" class="user-summary-card user-summary-card--pending" data-user-filter="pending">
-            <span class="user-summary-icon"><i class="material-icons-outlined">schedule</i></span><span><small>Pending Verification</small><strong>{{ number_format($userSummary['pending']) }}</strong><em>Awaiting verification</em></span><i class="material-icons-outlined user-summary-arrow">chevron_right</i>
+            <span class="user-summary-icon"><i class="material-icons-outlined">schedule</i></span><span><small>{{ __('Pending Verification') }}</small><strong>{{ number_format($userSummary['pending']) }}</strong><em>{{ __('Awaiting verification') }}</em></span><i class="material-icons-outlined user-summary-arrow">chevron_right</i>
         </button>
         <button type="button" class="user-summary-card user-summary-card--verified" data-user-filter="verified">
-            <span class="user-summary-icon"><i class="material-icons-outlined">task_alt</i></span><span><small>Verified</small><strong>{{ number_format($userSummary['verified']) }}</strong><em>Fully verified users</em></span><i class="material-icons-outlined user-summary-arrow">chevron_right</i>
+            <span class="user-summary-icon"><i class="material-icons-outlined">task_alt</i></span><span><small>{{ __('Verified') }}</small><strong>{{ number_format($userSummary['verified']) }}</strong><em>{{ __('Fully verified users') }}</em></span><i class="material-icons-outlined user-summary-arrow">chevron_right</i>
         </button>
         <button type="button" class="user-summary-card user-summary-card--incomplete" data-user-filter="incomplete">
-            <span class="user-summary-icon"><i class="material-icons-outlined">assignment_late</i></span><span><small>Incomplete Profile</small><strong>{{ number_format($userSummary['incomplete']) }}</strong><em>Required identity incomplete</em></span><i class="material-icons-outlined user-summary-arrow">chevron_right</i>
+            <span class="user-summary-icon"><i class="material-icons-outlined">assignment_late</i></span><span><small>{{ __('Incomplete Profile') }}</small><strong>{{ number_format($userSummary['incomplete']) }}</strong><em>{{ __('Required identity incomplete') }}</em></span><i class="material-icons-outlined user-summary-arrow">chevron_right</i>
         </button>
     </div>
     <div class="user-table-shell">
         <div class="user-table-titlebar">
-            <div><i class="material-icons-outlined">group</i><strong id="user-table-title">All Users</strong><span id="user-table-description">Showing all registered users.</span></div>
+            <div><i class="material-icons-outlined">group</i><strong id="user-table-title">{{ __('All Users') }}</strong><span id="user-table-description">{{ __('Showing all registered users.') }}</span></div>
             <label class="visually-hidden" for="user-status-filter">{{ __('Account status') }}</label>
             <select id="user-status-filter" class="form-select form-select-sm w-auto" aria-label="{{ __('Account status') }}">
                 <option value="all">{{ __('All status') }}</option>
@@ -49,12 +49,12 @@ User Management
         <table class="table table-striped" id="customer-table" style="width:100%; vertical-align: middle">
             <thead>
                 <tr>
-                    <th>Name</th>
+                    <th>{{ __('Name') }}</th>
                     <th>Email</th>
-                    <th>Contact</th>
-                    <th>Registration Date</th>
-                    <th>Status</th>
-                    <th>Action</th>
+                    <th>{{ __('Contact') }}</th>
+                    <th>{{ __('Registration Date') }}</th>
+                    <th>{{ __('Status') }}</th>
+                    <th>{{ __('Action') }}</th>
                 </tr>
             </thead>
         </table>
@@ -118,21 +118,21 @@ User Management
                         render: function(data, type, row) {
                         switch (row.profile.status) {
                             case 'verified':
-                                return `<span class="badge bg-success">Verified</span>`;
+                                return `<span class="badge bg-success">{{ __('Verified') }}</span>`;
                             case 'pending':
-                                return `<span class="badge bg-warning">Pending</span>`;
+                                return `<span class="badge bg-warning">{{ __('Pending') }}</span>`;
                             case 'needs_revision':
                                 return `<span class="badge bg-info text-dark">Needs Revision</span>`;
                             case 'blocked':
-                                return `<span class="badge bg-danger">Blocked</span>`;
+                                return `<span class="badge bg-danger">{{ __('Blocked') }}</span>`;
                             default:
                                 return `<span class="badge bg-grd-royal">Unknown</span>`;
                         }
                     }},
                     { render: function(data, type, row) {
                         var link = "{{ route('admin.users.show', ':id') }}".replace(':id', row.id);
-                        return `<div class="actions"><a href="${link}" class="btn btn-sm btn-outline-primary">View</a>`;
-                            // <a href="#" class="btn btn-sm btn-outline-danger">Delete</a></div>
+                        return `<div class="actions"><a href="${link}" class="btn btn-sm btn-outline-primary">{{ __('View') }}</a>`;
+                            // <a href="#" class="btn btn-sm btn-outline-danger">{{ __('Delete') }}</a></div>
                     }}
                 ]
             });

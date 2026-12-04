@@ -42,6 +42,8 @@ export interface Track {
    * yet; lands with B3).
    */
   splitSheetId: number | null;
+  /** UI only: "select existing" chosen but no sheet picked yet. Never sent to the server. */
+  useExistingSheet?: boolean;
 
   instrumental: boolean;
   lyrics: string;

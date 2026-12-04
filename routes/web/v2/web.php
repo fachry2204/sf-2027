@@ -136,6 +136,9 @@ Route::prefix('v2')->group(function () {
                 Route::get('languages',                 [CommonController::class, 'get_languages'])->name('session.v2.common.languages');
                 Route::get('songwriter-roles',          [CommonController::class, 'get_songwriter_roles'])->name('session.v2.common.songwriter_roles');
 
+                // Reads the artist id from a link and, with API keys set, asks Spotify for the name.
+                Route::get('spotify-artist',            [CommonController::class, 'check_spotify_artist'])->middleware('throttle:30,1')->name('session.v2.common.spotify_artist');
+
                 // Browser-side failures the server never saw (dropped uploads,
                 // "Failed to fetch"). Throttled: it writes to the log on request.
                 Route::post('client-errors',            [CommonController::class, 'report_client_error'])->middleware('throttle:30,1')->name('session.v2.common.client_error');

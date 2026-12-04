@@ -4,7 +4,7 @@ My Transaction
 @endsection
 @section('header')
     <div class="d-flex flex-row align-items-center justify-content-between mb-5">
-        <h4 class="mb-0 fs-2">My Transactions</h4>
+        <h4 class="mb-0 fs-2">{{ __('My Transactions') }}</h4>
     </div>
 @endsection
 @section('content')
@@ -12,12 +12,12 @@ My Transaction
         <div class="col-12">
             <table id="transactions-table" class="table table-striped">
                 <thead>
-                    <th>Year</th>
-                    <th>Quarter</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                    <th>Generated At</th>
-                    <th>Action</th>
+                    <th>{{ __('Year') }}</th>
+                    <th>{{ __('Quarter') }}</th>
+                    <th>{{ __('Amount') }}</th>
+                    <th>{{ __('Status') }}</th>
+                    <th>{{ __('Generated At') }}</th>
+                    <th>{{ __('Action') }}</th>
                 </thead>
             </table>
         </div>
@@ -91,7 +91,7 @@ My Transaction
                     { 
                         render: function(data, type, row) {
                             var url = "{{ route('transactions.show', ':id') }}".replace(':id', row.id);
-                            return `<a href="${url}" class="btn btn-sm btn-outline-primary">Detail</a>`;
+                            return `<a href="${url}" class="btn btn-sm btn-outline-primary">{{ __('Detail') }}</a>`;
                         }
                     },
                 ]

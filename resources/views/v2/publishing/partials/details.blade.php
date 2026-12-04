@@ -21,7 +21,7 @@
                 <td>{{ $publishing->isrc }}</td>
             </tr>
             <tr>
-                <td>ISWC</td>
+                <td>{{ __('ISWC') }}</td>
                 <td>{{ $publishing->iswc }}</td>
             </tr>
             <tr>

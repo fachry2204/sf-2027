@@ -5,11 +5,11 @@ Aggregator Transactions
 @section('header')
     <div class="transaction-page-heading">
         <div>
-            <h4 class="mb-1 fs-2">Aggregator Transactions</h4>
-            <p class="mb-0">View and manage revenue transactions from aggregator partners.</p>
+            <h4 class="mb-1 fs-2">{{ __('Aggregator Transactions') }}</h4>
+            <p class="mb-0">{{ __('View and manage revenue transactions from aggregator partners.') }}</p>
         </div>
         @can('generate-transactions')
-            <button type="button" class="btn btn-primary transaction-generate-btn" data-bs-toggle="modal" data-bs-target="#generate-transaction-modal"><i class="material-icons-outlined">add_circle_outline</i>Generate Transaction</button>
+            <button type="button" class="btn btn-primary transaction-generate-btn" data-bs-toggle="modal" data-bs-target="#generate-transaction-modal"><i class="material-icons-outlined">add_circle_outline</i>{{ __('Generate Transaction') }}</button>
         @endcan
     </div>
 @endsection
@@ -18,23 +18,23 @@ Aggregator Transactions
         <div class="col-12 mb-3">
             <div class="card rounded-4 transaction-filter-card transaction-unified-frame">
                 <div class="card-header p-3">
-                    <h6 class="card-title mb-0 fw-bold"><i class="material-icons-outlined">filter_alt</i>Transaction Filter</h6>
+                    <h6 class="card-title mb-0 fw-bold"><i class="material-icons-outlined">filter_alt</i>{{ __('Transaction Filter') }}</h6>
                 </div>
                 <div class="card-body">
-                    <p>Use the filter below to view transactions based on the selected criteria.</p>
+                    <p>{{ __('Use the filter below to view transactions based on the selected criteria.') }}</p>
                     <form id="filter-report">
                         <div class="row mb-3 justify-content-center align-items-end">
                             <div class="col-lg-3 col-sm-6 mb-3 mb-lg-0">
-                                <label for="userid" class="form-label">User</label>
+                                <label for="userid" class="form-label">{{ __('User') }}</label>
                                 <select name="userid" id="userid" class="form-select form-select-sm">
-                                    <option value="">Any</option>
+                                    <option value="">{{ __('Any') }}</option>
                                     @foreach ($userprofiles as $userprofile)
                                         <option value="{{ $userprofile->id }}">{{ $userprofile->full_name }}</option>
                                     @endforeach
                                 </select>
                             </div>
                             <div class="col-lg-2 col-sm-6 mb-3 mb-lg-0">
-                                <label for="year" class="form-label">Year</label>
+                                <label for="year" class="form-label">{{ __('Year') }}</label>
                                 <select name="year" id="year" class="form-select form-select-sm">
                                     @foreach ($years as $year)
                                         <option value="{{ $year }}">{{ $year }}</option>
@@ -42,9 +42,9 @@ Aggregator Transactions
                                 </select>
                             </div>
                             <div class="col-lg-2 col-sm-6 mb-3 mb-lg-0">
-                                <label for="quarter" class="form-label">Quarter</label>
+                                <label for="quarter" class="form-label">{{ __('Quarter') }}</label>
                                 <select name="quarter" id="quarter" class="form-select form-select-sm">
-                                    <option value="">Any</option>
+                                    <option value="">{{ __('Any') }}</option>
                                     <option value="1">Q1</option>
                                     <option value="2">Q2</option>
                                     <option value="3">Q3</option>
@@ -52,16 +52,16 @@ Aggregator Transactions
                                 </select>
                             </div>
                             <div class="col-lg-2 col-sm-6 mb-3 mb-lg-0">
-                                <label for="status" class="form-label">Status</label>
+                                <label for="status" class="form-label">{{ __('Status') }}</label>
                                 <select name="status" id="status" class="form-select form-select-sm">
-                                    <option value="">Any</option>
-                                    <option value="pending">Pending</option>
-                                    <option value="completed">Completed</option>
-                                    <option value="carried_over">Carried Over</option>
+                                    <option value="">{{ __('Any') }}</option>
+                                    <option value="pending">{{ __('Pending') }}</option>
+                                    <option value="completed">{{ __('Completed') }}</option>
+                                    <option value="carried_over">{{ __('Carried Over') }}</option>
                                 </select>
                             </div>
                             <div class="col-lg-2 col-sm-6 mb-3 mb-lg-0 text-center text-lg-start">
-                                <button type="submit" class="btn btn-primary btn-sm transaction-filter-submit"><i class="material-icons-outlined">search</i>Get Data</button>
+                                <button type="submit" class="btn btn-primary btn-sm transaction-filter-submit"><i class="material-icons-outlined">search</i>{{ __('Get Data') }}</button>
                             </div>
                         </div>
                     </form>
@@ -79,8 +79,8 @@ Aggregator Transactions
                                         </div>
                                         <div class="">
                                             <h5 class="mb-0">Rp{{ number_format( round($rupiah_exact,0) , 0 , ',' , '.' ) }}</h5>
-                                            <p class="mb-0">Total Transaction</p>
-                                            <small>Pending and transferred value</small>
+                                            <p class="mb-0">{{ __('Total Transaction') }}</p>
+                                            <small>{{ __('Pending and transferred value') }}</small>
                                         </div>
                                     </div>
                                 </div>
@@ -95,8 +95,8 @@ Aggregator Transactions
                                         </div>
                                         <div class="">
                                             <h5 class="mb-0">Rp{{ number_format( round($aggregator_rupiah_exact) , 0 , ',' , '.' ) }}</h5>
-                                            <p class="mb-0">Aggregator Share</p>
-                                            <small>Platform revenue allocation</small>
+                                            <p class="mb-0">{{ __('Aggregator Share') }}</p>
+                                            <small>{{ __('Platform revenue allocation') }}</small>
                                         </div>
                                     </div>
                                 </div>
@@ -111,8 +111,8 @@ Aggregator Transactions
                                         </div>
                                         <div class="">
                                             <h5 class="mb-0">Rp{{ number_format( round($client_rupiah_exact) , 0 , ',' , '.' ) }}</h5>
-                                            <p class="mb-0">Client Share</p>
-                                            <small>Creator payout allocation</small>
+                                            <p class="mb-0">{{ __('Client Share') }}</p>
+                                            <small>{{ __('Creator payout allocation') }}</small>
                                         </div>
                                     </div>
                                 </div>
@@ -123,7 +123,7 @@ Aggregator Transactions
 
                 {{-- Info note inside same frame --}}
                 <div class="transaction-frame-note">
-                    <div class="transaction-note"><i class="material-icons-outlined">info</i>The values above include transactions with status <strong>pending</strong> or <strong>transferred</strong>.</div>
+                    <div class="transaction-note"><i class="material-icons-outlined">info</i>{{ __('The values above include transactions with status') }} <strong>pending</strong> or <strong>transferred</strong>.</div>
                 </div>
 
                 {{-- Toolbar inside same frame --}}
@@ -135,20 +135,20 @@ Aggregator Transactions
                         <input type="hidden" name="quarter" id="export-quarter">
                         <input type="hidden" name="status" id="export-status">
                     </form>
-                    <button type="submit" form="export-report" class="btn btn-outline-primary btn-sm"><i class="material-icons-outlined">download</i>Export Report as CSV</button>
+                    <button type="submit" form="export-report" class="btn btn-outline-primary btn-sm"><i class="material-icons-outlined">download</i>{{ __('Export Report as CSV') }}</button>
                 </div>
             </div>
         </div>
         <div class="col-12 mb-3">
             <div class="transaction-table-shell"><div class="table-responsive"><table id="rows-table" class="table table-striped">
                 <thead>
-                    <th>User</th>
-                    <th>Year</th>
-                    <th>Quarter</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                    <th>Generated At</th>
-                    <th>Action</th>
+                    <th>{{ __('User') }}</th>
+                    <th>{{ __('Year') }}</th>
+                    <th>{{ __('Quarter') }}</th>
+                    <th>{{ __('Amount') }}</th>
+                    <th>{{ __('Status') }}</th>
+                    <th>{{ __('Generated At') }}</th>
+                    <th>{{ __('Action') }}</th>
                 </thead>
             </table>
             </div></div>
@@ -161,18 +161,18 @@ Aggregator Transactions
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="generate-transaction-modal-label">Generate Transaction</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <h5 class="modal-title" id="generate-transaction-modal-label">{{ __('Generate Transaction') }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                     </div>
                     <div class="modal-body">
                         <div class="alert alert-warning">
                             <div class="d-flex align-items-center">
                                 <div class="ms-3">
-                                    <h6 class="mb-0 text-warning">Attention!</h6>
+                                    <h6 class="mb-0 text-warning">{{ __('Attention!') }}</h6>
                                     <ul>
-                                        <li>A list of transactions will be generated for your confirmation before being finalized.</li>
-                                        <li>The transaction amount is automatically calculated from the submitted report corresponding to the chosen year and quarter.</li>
-                                        <li>Revenue that has already been paid will not be included in the transaction amount.</li>
+                                        <li>{{ __('A list of transactions will be generated for your confirmation before being finalized.') }}</li>
+                                        <li>{{ __('The transaction amount is automatically calculated from the submitted report corresponding to the chosen year and quarter.') }}</li>
+                                        <li>{{ __('Revenue that has already been paid will not be included in the transaction amount.') }}</li>
                                     </ul>
                                 </div>
                             </div>
@@ -180,11 +180,11 @@ Aggregator Transactions
                         <form id="generate-transaction-form" method="POST" action="{{ route('admin.releases.settlement.preview') }}">
                             @csrf
                             <div class="mb-3">
-                                <label for="year" class="form-label">Year</label>
+                                <label for="year" class="form-label">{{ __('Year') }}</label>
                                 <input type="text" class="form-control" id="year" name="year" value="{{ date('Y') }}" required>
                             </div>
                             <div class="mb-3">
-                                <label for="quarter" class="form-label">Quarter</label>
+                                <label for="quarter" class="form-label">{{ __('Quarter') }}</label>
                                 <select class="form-select" id="quarter" name="quarter" required>
                                     <option value="1">Q1</option>
                                     <option value="2">Q2</option>
@@ -193,23 +193,23 @@ Aggregator Transactions
                                 </select>
                             </div>
                             <div class="mb-3">
-                                <label for="minimum" class="form-label">Minimum Payable Amount</label>
+                                <label for="minimum" class="form-label">{{ __('Minimum Payable Amount') }}</label>
                                 <div class="form-group">
                                     <div class="input-group">
-                                        <div class="input-group-text">Rp</div>
+                                        <div class="input-group-text">{{ __('Rp') }}</div>
                                         <input type="text" class="form-control" id="minimum" name="minimum" value="5000" required>
                                     </div>
                                 </div>
                             </div>
                             <div class="mb-3 form-check">
                                 <input class="form-check-input" type="checkbox" id="allow_empty" name="allow_empty" value="1" checked>
-                                <label class="form-check-label" for="allow_empty">Include transactions with zero amount</label>
+                                <label class="form-check-label" for="allow_empty">{{ __('Include transactions with zero amount') }}</label>
                             </div>
                         </form>
                     </div>
                     <div class="modal-footer border-top-0">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-primary" form="generate-transaction-form">Get Data</button>
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                        <button type="submit" class="btn btn-primary" form="generate-transaction-form">{{ __('Get Data') }}</button>
                     </div>
                 </div>
             </div>

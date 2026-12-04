@@ -7,14 +7,14 @@ Create New Role
         <div>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-0 p-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.user-roles.index') }}">Admin Roles and Permissions</a></li>
+                    <li class="breadcrumb-item"><a href="{{ route('admin.user-roles.index') }}">{{ __('Admin Roles and Permissions') }}</a></li>
                     <li class="breadcrumb-item active" aria-current="page"></li>
                 </ol>
             </nav>
         </div>
     </div>
     <div class="d-flex flex-row align-items-center justify-content-between mb-5">
-        <h4 class="mb-0 fs-2">Create New Role</h4>
+        <h4 class="mb-0 fs-2">{{ __('Create New Role') }}</h4>
     </div>
 @endsection
 @section('content')
@@ -25,15 +25,15 @@ Create New Role
         <div class="col-lg-12">
             <div class="card">
                 <div class="card-header">
-                    <h6 class="card-title mb-0 fw-bold">Details</h6>
+                    <h6 class="card-title mb-0 fw-bold">{{ __('Details') }}</h6>
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
-                        <label for="name" class="form-label">Name</label>
+                        <label for="name" class="form-label">{{ __('Name') }}</label>
                         <input type="text" class="form-control" id="name" name="name" value="{{ old('name') }}" required>
                     </div>
                     <div class="mb-3">
-                        <label for="description" class="form-label">Description</label>
+                        <label for="description" class="form-label">{{ __('Description') }}</label>
                         <input type="text" class="form-control" id="description" name="description" value="{{ old('description') }}" required>
                     </div>
                 </div>
@@ -44,7 +44,7 @@ Create New Role
         <div class="col-lg-12">
             <div class="card">
                 <div class="card-header">
-                    <h6 class="card-title mb-0 fw-bold">Permissions</h6>
+                    <h6 class="card-title mb-0 fw-bold">{{ __('Permissions') }}</h6>
                 </div>
                 <div class="card-body">
                     @php
@@ -75,7 +75,7 @@ Create New Role
         <div class="col-lg-12">
             <div class="card">
                 <div class="card-header">
-                    <h6 class="card-title mb-0 fw-bold">Notifications</h6>
+                    <h6 class="card-title mb-0 fw-bold">{{ __('Notifications') }}</h6>
                 </div>
                 <div class="card-body">
                     <div class="row px-5">
@@ -91,7 +91,7 @@ Create New Role
         </div>
     </div>
     <div class="d-flex justify-content-end">
-        <button type="submit" class="btn btn-primary">Save Role</button>
+        <button type="submit" class="btn btn-primary">{{ __('Save Role') }}</button>
     </div>
 </form>
 @endsection

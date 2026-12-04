@@ -11,7 +11,7 @@
                     <li class="breadcrumb-item active" aria-current="page"></li>
                 </ol>
             </nav>
-            <h4 class="mb-0 font-weight-bold fs-2">{{ __('View Release') }}</h4>
+            <h4 class="mb-0 font-weight-bold fs-2">{{ __('Release Detail') }}</h4>
         </div>
     </div>
     <div class="mb-5"></div>
