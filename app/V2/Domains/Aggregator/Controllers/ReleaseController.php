@@ -67,10 +67,6 @@ class ReleaseController extends Controller
         $release = Release::query()->ownedBy(current_user()->profile->id)->findOrFail($id);
         $this->authorize('update', $release);
 
-        // The effective status decides the tier — draft stays permissive; an
-        // admin can move it straight to review/pending (strict).
-        $request->merge(['status' => $request->input('status', $release->status)]);
-
         // This customer route always writes to the caller's own profile; the
         // aggregator is an admin field and is never accepted here. Staff use
         // the admin routes, which resolve the owner from the request.
@@ -80,7 +76,8 @@ class ReleaseController extends Controller
             $release = $this->service->store(
                 $release,
                 current_user()->profile->id,
-                $request->input('status'),
+                // Never the browser's status: only submit and staff move a release along.
+                $release->status,
                 $request->validated()
             );
 
