@@ -22,7 +22,6 @@ use App\Http\Controllers\Admin\Publishing\ContractController as PublishingContra
 use App\Http\Controllers\Admin\Publishing\MainController as PublishingController;
 use App\Http\Controllers\Admin\Publishing\ReportingController as PublishingReportingController;
 use App\Http\Controllers\Admin\Publishing\SettlementController as PublishingSettlementController;
-use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserAdminController;
 /**
  * MCN
@@ -46,17 +45,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Home
         Route::get('/', [HomeController::class, 'index'])->name('admin.home');
 
-        // Analytics (read-only figures + optional AI analysis) and platform settings.
+        // Analytics (read-only figures).
         Route::prefix('analytics')->middleware(['can:view-reporting'])->group(function () {
             Route::get('/', [AnalyticsController::class, 'index'])->name('admin.analytics.index');
-            Route::post('ai', [AnalyticsController::class, 'generate'])->name('admin.analytics.ai');
         });
-        Route::prefix('settings')->middleware(['can:manage-settings'])->group(function () {
-            Route::get('/', [SettingsController::class, 'index'])->name('admin.settings.index');
-            Route::put('/', [SettingsController::class, 'update'])->name('admin.settings.update');
-            Route::post('test', [SettingsController::class, 'test'])->name('admin.settings.test');
-        });
-
         /**
          * Aggregator
          */

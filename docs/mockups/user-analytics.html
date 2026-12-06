@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup Analitik Artis</title>
+<style>
+  :root { --bg:#08080a; --card:#15171C; --soft:#1C1F26; --line:#292B31; --ink:#f4f4f5; --muted:#b6bcc7; --red:#ED3024; --orange:#FF9629; --good:#22c55e; --bad:#ef4444; --accent:#ff9629; }
+  html[data-theme="light"] { --bg:#F7F8FA; --card:#fff; --soft:#F5F6F8; --line:#E8E8E8; --ink:#111827; --muted:#4b5563; --good:#15803d; --bad:#b91c1c; --accent:#c9261b; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:Inter,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); font-size:15px; line-height:1.5; padding:28px; }
+  h1,h2,h3,strong { font-family:"Plus Jakarta Sans",Inter,"Segoe UI",sans-serif; }
+  main { max-width:1180px; margin:0 auto; display:grid; gap:16px; grid-template-columns:minmax(0,1fr); }
+  button, select { font:inherit; color:inherit; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:18px; box-shadow:0 8px 24px rgba(15,23,42,.07); padding:18px; min-width:0; }
+  .muted, small { color:var(--muted); } small { font-size:13.5px; }
+  .top { display:flex; flex-wrap:wrap; gap:14px; align-items:center; }
+  .top h1 { font-size:30px; } .top p { color:var(--muted); } .top p b { color:var(--ink); }
+  .top .acts { margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .btn { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 16px; border-radius:10px; border:1px solid var(--line); background:var(--soft); font-weight:700; cursor:pointer; white-space:nowrap; }
+  select { min-height:44px; border:1px solid var(--line); background:var(--soft); border-radius:10px; padding:0 12px; }
+  .tabs { display:flex; gap:4px; background:var(--soft); border:1px solid var(--line); border-radius:14px; padding:4px; overflow-x:auto; }
+  .tabs button { border:0; background:transparent; padding:10px 18px; border-radius:10px; font-weight:700; cursor:pointer; color:var(--muted); white-space:nowrap; }
+  .tabs button.on { color:#fff; background:linear-gradient(90deg,#ED3024,#e8571f); box-shadow:0 6px 14px rgba(237,48,36,.25); }
+  [data-panel] { display:none; gap:16px; grid-template-columns:minmax(0,1fr); } [data-panel].on { display:grid; }
+  .intro { color:var(--muted); font-size:16px; }
+  .g4 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+  .g3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+  .g2 { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:16px; }
+  .g2e { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+  .kpi { --a:#3b82f6; display:grid; gap:4px; }
+  .kpi > span { color:var(--muted); font-weight:700; font-size:15px; }
+  .kpi strong { font-size:30px; line-height:1.15; border-left:4px solid var(--a); padding-left:10px; font-variant-numeric:tabular-nums; }
+  .delta { font-weight:700; font-size:14px; } .delta i { font-style:normal; font-weight:500; color:var(--muted); font-size:13.5px; }
+  .up { color:var(--good); } .down { color:var(--bad); }
+  .head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; align-items:center; margin-bottom:14px; }
+  .head h2 { font-size:18px; } .head small { display:block; }
+  .chart { display:flex; align-items:stretch; gap:12px; height:240px; border-bottom:1px solid var(--line); overflow-x:auto; }
+  .col { flex:1 0 44px; display:flex; flex-direction:column; min-width:0; }
+  .bw { flex:1; min-height:0; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:6px; }
+  .bw > i { width:100%; max-width:46px; min-height:2px; border-radius:10px 10px 0 0; background:linear-gradient(180deg,#FF9629,#ED3024); }
+  .bw span { font-size:13px; font-weight:700; white-space:nowrap; }
+  .col b { padding:8px 0 6px; text-align:center; font-size:13px; color:var(--muted); font-weight:600; white-space:nowrap; }
+  .rows { display:grid; gap:12px; }
+  .row { display:grid; grid-template-columns:minmax(110px,170px) 1fr minmax(70px,auto); gap:12px; align-items:center; }
+  .row .t { height:10px; border-radius:10px; background:var(--soft); overflow:hidden; } .row .t i { display:block; height:100%; border-radius:10px; background:linear-gradient(90deg,#ED3024,#FF9629); }
+  .row span:last-child { text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
+  .scroll { overflow-x:auto; } table { width:100%; border-collapse:collapse; }
+  th { text-align:left; font-size:13px; color:var(--muted); padding:10px 12px; white-space:nowrap; font-weight:700; }
+  td { padding:12px; border-top:1px solid var(--line); vertical-align:middle; } .num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .cover { width:40px; height:40px; border-radius:8px; background:linear-gradient(135deg,#ED3024,#FF9629); display:inline-block; vertical-align:middle; margin-right:10px; }
+  .pill { display:inline-block; padding:3px 11px; border-radius:999px; font-size:13px; font-weight:700; color:#fff; }
+  .stg { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+  .st { --c:#4b5563; display:grid; gap:4px; padding:14px; border-radius:14px; border:1px solid var(--line); border-left:4px solid var(--c); background:var(--soft); }
+  .st b { display:flex; align-items:center; gap:8px; font-weight:600; color:var(--muted); font-size:14px; } .st b i { width:10px; height:10px; border-radius:50%; background:var(--c); }
+  .st strong { font-size:26px; }
+  .split { display:flex; height:16px; border-radius:16px; overflow:hidden; background:var(--soft); margin-bottom:14px; }
+  .ins { display:grid; gap:10px; }
+  .in { display:grid; gap:6px; padding:16px; border-radius:14px; border:1px solid var(--line); background:var(--soft); border-left:4px solid var(--orange); }
+  .in.good { border-left-color:var(--good); } .in.warn { border-left-color:var(--bad); }
+  .in strong { font-size:16px; } .in p { color:var(--muted); font-size:14.5px; }
+  .flag { display:inline-block; width:max-content; padding:2px 10px; border-radius:999px; font-size:12.5px; font-weight:700; background:rgba(255,150,41,.18); color:var(--accent); }
+  .in.good .flag { background:rgba(34,197,94,.16); color:var(--good); } .in.warn .flag { background:rgba(239,68,68,.15); color:var(--bad); }
+  .steps { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+  .step { padding:12px; border-radius:12px; border:1px solid var(--line); background:var(--soft); text-align:center; font-weight:600; font-size:14px; } .step.done { border-color:var(--good); color:var(--good); } .step.now { border-color:var(--orange); color:var(--accent); }
+  .pick { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+  .note { border-style:dashed; color:var(--muted); line-height:1.55; }
+  @media (max-width:1000px) { .g4,.stg,.steps { grid-template-columns:repeat(2,minmax(0,1fr)); } .g3,.g2,.g2e { grid-template-columns:minmax(0,1fr); } }
+  @media (max-width:560px) { body { padding:14px; } .g4,.stg,.steps { grid-template-columns:minmax(0,1fr); } .row { grid-template-columns:90px 1fr 70px; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>Analitik Saya</h1><p>Pantau performa rilisan, pendengar, dan penghasilanmu. <b>Januari 2026 – Juni 2026</b></p></div>
+    <div class="acts"><label class="muted" for="p">Periode</label><select id="p"><option>6 bulan terakhir</option><option>12 bulan terakhir</option><option>Tahun ini</option><option>Semua waktu</option></select><button class="btn" type="button">Unduh CSV</button><button class="btn" id="theme" type="button">Tema: gelap</button></div>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="on" data-tab="a" type="button">Ringkasan</button><button data-tab="b" type="button">Rilisan Saya</button><button data-tab="c" type="button">Detail Rilisan</button><button data-tab="d" type="button">Penghasilan</button><button data-tab="e" type="button">Insight</button><button data-tab="f" type="button">Publishing</button>
+  </nav>
+
+  <!-- A. Ringkasan -->
+  <section data-panel="a" class="on">
+    <p class="intro">Gambaran singkat: berapa banyak lagumu didengar, berapa penghasilanmu, dan sampai mana rilisanmu.</p>
+    <div class="g4">
+      <div class="panel kpi" style="--a:#ED3024"><span>Total stream</span><strong>184.320</strong><span class="delta up">▲ 12,4% <i>dibanding periode sebelumnya</i></span><small>Pemutaran di semua platform.</small></div>
+      <div class="panel kpi" style="--a:#16a34a"><span>Penghasilanmu</span><strong>Rp 2.480.500</strong><span class="delta up">▲ 9,1% <i>dibanding periode sebelumnya</i></span><small>Bagian artis, setelah pembagian.</small></div>
+      <div class="panel kpi" style="--a:#d97706"><span>Per 1.000 stream</span><strong>Rp 13.460</strong><span class="delta down">▼ 2,8% <i>dibanding periode sebelumnya</i></span><small>Rata-rata penghasilan tiap 1.000 pemutaran.</small></div>
+      <div class="panel kpi" style="--a:#2563eb"><span>Rilisan tayang</span><strong>7 dari 9</strong><small>2 rilisan masih dalam proses.</small></div>
+    </div>
+    <div class="panel"><div class="head"><div><h2>Status rilisanmu</h2><small>Rilisan terakhir: "Senandung Baru" · Sedang Ditinjau</small></div><button class="btn" type="button">Lihat semua rilisan</button></div>
+      <div class="stg">
+        <div class="st" style="--c:#ca8a04"><b><i></i>Menunggu</b><strong>0</strong></div>
+        <div class="st" style="--c:#ea580c"><b><i></i>Revisi</b><strong>1</strong></div>
+        <div class="st" style="--c:#1d4ed8"><b><i></i>Sedang Ditinjau</b><strong>1</strong></div>
+        <div class="st" style="--c:#15803d"><b><i></i>Rilis</b><strong>7</strong></div>
+      </div></div>
+    <div class="g2">
+      <div class="panel"><div class="head"><div><h2>Stream per bulan</h2><small>Total pemutaran tiap bulan</small></div></div>
+        <div class="chart"><div class="col"><div class="bw"><span>22.140</span><i style="height:46%"></i></div><b>Jan 26</b></div><div class="col"><div class="bw"><span>25.980</span><i style="height:54%"></i></div><b>Feb 26</b></div><div class="col"><div class="bw"><span>29.410</span><i style="height:61%"></i></div><b>Mar 26</b></div><div class="col"><div class="bw"><span>27.050</span><i style="height:56%"></i></div><b>Apr 26</b></div><div class="col"><div class="bw"><span>33.700</span><i style="height:70%"></i></div><b>Mei 26</b></div><div class="col"><div class="bw"><span>46.040</span><i style="height:85%"></i></div><b>Jun 26</b></div></div></div>
+      <div class="panel"><div class="head"><div><h2>Lagu teratas</h2><small>Berdasarkan stream</small></div></div>
+        <div class="rows"><div class="row"><span>Senja di Kota</span><span class="t"><i style="width:100%"></i></span><span>61.200</span></div><div class="row"><span>Hujan Pertama</span><span class="t"><i style="width:68%"></i></span><span>41.800</span></div><div class="row"><span>Pulang</span><span class="t"><i style="width:44%"></i></span><span>27.100</span></div><div class="row"><span>Lampu Jalan</span><span class="t"><i style="width:31%"></i></span><span>19.000</span></div></div></div>
+    </div>
+    <div class="g2e">
+      <div class="panel"><div class="head"><div><h2>Platform teratas</h2><small>Tempat lagumu paling banyak didengar</small></div></div><div class="rows"><div class="row"><span>Spotify</span><span class="t"><i style="width:100%"></i></span><span>88.400</span></div><div class="row"><span>TikTok</span><span class="t"><i style="width:52%"></i></span><span>46.100</span></div><div class="row"><span>YouTube Music</span><span class="t"><i style="width:30%"></i></span><span>26.700</span></div><div class="row"><span>Apple Music</span><span class="t"><i style="width:15%"></i></span><span>13.300</span></div></div></div>
+      <div class="panel"><div class="head"><div><h2>Negara pendengar</h2><small>Dari laporan distribusi</small></div></div><div class="rows"><div class="row"><span>Indonesia</span><span class="t"><i style="width:100%"></i></span><span>131.900</span></div><div class="row"><span>Malaysia</span><span class="t"><i style="width:22%"></i></span><span>29.100</span></div><div class="row"><span>Singapura</span><span class="t"><i style="width:9%"></i></span><span>11.800</span></div><div class="row"><span>Lainnya</span><span class="t"><i style="width:8%"></i></span><span>11.520</span></div></div></div>
+    </div>
+  </section>
+
+  <!-- B. Rilisan Saya -->
+  <section data-panel="b">
+    <p class="intro">Semua rilisanmu dengan stream, penghasilan, dan statusnya. Klik sebuah rilisan untuk melihat detailnya.</p>
+    <div class="panel"><div class="head"><div><h2>Performa rilisan</h2><small>Diurutkan berdasarkan stream pada periode ini</small></div><div class="pick"><select><option>Semua status</option><option>Rilis</option><option>Dalam proses</option></select><select><option>Urutkan: Stream</option><option>Urutkan: Penghasilan</option><option>Urutkan: Terbaru</option></select></div></div>
+      <div class="scroll"><table><thead><tr><th>Rilisan</th><th>Tipe</th><th>Status</th><th class="num">Stream</th><th class="num">Perubahan</th><th class="num">Penghasilan</th></tr></thead><tbody>
+        <tr><td><span class="cover"></span><b>Senja di Kota</b><br><small>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Single · rilis 12 Mar 2026</small></td><td>Single</td><td><span class="pill" style="background:#15803d">Rilis</span></td><td class="num">61.200</td><td class="num up">▲ 18%</td><td class="num">Rp 823.000</td></tr>
+        <tr><td><span class="cover"></span><b>Hujan Pertama</b><br><small>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Album · 8 lagu</small></td><td>Album</td><td><span class="pill" style="background:#15803d">Rilis</span></td><td class="num">48.900</td><td class="num up">▲ 6%</td><td class="num">Rp 658.400</td></tr>
+        <tr><td><span class="cover"></span><b>Pulang</b><br><small>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Single</small></td><td>Single</td><td><span class="pill" style="background:#15803d">Rilis</span></td><td class="num">27.100</td><td class="num down">▼ 9%</td><td class="num">Rp 364.700</td></tr>
+        <tr><td><span class="cover"></span><b>Lampu Jalan</b><br><small>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Single</small></td><td>Single</td><td><span class="pill" style="background:#15803d">Rilis</span></td><td class="num">19.000</td><td class="num down">▼ 21%</td><td class="num">Rp 255.800</td></tr>
+        <tr><td><span class="cover"></span><b>Senandung Baru</b></td><td>Single</td><td><span class="pill" style="background:#1d4ed8">Sedang Ditinjau</span></td><td class="num">–</td><td class="num">–</td><td class="num">–</td></tr>
+        <tr><td><span class="cover"></span><b>Doa Ibu</b></td><td>Single</td><td><span class="pill" style="background:#ea580c">Revisi</span></td><td class="num">–</td><td class="num">–</td><td class="num">–</td></tr>
+      </tbody></table></div></div>
+  </section>
+
+  <!-- C. Detail rilisan -->
+  <section data-panel="c">
+    <p class="intro">Semua yang perlu kamu tahu tentang satu rilisan: perjalanannya, pendengarnya, dan penghasilannya.</p>
+    <div class="panel"><div class="pick"><label class="muted" for="r">Rilisan</label><select id="r"><option>Senja di Kota (Single)</option><option>Hujan Pertama (Album)</option><option>Pulang (Single)</option></select><span class="pill" style="background:#15803d">Rilis</span><small>Tayang sejak 12 Mar 2026 · UPC 8991234567890</small></div></div>
+    <div class="g4">
+      <div class="panel kpi" style="--a:#ED3024"><span>Stream</span><strong>61.200</strong><span class="delta up">▲ 18% <i>vs periode sebelumnya</i></span></div>
+      <div class="panel kpi" style="--a:#16a34a"><span>Penghasilan</span><strong>Rp 823.000</strong><span class="delta up">▲ 15% <i>vs periode sebelumnya</i></span></div>
+      <div class="panel kpi" style="--a:#d97706"><span>Per 1.000 stream</span><strong>Rp 13.448</strong></div>
+      <div class="panel kpi" style="--a:#2563eb"><span>Platform aktif</span><strong>6</strong><small>Spotify menyumbang 54%.</small></div>
+    </div>
+    <div class="panel"><div class="head"><div><h2>Perjalanan rilisan</h2><small>Dari pengajuan sampai tayang</small></div></div>
+      <div class="steps"><div class="step done">✓ Diajukan<br><small>2 Mar</small></div><div class="step done">✓ Ditinjau<br><small>5 Mar</small></div><div class="step done">✓ Diunggah ke platform<br><small>9 Mar</small></div><div class="step done">✓ Tayang<br><small>12 Mar</small></div></div></div>
+    <div class="g2">
+      <div class="panel"><div class="head"><div><h2>Stream per bulan</h2><small>Sejak tayang</small></div></div>
+        <div class="chart"><div class="col"><div class="bw"><span>9.800</span><i style="height:55%"></i></div><b>Mar 26</b></div><div class="col"><div class="bw"><span>12.400</span><i style="height:68%"></i></div><b>Apr 26</b></div><div class="col"><div class="bw"><span>14.900</span><i style="height:80%"></i></div><b>Mei 26</b></div><div class="col"><div class="bw"><span>24.100</span><i style="height:85%"></i></div><b>Jun 26</b></div></div></div>
+      <div class="panel"><div class="head"><div><h2>Platform</h2><small>Untuk rilisan ini</small></div></div><div class="rows"><div class="row"><span>Spotify</span><span class="t"><i style="width:100%"></i></span><span>33.100</span></div><div class="row"><span>TikTok</span><span class="t"><i style="width:44%"></i></span><span>14.500</span></div><div class="row"><span>YouTube Music</span><span class="t"><i style="width:28%"></i></span><span>9.300</span></div><div class="row"><span>Lainnya</span><span class="t"><i style="width:13%"></i></span><span>4.300</span></div></div></div>
+    </div>
+    <div class="g2e">
+      <div class="panel"><div class="head"><div><h2>Negara pendengar</h2></div></div><div class="rows"><div class="row"><span>Indonesia</span><span class="t"><i style="width:100%"></i></span><span>44.900</span></div><div class="row"><span>Malaysia</span><span class="t"><i style="width:24%"></i></span><span>10.800</span></div><div class="row"><span>Singapura</span><span class="t"><i style="width:8%"></i></span><span>3.600</span></div></div></div>
+      <div class="panel"><div class="head"><div><h2>Lagu dalam rilisan</h2></div></div><div class="scroll"><table><thead><tr><th>Lagu</th><th class="num">Stream</th><th class="num">Penghasilan</th></tr></thead><tbody><tr><td><b>Senja di Kota</b><br><small>ISRC IDABC2600001</small></td><td class="num">61.200</td><td class="num">Rp 823.000</td></tr></tbody></table></div></div>
+    </div>
+  </section>
+
+  <!-- D. Penghasilan -->
+  <section data-panel="d">
+    <p class="intro">Berapa uang yang sudah masuk dan berapa yang masih menunggu, supaya tidak bingung kenapa stream ada tapi uang belum cair.</p>
+    <div class="g3">
+      <div class="panel kpi" style="--a:#16a34a"><span>Penghasilan periode ini</span><strong>Rp 2.480.500</strong><span class="delta up">▲ 9,1% <i>dibanding periode sebelumnya</i></span></div>
+      <div class="panel kpi" style="--a:#2563eb"><span>Sudah masuk transaksi</span><strong>Rp 1.920.000</strong><small>Sudah dicairkan atau dalam proses cair.</small></div>
+      <div class="panel kpi" style="--a:#d97706"><span>Menunggu pencocokan</span><strong>Rp 560.500</strong><small>Laporan sudah masuk, masih dicocokkan ke rilisanmu.</small></div>
+    </div>
+    <div class="panel"><div class="head"><div><h2>Penghasilan per bulan</h2><small>Juta Rp</small></div><button class="btn" type="button">Buka Transaksi Saya</button></div>
+      <div class="chart"><div class="col"><div class="bw"><span>0,3</span><i style="height:40%"></i></div><b>Jan 26</b></div><div class="col"><div class="bw"><span>0,3</span><i style="height:44%"></i></div><b>Feb 26</b></div><div class="col"><div class="bw"><span>0,4</span><i style="height:52%"></i></div><b>Mar 26</b></div><div class="col"><div class="bw"><span>0,4</span><i style="height:50%"></i></div><b>Apr 26</b></div><div class="col"><div class="bw"><span>0,5</span><i style="height:62%"></i></div><b>Mei 26</b></div><div class="col"><div class="bw"><span>0,6</span><i style="height:85%"></i></div><b>Jun 26</b></div></div></div>
+    <div class="panel"><div class="head"><div><h2>Penghasilan per platform</h2></div></div><div class="scroll"><table><thead><tr><th>Platform</th><th class="num">Stream</th><th class="num">Penghasilan</th><th class="num">Per 1.000 stream</th></tr></thead><tbody><tr><td><b>Spotify</b></td><td class="num">88.400</td><td class="num">Rp 1.366.000</td><td class="num">Rp 15.452</td></tr><tr><td><b>TikTok</b></td><td class="num">46.100</td><td class="num">Rp 520.100</td><td class="num">Rp 11.282</td></tr><tr><td><b>YouTube Music</b></td><td class="num">26.700</td><td class="num">Rp 372.900</td><td class="num">Rp 13.966</td></tr><tr><td><b>Apple Music</b></td><td class="num">13.300</td><td class="num">Rp 221.500</td><td class="num">Rp 16.654</td></tr></tbody></table></div></div>
+  </section>
+
+  <!-- E. Insight -->
+  <section data-panel="e">
+    <p class="intro">Ringkasan dalam bahasa sederhana dari angka-angkamu, plus hal yang bisa kamu lakukan berikutnya.</p>
+    <div class="g2e">
+      <div class="panel"><div class="head"><div><h2>Yang berjalan baik</h2></div></div><div class="ins">
+        <div class="in good"><span class="flag">Bagus</span><strong>"Senja di Kota" naik 18%</strong><p>Rilisan terbarumu tumbuh paling cepat. Pertahankan dengan konten pendek di TikTok.</p></div>
+        <div class="in good"><span class="flag">Bagus</span><strong>Stream naik 12,4%</strong><p>Total pemutaran lebih tinggi dari periode sebelumnya.</p></div></div></div>
+      <div class="panel"><div class="head"><div><h2>Perlu perhatian</h2></div></div><div class="ins">
+        <div class="in warn"><span class="flag">Perlu perhatian</span><strong>"Lampu Jalan" turun 21%</strong><p>Pertimbangkan promosi ulang atau masukkan ke playlist.</p></div>
+        <div class="in warn"><span class="flag">Perlu perhatian</span><strong>1 rilisan butuh revisi</strong><p>"Doa Ibu" menunggu perbaikanmu. Selesaikan agar bisa tayang.</p></div>
+        <div class="in"><span class="flag">Info</span><strong>71% pendengar dari Indonesia</strong><p>Malaysia tumbuh 22%; ada peluang menjangkau pendengar di sana.</p></div></div></div>
+    </div>
+  </section>
+
+  <!-- F. Publishing -->
+  <section data-panel="f">
+    <p class="intro">Hanya tampil bila fitur Publishing aktif di akunmu. Memantau pengajuan hak cipta lagu.</p>
+    <div class="g4">
+      <div class="panel kpi" style="--a:#d97706"><span>Total pengajuan</span><strong>5</strong></div>
+      <div class="panel kpi" style="--a:#16a34a"><span>Selesai</span><strong>3</strong></div>
+      <div class="panel kpi" style="--a:#2563eb"><span>Dalam proses</span><strong>1</strong><small>Menunggu tanda tangan.</small></div>
+      <div class="panel kpi" style="--a:#4b5563"><span>Draft</span><strong>1</strong><small>Lanjutkan di langkah split sheet.</small></div>
+    </div>
+  </section>
+
+  <div class="panel note">Mockup, bukan data nyata. Pada implementasi: halaman ini memakai data milik artis yang sedang masuk saja (stream, penghasilan, rilisan, lagu, platform, negara dari laporan distribusi). Penghasilan memakai bagian artis, bukan bagian sistem. Insight dihitung dari data tanpa AI. Tab Publishing hanya muncul bila fitur Publishing aktif. Pengaturan periode dan unduh CSV memakai data yang sama dengan halaman. Belum ada kode atau database yang diubah.</div>
+</main>
+<script>
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('[data-panel]').forEach(p => p.classList.toggle('on', p.dataset.panel === b.dataset.tab));
+});
+document.getElementById('theme').onclick = function () { const h = document.documentElement, l = h.dataset.theme === 'dark'; h.dataset.theme = l ? 'light' : 'dark'; this.textContent = 'Tema: ' + (l ? 'terang' : 'gelap'); };
+</script>
+</body>
+</html>

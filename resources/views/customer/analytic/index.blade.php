@@ -1,188 +1,209 @@
 @extends('layouts.app')
-
-@section('title', 'Analytics & Penghasilan')
-
-@section('header')
-    <div class="analytics-page-header">
-        <div>
-            <span>{{ __('ANALYTICS & PENGHASILAN') }}</span>
-            <h1>{{ __('Analytics & Penghasilan') }}</h1>
-            <p>{{ __('Pantau performa katalog dari laporan distribusi yang diterima.') }}</p>
-        </div>
-        <form method="GET" action="{{ route('analytics.index') }}" class="analytics-period-form">
-            <span class="material-icons-outlined" aria-hidden="true">calendar_month</span>
-            <label for="analytics-date-range" class="visually-hidden">{{ __('Pilih periode laporan') }}</label>
-            <select name="date_range" id="analytics-date-range" aria-label="{{ __('Periode laporan') }}">
-                <option value="last_completed_quarter" @selected($dateRange === 'last_completed_quarter')>{{ __('Kuartal terakhir') }}</option>
-                <option value="last_6_months" @selected($dateRange === 'last_6_months')>{{ __('6 bulan terakhir') }}</option>
-                <option value="last_12_months" @selected($dateRange === 'last_12_months')>{{ __('12 bulan terakhir') }}</option>
-                <option value="this_year" @selected($dateRange === 'this_year')>{{ __('Tahun ini') }}</option>
-                <option value="last_year" @selected($dateRange === 'last_year')>{{ __('Tahun lalu') }}</option>
-                <option value="all_time" @selected($dateRange === 'all_time')>{{ __('Semua waktu') }}</option>
-            </select>
-            <span class="analytics-period-display">{{ \Carbon\Carbon::parse($startDate)->locale('id')->isoFormat('D MMM') }} – {{ \Carbon\Carbon::parse($endDate)->locale('id')->isoFormat('D MMM YYYY') }}</span>
-            <button type="submit" class="visually-hidden">{{ __('Terapkan') }}</button>
-        </form>
-    </div>
+@section('title')
+{{ __('My Analytics') }}
 @endsection
 
-@section('content')
 @php
-    $formatStreams = fn ($value) => number_format((int) $value, 0, ',', '.');
-    $formatMoney = fn ($value) => 'Rp'.number_format((float) $value, 0, ',', '.');
-    $trendUp = $trendDirection === 'up';
-    $trendDown = $trendDirection === 'down';
-    $countryName = function ($code) {
-        $normalized = strtoupper(trim((string) $code));
-
-        if (strlen($normalized) !== 2) {
-            return $code;
-        }
-
-        try {
-            return \Symfony\Component\Intl\Countries::getName($normalized, 'id') ?: $code;
-        } catch (\Throwable $exception) {
-            return $code;
-        }
+    $n = fn ($v) => number_format((float) $v, 0, ',', '.');
+    $rp = fn ($v) => 'Rp '.number_format((float) $v, 0, ',', '.');
+    $dec = fn ($v) => str_replace('.', ',', (string) $v);
+    $delta = function ($v) use ($dec) {
+        if ($v === null) return '<span class="flat">'.e(__('No previous period to compare')).'</span>';
+        $up = $v >= 0;
+        return '<span class="'.($up ? 'up' : 'down').'">'.($up ? '▲' : '▼').' '.$dec(abs($v)).'% <i>'.e(__('vs previous period')).'</i></span>';
     };
+    $bars = function ($items, $key) {
+        $m = max(1, collect($items)->max($key));
+        return collect($items)->map(fn ($i) => ['name' => $i->name, 'v' => (float) $i->$key, 'pct' => round((float) $i->$key / $m * 100)]);
+    };
+    $month = fn ($ym) => \Carbon\Carbon::createFromFormat('!Y-m', $ym)->locale(app()->getLocale())->isoFormat('MMMM YYYY');
+    $periodLabel = $d['hasData'] ? ($d['range']['from'] ? $month($d['range']['from']).' – '.$month($d['range']['to']) : __('All data up to :m', ['m' => $month($d['range']['to'])])) : '';
+    $r = $d['revenue'];
+    $sel = $d['selected'];
+    $monthlyMax = max(1, $d['monthly']->max('streams'));
+    $revMax = max(1, $d['monthly']->max('revenue'));
+    $statusColors = ['pending' => '#ca8a04', 'revision' => '#ea580c', 'review' => '#1d4ed8', 'uploading' => '#7c3aed', 'released' => '#15803d'];
+    $pill = fn ($s) => '<span class="an-pill" style="background:'.e($statusColors[$s] ?? '#4b5563').'">'.e(__(config('release-status.'.$s.'.0', ucfirst($s)))).'</span>';
+    $tabs = ['summary' => __('Summary'), 'releases' => __('My Releases'), 'detail' => __('Release Detail'), 'revenue' => __('Earnings'), 'insight' => __('Insights')];
+    if ($d['publishing']) $tabs['publishing'] = __('Publishing');
+    $rangeQs = fn (array $extra = []) => array_merge(['range' => $d['range']['key']], $extra);
 @endphp
-<div class="analytics-page">
-    <div class="analytics-data-note"><span class="material-icons-outlined">info</span>{{ __('Data terakhir tersedia:') }} <strong>{{ \Carbon\Carbon::parse($latestAvailableDate)->locale('id')->isoFormat('MMMM YYYY') }}</strong>{{ __('. Laporan dapat mengalami jeda dari mitra distribusi.') }}</div>
 
-    <div class="analytics-summary-grid">
-        <article class="analytics-summary-card">
-            <span class="analytics-summary-icon stream material-icons-outlined">headphones</span>
-            <div><small>{{ __('Total stream') }}</small><strong>{{ $formatStreams($currentPeriod) }}</strong><em class="{{ $trendUp ? 'up' : ($trendDown ? 'down' : '') }}"><span class="material-icons-outlined">{{ $trendUp ? 'trending_up' : ($trendDown ? 'trending_down' : 'remove') }}</span>@if($trendUp || $trendDown){{ number_format(abs($trendPercentage), 1, ',', '.') }}% vs periode sebelumnya @else Belum ada pembanding @endif</em></div>
-        </article>
-        <article class="analytics-summary-card">
-            <span class="analytics-summary-icon income material-icons-outlined">account_balance_wallet</span>
-            <div><small>{{ __('Estimasi penghasilan') }}</small><strong>{{ $formatMoney($periodRevenue) }}</strong><em>{{ __('Nilai penghasilan klien pada laporan') }}</em></div>
-        </article>
-        <article class="analytics-summary-card">
-            <span class="analytics-summary-icon release material-icons-outlined">album</span>
-            <div><small>{{ __('Rilis berperforma') }}</small><strong>{{ $formatStreams($releaseCount) }}</strong><em>{{ __('Rilis dengan stream pada periode ini') }}</em></div>
-        </article>
-        <article class="analytics-summary-card">
-            <span class="analytics-summary-icon platform material-icons-outlined">equalizer</span>
-            <div><small>{{ __('Platform terlapor') }}</small><strong>{{ $formatStreams($platformCount) }}</strong><em>{{ __('Platform dengan aktivitas tercatat') }}</em></div>
-        </article>
+@section('content')
+<div class="an">
+    <div class="an-top">
+        <div><h1>{{ __('My Analytics') }}</h1><p class="muted">{{ __('Track how your releases are played and what they earn you.') }} @if ($periodLabel)<b>{{ $periodLabel }}</b>@endif</p></div>
+        <form method="GET" action="{{ route('analytics.index') }}">
+            <label for="an-range">{{ __('Period') }}</label>
+            <select id="an-range" name="range" onchange="this.form.submit()">
+                @foreach (['6' => __('Last 6 months'), '12' => __('Last 12 months'), 'ytd' => __('This year'), 'all' => __('All time')] as $k => $label)
+                    <option value="{{ $k }}" @selected($d['range']['key'] === $k)>{{ $label }}</option>
+                @endforeach
+            </select>
+            <a class="an-btn" href="{{ route('analytics.index', $rangeQs(['csv' => 1])) }}">{{ __('Download CSV') }}</a>
+        </form>
     </div>
 
-    <div class="analytics-primary-grid">
-        <article class="analytics-card analytics-chart-card">
-            <header><div><h2>{{ __('Tren stream & penghasilan') }}</h2><p>{{ \Carbon\Carbon::parse($startDate)->locale('id')->isoFormat('D MMM YYYY') }} – {{ \Carbon\Carbon::parse($endDate)->locale('id')->isoFormat('D MMM YYYY') }}</p></div><div class="analytics-legend"><span><i class="green"></i>{{ __('Stream') }}</span><span><i class="red"></i>{{ __('Penghasilan') }}</span></div></header>
-            @if($monthsFormatted->isNotEmpty())<div id="analytics-bars" class="analytics-bars"></div>@else<div class="analytics-no-data"><span class="material-icons-outlined">bar_chart</span>{{ __('Belum ada laporan pada periode ini.') }}</div>@endif
-        </article>
-        <article class="analytics-card">
-            <header><div><h2>{{ __('Platform teratas') }}</h2><p>{{ __('Berdasarkan total stream') }}</p></div></header>
-            @forelse($platformRows as $index => $platform)
-                @php($share = $currentPeriod ? ($platform->streams / $currentPeriod) * 100 : 0)
-                <div class="analytics-rank"><b>{{ $index + 1 }}</b><div><strong>{{ $platform->platform }}</strong><span><i style="width:{{ min($share, 100) }}%"></i></span></div><em>{{ $formatStreams($platform->streams) }}</em><small>{{ number_format($share, 1, ',', '.') }}%</small></div>
-            @empty
-                <div class="analytics-no-data compact"><span class="material-icons-outlined">music_off</span>{{ __('Belum ada data platform.') }}</div>
-            @endforelse
-        </article>
-    </div>
+    @unless ($d['hasData'] || $d['totalReleases'])
+        <div class="an-sec"><p class="muted">{{ __('No data yet') }}. {{ __('Your numbers appear here after the first distribution report is received.') }}</p></div>
+    @endunless
 
-    <div class="analytics-secondary-grid">
-        <article class="analytics-card">
-            <header><div><h2>{{ __('Wilayah pendengar') }}</h2><p>{{ __('Negara berdasarkan laporan distribusi') }}</p></div></header>
-            @forelse($countryRows as $index => $country)
-                @php($share = $currentPeriod ? ($country->streams / $currentPeriod) * 100 : 0)
-                <div class="analytics-country"><b>{{ $index + 1 }}</b><div><strong>{{ $countryName($country->country) }}</strong><span><i style="width:{{ min($share, 100) }}%"></i></span></div><em>{{ number_format($share, 1, ',', '.') }}%</em></div>
-            @empty
-                <div class="analytics-no-data compact"><span class="material-icons-outlined">public_off</span>{{ __('Belum ada data wilayah.') }}</div>
-            @endforelse
-        </article>
-        <article class="analytics-card analytics-insights">
-            <header><div><h2>{{ __('Insight untuk kamu') }}</h2><p>{{ __('Ringkasan dari periode yang dipilih') }}</p></div></header>
-            @if($topTrack && $topTrack->streams > 0)<div class="analytics-insight featured"><span class="material-icons-outlined">lightbulb</span><div><small>{{ __('LAGU TERKUAT') }}</small><strong>{{ $topTrack->title }}</strong><p>Menyumbang {{ number_format($trackShare, 1, ',', '.') }}% dari seluruh stream pada periode ini.</p></div></div>@endif
-            <div class="analytics-insight"><span class="material-icons-outlined">{{ $trendUp ? 'trending_up' : ($trendDown ? 'trending_down' : 'remove') }}</span><div><strong>{{ $trendUp ? 'Stream meningkat' : ($trendDown ? 'Stream menurun' : 'Perbandingan belum tersedia') }}</strong><p>@if($trendUp || $trendDown){{ number_format(abs($trendPercentage), 1, ',', '.') }}% dibandingkan periode sebelumnya.@else Pilih periode dengan data pembanding untuk melihat perubahan performa.@endif</p></div></div>
-            @if($countryRows->first())<div class="analytics-insight"><span class="material-icons-outlined">public</span><div><strong>Wilayah terkuat: {{ $countryName($countryRows->first()->country) }}</strong><p>{{ number_format(($countryRows->first()->streams / max($currentPeriod, 1)) * 100, 1, ',', '.') }}% stream tercatat dari wilayah ini.</p></div></div>@endif
-        </article>
-    </div>
+    <nav class="an-tabs" role="tablist" aria-label="{{ __('My Analytics') }}">
+        @foreach ($tabs as $key => $label)
+            <button type="button" role="tab" data-tab="{{ $key }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}">{{ $label }}</button>
+        @endforeach
+    </nav>
 
-    <article class="analytics-card analytics-performance-card">
-        <header><div><h2>{{ __('Performa rilismu') }}</h2><p>{{ __('Semua rilis diurutkan berdasarkan stream pada periode ini · 20 rilis per halaman') }}</p></div></header>
-        @if($releases->isEmpty())<div class="analytics-no-data compact"><span class="material-icons-outlined">album</span>{{ __('Belum ada rilis pada akun ini.') }}</div>
+    {{-- Summary --}}
+    <section class="an-pane is-on" data-pane="summary">
+        <p class="an-intro">{{ __('The short version: how much your songs are played, what you earn, and where your releases stand.') }}</p>
+        <div class="an-g4">
+            <div class="an-sec an-kpi" style="--a:#ed3024"><span>{{ __('Total streams') }}</span><strong>{{ $n($r['streams']) }}</strong>{!! $delta($r['change']['streams']) !!}<small>{{ __('Plays on all platforms.') }}</small></div>
+            <div class="an-sec an-kpi" style="--a:#16a34a"><span>{{ __('Your earnings') }}</span><strong>{{ $rp($r['revenue']) }}</strong>{!! $delta($r['change']['revenue']) !!}<small>{{ __('Your share, after the split.') }}</small></div>
+            <div class="an-sec an-kpi" style="--a:#d97706"><span>{{ __('Per 1,000 streams') }}</span><strong>{{ $rp($r['per1000']) }}</strong>{!! $delta($r['change']['per1000']) !!}<small>{{ __('Average earning per 1,000 plays.') }}</small></div>
+            <div class="an-sec an-kpi" style="--a:#2563eb"><span>{{ __('Live releases') }}</span><strong>{{ $n($d['status']['released']) }} / {{ $n($d['totalReleases']) }}</strong><small>{{ __(':n releases still in progress.', ['n' => $n($d['totalReleases'] - $d['status']['released'])]) }}</small></div>
+        </div>
+        <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Your release status') }}</h2></div><a class="an-btn" href="{{ route('releases.index') }}">{{ __('See all releases') }}</a></div>
+            <div class="an-stg">
+                @foreach ($d['status'] as $s => $c)
+                    <div class="an-st" style="--c:{{ $statusColors[$s] }}"><b><i></i>{{ __(config('release-status.'.$s.'.0')) }}</b><strong>{{ $n($c) }}</strong></div>
+                @endforeach
+            </div></div>
+        <div class="an-g2">
+            <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Monthly streams') }}</h2><small>{{ __('Plays per month') }}</small></div></div>
+                <div class="an-chart" role="img" aria-label="{{ __('Monthly streams') }}">@forelse ($d['monthly'] as $m)<div class="an-col"><div class="an-bw"><span>{{ $n($m['streams']) }}</span><i style="height:{{ max(1, round($m['streams'] / $monthlyMax * 85)) }}%"></i></div><b>{{ $m['label'] }}</b></div>@empty<p class="muted">{{ __('No data yet') }}</p>@endforelse</div></div>
+            <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Top tracks') }}</h2><small>{{ __('By streams') }}</small></div></div>
+                <div class="an-rows">@forelse ($bars($d['topTracks'], 'streams') as $i)<div class="an-row"><span>{{ $i['name'] }}</span><span class="t"><i style="width:{{ $i['pct'] }}%"></i></span><span>{{ $n($i['v']) }}</span></div>@empty<p class="muted">{{ __('No data yet') }}</p>@endforelse</div></div>
+        </div>
+        <div class="an-g2e">
+            <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Top platforms') }}</h2><small>{{ __('Where your songs are played most') }}</small></div></div>
+                <div class="an-rows">@forelse ($bars($d['platforms'], 'streams') as $i)<div class="an-row"><span>{{ $i['name'] }}</span><span class="t"><i style="width:{{ $i['pct'] }}%"></i></span><span>{{ $n($i['v']) }}</span></div>@empty<p class="muted">{{ __('No data yet') }}</p>@endforelse</div></div>
+            <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Listener countries') }}</h2><small>{{ __('From distribution reports') }}</small></div></div>
+                <div class="an-rows">@forelse ($bars($d['countries'], 'streams') as $i)<div class="an-row"><span>{{ $i['name'] }}</span><span class="t"><i style="width:{{ $i['pct'] }}%"></i></span><span>{{ $n($i['v']) }}</span></div>@empty<p class="muted">{{ __('No data yet') }}</p>@endforelse</div></div>
+        </div>
+    </section>
+
+    {{-- My Releases --}}
+    <section class="an-pane" data-pane="releases">
+        <p class="an-intro">{{ __('All your releases with streams, earnings and status. Open the Release Detail tab for one release.') }}</p>
+        <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Release performance') }}</h2><small>{{ __('Sorted by streams in this period') }}</small></div></div>
+            <div class="an-scroll"><table class="an-grid"><thead><tr><th>{{ __('Release') }}</th><th>{{ __('Type') }}</th><th>{{ __('Status') }}</th><th class="num">{{ __('Streams') }}</th><th class="num">{{ __('Change') }}</th><th class="num">{{ __('Earnings') }}</th></tr></thead><tbody>
+                @forelse ($d['releases'] as $x)
+                    <tr><td><a href="{{ route('analytics.index', $rangeQs(['release' => $x->id])) }}#detail"><b>{{ $x->title }}</b></a></td><td>{{ ucfirst((string) $x->type) }}</td><td>{!! $pill($x->status) !!}</td>
+                        <td class="num">{{ $x->streams ? $n($x->streams) : '–' }}</td>
+                        <td class="num">@if ($x->change !== null)<span class="{{ $x->change >= 0 ? 'up' : 'down' }}">{{ $x->change >= 0 ? '▲' : '▼' }} {{ $dec(abs($x->change)) }}%</span>@else –@endif</td>
+                        <td class="num">{{ $x->revenue ? $rp($x->revenue) : '–' }}</td></tr>
+                @empty<tr><td colspan="6" class="muted">{{ __('No data yet') }}</td></tr>@endforelse
+            </tbody></table></div></div>
+    </section>
+
+    {{-- Release detail --}}
+    <section class="an-pane" data-pane="detail">
+        <p class="an-intro">{{ __('Everything about one release: its journey, its listeners and its earnings.') }}</p>
+        @if ($sel)
+            @php
+                $rel = $sel['release'];
+                $order = ['pending' => 1, 'revision' => 1, 'review' => 2, 'uploading' => 3, 'released' => 4];
+                $stepNo = $order[$rel->status] ?? 1;
+                $steps = [__('Submitted'), __('Reviewed'), __('Uploaded to platforms'), __('Live')];
+                $selMax = max(1, $sel['monthly']->max('streams'));
+                $top = $sel['platforms']->first();
+                $totalPl = max(1, $sel['platforms']->sum('streams'));
+            @endphp
+            <div class="an-sec"><form method="GET" action="{{ route('analytics.index') }}" class="an-pick">
+                <input type="hidden" name="range" value="{{ $d['range']['key'] }}">
+                <label for="an-rel">{{ __('Release') }}</label>
+                <select id="an-rel" name="release" onchange="this.form.action += '#detail'; this.form.submit()">
+                    @foreach ($d['releases'] as $x)<option value="{{ $x->id }}" @selected($x->id === $rel->id)>{{ $x->title }} ({{ ucfirst((string) $x->type) }})</option>@endforeach
+                </select>
+                {!! $pill($rel->status) !!}
+                @if ($rel->upc)<small class="muted">UPC {{ $rel->upc }}</small>@endif
+            </form></div>
+            <div class="an-g4">
+                <div class="an-sec an-kpi" style="--a:#ed3024"><span>{{ __('Streams') }}</span><strong>{{ $n($sel['total']['streams']) }}</strong><small>{{ __('Since release') }}</small></div>
+                <div class="an-sec an-kpi" style="--a:#16a34a"><span>{{ __('Earnings') }}</span><strong>{{ $rp($sel['total']['revenue']) }}</strong><small>{{ __('Your share, since release') }}</small></div>
+                <div class="an-sec an-kpi" style="--a:#d97706"><span>{{ __('Per 1,000 streams') }}</span><strong>{{ $rp($sel['total']['per1000']) }}</strong></div>
+                <div class="an-sec an-kpi" style="--a:#2563eb"><span>{{ __('Active platforms') }}</span><strong>{{ $n($sel['platforms']->count()) }}</strong>@if ($top)<small>{{ __(':p is :s% of streams.', ['p' => $top->name, 's' => round($top->streams / $totalPl * 100)]) }}</small>@endif</div>
+            </div>
+            <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Release journey') }}</h2><small>{{ __('From submission to live') }}</small></div></div>
+                @if ($rel->status === 'revision')<p class="an-note">{{ __('This release needs a revision before it can continue.') }}</p>@endif
+                <div class="an-steps">@foreach ($steps as $i => $label)<div class="an-step {{ $i + 1 < $stepNo || ($rel->status === 'released') ? 'done' : ($i + 1 === $stepNo ? 'now' : '') }}">{{ ($i + 1 < $stepNo || $rel->status === 'released') ? '✓ ' : '' }}{{ $label }}</div>@endforeach</div></div>
+            <div class="an-g2">
+                <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Monthly streams') }}</h2><small>{{ __('Last 12 months with data') }}</small></div></div>
+                    <div class="an-chart" role="img" aria-label="{{ __('Monthly streams') }}">@forelse ($sel['monthly'] as $m)<div class="an-col"><div class="an-bw"><span>{{ $n($m['streams']) }}</span><i style="height:{{ max(1, round($m['streams'] / $selMax * 85)) }}%"></i></div><b>{{ $m['label'] }}</b></div>@empty<p class="muted">{{ __('No data yet') }}</p>@endforelse</div></div>
+                <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Platforms') }}</h2><small>{{ __('For this release') }}</small></div></div>
+                    <div class="an-rows">@forelse ($bars($sel['platforms'], 'streams') as $i)<div class="an-row"><span>{{ $i['name'] }}</span><span class="t"><i style="width:{{ $i['pct'] }}%"></i></span><span>{{ $n($i['v']) }}</span></div>@empty<p class="muted">{{ __('No data yet') }}</p>@endforelse</div></div>
+            </div>
+            <div class="an-g2e">
+                <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Listener countries') }}</h2></div></div>
+                    <div class="an-rows">@forelse ($bars($sel['countries'], 'streams') as $i)<div class="an-row"><span>{{ $i['name'] }}</span><span class="t"><i style="width:{{ $i['pct'] }}%"></i></span><span>{{ $n($i['v']) }}</span></div>@empty<p class="muted">{{ __('No data yet') }}</p>@endforelse</div></div>
+                <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Tracks in this release') }}</h2></div></div>
+                    <div class="an-scroll"><table class="an-grid"><thead><tr><th>{{ __('Track') }}</th><th class="num">{{ __('Streams') }}</th><th class="num">{{ __('Earnings') }}</th></tr></thead><tbody>
+                        @foreach ($sel['tracks'] as $t)<tr><td><b>{{ $t->title }}</b>@if ($t->isrc)<br><small class="muted">ISRC {{ $t->isrc }}</small>@endif</td><td class="num">{{ $n($t->streams) }}</td><td class="num">{{ $rp($t->revenue) }}</td></tr>@endforeach
+                    </tbody></table></div></div>
+            </div>
         @else
-            <div class="table-responsive"><table class="analytics-performance-table analytics-release-table"><thead><tr><th>#</th><th>{{ __('Rilis') }}</th><th>{{ __('Artis') }}</th><th>{{ __('Format') }}</th><th>{{ __('Stream') }}</th><th>{{ __('Estimasi penghasilan') }}</th><th class="analytics-action-heading">{{ __('Aksi') }}</th></tr></thead><tbody>@foreach($releases as $index => $release)@php($artistNames = collect($release->primaryartists ?? [])->map(fn ($artist) => data_get($artist, 'name'))->filter()->implode(', '))<tr><td>{{ $releases->firstItem() + $index }}</td><td><a class="analytics-release-link" href="{{ route('analytics.release.statistics', $release->id) }}" aria-label="Lihat statistik rilis untuk {{ $release->title }}"><span class="material-icons-outlined">album</span><strong>{{ $release->title }}</strong><i class="material-icons-outlined">arrow_forward</i></a></td><td>{{ $artistNames ?: '—' }}</td><td>{{ ucfirst($release->type ?: 'Rilis') }}</td><td>{{ $formatStreams($release->streams) }}</td><td>{{ $formatMoney($release->revenue) }}</td><td class="analytics-action-cell"><a class="analytics-view-button" href="{{ route('analytics.release.statistics', $release->id) }}" aria-label="Lihat detail analitik {{ $release->title }}"><span class="material-icons-outlined">visibility</span><span>{{ __('View') }}</span></a></td></tr>@endforeach</tbody></table></div>
-            <nav class="analytics-pagination" aria-label="{{ __('Navigasi halaman rilis') }}">
-                <span class="analytics-pagination-summary">Menampilkan {{ $releases->firstItem() }}–{{ $releases->lastItem() }} dari {{ $releases->total() }} rilis</span>
-                @if($releases->hasPages())
-                    @php($firstPage = max(1, $releases->currentPage() - 2))
-                    @php($lastPage = min($releases->lastPage(), $releases->currentPage() + 2))
-                    <div class="analytics-pagination-links">
-                        @if($releases->onFirstPage())
-                            <span class="is-disabled">{{ __('‹ Sebelumnya') }}</span>
-                        @else
-                            <a href="{{ $releases->previousPageUrl() }}">{{ __('‹ Sebelumnya') }}</a>
-                        @endif
-                        @if($firstPage > 1)
-                            <a href="{{ $releases->url(1) }}">1</a>
-                            @if($firstPage > 2)
-                                <span class="is-ellipsis">…</span>
-                            @endif
-                        @endif
-                        @for($page = $firstPage; $page <= $lastPage; $page++)
-                            @if($page === $releases->currentPage())
-                                <span class="is-current" aria-current="page">{{ $page }}</span>
-                            @else
-                                <a href="{{ $releases->url($page) }}">{{ $page }}</a>
-                            @endif
-                        @endfor
-                        @if($lastPage < $releases->lastPage())
-                            @if($lastPage < $releases->lastPage() - 1)
-                                <span class="is-ellipsis">…</span>
-                            @endif
-                            <a href="{{ $releases->url($releases->lastPage()) }}">{{ $releases->lastPage() }}</a>
-                        @endif
-                        @if($releases->hasMorePages())
-                            <a href="{{ $releases->nextPageUrl() }}">{{ __('Berikutnya ›') }}</a>
-                        @else
-                            <span class="is-disabled">{{ __('Berikutnya ›') }}</span>
-                        @endif
-                    </div>
-                @endif
-            </nav>
+            <div class="an-sec"><p class="muted">{{ __('No data yet') }}</p></div>
         @endif
-    </article>
+    </section>
+
+    {{-- Earnings --}}
+    <section class="an-pane" data-pane="revenue">
+        <p class="an-intro">{{ __('What you earned from your streams. Payouts are shown in My Transactions.') }}</p>
+        <div class="an-g3">
+            <div class="an-sec an-kpi" style="--a:#16a34a"><span>{{ __('Earnings this period') }}</span><strong>{{ $rp($r['revenue']) }}</strong>{!! $delta($r['change']['revenue']) !!}</div>
+            <div class="an-sec an-kpi" style="--a:#2563eb"><span>{{ __('Earnings all time') }}</span><strong>{{ $rp($r['allTime']) }}</strong></div>
+            <div class="an-sec an-kpi" style="--a:#d97706"><span>{{ __('Latest month') }}</span><strong>{{ $r['lastMonth'] ? $rp($r['lastMonth']['revenue']) : '–' }}</strong>@if ($r['lastMonth'])<small>{{ $r['lastMonth']['label'] }}</small>@endif</div>
+        </div>
+        <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Monthly earnings') }}</h2><small>{{ __('Your share in Rupiah') }}</small></div><a class="an-btn" href="{{ route('settlements.index') }}">{{ __('Open My Transactions') }}</a></div>
+            <div class="an-chart" role="img" aria-label="{{ __('Monthly earnings') }}">@forelse ($d['monthly'] as $m)<div class="an-col"><div class="an-bw"><span>{{ $n($m['revenue']) }}</span><i style="height:{{ max(1, round($m['revenue'] / $revMax * 85)) }}%"></i></div><b>{{ $m['label'] }}</b></div>@empty<p class="muted">{{ __('No data yet') }}</p>@endforelse</div></div>
+        <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Earnings per platform') }}</h2></div></div>
+            <div class="an-scroll"><table class="an-grid"><thead><tr><th>{{ __('Platform') }}</th><th class="num">{{ __('Streams') }}</th><th class="num">{{ __('Earnings') }}</th><th class="num">{{ __('Per 1,000 streams') }}</th></tr></thead><tbody>
+                @forelse ($d['platforms'] as $p)<tr><td><b>{{ $p->name }}</b></td><td class="num">{{ $n($p->streams) }}</td><td class="num">{{ $rp($p->revenue) }}</td><td class="num">{{ $p->streams > 0 ? $rp($p->revenue / $p->streams * 1000) : '–' }}</td></tr>@empty<tr><td colspan="4" class="muted">{{ __('No data yet') }}</td></tr>@endforelse
+            </tbody></table></div></div>
+    </section>
+
+    {{-- Insights --}}
+    <section class="an-pane" data-pane="insight">
+        <p class="an-intro">{{ __('Plain-language notes from your numbers, and what you can do next.') }}</p>
+        <div class="an-g2e">
+            <div class="an-sec"><div class="an-bar"><div><h2>{{ __('What is going well') }}</h2></div></div><div class="an-ins">@include('admin.analytics._insights', ['items' => collect($d['insights'])->where('level', 'good')])</div></div>
+            <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Needs attention') }}</h2></div></div><div class="an-ins">@include('admin.analytics._insights', ['items' => collect($d['insights'])->where('level', '!=', 'good')])</div></div>
+        </div>
+    </section>
+
+    {{-- Publishing --}}
+    @if ($d['publishing'])
+        @php $pub = $d['publishing']; @endphp
+        <section class="an-pane" data-pane="publishing">
+            <p class="an-intro">{{ __('Your song-rights submissions.') }}</p>
+            <div class="an-g4">
+                <div class="an-sec an-kpi" style="--a:#d97706"><span>{{ __('Total submissions') }}</span><strong>{{ $n($pub['total']) }}</strong></div>
+                <div class="an-sec an-kpi" style="--a:#16a34a"><span>{{ __('Completed') }}</span><strong>{{ $n($pub['completed']) }}</strong></div>
+                <div class="an-sec an-kpi" style="--a:#2563eb"><span>{{ __('In progress') }}</span><strong>{{ $n($pub['inProgress']) }}</strong></div>
+                <div class="an-sec an-kpi" style="--a:#4b5563"><span>{{ __('Rejected, expired or cancelled') }}</span><strong>{{ $n($pub['other']) }}</strong></div>
+            </div>
+        </section>
+    @endif
 </div>
 @endsection
 
 @push('css')
-<style>
-.sf-app .main-wrapper .main-content{max-width:1440px!important;padding:2rem!important;background:#000000!important;border:0!important}.analytics-page-header{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin:0 0 22px}.analytics-page-header>div>span{display:block;color:#ff7131;font-size:11px;font-weight:800;letter-spacing:.16em;margin-bottom:8px}.analytics-page-header h1{margin:0;color:#f8fafc!important;font-size:34px!important;line-height:1.1;font-weight:800!important}.analytics-page-header p{color:#9aacc2!important;font-size:14px;margin:8px 0 0!important}.analytics-period-form{height:48px;display:flex;align-items:center;gap:9px;background:#141414;border:1px solid #2c3c54;border-radius:12px;padding:5px 6px 5px 13px}.analytics-period-form>span{color:#c5d2e0}.analytics-period-form select{min-width:148px;background:#1a1a1a;color:#f8fafc;border:0;border-radius:7px;padding:9px;font-size:13px;font-weight:700;outline:0}.analytics-period-form button{height:34px;background:#ff6230;border:0;border-radius:7px;color:#fff;padding:0 15px;font-weight:800;font-size:12px}.analytics-page{color:#d7e1ee}.analytics-data-note{display:flex;align-items:center;gap:8px;background:#171717;border:1px solid #23466d;border-radius:10px;color:#aecbed;padding:11px 13px;font-size:12px;margin-bottom:18px}.analytics-data-note span{font-size:18px;color:#65a9f6}.analytics-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:18px}.analytics-summary-card,.analytics-card{background:#131313!important;border:1px solid #2a3a51!important;border-radius:16px;box-shadow:0 10px 26px rgba(0,0,0,.16)}.analytics-summary-card{min-height:126px;padding:20px;display:flex;gap:14px;align-items:center}.analytics-summary-icon{height:48px;width:48px;display:grid;place-items:center;border-radius:14px;font-size:24px}.analytics-summary-icon.stream{color:#38d996;background:#123f36}.analytics-summary-icon.income{color:#f87171;background:#482328}.analytics-summary-icon.release{color:#b395ff;background:#232323}.analytics-summary-icon.platform{color:#64c9f6;background:#212121}.analytics-summary-card small{display:block;color:#9eb0c6;font-size:12px;font-weight:700;margin-bottom:4px}.analytics-summary-card strong{display:block;color:#fff;font-size:23px;line-height:1.1}.analytics-summary-card em{display:flex;align-items:center;gap:2px;color:#8da0b7;font-size:10px;font-style:normal;margin-top:7px}.analytics-summary-card em span{font-size:14px}.analytics-summary-card em.up{color:#39d89d}.analytics-summary-card em.down{color:#fb7185}.analytics-primary-grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(340px,.9fr);gap:18px;margin-bottom:18px}.analytics-secondary-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(340px,1.1fr);gap:18px;margin-bottom:18px}.analytics-card{padding:20px}.analytics-card header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px}.analytics-card h2{color:#f8fafc!important;font-size:17px!important;font-weight:800!important;margin:0 0 4px!important}.analytics-card header p{color:#8fa1b8!important;font-size:12px;margin:0!important}.analytics-legend{display:flex;gap:14px;white-space:nowrap;color:#a9b7c8;font-size:11px}.analytics-legend i{display:inline-block;height:8px;width:8px;border-radius:50%;margin-right:4px}.analytics-legend .green{background:#29c687}.analytics-legend .red{background:#f05252}.analytics-bars{height:290px}.analytics-rank{display:grid;grid-template-columns:24px minmax(0,1fr) auto 42px;gap:9px;align-items:center;padding:9px 0}.analytics-rank>b,.analytics-country>b{height:22px;width:22px;border-radius:50%;display:grid;place-items:center;background:#232323;color:#d6e0eb;font-size:11px}.analytics-rank strong,.analytics-country strong{display:block;color:#f3f6fa;font-size:12px}.analytics-rank>div>span,.analytics-country>div>span{display:block;height:5px;background:#262626;border-radius:20px;margin-top:6px;overflow:hidden}.analytics-rank>div>span i,.analytics-country>div>span i{display:block;height:100%;background:linear-gradient(90deg,#ff563c,#ff8838);border-radius:inherit}.analytics-rank em,.analytics-country em{font-style:normal;color:#eef4fa;font-size:11px;font-weight:700}.analytics-rank>small{color:#93a6bd;text-align:right;font-size:10px}.analytics-country{display:grid;grid-template-columns:24px minmax(0,1fr) 44px;gap:10px;align-items:center;padding:10px 0}.analytics-insight{display:flex;gap:11px;padding:11px 0;border-top:1px solid #293a51}.analytics-insight.featured{border:1px solid #6c3e35;background:#261f22;border-radius:11px;padding:12px;margin-bottom:8px}.analytics-insight>span{display:grid;place-items:center;flex:0 0 32px;height:32px;border-radius:9px;background:#1f1f1f;color:#7dbcf9;font-size:18px}.analytics-insight.featured>span{background:#553522;color:#ff9f43}.analytics-insight small{display:block;color:#ff873b;font-size:9px;font-weight:800;letter-spacing:.1em}.analytics-insight strong{display:block;color:#f8fafc;font-size:12px}.analytics-insight p{color:#9db0c7;font-size:11px;line-height:1.45;margin:3px 0 0}.analytics-performance-card{margin-bottom:18px}.analytics-performance-table{width:100%;min-width:680px;border-collapse:collapse}.analytics-performance-table th{color:#8fa1b8;font-size:10px;text-transform:uppercase;letter-spacing:.05em;text-align:left;padding:10px 8px;border-bottom:1px solid #32425a}.analytics-performance-table td{color:#b9c7d8;font-size:12px;padding:11px 8px;border-bottom:1px solid #25354c}.analytics-performance-table tbody tr:last-child td{border-bottom:0}.analytics-performance-table th:nth-child(n+4),.analytics-performance-table td:nth-child(n+4){text-align:right}.analytics-performance-table td:nth-child(2){color:#f8fafc;font-weight:700}.analytics-performance-table td:nth-child(2) span{vertical-align:middle;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:#2a2630;color:#fb8555;font-size:15px;margin-right:7px}.analytics-no-data{height:250px;display:grid;place-content:center;gap:6px;text-align:center;color:#8fa1b8;font-size:12px}.analytics-no-data span{font-size:30px}.analytics-no-data.compact{height:150px}@media(max-width:1100px){.analytics-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-primary-grid,.analytics-secondary-grid{grid-template-columns:1fr}}@media(max-width:700px){.sf-app .main-wrapper .main-content{padding:18px!important}.analytics-page-header{align-items:stretch;flex-direction:column}.analytics-period-form{width:max-content}.analytics-summary-grid{grid-template-columns:1fr}.analytics-primary-grid,.analytics-secondary-grid{gap:14px}}
-</style>
-<style>
-.analytics-summary-grid{background:transparent!important}
-.analytics-summary-card{--analytics-accent:#3b82f6;background:transparent!important;background-image:none!important;border:1px solid color-mix(in srgb,var(--analytics-accent) 48%,transparent)!important;border-top:3px solid var(--analytics-accent)!important;box-shadow:none!important;transition:transform .18s ease,border-color .18s ease,background-color .18s ease}
-.analytics-summary-card:nth-child(1){--analytics-accent:#3b82f6}.analytics-summary-card:nth-child(2){--analytics-accent:#10b981}.analytics-summary-card:nth-child(3){--analytics-accent:#f59e0b}.analytics-summary-card:nth-child(4){--analytics-accent:#a855f7}
-.analytics-summary-card:hover{transform:translateY(-3px);border-color:var(--analytics-accent)!important;background:color-mix(in srgb,var(--analytics-accent) 8%,transparent)!important;box-shadow:none!important}
-.analytics-summary-card:focus-within{outline:2px solid var(--analytics-accent);outline-offset:3px}
-.analytics-summary-card .analytics-summary-icon{color:var(--analytics-accent)!important;background:transparent!important;border:1px solid color-mix(in srgb,var(--analytics-accent) 35%,transparent);transition:transform .18s ease,color .18s ease}
-.analytics-summary-card:hover .analytics-summary-icon{transform:scale(1.08) rotate(-4deg)}
-@media(prefers-reduced-motion:reduce){.analytics-summary-card,.analytics-summary-card .analytics-summary-icon{transition:none}.analytics-summary-card:hover{transform:none}.analytics-summary-card:hover .analytics-summary-icon{transform:none}}
-.analytics-release-link{display:inline-flex;align-items:center;gap:7px;color:#f8fafc;text-decoration:none}.analytics-release-link:hover{color:#ff925f}.analytics-release-link>span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:#2a2630;color:#fb8555;font-size:15px}.analytics-release-link>i{margin-left:2px;color:#79b7f7;font-size:16px;opacity:0;transform:translateX(-4px);transition:opacity .16s,transform .16s}.analytics-performance-table tbody tr:hover .analytics-release-link>i{opacity:1;transform:translateX(0)}.analytics-release-table{min-width:920px}.analytics-release-table th:nth-child(5),.analytics-release-table td:nth-child(5),.analytics-release-table th:nth-child(6),.analytics-release-table td:nth-child(6){text-align:right}.analytics-action-heading,.analytics-action-cell{text-align:center!important}.analytics-view-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 12px;border:1px solid #f97316;border-radius:8px;background:transparent;color:#fb923c;text-decoration:none;font-size:12px;font-weight:800;transition:transform .16s ease,background-color .16s ease,color .16s ease}.analytics-view-button .material-icons-outlined{font-size:17px}.analytics-view-button:hover,.analytics-view-button:focus-visible{background:#f97316;color:#fff;transform:translateY(-2px)}.analytics-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 8px 2px;color:#8fa1b8;font-size:12px}.analytics-pagination-links{display:flex;align-items:center;gap:5px}.analytics-pagination-links a,.analytics-pagination-links span{min-width:31px;height:31px;padding:0 9px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #31425a;border-radius:7px;color:#b8c8da;text-decoration:none;font-weight:700}.analytics-pagination-links a:hover{border-color:#ff7131;color:#ff925f}.analytics-pagination-links .is-current{background:#ff6230;border-color:#ff6230;color:#fff}.analytics-pagination-links .is-disabled{color:#64748b;cursor:not-allowed}.analytics-pagination-links .is-ellipsis{border-color:transparent;min-width:12px;padding:0}@media(prefers-reduced-motion:reduce){.analytics-view-button{transition:none}.analytics-view-button:hover,.analytics-view-button:focus-visible{transform:none}}@media(max-width:700px){.analytics-release-link>i{display:none}.analytics-view-button>span:last-child{display:none}.analytics-view-button{width:34px;padding:0}.analytics-pagination{align-items:flex-start;flex-direction:column}.analytics-pagination-links{flex-wrap:wrap}}
-</style>
+    <link href="{{ URL::asset('css/sf-analytics.css') }}?v={{ filemtime(public_path('css/sf-analytics.css')) }}" rel="stylesheet" />
 @endpush
 
 @push('script')
-<script src="https://cdn.jsdelivr.net/npm/echarts@6.0.0/dist/echarts.min.js"></script>
-<script type="application/json" id="analytics-months">@json($monthsFormatted)</script>
-<script type="application/json" id="analytics-streams">@json($streamSeries)</script>
-<script type="application/json" id="analytics-revenue">@json($revenueSeries)</script>
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const node = document.getElementById('analytics-bars');
-    if (!node || typeof echarts === 'undefined') return;
-    const chart = echarts.init(node);
-    const months = JSON.parse(document.getElementById('analytics-months').textContent);
-    const streams = JSON.parse(document.getElementById('analytics-streams').textContent);
-    const revenue = JSON.parse(document.getElementById('analytics-revenue').textContent);
-    const rupiah = value => 'Rp' + Number(value).toLocaleString('id-ID', {maximumFractionDigits: 0});
-    chart.setOption({grid:{left:44,right:66,top:18,bottom:40},tooltip:{trigger:'axis',backgroundColor:'#182536',borderColor:'#3b4f6a',textStyle:{color:'#eef4fa'},formatter(items){return '<b>'+items[0].axisValue+'</b><br>'+items.map(item=>item.marker+' '+item.seriesName+': <b>'+(item.seriesName === 'Penghasilan' ? rupiah(item.value) : Number(item.value).toLocaleString('id-ID'))+'</b>').join('<br>')}},xAxis:{type:'category',data:months,axisLine:{lineStyle:{color:'#3a4b63'}},axisLabel:{color:'#9fb1c7',fontSize:10}},yAxis:[{type:'value',splitLine:{lineStyle:{color:'#263850'}},axisLabel:{color:'#9fb1c7',fontSize:10,formatter:value=>Number(value).toLocaleString('id-ID',{notation:'compact'})}},{type:'value',splitLine:{show:false},axisLabel:{color:'#9fb1c7',fontSize:10,formatter:value=>rupiah(value)}}],series:[{name:'Stream',type:'bar',data:streams,barMaxWidth:32,itemStyle:{color:'#29c687',borderRadius:[5,5,0,0]}},{name:'Penghasilan',type:'bar',yAxisIndex:1,data:revenue,barMaxWidth:32,itemStyle:{color:'#f05252',borderRadius:[5,5,0,0]}}]});
-    window.addEventListener('resize', () => chart.resize());
-});
-</script>
+    <script>
+        (function () {
+            const tabs = document.querySelectorAll('.an-tabs [data-tab]'), panes = document.querySelectorAll('.an-pane');
+            function show(key) {
+                tabs.forEach(t => t.setAttribute('aria-selected', t.dataset.tab === key));
+                panes.forEach(p => p.classList.toggle('is-on', p.dataset.pane === key));
+                history.replaceState(null, '', location.pathname + location.search + '#' + key);
+            }
+            tabs.forEach(t => t.addEventListener('click', () => show(t.dataset.tab)));
+            const start = location.hash.slice(1);
+            if (document.querySelector('[data-pane="' + start + '"]')) show(start);
+        })();
+    </script>
 @endpush

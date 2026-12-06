@@ -301,7 +301,7 @@
                     </li>
                 @endcan
 
-                @canany(['view-logging', 'view-roles', 'manage-automation', 'manage-settings'])
+                @canany(['view-logging', 'view-roles', 'manage-automation'])
                     <li class="menu-label">{{ __('System') }}</li>
                 @can('view-logging')
                     <li>
@@ -320,16 +320,6 @@
                                     <span class="material-symbols-outlined">automation</span>
                                 </div>
                                 <div class="menu-title">{{ __('Automation Status') }}</div>
-                            </a>
-                        </li>
-                    @endcan
-                    @can('manage-settings')
-                        <li class="{{ request()->is('admin/settings*') ? 'mm-active' : '' }}">
-                            <a href="{{route('admin.settings.index')}}">
-                                <div class="parent-icon">
-                                    <span class="material-icons-outlined">settings</span>
-                                </div>
-                                <div class="menu-title">{{ __('Settings') }}</div>
                             </a>
                         </li>
                     @endcan

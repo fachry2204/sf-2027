@@ -106,6 +106,7 @@ class AnalyticsService
             'funnel' => ['registered' => $registered, 'verified' => $verified, 'released' => $releasedEver, 'publishing' => $features['publishing'], 'active90' => $active90],
         ];
         $data['insights'] = $this->insights($data);
+        $data['targets'] = $this->targets($data);
 
         return $data;
     }
@@ -175,16 +176,27 @@ class AnalyticsService
         return $out;
     }
 
-    /** Aggregated facts only (no names, emails or IDs) for the AI. Titles only when allowed. */
-    public function forAi(array $d, bool $withTitles): array
+    /** Rule-based suggested targets: +10% on the monthly averages, half the held-up releases, +10 points on publishing. */
+    private function targets(array $d): array
     {
-        $rows = fn ($c) => $c->map(fn ($r) => ['name' => $r->name, 'streams' => (int) $r->streams, 'total' => (float) $r->total, 'user' => (float) ($r->user ?? 0), 'system' => (float) ($r->system ?? 0)])->all();
+        $fmt = fn ($n) => number_format($n, 0, ',', '.');
+        $pct = fn ($n) => str_replace('.', ',', (string) $n).'%';
+        $months = max(1, $d['monthly']->count());
+        $streams = (int) round($d['revenue']['streams'] / $months);
+        $system = (int) round($d['revenue']['system'] / $months);
+        $stuck = (int) $d['catalog']['stuck'];
+        $pen = (float) $d['publishing']['penetration'];
+        $done = (float) $d['publishing']['completion'];
+        $rows = [
+            [__('Streams per month'), 'aggregator', $fmt($streams), $fmt(round($streams * 1.1))],
+            [__('System revenue per month'), 'aggregator', 'Rp '.$fmt($system), 'Rp '.$fmt(round($system * 1.1))],
+            [__('Releases held up (Pending + Revision)'), 'aggregator', $fmt($stuck), $fmt((int) ceil($stuck / 2))],
+            [__('Publishing penetration'), 'publishing', $pct($pen), $pct(min(100, $pen + 10))],
+        ];
+        if ($d['publishing']['total'] > 0) {
+            $rows[] = [__('Publishing requests completed'), 'publishing', $pct($done), $pct(min(100, round($done + 10, 1)))];
+        }
 
-        return array_filter([
-            'period' => $d['range'], 'revenue' => $d['revenue'], 'monthly' => $d['monthly']->all(),
-            'platforms' => $rows($d['platforms']), 'countries' => $rows($d['countries']),
-            'catalog' => $d['catalog'], 'users' => $d['users'], 'publishing' => $d['publishing'], 'unsettled' => $d['unsettled'], 'funnel' => $d['funnel'],
-            'topArtistsAndTracks' => $withTitles ? ['artists' => $rows($d['artists']), 'tracks' => $d['topTracks']->map(fn ($r) => ['name' => $r->name, 'streams' => (int) $r->streams])->all()] : null,
-        ], fn ($v) => $v !== null);
+        return $rows;
     }
 }

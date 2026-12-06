@@ -183,3 +183,11 @@ html[data-bs-theme] body.sf-app .sf-split.is-ok { background:#dcfce7 !important;
 html[data-bs-theme="dark"] body.sf-app .sf-split.is-bad { background:rgba(244,63,94,.18) !important; color:#fecdd3 !important; }
 html[data-bs-theme="dark"] body.sf-app .sf-split.is-ok { background:rgba(34,197,94,.18) !important; color:#bbf7d0 !important; }
 html[data-bs-theme] body.sf-app .sf-split div { color:inherit; }
+
+/* DataTables loading box for tables that have no page-specific spinner (.rl / .pb pages bring their own). */
+html[data-bs-theme] body.sf-app div.dataTables_processing:not(:has(.rl-spinner)):not(:has(.pb-spinner)) { display:flex !important; flex-direction:column !important; align-items:center; gap:10px; width:200px !important; margin-left:-100px !important; padding:16px; border:1px solid var(--ref-line); border-radius:14px; background:var(--ref-card) !important; color:var(--ref-text) !important; box-shadow:0 12px 30px rgba(0,0,0,.25); font-size:13px; font-weight:600; }
+html[data-bs-theme] body.sf-app div.dataTables_processing[style*="display: none"] { display:none !important; }
+html[data-bs-theme] body.sf-app div.dataTables_processing:not(:has(.rl-spinner)):not(:has(.pb-spinner))::before { content:""; width:34px; height:34px; border:4px solid var(--ref-line); border-top-color:#ff9629; border-radius:50%; animation:sf-dt-spin .8s linear infinite; }
+html[data-bs-theme] body.sf-app div.dataTables_processing > div { display:none; }
+@keyframes sf-dt-spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce) { html[data-bs-theme] body.sf-app div.dataTables_processing::before { animation-duration:2.4s; } }

@@ -1,6 +1,7 @@
+@php $badge = ['good' => __('Good'), 'warn' => __('Needs attention'), 'info' => __('Info')]; @endphp
 @forelse ($items as $i)
     <div class="an-in {{ $i['level'] === 'good' ? 'is-good' : ($i['level'] === 'warn' ? 'is-warn' : '') }}">
-        @if (!empty($i['tag']))<em>{{ $i['tag'] }}</em>@endif
+        <div class="an-in-top"><span class="an-flag">{{ $badge[$i['level']] ?? $badge['info'] }}</span>@if (!empty($i['tag']))<em>{{ $i['tag'] }}</em>@endif</div>
         <strong>{{ $i['title'] }}</strong>
         <p>{{ $i['text'] }}</p>
     </div>

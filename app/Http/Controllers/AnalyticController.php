@@ -10,175 +10,33 @@ use Carbon\Carbon;
 
 use App\Models\Track;
 use App\Models\Release;
+use App\Services\ArtistAnalyticsService;
 
 
 class AnalyticController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, ArtistAnalyticsService $svc)
     {
         $profileId = current_user()->profile->id;
+        $d = $svc->build($profileId, (string) $request->query('range', '6'), $request->integer('release') ?: null);
 
-        // Reports are imported by sales month. Use the newest month that actually
-        // exists for this artist rather than inventing a reporting date.
-        $latestAvailableDate = DB::table('report_aggregate_platforms')
-            ->where('profileid', $profileId)
-            ->max('sales_month');
-        $latestAvailableDate = $latestAvailableDate
-            ? Carbon::parse($latestAvailableDate)->endOfMonth()->format('Y-m-d')
-            : Carbon::now()->subMonths(3)->endOfQuarter()->format('Y-m-d');
-
-        $dateRange = $request->input('date_range', 'last_completed_quarter');
-        $customStart = $request->input('start_date');
-        $customEnd = $request->input('end_date');
-
-        // Calculate date ranges based on filter
-        switch ($dateRange) {
-            case 'last_completed_quarter':
-                // Last completed quarter (since data is 1 quarter behind)
-                $startDate = Carbon::now()->subMonths(3)->startOfQuarter()->format('Y-m-d');
-                $endDate = Carbon::now()->subMonths(3)->endOfQuarter()->format('Y-m-d');
-                $comparisonStart = Carbon::now()->subMonths(6)->startOfQuarter()->format('Y-m-d');
-                $comparisonEnd = Carbon::now()->subMonths(6)->endOfQuarter()->format('Y-m-d');
-                break;
-            case 'last_6_months':
-                // Last 6 months ending at last completed quarter
-                $startDate = Carbon::now()->subMonths(9)->startOfMonth()->format('Y-m-d');
-                $endDate = $latestAvailableDate;
-                $comparisonStart = Carbon::now()->subMonths(15)->startOfMonth()->format('Y-m-d');
-                $comparisonEnd = Carbon::now()->subMonths(9)->endOfMonth()->format('Y-m-d');
-                break;
-            case 'last_12_months':
-                // Last 12 months ending at last completed quarter
-                $startDate = Carbon::now()->subMonths(15)->startOfMonth()->format('Y-m-d');
-                $endDate = $latestAvailableDate;
-                $comparisonStart = Carbon::now()->subMonths(27)->startOfMonth()->format('Y-m-d');
-                $comparisonEnd = Carbon::now()->subMonths(15)->endOfMonth()->format('Y-m-d');
-                break;
-            case 'this_year':
-                // Current year up to last completed quarter
-                $startDate = Carbon::now()->startOfYear()->format('Y-m-d');
-                $endDate = $latestAvailableDate;
-                $comparisonStart = Carbon::now()->subYear()->startOfYear()->format('Y-m-d');
-                $comparisonEnd = Carbon::now()->subYear()->endOfYear()->format('Y-m-d');
-                break;
-            case 'last_year':
-                $startDate = Carbon::now()->subYear()->startOfYear()->format('Y-m-d');
-                $endDate = Carbon::now()->subYear()->endOfYear()->format('Y-m-d');
-                $comparisonStart = Carbon::now()->subYears(2)->startOfYear()->format('Y-m-d');
-                $comparisonEnd = Carbon::now()->subYears(2)->endOfYear()->format('Y-m-d');
-                break;
-            case 'all_time':
-                $startDate = '2000-01-01';
-                $endDate = $latestAvailableDate;
-                $comparisonStart = null;
-                $comparisonEnd = null;
-                break;
-            case 'custom':
-                $startDate = $customStart ?: Carbon::now()->subMonths(12)->format('Y-m-d');
-                $endDate = $customEnd ? min($customEnd, $latestAvailableDate) : $latestAvailableDate;
-                $comparisonStart = null;
-                $comparisonEnd = null;
-                break;
-            default:
-                // Default to last completed quarter
-                $startDate = Carbon::now()->subMonths(3)->startOfQuarter()->format('Y-m-d');
-                $endDate = Carbon::now()->subMonths(3)->endOfQuarter()->format('Y-m-d');
-                $comparisonStart = Carbon::now()->subMonths(6)->startOfQuarter()->format('Y-m-d');
-                $comparisonEnd = Carbon::now()->subMonths(6)->endOfQuarter()->format('Y-m-d');
+        if ($request->boolean('csv')) {
+            return response()->streamDownload(function () use ($d) {
+                $o = fopen('php://output', 'w');
+                fputcsv($o, ['Bulan', 'Stream', 'Penghasilan (Rp)']);
+                foreach ($d['monthly'] as $m) {
+                    fputcsv($o, [$m['label'], $m['streams'], $m['revenue']]);
+                }
+                fputcsv($o, []);
+                fputcsv($o, ['Rilisan', 'Status', 'Stream', 'Penghasilan (Rp)']);
+                foreach ($d['releases'] as $r) {
+                    fputcsv($o, [$r->title, $r->status, $r->streams, $r->revenue]);
+                }
+                fclose($o);
+            }, 'analitik-'.$d['range']['to'].'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
         }
 
-
-        $periodPlatformRows = DB::table('report_aggregate_platforms')
-            ->where('profileid', $profileId)
-            ->whereBetween('sales_month', [$startDate, $endDate]);
-
-        $monthlyRows = (clone $periodPlatformRows)
-            ->selectRaw('sales_month, SUM(quantity) as streams, SUM(COALESCE(client_rupiah_exact, 0)) as revenue')
-            ->groupBy('sales_month')->orderBy('sales_month')->get();
-        $monthsFormatted = $monthlyRows->map(fn ($row) => Carbon::parse($row->sales_month)->locale('id')->isoFormat('MMM YYYY'))->values();
-        $streamSeries = $monthlyRows->pluck('streams')->map(fn ($value) => (int) $value)->values();
-        $revenueSeries = $monthlyRows->pluck('revenue')->map(fn ($value) => (float) $value)->values();
-
-        $currentPeriod = (int) $monthlyRows->sum('streams');
-        $periodRevenue = (float) $monthlyRows->sum('revenue');
-
-        $platformRows = (clone $periodPlatformRows)
-            ->selectRaw('platform, SUM(quantity) as streams, SUM(COALESCE(client_rupiah_exact, 0)) as revenue')
-            ->groupBy('platform')->orderByDesc('streams')->limit(5)->get();
-        $platformCount = (clone $periodPlatformRows)->distinct('platform')->count('platform');
-
-        $countryRows = DB::table('report_aggregate_countries')
-            ->where('profileid', $profileId)->whereBetween('sales_month', [$startDate, $endDate])
-            ->selectRaw('country, SUM(quantity) as streams')
-            ->groupBy('country')->orderByDesc('streams')->limit(5)->get();
-
-        $topTrack = Track::query()
-            ->where('tracks.profileid', $profileId)
-            ->leftJoin('report_aggregate_tracks as reports', function ($join) use ($profileId, $startDate, $endDate) {
-                $join->on('reports.trackid', '=', 'tracks.id')
-                    ->where('reports.profileid', $profileId)
-                    ->whereBetween('reports.sales_month', [$startDate, $endDate]);
-            })
-            ->select('tracks.id', 'tracks.title', DB::raw('SUM(COALESCE(reports.quantity, 0)) as streams'))
-            ->groupBy('tracks.id', 'tracks.title')
-            ->orderByDesc('streams')
-            ->first();
-
-        $releases = Release::query()
-            ->where('releases.profileid', $profileId)
-            ->leftJoin('release_track', 'release_track.release_id', '=', 'releases.id')
-            ->leftJoin('report_aggregate_tracks as reports', function ($join) use ($profileId, $startDate, $endDate) {
-                $join->on('reports.trackid', '=', 'release_track.track_id')
-                    ->where('reports.profileid', $profileId)
-                    ->whereBetween('reports.sales_month', [$startDate, $endDate]);
-            })
-            ->select(
-                'releases.id',
-                'releases.title',
-                'releases.primaryartists',
-                'releases.type',
-                'releases.releaseon',
-                DB::raw('SUM(COALESCE(reports.quantity, 0)) as streams'),
-                DB::raw('SUM(COALESCE(reports.client_rupiah_exact, 0)) as revenue')
-            )
-            ->groupBy('releases.id', 'releases.title', 'releases.primaryartists', 'releases.type', 'releases.releaseon')
-            ->orderByDesc('streams')
-            ->orderByDesc('releases.id')
-            ->paginate(20)
-            ->withQueryString();
-
-        $releaseCount = DB::table('report_aggregate_releases')
-            ->where('profileid', $profileId)->whereBetween('sales_month', [$startDate, $endDate])
-            ->distinct('releaseid')->count('releaseid');
-
-        // Comparison period data for trend calculation
-        $previousPeriod = 0;
-        $trendPercentage = 0;
-        $trendDirection = 'neutral';
-
-        if ($comparisonStart && $comparisonEnd) {
-            $previousPeriod = DB::table('report_aggregate_platforms')
-                ->where('profileid', $profileId)
-                ->where('sales_month', '>=', $comparisonStart)
-                ->where('sales_month', '<=', $comparisonEnd)
-                ->sum('quantity');
-
-            if ($previousPeriod > 0) {
-                $trendPercentage = (($currentPeriod - $previousPeriod) / $previousPeriod) * 100;
-                $trendDirection = $trendPercentage > 0 ? 'up' : ($trendPercentage < 0 ? 'down' : 'neutral');
-            } elseif ($currentPeriod > 0) {
-                $trendPercentage = 100;
-                $trendDirection = 'up';
-            }
-        }
-
-        $trackShare = $currentPeriod > 0 && $topTrack ? round(($topTrack->streams / $currentPeriod) * 100, 1) : null;
-
-        return view('customer.analytic.index', compact(
-            'monthsFormatted', 'streamSeries', 'revenueSeries', 'currentPeriod', 'periodRevenue',
-            'platformRows', 'platformCount', 'countryRows', 'releases', 'releaseCount', 'trendPercentage', 'trendDirection',
-            'dateRange', 'topTrack', 'trackShare', 'startDate', 'endDate', 'latestAvailableDate'
-        ));
+        return view('customer.analytic.index', ['d' => $d]);
     }
 
     public function releaseStatistics(Request $request, $id)
