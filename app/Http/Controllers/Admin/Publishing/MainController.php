@@ -117,6 +117,7 @@ class MainController extends Controller
                 $query->where(function ($q) use ($search) {
                     $q->where('title', 'like', "%{$search}%");
                     $q->orWhere('performer', 'like', "%{$search}%");
+                    $q->orWhere('publishings.isrc', 'like', "%{$search}%");
                     $q->orWhereRaw("CONCAT_WS(' ', user_profiles.firstname, user_profiles.lastname) LIKE ?", ["%{$search}%"]);
                 });
             }
