@@ -1,0 +1,39 @@
+/* Publishing wizard (user + admin). Visual only: React markup is untouched; extends sf-wizard.css under .sf-wz. */
+html[data-bs-theme] body .sf-pw h1 { font-family:var(--ds-font-title); font-weight:800; letter-spacing:-.01em; }
+html[data-bs-theme] body .sf-pw .breadcrumb a, html[data-bs-theme] body .sf-pw a.text-decoration-none { color:var(--ds-accent-text); }
+html[data-bs-theme] body .sf-pw .btn-primary { background:var(--ds-gradient) !important; border:0 !important; color:#fff !important; box-shadow:0 6px 16px rgba(237,48,36,.28); }
+html[data-bs-theme] body .sf-pw .btn-outline-secondary, html[data-bs-theme] body .sf-pw .btn-outline-primary { border-color:var(--ds-line-strong); background:var(--ds-surface); }
+html[data-bs-theme] body .sf-pw .btn-check:checked + .btn, html[data-bs-theme] body .sf-pw .btn.active { background:var(--ds-gradient) !important; color:#fff !important; border-color:transparent !important; box-shadow:0 4px 12px rgba(237,48,36,.25); }
+html[data-bs-theme] body .sf-pw .btn { border-radius:var(--ds-r-md); min-height:44px; }
+html[data-bs-theme] body .sf-pw :is(.alert) { border-radius:var(--ds-r-md); }
+html[data-bs-theme] body .sf-pw .form-label { font-weight:600; }
+html[data-bs-theme] body .sf-pw :is(.form-check-input:checked) { background-color:var(--ds-orange); border-color:var(--ds-orange); }
+html[data-bs-theme] body .sf-pw .table { border-radius:var(--ds-r-md); overflow:hidden; }
+@media (max-width:575.98px) { html[data-bs-theme] body .sf-pw h1 { font-size:1.4rem; } }
+
+/* the light theme repaints buttons with !important; match its specificity */
+html[data-bs-theme] body.sf-app .sf-pw :is(.btn-primary, .btn-check:checked + .btn, .btn.active) { background:var(--ds-gradient) !important; background-image:var(--ds-gradient) !important; color:#fff !important; border:0 !important; text-shadow:none; }
+html[data-bs-theme] body.sf-app .sf-pw .btn-primary * { color:#fff !important; }
+
+/* Action buttons at the bottom (user wizard): the Previous/Next row comes before the step in the markup, so reorder visually and pin it. */
+html[data-bs-theme] body .sf-pw #react-root[data-app="publishing"] .container-lg { display:flex; flex-direction:column; }
+html[data-bs-theme] body .sf-pw #react-root[data-app="publishing"] .container-lg > .d-flex.flex-column.gap-4 { order:5; }
+html[data-bs-theme] body .sf-pw #react-root[data-app="publishing"] .container-lg > div:has(> .btn-outline-secondary) { order:6; position:sticky; bottom:var(--ds-3); z-index:var(--ds-z-menu); margin:0 !important; padding:var(--ds-3); background:var(--ds-raised); border:1px solid var(--ds-line); border-radius:var(--ds-r-lg); box-shadow:var(--ds-e2); }
+html[data-bs-theme] body .sf-pw #react-root[data-app="publishing"] .container-lg > div:has(> .btn-outline-secondary) .btn { min-width:120px; }
+
+/* Admin: a single Save button, floated at the bottom right so it is always reachable. */
+html[data-bs-theme] body .sf-pw #react-root[data-app="publishing-admin"] .container-lg > .d-flex:first-child > div.d-flex:last-child { position:fixed; right:var(--ds-5); bottom:var(--ds-4); z-index:var(--ds-z-menu); padding:var(--ds-3); background:var(--ds-raised); border:1px solid var(--ds-line); border-radius:var(--ds-r-lg); box-shadow:var(--ds-e3); }
+@media (max-width:575.98px) {
+    html[data-bs-theme] body .sf-pw #react-root[data-app="publishing-admin"] .container-lg > .d-flex:first-child > div.d-flex:last-child { right:var(--ds-3); bottom:var(--ds-3); padding:var(--ds-2); }
+}
+html[data-bs-theme] body .sf-pw #react-root[data-app="publishing"] .container-lg > .sf-wizard-stepper { width:100%; }
+html[data-bs-theme] body .sf-pw #react-root[data-app="publishing"] .container-lg > .d-flex.flex-column.gap-4 { width:100%; }
+@media (max-width:575.98px) {
+    html[data-bs-theme] body .sf-pw #react-root[data-app="publishing"] .container-lg > div:has(> .btn-outline-secondary) { gap:var(--ds-2); padding:var(--ds-2); }
+    html[data-bs-theme] body .sf-pw #react-root[data-app="publishing"] .container-lg > div:has(> .btn-outline-secondary) .btn { min-width:0 !important; flex:1 1 0; padding-inline:var(--ds-2); white-space:normal; line-height:1.2; }
+}
+html[data-bs-theme] body.sf-app .sf-pw .btn-success { background:var(--ds-success) !important; border:0 !important; color:#fff !important; }
+
+/* light theme repaints "box"/"card"-like rows transparent; keep the pinned bars solid */
+html[data-bs-theme] body.sf-app .sf-pw #react-root[data-app="publishing"] .container-lg > div:has(> .btn-outline-secondary),
+html[data-bs-theme] body.sf-app .sf-pw #react-root[data-app="publishing-admin"] .container-lg > .d-flex:first-child > div.d-flex:last-child { background:var(--ds-raised) !important; border:1px solid var(--ds-line) !important; }

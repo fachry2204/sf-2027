@@ -37,8 +37,6 @@
         </div>
     </header>
 
-    @include('components.publishing-migration-banner')
-
     <div class="pb-box pb-tabs" role="tablist" aria-label="{{ __('Publishing status') }}">
         @foreach (\Illuminate\Support\Arr::except($sections, 'draft') as $key => [$name, $icon])
             <button type="button" role="tab" data-status="{{ $key }}" aria-selected="{{ $key === $active ? 'true' : 'false' }}">
