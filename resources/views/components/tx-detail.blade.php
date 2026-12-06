@@ -4,6 +4,7 @@
     $profile = $doc->profile;
     $name = $profile->fullname;
     $fmt = fn ($n) => number_format($n, 0, ',', '.');
+    $multi = isset($rows->first()['gross']); // settlement rows carry gross and aggregator share; transaction rows only the amount
     $statusMap = ['pending' => ['pend', 'Pending'], 'carried_over' => ['carry', 'Carried Over'], 'transferred' => ['ok', 'Transferred'], 'completed' => ['ok', 'Completed']];
     [$chipClass, $chipLabel] = $statusMap[$doc->status] ?? ['plain', ucfirst($doc->status)];
     $docs = [
@@ -28,15 +29,29 @@
             <h2>{{ __('Revenue Breakdown') }}</h2>
             <div class="tx-scroll">
                 <table class="tx-grid">
-                    <thead><tr><th>{{ __('Period') }}</th><th class="tx-n">{{ __('Amount') }}</th></tr></thead>
+                    <thead><tr>
+                        <th>{{ __('Period') }}</th>
+                        @if ($multi)
+                            <th class="tx-n">{{ __('Total Revenue') }}</th>
+                            <th class="tx-n">{{ __('Aggregator Share (column)') }}</th>
+                        @endif
+                        <th class="tx-n">{{ __('Received') }}</th>
+                    </tr></thead>
                     <tbody>
                         @foreach ($rows as $row)
-                            <tr><td>{{ $row['label'] }}</td><td class="tx-n">{{ $fmt($row['amount']) }}</td></tr>
+                            <tr>
+                                <td>{{ $row['label'] }}</td>
+                                @if ($multi)
+                                    <td class="tx-n">{{ $fmt($row['gross']) }}</td>
+                                    <td class="tx-n">{{ $fmt($row['aggregator']) }}</td>
+                                @endif
+                                <td class="tx-n">{{ $fmt($row['amount']) }}</td>
+                            </tr>
                         @endforeach
-                        <tr class="tx-total"><td class="tx-n">{{ __('Total Revenue') }}</td><td class="tx-n">{{ $fmt($subtotal) }}</td></tr>
-                        <tr class="tx-total"><td class="tx-n">{{ __('Carried Over') }}</td><td class="tx-n">{{ $fmt($carried) }}</td></tr>
-                        <tr class="tx-total"><td class="tx-n">{{ __('PPh 21') }}</td><td class="tx-n {{ $tax < 0 ? 'tx-neg' : '' }}">{{ $fmt($tax) }}</td></tr>
-                        <tr class="tx-total tx-total--last"><td class="tx-n">{{ __('Grand Total Revenue') }}</td><td class="tx-n">{{ $fmt($total) }}</td></tr>
+                        <tr class="tx-total"><td class="tx-n" colspan="{{ $multi ? 3 : 1 }}">{{ __('Total Revenue') }}</td><td class="tx-n">{{ $fmt($subtotal) }}</td></tr>
+                        <tr class="tx-total"><td class="tx-n" colspan="{{ $multi ? 3 : 1 }}">{{ __('Carried Over') }}</td><td class="tx-n">{{ $fmt($carried) }}</td></tr>
+                        <tr class="tx-total"><td class="tx-n" colspan="{{ $multi ? 3 : 1 }}">{{ __('PPh 21') }}</td><td class="tx-n {{ $tax < 0 ? 'tx-neg' : '' }}">{{ $fmt($tax) }}</td></tr>
+                        <tr class="tx-total tx-total--last"><td class="tx-n" colspan="{{ $multi ? 3 : 1 }}">{{ __('Grand Total Revenue') }}</td><td class="tx-n">{{ $fmt($total) }}</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -49,7 +64,7 @@
             <dl>
                 <div><dt>{{ __('Bank Name') }}</dt><dd>{{ $profile->bankname }}</dd></div>
                 <div><dt>{{ __('Account Name') }}</dt><dd>{{ $profile->accountname }}</dd></div>
-                <div><dt>{{ __('Account Number') }}</dt><dd class="tx-acc"><span id="tx-account">{{ $profile->accountnumber }}</span><button type="button" class="tx-btn" id="tx-copy" data-done="{{ __('Copied') }}">{{ __('Copy') }}</button></dd></div>
+                <div><dt>{{ __('Account Number') }}</dt><dd class="tx-acc"><span id="tx-account">{{ $profile->accountnumber }}</span><button type="button" class="tx-button" id="tx-copy" data-done="{{ __('Copied') }}">{{ __('Copy') }}</button></dd></div>
             </dl>
         </div>
 
@@ -60,10 +75,10 @@
                     <div><b>{{ $d['label'] }}</b><span class="tx-state {{ $d['has'] ? 'tx-state--have' : '' }}">{{ $d['has'] ? __('Uploaded') : __('Not uploaded yet') }}</span></div>
                     <div class="tx-gap">
                         @if ($d['has'])
-                            <a class="tx-btn" href="{{ $d['url'] }}" target="_blank" rel="noopener">{{ __('Download') }}</a>
+                            <a class="tx-button" href="{{ $d['url'] }}" target="_blank" rel="noopener">{{ __('Download') }}</a>
                         @endif
                         @if ($canUpload)
-                            <a href="#" id="{{ $d['upload'] }}" class="tx-btn {{ $d['has'] ? '' : 'tx-btn--main' }}">{{ $d['has'] ? __('Replace') : __('Upload') }}</a>
+                            <a href="#" id="{{ $d['upload'] }}" class="tx-button {{ $d['has'] ? '' : 'tx-button--main' }}">{{ $d['has'] ? __('Replace') : __('Upload') }}</a>
                         @endif
                     </div>
                 </div>

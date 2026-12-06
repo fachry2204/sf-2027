@@ -1863,5 +1863,9 @@
     "Copied": "Tersalin",
     "Replace": "Ganti",
     "Transaction Slip": "Bukti Transaksi",
-    "Tax Receipt": "Bukti Pajak"
+    "Tax Receipt": "Bukti Pajak",
+    "Aggregator Share (column)": "Share Aggregator",
+    "Received": "Yang Diterima",
+    "Upload the transfer slip to mark this transaction as transferred.": "Unggah bukti transaksi untuk menandai transaksi ini sudah ditransfer.",
+    "Upload failed. Please try again.": "Unggah gagal. Coba lagi."
 }

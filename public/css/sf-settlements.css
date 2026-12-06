@@ -1,10 +1,10 @@
 /* Aggregator transactions page; builds on sf-contracts.css (kt-). */
 html[data-bs-theme] body .kt.st { grid-template-columns:minmax(0,1fr); }
-.st-hero { display:flex; flex-wrap:wrap; align-items:center; gap:16px; }
-.st-hero h4 { font-size:28px; font-weight:800; margin:0; }
-.st-hero p { margin:0; }
+.st-intro { display:flex; flex-wrap:wrap; align-items:center; gap:16px; }
+.st-intro h4 { font-size:28px; font-weight:800; margin:0; }
+.st-intro p { margin:0; }
 .st .st-wave { width:260px; height:60px; margin-left:auto; stroke:#FF9629; opacity:.7; }
-.st-hero > .kt-btn { margin-left:auto; }
+.st-intro > .kt-btn { margin-left:auto; }
 .st-wave + .kt-btn { margin-left:0 !important; }
 .st-filter { padding:18px 20px; }
 .st-filter h5 { display:flex; align-items:center; gap:10px; font-weight:800; margin:0 0 6px; }
@@ -30,7 +30,7 @@ html[data-bs-theme] body .st .st-tools :is(select,input) { min-height:40px; bord
 html[data-bs-theme] body .st table.table :is(th,td) { padding-left:10px; padding-right:10px; }
 .st .transaction-select-column { width:36px; text-align:center; }
 @media (max-width:1199.98px) { .st-fields { grid-template-columns:repeat(2,minmax(0,1fr)); } .st .st-wave { display:none; } .st-wave + .kt-btn { margin-left:auto !important; } }
-@media (max-width:767.98px) { .st-figures, .st-fields { grid-template-columns:minmax(0,1fr); } .st-hero > .kt-btn, .st-toolbar .kt-btn { width:100%; } }
+@media (max-width:767.98px) { .st-figures, .st-fields { grid-template-columns:minmax(0,1fr); } .st-intro > .kt-btn, .st-toolbar .kt-btn { width:100%; } }
 /* Searchable user filter (select2). The dropdown is attached to body, outside .st. */
 html[data-bs-theme] body .st .st-fields .select2-selection--single { height:40px; border:1px solid var(--kt-line); border-radius:10px; background:var(--kt-soft) !important; }
 html[data-bs-theme] body .st .st-fields .select2-selection__rendered { line-height:38px; padding-left:12px; font-weight:400; color:var(--kt-ink); }
@@ -45,7 +45,7 @@ html[data-bs-theme] body .select2-results__option--highlighted[aria-selected] { 
 html[data-bs-theme="dark"] body .select2-container .select2-dropdown { background:#15171C !important; color:#f4f4f5; }
 html[data-bs-theme] body .st .st-fields .select2-container .selection { flex:1 1 auto; min-width:0; }
 /* The light theme paints "hero" blocks white; this heading has no panel. */
-html[data-bs-theme] body .kt .st-hero { background:transparent !important; border:0 !important; box-shadow:none !important; padding:0; }
+html[data-bs-theme] body .kt .st-intro { background:transparent !important; border:0 !important; box-shadow:none !important; padding:0; }
 /* All four filter controls, including select2, share one look in both themes. */
 html[data-bs-theme] body .st .st-fields :is(select.form-select, .select2-selection--single) { height:44px; min-height:44px; border:1px solid var(--kt-line) !important; border-radius:10px !important; background-color:var(--kt-bg) !important; color:var(--kt-ink) !important; font:400 14px/1.4 inherit; font-family:inherit; box-shadow:none !important; }
 html[data-bs-theme] body .st .st-fields select.form-select { padding:0 36px 0 12px; }
@@ -56,3 +56,17 @@ html body .st .st-fields .select2-selection__arrow b { width:8px; height:8px; ma
 html body .st .st-fields .select2-container--open .select2-selection__arrow b { margin-top:-2px; transform:rotate(225deg); }
 html[data-bs-theme] body .st .st-fields .kt-btn { height:44px; }
 html[data-bs-theme] body .st .st-fields :is(select.form-select, .select2-selection--single, .select2-selection__rendered) { font-size:14px !important; font-weight:400 !important; }
+/* Sort arrows sit inside the header padding instead of on top of the title. */
+html[data-bs-theme] body .st table.dataTable thead th { padding-right:26px; white-space:nowrap; }
+html[data-bs-theme] body .st table.dataTable thead th.sorting::before, html[data-bs-theme] body .st table.dataTable thead th.sorting::after,
+html[data-bs-theme] body .st table.dataTable thead th.sorting_asc::before, html[data-bs-theme] body .st table.dataTable thead th.sorting_asc::after,
+html[data-bs-theme] body .st table.dataTable thead th.sorting_desc::before, html[data-bs-theme] body .st table.dataTable thead th.sorting_desc::after { right:8px; }
+/* The checkbox and Actions columns are not worth sorting; hide their arrows. */
+html[data-bs-theme] body .st table.dataTable thead th:first-child::before, html[data-bs-theme] body .st table.dataTable thead th:first-child::after,
+html[data-bs-theme] body .st table.dataTable thead th:last-child::before, html[data-bs-theme] body .st table.dataTable thead th:last-child::after { display:none; }
+html[data-bs-theme] body .st table.dataTable thead th:first-child, html[data-bs-theme] body .st table.dataTable thead th:last-child { padding-right:10px; }
+/* Pagination uses the page ink colours, not the light theme link colour. */
+html[data-bs-theme] body.sf-app .st .dataTables_paginate li.page-item a.page-link { color:var(--kt-ink) !important; -webkit-text-fill-color:var(--kt-ink) !important; background:var(--kt-soft) !important; border:1px solid var(--kt-line); border-radius:8px !important; min-width:36px; text-align:center; font-weight:700; }
+html[data-bs-theme] body.sf-app .st .dataTables_paginate li.page-item.active a.page-link { color:#fff !important; -webkit-text-fill-color:#fff !important; border:0; background:linear-gradient(90deg,#ED3024,#FF9629) !important; }
+html[data-bs-theme] body.sf-app .st .dataTables_paginate li.page-item.disabled a.page-link { opacity:.5; }
+.st .dataTables_paginate .pagination { gap:4px; margin:0; }

@@ -12,11 +12,13 @@ html[data-bs-theme] body .tx h2 { margin:0 0 12px; font-family:inherit; font-siz
 .tx-who strong { display:block; font-size:18px; overflow-wrap:anywhere; }
 .tx-who small { display:block; }
 html[data-bs-theme] body .tx-av { display:grid; place-items:center; flex:0 0 52px; height:52px; border-radius:50%; background:linear-gradient(135deg,#ED3024,#FF9629); color:#fff; font-size:20px; font-weight:800; }
-html[data-bs-theme] body .tx-chip { display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; font-weight:700; }
-html[data-bs-theme] body .tx-chip--ok { background:#15803d; color:#fff; }
-html[data-bs-theme] body .tx-chip--pend { background:#facc15; color:#3b2f00; }
-html[data-bs-theme] body .tx-chip--carry { background:#b91c1c; color:#fff; }
-html[data-bs-theme] body .tx-chip--plain { background:var(--tx-soft); color:var(--tx-ink); border:1px solid var(--tx-line); }
+/* Same colours as the status badges in the list (bg-success / bg-danger / bg-warning), per theme. */
+html[data-bs-theme] body .tx .tx-panel .tx-chip { display:inline-block; padding:4px 8px; border-radius:6px; font-size:12px; font-weight:700; -webkit-text-fill-color:currentColor; }
+html[data-bs-theme] body .tx .tx-panel .tx-chip--ok { background:#02c27a; color:#f8f9fa; }
+html[data-bs-theme] body .tx .tx-panel .tx-chip--carry { background:#fc185a; color:#f8f9fa; }
+html[data-bs-theme] body .tx .tx-panel .tx-chip--pend { background:#ffc107; color:#212529; }
+html[data-bs-theme] body .tx .tx-panel .tx-chip--plain { background:#6c757d; color:#fff; }
+html[data-bs-theme="dark"] body .tx .tx-panel .tx-chip--ok, html[data-bs-theme="dark"] body .tx .tx-panel .tx-chip--carry, html[data-bs-theme="dark"] body .tx .tx-panel .tx-chip--pend { color:#0a0a0a; }
 html[data-bs-theme] body .tx .tx-sum { display:flex; flex-wrap:wrap; gap:6px 24px; align-items:baseline; justify-content:space-between; border-left:5px solid #FF9629 !important; }
 .tx-sum strong { display:block; font-size:clamp(26px,4vw,34px); font-weight:800; letter-spacing:-.02em; }
 html[data-bs-theme] body .tx .tx-sum strong { background:linear-gradient(90deg,#ED3024,#FF9629); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; }
@@ -34,9 +36,11 @@ html[data-bs-theme] body .tx .tx-neg { color:#dc2626; }
 .tx dt { font-size:12px; font-weight:500; }
 .tx dd { margin:0; font-weight:700; overflow-wrap:anywhere; }
 .tx-acc { display:flex; gap:8px; align-items:center; justify-content:space-between; }
-html[data-bs-theme] body .tx .tx-btn { display:inline-flex; align-items:center; justify-content:center; min-height:34px; padding:0 12px; border:1px solid var(--tx-line); border-radius:10px; background:var(--tx-soft); color:var(--tx-ink); font-weight:700; font-size:13px; white-space:nowrap; text-decoration:none; cursor:pointer; -webkit-text-fill-color:currentColor; }
-html[data-bs-theme] body .tx .tx-btn--main { border:0; color:#fff; -webkit-text-fill-color:#fff; background:linear-gradient(90deg,#ED3024,#e8571f) !important; box-shadow:0 8px 18px rgba(237,48,36,.25); }
-html[data-bs-theme] body .tx .tx-btn:focus-visible { outline:3px solid #FF9629; outline-offset:2px; }
+html[data-bs-theme] body .tx .tx-button { display:inline-flex; align-items:center; justify-content:center; min-height:34px; padding:0 12px; border:1px solid var(--tx-line); border-radius:10px; background:var(--tx-soft); color:var(--tx-ink); font-weight:700; font-size:13px; white-space:nowrap; text-decoration:none; cursor:pointer; -webkit-text-fill-color:currentColor; }
+html[data-bs-theme] body .tx .tx-panel a.tx-button, html[data-bs-theme] body .tx .tx-panel button.tx-button { color:var(--tx-ink) !important; -webkit-text-fill-color:var(--tx-ink) !important; }
+html[data-bs-theme] body .tx .tx-panel a.tx-button--main { color:#fff !important; -webkit-text-fill-color:#fff !important; }
+html[data-bs-theme] body .tx .tx-button--main { border:0; color:#fff; -webkit-text-fill-color:#fff; background:linear-gradient(90deg,#ED3024,#e8571f) !important; box-shadow:0 8px 18px rgba(237,48,36,.25); }
+html[data-bs-theme] body .tx .tx-button:focus-visible { outline:3px solid #FF9629; outline-offset:2px; }
 .tx-doc { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; padding:12px 0; border-top:1px solid var(--tx-line); }
 .tx-doc:first-of-type { border-top:0; padding-top:0; }
 .tx-doc b { display:block; }

@@ -1,0 +1,58 @@
+/* Aggregator transactions page; builds on sf-contracts.css (kt-). */
+html[data-bs-theme] body .kt.st { grid-template-columns:minmax(0,1fr); }
+.st-hero { display:flex; flex-wrap:wrap; align-items:center; gap:16px; }
+.st-hero h4 { font-size:28px; font-weight:800; margin:0; }
+.st-hero p { margin:0; }
+.st .st-wave { width:260px; height:60px; margin-left:auto; stroke:#FF9629; opacity:.7; }
+.st-hero > .kt-btn { margin-left:auto; }
+.st-wave + .kt-btn { margin-left:0 !important; }
+.st-filter { padding:18px 20px; }
+.st-filter h5 { display:flex; align-items:center; gap:10px; font-weight:800; margin:0 0 6px; }
+.st-filter h5 svg { color:#FF7A00; }
+.st-fields { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) auto; gap:14px; align-items:end; }
+.st-fields :is(label,.st-field) { display:grid; gap:6px; min-width:0; font-weight:700; font-size:13px; }
+.st-fields :is(label,.st-field) > span:first-child { display:flex; align-items:center; gap:8px; }
+.st-fields svg { width:18px; height:18px; }
+html[data-bs-theme] body .st .st-fields select { min-height:40px; border:1px solid var(--kt-line); border-radius:10px; background-color:var(--kt-soft) !important; color:var(--kt-ink); }
+.st-figures { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+html[data-bs-theme] body .st .st-figure { display:flex; align-items:center; gap:16px; padding:20px; background:linear-gradient(110deg,var(--kt-bg) 45%,color-mix(in srgb,var(--st) 14%,var(--kt-bg))) !important; }
+.st .st-figure .kt-mark { flex:0 0 48px; color:var(--st); background:color-mix(in srgb,var(--st) 16%,transparent); }
+.st-figure strong { display:block; font-size:24px; line-height:1.2; font-variant-numeric:tabular-nums; }
+.st-note { display:flex; align-items:center; gap:10px; padding:12px 16px; border-radius:12px; background:rgba(59,130,246,.1); }
+.st-note svg { color:#FF7A00; }
+.st-toolbar { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; }
+html[data-bs-theme] body .st .kt-btn.st-export svg, html[data-bs-theme] body .st .kt-btn.st-open { color:#e8571f; }
+html[data-bs-theme] body .st .kt-btn.st-delete { color:#dc2626; border-color:rgba(220,38,38,.4); }
+html[data-bs-theme] body .st .kt-btn:disabled { opacity:.5; cursor:not-allowed; }
+.st-tools { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding:14px 16px; border-bottom:1px solid var(--kt-line); }
+.st-tools label { margin:0; }
+html[data-bs-theme] body .st .st-tools :is(select,input) { min-height:40px; border:1px solid var(--kt-line); border-radius:10px; background-color:var(--kt-soft) !important; color:var(--kt-ink); }
+html[data-bs-theme] body .st table.table :is(th,td) { padding-left:10px; padding-right:10px; }
+.st .transaction-select-column { width:36px; text-align:center; }
+@media (max-width:1199.98px) { .st-fields { grid-template-columns:repeat(2,minmax(0,1fr)); } .st .st-wave { display:none; } .st-wave + .kt-btn { margin-left:auto !important; } }
+@media (max-width:767.98px) { .st-figures, .st-fields { grid-template-columns:minmax(0,1fr); } .st-hero > .kt-btn, .st-toolbar .kt-btn { width:100%; } }
+/* Searchable user filter (select2). The dropdown is attached to body, outside .st. */
+html[data-bs-theme] body .st .st-fields .select2-selection--single { height:40px; border:1px solid var(--kt-line); border-radius:10px; background:var(--kt-soft) !important; }
+html[data-bs-theme] body .st .st-fields .select2-selection__rendered { line-height:38px; padding-left:12px; font-weight:400; color:var(--kt-ink); }
+html[data-bs-theme] body .st .st-fields .select2-selection__arrow { height:38px; }
+html[data-bs-theme="dark"] body .select2-dropdown { background:#15171C !important; border-color:#292B31; color:#f4f4f5; }
+html[data-bs-theme="dark"] body .select2-dropdown .select2-search__field { background:#1C1F26 !important; border-color:#292B31; color:#f4f4f5; }
+html[data-bs-theme] body .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable { background:#e8571f; color:#fff; }
+html[data-bs-theme="dark"] body .select2-container--default .select2-results__option--selected { background:#1C1F26; }
+/* Global styles give the select2 text its own box and a blue highlight; undo both. */
+html[data-bs-theme] body .st .st-fields .select2-selection__rendered { display:block; width:100%; margin:0; border:0 !important; background:transparent !important; box-shadow:none !important; }
+html[data-bs-theme] body .select2-results__option--highlighted[aria-selected] { background:#e8571f !important; color:#fff !important; }
+html[data-bs-theme="dark"] body .select2-container .select2-dropdown { background:#15171C !important; color:#f4f4f5; }
+html[data-bs-theme] body .st .st-fields .select2-container .selection { flex:1 1 auto; min-width:0; }
+/* The light theme paints "hero" blocks white; this heading has no panel. */
+html[data-bs-theme] body .kt .st-hero { background:transparent !important; border:0 !important; box-shadow:none !important; padding:0; }
+/* All four filter controls, including select2, share one look in both themes. */
+html[data-bs-theme] body .st .st-fields :is(select.form-select, .select2-selection--single) { height:44px; min-height:44px; border:1px solid var(--kt-line) !important; border-radius:10px !important; background-color:var(--kt-bg) !important; color:var(--kt-ink) !important; font:400 14px/1.4 inherit; font-family:inherit; box-shadow:none !important; }
+html[data-bs-theme] body .st .st-fields select.form-select { padding:0 36px 0 12px; }
+html[data-bs-theme] body .st .st-fields .select2-selection__rendered { height:42px; line-height:42px !important; padding:0 36px 0 12px !important; font:400 14px/42px inherit; font-family:inherit; color:var(--kt-ink) !important; }
+/* Same chevron as the neighbouring selects. */
+html body .st .st-fields .select2-selection__arrow { height:42px; width:36px; right:0; top:0; }
+html body .st .st-fields .select2-selection__arrow b { width:8px; height:8px; margin:-6px 0 0 -4px; border:solid var(--kt-ink); border-width:0 2px 2px 0 !important; transform:rotate(45deg); }
+html body .st .st-fields .select2-container--open .select2-selection__arrow b { margin-top:-2px; transform:rotate(225deg); }
+html[data-bs-theme] body .st .st-fields .kt-btn { height:44px; }
+html[data-bs-theme] body .st .st-fields :is(select.form-select, .select2-selection--single, .select2-selection__rendered) { font-size:14px !important; font-weight:400 !important; }

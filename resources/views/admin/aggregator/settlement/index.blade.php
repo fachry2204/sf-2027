@@ -13,7 +13,7 @@ Aggregator Transactions
     ];
 @endphp
 <div class="kt st">
-    <section class="st-hero">
+    <section class="st-intro">
         <div><h4>{{ __('Aggregator Transactions') }}</h4><p>{{ __('View and manage revenue transactions from aggregator partners.') }}</p></div>
         <svg class="st-wave" viewBox="0 0 260 60" aria-hidden="true"><path d="M0 40C40 10 70 55 110 30S180 5 260 28" /><path d="M96 24v14M106 14v32M116 6v46M126 18v26M136 10v38M146 22v18M156 27v8" /></svg>
         @can('generate-transactions')
