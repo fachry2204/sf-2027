@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup Analitik Admin</title>
+<style>
+  :root { --bg:#08080a; --card:#15171C; --soft:#1C1F26; --line:#292B31; --ink:#f4f4f5; --muted:#a1a7b3; --red:#ED3024; --orange:#FF9629; --good:#22c55e; --bad:#ef4444; }
+  html[data-theme="light"] { --bg:#F7F8FA; --card:#fff; --soft:#F5F6F8; --line:#E8E8E8; --ink:#0f172a; --muted:#64748b; --good:#15803d; --bad:#b91c1c; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:Inter,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); font-size:14px; padding:28px; }
+  h1,h2,h3,strong { font-family:"Plus Jakarta Sans",Inter,"Segoe UI",sans-serif; }
+  main { max-width:1180px; margin:0 auto; display:grid; gap:16px; grid-template-columns:minmax(0,1fr); }
+  button, select { font:inherit; color:inherit; }
+  svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:0 0 auto; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:18px; box-shadow:0 8px 24px rgba(15,23,42,.07); padding:18px; }
+  .muted, small { color:var(--muted); }
+  .top { display:flex; flex-wrap:wrap; gap:14px; align-items:center; }
+  .top h1 { font-size:26px; } .top p { color:var(--muted); }
+  .top .acts { margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; }
+  .btn { display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:0 16px; border-radius:10px; border:1px solid var(--line); background:var(--soft); font-weight:700; cursor:pointer; white-space:nowrap; }
+  .primary { border:0; color:#fff; background:linear-gradient(90deg,#ED3024,#e8571f); box-shadow:0 8px 18px rgba(237,48,36,.28); }
+  select { min-height:40px; border:1px solid var(--line); background:var(--soft); border-radius:10px; padding:0 10px; }
+  .filters { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .filters .muted { font-weight:600; }
+  .tabs { display:flex; gap:4px; background:var(--soft); border:1px solid var(--line); border-radius:14px; padding:4px; overflow-x:auto; }
+  .tabs button { border:0; background:transparent; padding:10px 18px; border-radius:10px; font-weight:700; cursor:pointer; color:var(--muted); white-space:nowrap; display:flex; gap:8px; align-items:center; }
+  .tabs button.on { color:#fff; background:linear-gradient(90deg,#ED3024,#e8571f); box-shadow:0 6px 14px rgba(237,48,36,.25); }
+  .grid4 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+  .grid2 { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:16px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+  .kpi { --a:#3b82f6; display:grid; gap:8px; transition:transform .2s; }
+  .kpi:hover { transform:translateY(-2px); }
+  .kpi header { display:flex; align-items:center; gap:10px; color:var(--muted); font-weight:600; }
+  .kpi .mark { width:38px; height:38px; border-radius:11px; display:grid; place-items:center; background:color-mix(in srgb,var(--a) 15%,transparent); color:var(--a); }
+  .kpi strong { font-size:28px; line-height:1.1; font-variant-numeric:tabular-nums; }
+  .delta { font-weight:700; font-size:13px; } .up { color:var(--good); } .down { color:var(--bad); }
+  .head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; align-items:center; margin-bottom:14px; }
+  .head h2 { font-size:17px; }
+  .chart { display:flex; align-items:flex-end; gap:10px; height:210px; padding-top:10px; border-bottom:1px solid var(--line); }
+  .bar { flex:1; display:grid; gap:6px; align-items:end; justify-items:center; height:100%; }
+  .bar i { width:100%; max-width:46px; border-radius:10px 10px 4px 4px; background:linear-gradient(180deg,#FF9629,#ED3024); box-shadow:0 6px 14px rgba(237,48,36,.25); }
+  .bar b { font-size:11px; color:var(--muted); font-weight:600; }
+  .bar span { font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .legend { display:flex; flex-wrap:wrap; gap:14px; margin-top:12px; color:var(--muted); font-weight:600; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; }
+  .donutwrap { display:flex; flex-wrap:wrap; gap:18px; align-items:center; justify-content:center; }
+  .donut { width:170px; height:170px; border-radius:50%; display:grid; place-items:center; }
+  .donut div { width:106px; height:106px; border-radius:50%; background:var(--card); display:grid; place-items:center; text-align:center; }
+  .donut strong { font-size:20px; display:block; }
+  .rows { display:grid; gap:12px; }
+  .row { display:grid; grid-template-columns:130px 1fr 92px; gap:12px; align-items:center; }
+  .row .t { height:9px; border-radius:9px; background:var(--soft); overflow:hidden; } .row .t i { display:block; height:100%; border-radius:9px; background:linear-gradient(90deg,#ED3024,#FF9629); }
+  .row span:last-child { text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
+  table { width:100%; border-collapse:collapse; }
+  th { text-align:left; font-size:12px; color:var(--muted); padding:10px 12px; white-space:nowrap; }
+  td { padding:11px 12px; border-top:1px solid var(--line); }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .scroll { overflow-x:auto; }
+  .rank { display:inline-grid; place-items:center; width:26px; height:26px; border-radius:50%; font-weight:700; font-size:12px; background:var(--soft); }
+  .insights { display:grid; gap:12px; }
+  .ins { display:flex; gap:12px; padding:14px; border-radius:14px; border:1px solid var(--line); background:var(--soft); }
+  .ins .mark { width:36px; height:36px; border-radius:10px; display:grid; place-items:center; background:rgba(255,150,41,.16); color:var(--orange); }
+  .ins.good .mark { background:rgba(34,197,94,.15); color:var(--good); } .ins.warn .mark { background:rgba(239,68,68,.15); color:var(--bad); }
+  .ins b { display:block; margin-bottom:2px; } .ins p { color:var(--muted); line-height:1.45; }
+  .pill { display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:700; color:#fff; }
+  .split { display:flex; height:12px; border-radius:12px; overflow:hidden; background:var(--soft); }
+  .split i:first-child { background:linear-gradient(90deg,#ED3024,#FF9629); } .split i:last-child { background:#3b82f6; }
+  .rev3 .kpi strong { font-size:26px; } .rev3 small { display:block; }
+  .sq { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; }
+  .stack { display:grid; gap:0; width:100%; max-width:46px; border-radius:10px 10px 4px 4px; overflow:hidden; box-shadow:0 6px 14px rgba(0,0,0,.18); }
+  .stack i { display:block; width:100%; max-width:none; border-radius:0; box-shadow:none; }
+  .stgrid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:16px; }
+  .st { --c:#4b5563; display:grid; gap:4px; padding:14px; border-radius:14px; border:1px solid var(--line); background:var(--soft); border-left:4px solid var(--c); }
+  .st b { display:flex; align-items:center; gap:8px; font-weight:600; color:var(--muted); } .st b i { width:10px; height:10px; border-radius:50%; background:var(--c); }
+  .st strong { font-size:24px; font-variant-numeric:tabular-nums; } .st small { font-weight:600; }
+  @media (max-width:1000px) { .stgrid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  .ai { border-color:rgba(255,150,41,.45); background:linear-gradient(110deg,rgba(255,150,41,.12),transparent 60%),var(--card); }
+  .lead { line-height:1.65; font-size:15px; }
+  .insgrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .ins .tag { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--card); border:1px solid var(--line); color:var(--muted); margin-bottom:6px; }
+  .ins .ev { display:block; margin-top:6px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .recs { display:grid; gap:12px; }
+  .rec { display:grid; gap:8px; padding:16px; border-radius:14px; border:1px solid var(--line); background:var(--soft); border-left:4px solid var(--c,#ED3024); }
+  .rec header { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .rec h3 { font-size:15px; margin-right:auto; }
+  .rec p { color:var(--muted); line-height:1.5; }
+  .rec .meta { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { padding:3px 10px; border-radius:999px; font-size:12px; font-weight:700; background:var(--card); border:1px solid var(--line); }
+  .prio-t { --c:#ED3024; } .prio-s { --c:#FF9629; } .prio-r { --c:#3b82f6; }
+  @media (max-width:1000px) { .insgrid { grid-template-columns:minmax(0,1fr); } }
+  .sub { font-size:14px; margin:14px 0 6px; color:var(--muted); }
+  .chip.agg { background:rgba(237,48,36,.14); } .chip.pub { background:rgba(59,130,246,.15); }
+  .note { border-style:dashed; color:var(--muted); line-height:1.5; }
+  [data-panel] { grid-template-columns:minmax(0,1fr); min-width:0; }
+  .grid2>*,.grid3>*,.grid4>* { min-width:0; }
+  [hidden] { display:none !important; }
+  @media (max-width:1000px) { .grid4 { grid-template-columns:repeat(2,minmax(0,1fr)); } .grid2,.grid3 { grid-template-columns:minmax(0,1fr); } }
+  @media (max-width:560px) { body { padding:14px; } .grid4 { grid-template-columns:minmax(0,1fr); } .row { grid-template-columns:96px 1fr 76px; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>Analitik</h1><p>Performa streaming, pendapatan, katalog, dan pengguna seluruh platform.</p></div>
+    <div class="acts">
+      <button class="btn" id="theme" type="button">Tema: gelap</button>
+      <button class="btn" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>Ekspor CSV</button>
+    </div>
+  </div>
+
+  <div class="panel filters">
+    <span class="muted">Periode</span><select><option>6 bulan terakhir</option><option>12 bulan terakhir</option><option>Tahun ini</option><option>Semua waktu</option></select>
+    <span class="muted">Platform</span><select><option>Semua platform</option><option>Spotify</option><option>Apple Music</option><option>YouTube Music</option></select>
+    <span class="muted">Negara</span><select><option>Semua negara</option><option>Indonesia</option><option>Malaysia</option></select>
+    <button class="btn primary" type="button" style="margin-left:auto">Terapkan</button>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="on" data-tab="ringkasan" type="button">Ringkasan</button>
+    <button data-tab="streaming" type="button">Streaming &amp; Platform</button>
+    <button data-tab="pendapatan" type="button">Pendapatan</button>
+    <button data-tab="katalog" type="button">Katalog &amp; Artis</button>
+    <button data-tab="pengguna" type="button">Pengguna</button>
+    <button data-tab="publishing" type="button">Publishing</button>
+    <button data-tab="insight" type="button">Insight</button>
+  </nav>
+
+  <!-- RINGKASAN -->
+  <section data-panel="ringkasan" class="grid" style="display:grid;gap:16px">
+    <div class="grid4">
+      <div class="panel kpi" style="--a:#ED3024"><header><span class="mark"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>Total streaming</header><strong>3.879.139</strong><span class="delta up">▲ 12,4% vs periode lalu</span></div>
+      <div class="panel kpi" style="--a:#22c55e"><header><span class="mark"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg></span>Per 1.000 streaming</header><strong>Rp 12.430</strong><span class="delta down">▼ 3,2% vs periode lalu</span></div>
+      <div class="panel kpi" style="--a:#3b82f6"><header><span class="mark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Rilisan aktif (Published)</header><strong>1.012</strong><span class="delta up">▲ 36 rilisan baru</span></div>
+      <div class="panel kpi" style="--a:#a855f7"><header><span class="mark"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 100-6"/></svg></span>Artis aktif</header><strong>412</strong><span class="delta down">▼ 2,3% vs periode lalu</span></div>
+    </div>
+    <div class="grid3 rev3">
+      <div class="panel kpi" style="--a:#22c55e"><header><span class="mark"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg></span>Pendapatan total</header><strong>Rp 48.215.300</strong><small class="muted">Diterima dari seluruh platform</small><span class="delta up">▲ 8,1% vs periode lalu</span></div>
+      <div class="panel kpi" style="--a:#ED3024"><header><span class="mark"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/></svg></span>Pendapatan user</header><strong>Rp 33.750.710</strong><small class="muted">70,0% dari total · hak artis</small><span class="delta up">▲ 7,6% vs periode lalu</span></div>
+      <div class="panel kpi" style="--a:#3b82f6"><header><span class="mark"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg></span>Pendapatan sistem</header><strong>Rp 14.464.590</strong><small class="muted">30,0% dari total · bagian SoundFresh</small><span class="delta up">▲ 9,2% vs periode lalu</span></div>
+    </div>
+    <div class="panel"><div class="head"><h2>Pembagian pendapatan</h2><small><span class="sq" style="background:#ED3024"></span>User &nbsp; <span class="sq" style="background:#3b82f6"></span>Sistem</small></div><div class="split"><i style="width:70%"></i><i style="width:30%"></i></div></div>
+    <div class="grid2">
+      <div class="panel"><div class="head"><h2>Tren streaming bulanan</h2><small>6 bulan terakhir</small></div><div class="chart" data-chart="stream"></div></div>
+      <div class="panel"><div class="head"><h2>Distribusi platform</h2></div><div class="donutwrap"><div class="donut" id="donut"><div><span><strong>3,88 jt</strong><small>streaming</small></span></div></div><div class="legend" id="dlegend" style="flex-direction:column"></div></div></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><div class="head"><h2>Insight utama</h2><small>otomatis dari data</small></div><div class="insights" id="ins-top"></div></div>
+      <div class="panel"><div class="head"><h2>Negara teratas</h2></div><div class="rows" id="countries"></div></div>
+    </div>
+  </section>
+
+  <!-- STREAMING -->
+  <section data-panel="streaming" hidden style="display:none;gap:16px">
+    <div class="grid3">
+      <div class="panel kpi" style="--a:#1db954"><header>Platform teratas</header><strong>Spotify</strong><span class="delta">41,2% dari streaming</span></div>
+      <div class="panel kpi" style="--a:#f97316"><header>Rata-rata streaming/rilisan</header><strong>3.021</strong><span class="delta up">▲ 5,6%</span></div>
+      <div class="panel kpi" style="--a:#3b82f6"><header>Platform aktif</header><strong>14</strong><span class="delta">dari 100+ platform</span></div>
+    </div>
+    <div class="panel"><div class="head"><h2>Streaming per platform</h2><small>periode terpilih</small></div><div class="rows" id="platforms"></div></div>
+    <div class="panel"><div class="head"><h2>Tipe penjualan</h2></div><div class="rows" id="salestype"></div></div>
+  </section>
+
+  <!-- PENDAPATAN -->
+  <section data-panel="pendapatan" hidden style="display:none;gap:16px">
+    <div class="grid3 rev3">
+      <div class="panel kpi" style="--a:#22c55e"><header><span class="mark"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg></span>Pendapatan total</header><strong>Rp 48.215.300</strong><small class="muted">Diterima dari seluruh platform</small><span class="delta up">▲ 8,1% vs periode lalu</span></div>
+      <div class="panel kpi" style="--a:#ED3024"><header><span class="mark"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/></svg></span>Pendapatan user</header><strong>Rp 33.750.710</strong><small class="muted">70,0% dari total · hak artis</small><span class="delta up">▲ 7,6% vs periode lalu</span></div>
+      <div class="panel kpi" style="--a:#3b82f6"><header><span class="mark"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg></span>Pendapatan sistem</header><strong>Rp 14.464.590</strong><small class="muted">30,0% dari total · bagian SoundFresh</small><span class="delta up">▲ 9,2% vs periode lalu</span></div>
+    </div>
+    <div class="panel"><div class="head"><h2>Pembagian pendapatan</h2><small><span class="sq" style="background:#ED3024"></span>User &nbsp; <span class="sq" style="background:#3b82f6"></span>Sistem</small></div><div class="split"><i style="width:70%"></i><i style="width:30%"></i></div></div>
+    <div class="grid3">
+      <div class="panel kpi" style="--a:#f59e0b"><header>Rata-rata per 1.000 streaming</header><strong>Rp 12.430</strong><span class="delta down">▼ 3,2%</span></div>
+      <div class="panel kpi" style="--a:#ED3024"><header>Belum disetel (pending)</header><strong>Rp 6.120.000</strong><span class="delta">9 laporan menunggu</span></div>
+      <div class="panel kpi" style="--a:#a855f7"><header>Sudah masuk transaksi artis</header><strong>Rp 28.940.000</strong><span class="delta">85,7% dari bagian user</span></div>
+    </div>
+    <div class="panel"><div class="head"><h2>Pendapatan bulanan: user vs sistem</h2><small>Rupiah (jt)</small></div><div class="chart" data-chart="rev"></div><div class="legend"><span><i style="background:#ED3024"></i>User</span><span><i style="background:#3b82f6"></i>Sistem</span></div></div>
+    <div class="panel"><div class="head"><h2>Pendapatan per platform</h2></div><div class="scroll"><table><thead><tr><th>Platform</th><th class="num">Total</th><th class="num">User</th><th class="num">Sistem</th><th>Pembagian</th></tr></thead><tbody id="platrev"></tbody></table></div></div>
+  </section>
+
+  <!-- KATALOG -->
+  <section data-panel="katalog" hidden style="display:none;gap:16px">
+    <div class="panel"><div class="head"><h2>Status katalog saat ini</h2><small>Total <b id="cat-total"></b> rilisan dalam proses &amp; terbit</small></div>
+      <div class="split" id="cat-bar" style="height:16px"></div>
+      <div class="stgrid" id="cat-tiles"></div></div>
+    <div class="panel"><div class="head"><h2>Rilisan teratas</h2><small>berdasarkan streaming</small></div><div class="scroll"><table><thead><tr><th>#</th><th>Rilisan</th><th>Artis</th><th class="num">Streaming</th><th class="num">Pendapatan</th></tr></thead><tbody id="top-rel"></tbody></table></div></div>
+    <div class="panel"><div class="head"><h2>Artis teratas</h2></div><div class="scroll"><table><thead><tr><th>#</th><th>Artis</th><th class="num">Rilisan</th><th class="num">Streaming</th><th class="num">Pendapatan</th></tr></thead><tbody id="top-art"></tbody></table></div></div>
+  </section>
+
+  <!-- PENGGUNA -->
+  <section data-panel="pengguna" hidden style="display:none;gap:16px">
+    <div class="grid4">
+      <div class="panel kpi" style="--a:#3b82f6"><header>Pengguna terdaftar</header><strong>1.026</strong><span class="delta up">▲ 41 baru bulan ini</span></div>
+      <div class="panel kpi" style="--a:#22c55e"><header>Terverifikasi</header><strong>874</strong><span class="delta">85,2% dari pengguna</span></div>
+      <div class="panel kpi" style="--a:#f59e0b"><header>Menunggu verifikasi</header><strong>63</strong><span class="delta down">▼ 5 dari bulan lalu</span></div>
+      <div class="panel kpi" style="--a:#a855f7"><header>Pengguna aktif</header><strong>688</strong><span class="delta">punya rilisan terbit</span></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><div class="head"><h2>Pengguna baru per bulan</h2><small>6 bulan terakhir</small></div><div class="chart" data-chart="users"></div></div>
+      <div class="panel"><div class="head"><h2>Status verifikasi</h2></div><div class="rows" id="verif"></div></div>
+    </div>
+    <div class="panel"><div class="head"><h2>Pemakaian fitur</h2><small>jumlah pengguna yang fiturnya aktif</small></div><div class="rows" id="feat"></div></div>
+  </section>
+
+  <!-- PUBLISHING -->
+  <section data-panel="publishing" hidden style="display:none;gap:16px">
+    <div class="grid4">
+      <div class="panel kpi" style="--a:#f59e0b"><header>Total pengajuan</header><strong>238</strong><span class="delta up">▲ 17 bulan ini</span></div>
+      <div class="panel kpi" style="--a:#22c55e"><header>Selesai</header><strong>151</strong><span class="delta">63,4% dari pengajuan</span></div>
+      <div class="panel kpi" style="--a:#3b82f6"><header>Dalam proses</header><strong>56</strong><span class="delta">Pending + Under Review</span></div>
+      <div class="panel kpi" style="--a:#a855f7"><header>Rata-rata waktu proses</header><strong>6 hari</strong><span class="delta up">▲ lebih cepat dari 9 hari</span></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><div class="head"><h2>Pengajuan per bulan</h2><small>6 bulan terakhir</small></div><div class="chart" data-chart="pub"></div></div>
+      <div class="panel"><div class="head"><h2>Status publishing</h2></div><div class="stgrid" id="pubst" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0"></div></div>
+    </div>
+  </section>
+
+  <!-- INSIGHT -->
+  <section data-panel="insight" hidden style="display:none;gap:16px">
+    <div class="panel ai">
+      <div class="head"><h2>Analisis &amp; strategi AI</h2><small>Gemini · model <b>gemini-2.5-flash</b> · dibuat 6 Des 2026, 14.20</small></div>
+      <p class="muted" style="margin-bottom:12px">AI membaca ringkasan angka bisnis SoundFresh (aggregator dan publishing) dan lanskap kompetitor, tanpa data pribadi, lalu menyusun temuan dan strategi. Tinjau dulu sebelum dipakai.</p>
+      <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button">Buat ulang analisis</button><button class="btn" type="button">Salin ke dokumen</button><a class="btn" href="admin-settings.html">Pengaturan AI</a></div>
+    </div>
+
+    <div class="panel"><div class="head"><h2>Ringkasan eksekutif</h2></div><p class="lead"><b>Aggregator:</b> streaming tumbuh <b>12,4%</b> dan pendapatan sistem <b>Rp 14,46 jt</b>, tetapi pendapatan per 1.000 streaming turun <b>3,2%</b> dan 38 artis belum merilis dalam 90 hari. <b>Publishing:</b> 238 pengajuan dengan <b>63,4%</b> selesai, namun baru <b>301 dari 812</b> artis aggregator memakai publishing: ini peluang pertumbuhan terbesar. Pasar bertumpu pada Indonesia (80,4%) dan Spotify (41,2%).</p></div>
+
+    <div class="grid2">
+      <div class="panel"><div class="head"><h2>Insight Aggregator</h2><small>distribusi &amp; royalti</small></div><div class="insights" id="ins-agg"></div></div>
+      <div class="panel"><div class="head"><h2>Insight Publishing</h2><small>hak cipta &amp; split sheet</small></div><div class="insights" id="ins-pub"></div></div>
+    </div>
+
+    <div class="panel"><div class="head"><h2>Corong pertumbuhan SoundFresh</h2><small>dari pendaftaran sampai pemakaian layanan</small></div><div class="rows" id="funnel"></div></div>
+
+    <div class="panel"><div class="head"><h2>Lanskap kompetitor di Indonesia</h2><small>bahan riset, verifikasi sebelum dipakai</small></div>
+      <h3 class="sub">Aggregator &amp; distribusi</h3>
+      <div class="scroll"><table><thead><tr><th>Kompetitor</th><th>Tipe</th><th>Posisi / kekuatan</th><th>Celah untuk SoundFresh</th></tr></thead><tbody id="comp-agg"></tbody></table></div>
+      <h3 class="sub">Publishing &amp; pengelola royalti</h3>
+      <div class="scroll"><table><thead><tr><th>Pemain</th><th>Tipe</th><th>Posisi / kekuatan</th><th>Celah untuk SoundFresh</th></tr></thead><tbody id="comp-pub"></tbody></table></div>
+      <p class="muted" style="margin-top:12px;line-height:1.5">Sumber: pencarian web dan liputan media (ONErpm, NextArt.id, KreasiPro, Playlist Music, DistroKid, WAMI, KCI, RAI, Sony Music Publishing). Harga, komisi, dan status terbaru tiap pemain perlu dicek langsung ke situs resminya; angka di tabel sengaja tidak dicantumkan.</p>
+    </div>
+
+    <div class="panel"><div class="head"><h2>Diferensiasi SoundFresh</h2></div><div class="insgrid" id="diff"></div></div>
+
+    <div class="grid2">
+      <div class="panel"><div class="head"><h2>Strategi marketing: Aggregator</h2></div><div class="recs" id="mk-agg"></div></div>
+      <div class="panel"><div class="head"><h2>Strategi marketing: Publishing</h2></div><div class="recs" id="mk-pub"></div></div>
+    </div>
+
+    <div class="panel"><div class="head"><h2>Rekomendasi operasional &amp; promosi</h2><small>diurutkan berdasarkan prioritas</small></div><div class="recs" id="recs"></div></div>
+
+    <div class="panel"><div class="head"><h2>Target kuartal depan</h2></div><div class="scroll"><table><thead><tr><th>Indikator</th><th>Layanan</th><th class="num">Saat ini</th><th class="num">Target</th></tr></thead><tbody id="targets"></tbody></table></div></div>
+  </section>
+
+  <div class="panel note">Mockup: angka di halaman ini hanya contoh bentuk tampilan, bukan data nyata. Pada implementasi semua angka berasal dari tabel yang sudah ada (laporan streaming, rilisan, pengguna, publishing) tanpa mengubah skema. Total = <code>rupiah_exact</code>, bagian user = <code>client_rupiah_exact</code>, bagian sistem = <code>aggregator_rupiah_exact</code> (pembagian mengikuti kontrak tiap rilisan, bukan selalu 70/30).</div>
+</main>
+<script>
+const M=['Jun','Jul','Agu','Sep','Okt','Nov'];
+const data={stream:[520,610,590,742,810,607].map(v=>v*1000),rev:[6.1,7.4,7.9,8.8,9.6,8.4].map(v=>v*1e6),users:[22,31,28,45,38,41],pub:[24,31,35,44,52,52]};
+const fmt=n=>n.toLocaleString('id-ID');
+function chart(el,key){if(key==='rev'){const m=Math.max(...data.rev);el.innerHTML=data.rev.map((v,i)=>`<div class="bar"><span>${(v/1e6).toFixed(1)}</span><div class="stack" style="height:${Math.round(v/m*150)}px;grid-template-rows:${(v*.7).toFixed(0)}fr ${(v*.3).toFixed(0)}fr"><i style="background:linear-gradient(180deg,#FF9629,#ED3024)"></i><i style="background:#3b82f6"></i></div><b>${M[i]}</b></div>`).join('');return}const a=data[key],m=Math.max(...a);el.innerHTML=a.map((v,i)=>`<div class="bar"><span>${key==='rev'?'Rp '+(v/1e6).toFixed(1)+' jt':fmt(v)}</span><i style="height:${Math.round(v/m*150)}px"></i><b>${M[i]}</b></div>`).join('')}
+document.querySelectorAll('[data-chart]').forEach(e=>chart(e,e.dataset.chart));
+const plat=[['Spotify',1598,'#1db954'],['Apple Music',872,'#fa243c'],['YouTube Music',611,'#ff0000'],['TikTok',402,'#25f4ee'],['Lainnya',396,'#ED3024']];
+const tot=plat.reduce((s,p)=>s+p[1],0);
+let acc=0;document.getElementById('donut').style.background='conic-gradient('+plat.map(p=>{const s=acc;acc+=p[1]/tot*100;return p[2]+' '+s+'% '+acc+'%'}).join(',')+')';
+document.getElementById('dlegend').innerHTML=plat.map(p=>`<span><i style="background:${p[2]}"></i>${p[0]} · ${(p[1]/tot*100).toFixed(1)}%</span>`).join('');
+function rows(id,list,suffix=''){const m=Math.max(...list.map(r=>r[1]));document.getElementById(id).innerHTML=list.map(r=>`<div class="row"><span>${r[0]}</span><span class="t"><i style="width:${r[1]/m*100}%"></i></span><span>${fmt(r[1])}${suffix}</span></div>`).join('')}
+rows('countries',[['Indonesia',3120],['Malaysia',310],['Singapura',148],['Amerika Serikat',96],['Jepang',64]].map(r=>[r[0],r[1]*1000/1000]));
+rows('platforms',plat.map(p=>[p[0],p[1]*1000]));
+rows('salestype',[['Streaming berbayar',2210000],['Streaming gratis',1300000],['Unduhan',210000],['Video',159139]]);
+document.getElementById('platrev').innerHTML=[['Spotify',19800000],['Apple Music',13100000],['YouTube Music',8400000],['TikTok',4200000],['Lainnya',2715300]].map(r=>`<tr><td><b>${r[0]}</b></td><td class="num">Rp ${fmt(r[1])}</td><td class="num">Rp ${fmt(Math.round(r[1]*.7))}</td><td class="num">Rp ${fmt(Math.round(r[1]*.3))}</td><td style="min-width:140px"><div class="split"><i style="width:70%"></i><i style="width:30%"></i></div></td></tr>`).join('');
+const st=[['Pending',41,'#facc15'],['Revision',27,'#f97316'],['Under Review',64,'#1d4ed8'],['Uploading',12,'#7c3aed'],['Published',1012,'#15803d']];
+const stT=st.reduce((x,r)=>x+r[1],0);document.getElementById('cat-total').textContent=fmt(stT);
+document.getElementById('cat-bar').innerHTML=st.map(r=>`<i style="width:${r[1]/stT*100}%;background:${r[2]}"></i>`).join('');
+document.getElementById('cat-tiles').innerHTML=st.map(r=>`<div class="st" style="--c:${r[2]}"><b><i></i>${r[0]}</b><strong>${fmt(r[1])}</strong><small class="muted">${(r[1]/stT*100).toFixed(1).replace('.',',')}% dari katalog</small></div>`).join('')+[['Total track',2140,'#0ea5e9','lagu di seluruh rilisan'],['Total album',186,'#a855f7','rilisan bertipe album']].map(r=>`<div class="st" style="--c:${r[2]}"><b><i></i>${r[0]}</b><strong>${fmt(r[1])}</strong><small class="muted">${r[3]}</small></div>`).join('');
+rows('verif',[['Terverifikasi',874],['Menunggu',63],['Ditolak',21],['Belum lengkap',68]]);
+rows('feat',[['Aggregator',812],['Publishing',301],['MCN',47]]);
+document.getElementById('pubst').innerHTML=[['Pending',22,'#facc15'],['Under Review',34,'#1d4ed8'],['Completed',151,'#15803d'],['Rejected',9,'#b91c1c'],['Cancelled',6,'#6b7280'],['Draft',16,'#4b5563']].map(r=>`<div class="st" style="--c:${r[2]}"><b><i></i>${r[0]}</b><strong>${fmt(r[1])}</strong></div>`).join('');
+const rel=[['Tak Pernah Dihargai','Artis Satu',482100,5310000],['Senja di Kota','Artis Dua',401230,4420000],['Langit Biru','Artis Tiga',377800,4060000],['Pulang','Artis Empat',298400,3190000],['Hujan Reda','Artis Lima',240110,2610000]];
+document.getElementById('top-rel').innerHTML=rel.map((r,i)=>`<tr><td><span class="rank">${i+1}</span></td><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="num">${fmt(r[2])}</td><td class="num">Rp ${fmt(r[3])}</td></tr>`).join('');
+document.getElementById('top-art').innerHTML=[['Artis Satu',14,1210000,13200000],['Artis Dua',9,880000,9600000],['Artis Tiga',11,760000,8100000],['Artis Empat',6,590000,6400000]].map((r,i)=>`<tr><td><span class="rank">${i+1}</span></td><td><b>${r[0]}</b></td><td class="num">${r[1]}</td><td class="num">${fmt(r[2])}</td><td class="num">Rp ${fmt(r[3])}</td></tr>`).join('');
+const insAgg=[['good','Streaming naik 12,4%','Oktober tertinggi (810 rb); Spotify +18%.','Pertumbuhan','810.000 streaming'],['warn','Pendapatan per 1.000 streaming turun 3,2%','Porsi streaming gratis naik 31% ke 34%.','Pendapatan','Rp 12.430 / 1.000'],['','Pendapatan sistem 30% dari total','Rp 14,46 jt dari Rp 48,2 jt; margin naik 9,2% vs periode lalu.','Take rate','Rp 14.464.590'],['warn','38 artis tidak merilis 90 hari','Artis aktif turun 2,3%; risiko churn ke aggregator lain.','Retensi','412 artis aktif'],['warn','68 rilisan tertahan','27 Revision + 41 Pending, rata-rata menunggu 11 hari.','Operasional','68 rilisan']];
+const insPub=[['good','63,4% pengajuan selesai','Waktu proses turun dari 9 ke 6 hari.','Layanan','151 dari 238'],['warn','Penetrasi publishing hanya 37%','301 dari 812 artis aggregator memakai publishing.','Penetrasi','37,1%'],['','22 pengajuan Pending, 34 Under Review','Antrean 56 pengajuan; target proses ≤ 5 hari.','Antrean','56 pengajuan'],['warn','Pengajuan Draft 16 tidak dilanjutkan','Banyak berhenti di langkah split sheet.','Konversi','16 draft'],['good','Pengajuan bulanan naik 24 → 52','Dua kali lipat dalam 6 bulan.','Pertumbuhan','52 pengajuan / bulan']];
+const ins=[...insAgg,...insPub];
+const card=i=>`<div class="ins ${i[0]}"><span class="mark"><svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 00-4 12.7V18h8v-2.3A7 7 0 0012 3zM9 21h6"/></svg></span><div><span class="tag">${i[3]||'Insight'}</span><b>${i[1]}</b><p>${i[2]}</p>${i[4]?`<span class="ev">${i[4]}</span>`:''}</div></div>`;
+document.getElementById('ins-top').innerHTML=[insAgg[0],insAgg[1],insPub[1]].map(card).join('');
+document.getElementById('ins-agg').innerHTML=insAgg.map(card).join('');
+document.getElementById('ins-pub').innerHTML=insPub.map(card).join('');
+rows('funnel',[['Mendaftar',1026],['Terverifikasi',874],['Merilis (Aggregator)',812],['Memakai Publishing',301],['Aktif 90 hari',688]]);
+const ca=[['ONErpm','Distributor global (kantor di Indonesia)','Jaringan luas, layanan label &amp; kreator, fokus YouTube/Content ID','Dukungan lokal, onboarding Bahasa Indonesia, kontrak sederhana'],['Believe / TuneCore','Distributor global','Merek besar, tools analitik, layanan artis','Harga dalam rupiah, bayar lokal, dukungan WhatsApp'],['DistroKid','Aggregator langganan','Murah, cepat, unggah tanpa batas','Layanan manusia, publishing terpadu, pembayaran ke rekening lokal'],['NextArt.id','Aggregator lokal','Biaya per lagu rendah, menyasar musisi daerah','Analitik, pembagian royalti transparan, publishing'],['KreasiPro Music Distribution','Aggregator lokal','Transparansi data dan royalti, jangkauan daerah','Skala, kecepatan proses, fitur publishing'],['Playlist Music','Aggregator lokal','Terhubung ke Spotify, TikTok, YouTube, Langit Musik','Layanan hak cipta &amp; split sheet digital']];
+const cp=[['WAMI','LMK (penghimpun royalti)','Mewakili ribuan pencipta dan penerbit; memungut royalti digital','Bukan pesaing langsung: lengkapi dengan pendaftaran karya &amp; split sheet'],['KCI','LMK','LMK tertua, basis pencipta luas','Permudah artis mendaftar ke LMK lewat SoundFresh'],['RAI','LMK','Kuat di dangdut','Segmen dangdut/daerah: tawarkan onboarding khusus'],['Sony Music Publishing','Publisher global','Katalog besar, beroperasi di Indonesia','Layanan untuk musisi independen yang tidak dijangkau publisher besar']];
+const tr=r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`;
+document.getElementById('comp-agg').innerHTML=ca.map(tr).join('');
+document.getElementById('comp-pub').innerHTML=cp.map(tr).join('');
+const df=[['good','Satu pintu: Aggregator + Publishing','Rilis, royalti, dan hak cipta dalam satu akun; kompetitor umumnya hanya salah satu.'],['good','Lokal &amp; transparan','Laporan royalti per platform dan pembagian user/sistem yang jelas, dalam rupiah.'],['','Split sheet digital','Tanda tangan dan penetapan pembagian hak cipta tanpa dokumen manual.'],['','Pendampingan manusia','Tim meninjau rilisan dan membantu revisi; respons via WhatsApp.']];
+document.getElementById('diff').innerHTML=df.map(card).join('');
+const mk=(c,l)=>l.map(r=>`<div class="rec prio-${r[0]}"><header><h3>${r[1]}</h3><span class="chip ${c}">${r[2]}</span></header><p>${r[3]}</p><div class="meta"><span class="chip">KPI: ${r[4]}</span></div></div>`).join('');
+document.getElementById('mk-agg').innerHTML=mk('agg',[['t','Posisi: "Rilis, pantau, dan terima royalti lebih tenang"','Value proposition','Sasar musisi independen, label kecil, dan kreator 18–34 tahun. Pesan utama: transparansi royalti dalam rupiah dan bantuan manusia.','Pendaftaran baru +15%'],['t','Kanal: TikTok, Instagram, komunitas musik &amp; kampus','Akuisisi','Konten edukasi (cara rilis ke Spotify), kolaborasi dengan musisi lokal dan komunitas daerah, serta program referral artis.','Biaya per artis baru'],['s','Penawaran: rilis perdana dengan bantuan gratis','Aktivasi','Paket "Rilis Pertama": checklist, review cepat, dan promosi di kanal SoundFresh.','Rilisan pertama terbit ≤ 7 hari'],['s','Retensi: reaktivasi artis diam 90 hari','Retensi','Kampanye Komunikasi (broadcast + pengumuman), pengingat rilis berkala, dan laporan royalti bulanan.','Artis aktif +9%']]);
+document.getElementById('mk-pub').innerHTML=mk('pub',[['t','Posisi: "Lindungi lagumu sejak hari pertama"','Value proposition','Sasar pencipta lagu dan artis yang sudah merilis lewat SoundFresh (cross-sell). Pesan: hak cipta tercatat rapi, split sheet jelas, royalti tidak hilang.','Penetrasi 37% → 50%'],['t','Kanal: dashboard artis, email, pengumuman','Cross-sell','Banner publishing di Ringkasan, ajakan setelah rilisan pertama terbit, dan panduan singkat split sheet.','Pengajuan dari artis aggregator'],['s','Edukasi: LMK, WAMI/KCI, dan hak pencipta','Edukasi','Webinar dan artikel tentang royalti pencipta, perbedaan aggregator vs publishing, dan cara mendaftar ke LMK.','Peserta webinar → pengajuan'],['r','Kemitraan: label, komunitas pencipta, kampus musik','Kemitraan','Paket publishing untuk komunitas dan label kecil, dengan harga kelompok.','Pengajuan kelompok per kuartal']]);
+const recs=[['t','Promosi','Tinggi','Garap Malaysia &amp; Singapura dengan iklan berbayar','Pasar tumbuh 22% tetapi baru 12% streaming. Kampanye 4 minggu (Spotify &amp; TikTok) untuk 10 rilisan teratas, target usia 18–30.','Dampak: +8% streaming · Anggaran Rp 5–8 jt'],['t','Pendapatan','Tinggi','Dorong konversi ke langganan berbayar','Porsi streaming gratis naik; arahkan playlist &amp; pre-save ke pengguna berbayar.','Dampak: +3–5% pendapatan per 1.000 streaming'],['t','Operasional','Tinggi','Selesaikan 9 laporan pending &amp; 68 rilisan tertahan','Setel laporan sebelum kuartal tutup; tinjau status Revision/Pending tiap minggu.','Dampak: Rp 6,12 jt masuk transaksi artis'],['s','Platform','Sedang','Percepat TikTok sebagai kanal penemuan','Pertumbuhan +31%, kontribusi 10,4%. Siapkan potongan 15–30 detik dan sound resmi tiap rilisan.','Dampak: +5% streaming dalam 2 kuartal'],['s','Katalog','Sedang','Kurangi ketergantungan pada 5 rilisan teratas (38%)','Re-promo katalog lama dan playlist tematik.','Dampak: katalog lebih stabil'],['r','Publishing','Rendah','Kurangi pengajuan Draft di langkah split sheet','Sederhanakan panduan dan kirim pengingat 3 hari untuk draft yang berhenti.','Dampak: +20 pengajuan selesai per kuartal']];
+document.getElementById('recs').innerHTML=recs.map(r=>`<div class="rec prio-${r[0]}"><header><h3>${r[3]}</h3><span class="chip">${r[1]}</span><span class="chip">Prioritas ${r[2]}</span></header><p>${r[4]}</p><div class="meta"><span class="chip">${r[5]}</span></div></div>`).join('');
+document.getElementById('targets').innerHTML=[['Streaming / bulan','Aggregator','607 rb','700 rb'],['Pendapatan sistem / bulan','Aggregator','Rp 2,5 jt','Rp 3 jt'],['Porsi di luar Indonesia','Aggregator','19,6%','25%'],['Artis aktif','Aggregator','412','450'],['Rilisan tertahan','Aggregator','68','< 30'],['Penetrasi publishing','Publishing','37,1%','50%'],['Pengajuan / bulan','Publishing','52','70'],['Waktu proses','Publishing','6 hari','≤ 5 hari']].map(r=>`<tr><td>${r[0]}</td><td><span class="chip ${r[1]==='Publishing'?'pub':'agg'}" style="padding:2px 8px">${r[1]}</span></td><td class="num">${r[2]}</td><td class="num"><b>${r[3]}</b></td></tr>`).join('');
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('[data-panel]').forEach(p=>{const on=p.dataset.panel===b.dataset.tab;p.hidden=!on;p.style.display=on?'grid':'none'})});
+document.getElementById('theme').onclick=function(){const h=document.documentElement;const l=h.dataset.theme==='dark';h.dataset.theme=l?'light':'dark';this.textContent='Tema: '+(l?'terang':'gelap')};
+</script>
+</body>
+</html>

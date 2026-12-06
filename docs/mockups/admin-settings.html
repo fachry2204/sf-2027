@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup Pengaturan</title>
+<style>
+  :root { --bg:#08080a; --card:#15171C; --soft:#1C1F26; --line:#292B31; --ink:#f4f4f5; --muted:#a1a7b3; --good:#22c55e; --bad:#ef4444; }
+  html[data-theme="light"] { --bg:#F7F8FA; --card:#fff; --soft:#F5F6F8; --line:#E8E8E8; --ink:#0f172a; --muted:#64748b; --good:#15803d; --bad:#b91c1c; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:Inter,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); font-size:14px; padding:28px; }
+  h1,h2,strong { font-family:"Plus Jakarta Sans",Inter,"Segoe UI",sans-serif; }
+  main { max-width:860px; margin:0 auto; display:grid; gap:16px; grid-template-columns:minmax(0,1fr); }
+  button, input, select { font:inherit; color:inherit; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:18px; box-shadow:0 8px 24px rgba(15,23,42,.07); padding:20px; }
+  .muted, small { color:var(--muted); }
+  .top { display:flex; flex-wrap:wrap; gap:14px; align-items:center; }
+  .top h1 { font-size:26px; } .top .acts { margin-left:auto; }
+  .btn { display:inline-flex; align-items:center; gap:8px; min-height:42px; padding:0 16px; border-radius:10px; border:1px solid var(--line); background:var(--soft); font-weight:700; cursor:pointer; white-space:nowrap; }
+  .primary { border:0; color:#fff; background:linear-gradient(90deg,#ED3024,#e8571f); box-shadow:0 8px 18px rgba(237,48,36,.28); }
+  .danger { color:var(--bad); border-color:rgba(239,68,68,.4); background:transparent; }
+  .head { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:16px; }
+  .head .mark { width:44px; height:44px; border-radius:12px; display:grid; place-items:center; background:rgba(255,150,41,.16); color:#FF9629; font-size:20px; }
+  .head h2 { font-size:18px; } .head .sw { margin-left:auto; }
+  label { display:grid; gap:6px; font-weight:700; font-size:13px; }
+  label small { font-weight:400; }
+  input, select { min-height:44px; width:100%; border:1px solid var(--line); background:var(--soft); border-radius:10px; padding:0 12px; }
+  input:focus, select:focus { outline:2px solid #FF9629; outline-offset:1px; }
+  .fields { display:grid; gap:16px; }
+  .two { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+  .keyrow { display:flex; gap:8px; } .keyrow input { flex:1; }
+  .status { display:inline-flex; align-items:center; gap:8px; padding:5px 12px; border-radius:999px; font-weight:700; font-size:12px; background:rgba(34,197,94,.15); color:var(--good); }
+  .status::before { content:""; width:8px; height:8px; border-radius:50%; background:currentColor; }
+  .sw { position:relative; width:46px; height:26px; flex:0 0 auto; }
+  .sw input { position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer; z-index:1; min-height:0; }
+  .sw i { position:absolute; inset:0; border-radius:26px; background:var(--line); transition:.2s; }
+  .sw i::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:.2s; }
+  .sw input:checked + i { background:linear-gradient(90deg,#ED3024,#FF9629); } .sw input:checked + i::after { left:23px; }
+  .priv { display:grid; gap:10px; }
+  .priv div { display:flex; gap:10px; align-items:flex-start; padding:12px; border-radius:12px; background:var(--soft); border:1px solid var(--line); line-height:1.4; }
+  .ok { color:var(--good); font-weight:700; } .no { color:var(--bad); font-weight:700; }
+  .test { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .result { padding:10px 14px; border-radius:12px; background:rgba(34,197,94,.12); color:var(--good); font-weight:600; }
+  .usage { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+  .usage div { padding:14px; border-radius:12px; background:var(--soft); border:1px solid var(--line); } .usage strong { display:block; font-size:22px; }
+  .note { border-style:dashed; color:var(--muted); line-height:1.5; }
+  .foot { display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end; }
+  @media (max-width:640px) { body { padding:14px; } .two,.usage { grid-template-columns:minmax(0,1fr); } .keyrow { flex-wrap:wrap; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><div><h1>Pengaturan</h1><p class="muted">Pengaturan platform untuk admin.</p></div><div class="acts"><button class="btn" id="theme" type="button">Tema: gelap</button></div></div>
+
+  <div class="panel">
+    <div class="head"><span class="mark">✦</span><div><h2>Kecerdasan Buatan (Gemini)</h2><small class="muted">Dipakai untuk analisis dan saran strategi di halaman Analitik.</small></div>
+      <label class="sw" aria-label="Aktifkan AI"><input type="checkbox" checked><i></i></label></div>
+
+    <div class="fields">
+      <label>Kunci API Gemini
+        <div class="keyrow"><input type="text" value="AIza••••••••••••••••••••••XyZ9" aria-label="Kunci API tersimpan" readonly autocomplete="off"><button class="btn" type="button">Ganti</button><button class="btn danger" type="button">Hapus</button></div>
+        <small>Disimpan terenkripsi di server. Setelah disimpan, kunci tidak akan ditampilkan lagi (hanya 4 karakter terakhir: ••••XyZ9).</small></label>
+
+      <div class="two">
+        <label>Model
+          <select><option>gemini-2.5-flash (cepat, hemat)</option><option>gemini-2.5-pro (lebih mendalam)</option><option>Model lain…</option></select>
+          <small>Flash cocok untuk analisis harian; Pro untuk laporan kuartalan.</small></label>
+        <label>Bahasa hasil
+          <select><option>Indonesia</option><option>English</option></select>
+          <small>Bahasa analisis dan saran.</small></label>
+      </div>
+
+      <div class="two">
+        <label>Batas permintaan per hari <input type="number" value="20" min="1"><small>Mencegah biaya tak terduga.</small></label>
+        <label>Gaya saran
+          <select><option>Seimbang</option><option>Konservatif</option><option>Agresif (pertumbuhan)</option></select>
+          <small>Mempengaruhi usulan promosi dan target.</small></label>
+      </div>
+
+      <div class="test"><button class="btn" type="button">Tes koneksi</button><span class="result">Terhubung · gemini-2.5-flash · 0,8 detik</span><span class="status">Aktif</span></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="head"><div><h2>Data yang dikirim ke AI</h2><small class="muted">Hanya angka ringkasan. Anda bisa memeriksanya sebelum dikirim.</small></div></div>
+    <div class="priv">
+      <div><span class="ok">Dikirim</span><span>Total streaming, pendapatan (total, user, sistem), per platform, per negara, jumlah rilisan per status, jumlah pengguna, jumlah pengajuan publishing, dan tren bulanan.</span></div>
+      <div><span class="no">Tidak dikirim</span><span>Nama pengguna, email, nomor telepon, KTP, rekening bank, alamat, dan isi kontrak. Nama artis atau judul rilisan hanya dikirim bila opsi di bawah dinyalakan.</span></div>
+      <div style="align-items:center"><label class="sw" aria-label="Kirim judul teratas"><input type="checkbox"><i></i></label><span>Sertakan judul dan artis teratas (5 teratas) agar saran lebih spesifik.</span></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="head"><div><h2>Pemakaian</h2><small class="muted">Bulan ini</small></div></div>
+    <div class="usage"><div><small class="muted">Permintaan</small><strong>46</strong></div><div><small class="muted">Hari ini</small><strong>3 / 20</strong></div><div><small class="muted">Analisis terakhir</small><strong>6 Des 2026</strong></div></div>
+  </div>
+
+  <div class="foot"><button class="btn" type="button">Batal</button><button class="btn primary" type="button">Simpan pengaturan</button></div>
+
+  <div class="panel note">Mockup. Pada implementasi: kunci API disimpan terenkripsi (tidak di <code>.env</code> maupun log), halaman hanya untuk admin dengan izin khusus, dan setiap perubahan dicatat di Logging tanpa menyimpan isi kunci.</div>
+</main>
+<script>document.getElementById('theme').onclick=function(){const h=document.documentElement;const l=h.dataset.theme==='dark';h.dataset.theme=l?'light':'dark';this.textContent='Tema: '+(l?'terang':'gelap')};</script>
+</body>
+</html>

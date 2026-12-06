@@ -40,52 +40,8 @@
                         <div class="menu-title">{{ __('Overview') }}</div>
                     </a>
                 </li>
-                <li>
-                    <a href="{{ route('profile') }}">
-                        <div class="parent-icon">
-                            <x-sf-icon name="person" />
-                        </div>
-                        <div class="menu-title">{{ __('My Profile') }}</div>
-                    </a>
-                </li>
                 @can('customer.verified')
-                    <li>
-                        <a href="{{ route('profile.contracts') }}">
-                            <div class="parent-icon"><x-sf-icon name="contract" /></div>
-                            <div class="menu-title">{{ __('My Contracts') }}</div>
-                        </a>
-                    </li>
-                    <li>
-                        <a class="has-arrow" href="javascript:;">
-                            <div class="parent-icon">
-                                <x-sf-icon name="finance" />
-                            </div>
-                            <div class="menu-title">{{ __('Analytics & Earnings') }}</div>
-                        </a>
-                        <ul class="mm-collapse">
-                            <li style="padding-left:30px">
-                                <a href="{{ route('analytics.index') }}">
-                                    <x-sf-icon name="analytics" />
-                                    <div class="menu-title">{{ __('Analytics') }}</div>
-                                </a>
-                            </li>
-                            <li style="padding-left:30px">
-                                <a href="{{ route('home.earnings') }}">
-                                    <x-sf-icon name="earnings" />
-                                    <div class="menu-title">{{ __('My Earnings') }}</div>
-                                </a>
-                            </li>
-                        </ul>
-                    </li>
-                    <li>
-                        <a href="{{ route('settlements.index') }}">
-                            <div class="parent-icon">
-                                <x-sf-icon name="payments" />
-                            </div>
-                            <div class="menu-title">{{ __('My Transactions') }}</div>
-                        </a>
-                    </li>
-                    <li class="menu-label">{{ __('Activity') }}</li>
+                    <li class="menu-label">{{ __('Works') }}</li>
                     @if(current_user()->profile->feature_aggregator)
                         <li>
                             <a href="{{ route('v2.release.index') }}">
@@ -116,6 +72,54 @@
                             </a>
                         </li>
                     @endif
+                    <li class="menu-label">{{ __('Finance') }}</li>
+                    <li>
+                        <a class="has-arrow" href="javascript:;">
+                            <div class="parent-icon">
+                                <x-sf-icon name="finance" />
+                            </div>
+                            <div class="menu-title">{{ __('Analytics & Earnings') }}</div>
+                        </a>
+                        <ul class="mm-collapse">
+                            <li style="padding-left:30px">
+                                <a href="{{ route('analytics.index') }}">
+                                    <x-sf-icon name="analytics" />
+                                    <div class="menu-title">{{ __('Analytics') }}</div>
+                                </a>
+                            </li>
+                            <li style="padding-left:30px">
+                                <a href="{{ route('home.earnings') }}">
+                                    <x-sf-icon name="earnings" />
+                                    <div class="menu-title">{{ __('My Earnings') }}</div>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li>
+                        <a href="{{ route('settlements.index') }}">
+                            <div class="parent-icon">
+                                <x-sf-icon name="payments" />
+                            </div>
+                            <div class="menu-title">{{ __('My Transactions') }}</div>
+                        </a>
+                    </li>
+                @endcan
+                <li class="menu-label">{{ __('Account') }}</li>
+                <li>
+                    <a href="{{ route('profile') }}">
+                        <div class="parent-icon">
+                            <x-sf-icon name="person" />
+                        </div>
+                        <div class="menu-title">{{ __('My Profile') }}</div>
+                    </a>
+                </li>
+                @can('customer.verified')
+                    <li>
+                        <a href="{{ route('profile.contracts') }}">
+                            <div class="parent-icon"><x-sf-icon name="contract" /></div>
+                            <div class="menu-title">{{ __('My Contracts') }}</div>
+                        </a>
+                    </li>
                     {{-- <li class="menu-label">Support</li>
                     <li>
                         <a href="#">
@@ -153,6 +157,19 @@
                     </a>
                 </li>
 
+                @canany(['view-releases', 'view-publishing', 'view-reporting'])
+                    <li class="menu-label">{{ __('Catalog') }}</li>
+                @endcanany
+                @can('view-reporting')
+                    <li class="{{ request()->is('admin/analytics*') ? 'mm-active' : '' }}">
+                        <a href="{{route('admin.analytics.index')}}">
+                            <div class="parent-icon">
+                                <x-sf-icon name="analytics" />
+                            </div>
+                            <div class="menu-title">{{ __('Analytics') }}</div>
+                        </a>
+                    </li>
+                @endcan
                 {{-- Aggregator --}}
                 @can('view-releases')
                     <li>
@@ -258,6 +275,9 @@
                     </li>
                 @endcan
 
+                @canany(['view-users', 'broadcast'])
+                    <li class="menu-label">{{ __('Users & Communication') }}</li>
+                @endcanany
                 @can('view-users')
                     <li>
                         <a href="{{route('admin.users.index')}}">
@@ -270,24 +290,19 @@
                 @endcan
 
                 @can('broadcast')
-                    <li>
+                    {{-- One menu for both: Broadcast Messages and Announcements are tabs inside it. --}}
+                    <li class="{{ request()->is('admin/broadcast*', 'admin/announcement*') ? 'mm-active' : '' }}">
                         <a href="{{route('admin.broadcast.index')}}">
                             <div class="parent-icon">
                                 <span class="material-icons-outlined">campaign</span>
                             </div>
-                            <div class="menu-title">{{ __('Broadcast Message') }}</div>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{route('admin.announcement.index')}}">
-                            <div class="parent-icon">
-                                <span class="material-symbols-outlined"> pinboard </span>
-                            </div>
-                            <div class="menu-title">{{ __('Announcements') }}</div>
+                            <div class="menu-title">{{ __('Communication') }}</div>
                         </a>
                     </li>
                 @endcan
 
+                @canany(['view-logging', 'view-roles', 'manage-automation', 'manage-settings'])
+                    <li class="menu-label">{{ __('System') }}</li>
                 @can('view-logging')
                     <li>
                         <a href="{{route('admin.logactivity.index')}}">
@@ -298,8 +313,6 @@
                         </a>
                     </li>
                 @endcan
-                @canany(['view-roles', 'manage-automation'])
-                    <li class="menu-label">{{ __('Server Management') }}</li>
                     @can('manage-automation')
                         <li>
                             <a href="{{route('admin.automation.index')}}">
@@ -307,6 +320,16 @@
                                     <span class="material-symbols-outlined">automation</span>
                                 </div>
                                 <div class="menu-title">{{ __('Automation Status') }}</div>
+                            </a>
+                        </li>
+                    @endcan
+                    @can('manage-settings')
+                        <li class="{{ request()->is('admin/settings*') ? 'mm-active' : '' }}">
+                            <a href="{{route('admin.settings.index')}}">
+                                <div class="parent-icon">
+                                    <span class="material-icons-outlined">settings</span>
+                                </div>
+                                <div class="menu-title">{{ __('Settings') }}</div>
                             </a>
                         </li>
                     @endcan
