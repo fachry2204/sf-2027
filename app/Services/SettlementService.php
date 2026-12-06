@@ -225,6 +225,11 @@ class SettlementService
             if(!in_array($settlement->status, ['pending'])) {
                 throw new InvalidStatusException($settlement->status, ['pending']);
             }
+
+            // The transfer slip is the proof of payment, so it must exist before the settlement can be marked as transferred.
+            if(!$settlement->slip) {
+                throw new \RuntimeException(__('Upload the transfer slip to mark this transaction as transferred.'));
+            }
     
             $settlement->status = 'transferred';
             $settlement->save();

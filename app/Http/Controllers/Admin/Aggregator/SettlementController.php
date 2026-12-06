@@ -122,7 +122,7 @@ class SettlementController extends Controller
             // Log success
             Log::info('Settlement marked as transferred.', $context);
 
-            return redirect()->back()->with('success', 'Settlement marked as transferred.');
+            return redirect()->back()->with('success', __('Settlement marked as transferred.'));
         }
         catch (\Throwable $th) {
 
@@ -142,6 +142,11 @@ class SettlementController extends Controller
         $settlement = Settlement::findOrFail($id);
         $context = [];
 
+        $request->validate([
+            'type'  => ['required', 'in:tax,slip'],
+            'file'  => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:10240'],
+        ]);
+
         try {
             $type   = $request->type;
             $file   = $request->file('file');
@@ -157,7 +162,7 @@ class SettlementController extends Controller
             // Log success
             Log::info('File uploaded for settlement.', $context);
 
-            return redirect()->back()->with('success', 'File uploaded for settlement.');
+            return redirect()->back()->with('success', __('File uploaded for settlement.'));
         }
         catch (\Throwable $th) {
 
@@ -269,6 +274,7 @@ class SettlementController extends Controller
         $results    = $query->get();
         $totals     = $duplicate_query->get();
 
+        $destinations = Settlement::mergedDestinations($results);
         $total_gross        = $totals->sum('gross');
         $total_aggregator   = $totals->sum('aggregator');
         $total_client       = $total_gross - $total_aggregator;
@@ -277,13 +283,15 @@ class SettlementController extends Controller
             'sum_total'         => number_format($total_gross, 0, ',', '.'),
             'sum_aggregator'    => number_format($total_aggregator, 0, ',', '.'),
             'sum_client'        => number_format($total_client, 0, ',', '.'),
-            'results'   => $results->map(function ($row) {
+            'results'   => $results->map(function ($row) use ($destinations) {
                 return [
                     'id'            => $row->id,
                     'profile_name'  => $row->profile->full_name,
                     'year'          => $row->year,
                     'quarter'       => $row->quarter,
                     'status'        => $row->status,
+                    'merged'        => $row->status === 'carried_over' && (bool) $row->skip_carryover_check, // already absorbed into a later settlement
+                    'merged_into'   => $destinations[$row->id] ?? null,
                     'total'         => $row->total,
                     'created_at'    => $row->created_at,
                 ];

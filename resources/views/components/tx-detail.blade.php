@@ -1,5 +1,5 @@
 {{-- Shared layout for settlement and transaction detail. $doc carries profile, status, slip and tax_invoice. --}}
-@props(['doc', 'rows', 'subtotal', 'carried', 'tax', 'total', 'canUpload' => false])
+@props(['doc', 'rows', 'subtotal', 'carried', 'tax', 'total', 'canUpload' => false, 'carriedFrom' => collect()])
 @php
     $profile = $doc->profile;
     $name = $profile->fullname;
@@ -7,6 +7,11 @@
     $multi = isset($rows->first()['gross']); // settlement rows carry gross and aggregator share; transaction rows only the amount
     $statusMap = ['pending' => ['pend', 'Pending'], 'carried_over' => ['carry', 'Carried Over'], 'transferred' => ['ok', 'Transferred'], 'completed' => ['ok', 'Completed']];
     [$chipClass, $chipLabel] = $statusMap[$doc->status] ?? ['plain', ucfirst($doc->status)];
+    $mergedInto = null;
+    if ($doc->status === 'carried_over' && $doc->skip_carryover_check) { // already absorbed into a later settlement
+        [$chipClass, $chipLabel] = ['plain', 'Merged'];
+        $mergedInto = \App\Models\Settlement\Settlement::mergedDestinations([$doc])[$doc->id] ?? null;
+    }
     $docs = [
         ['key' => 'slip', 'label' => __('Transaction Slip'), 'has' => (bool) $doc->slip, 'url' => $doc->slip ? $doc->slip_url : null, 'upload' => 'upload-slip'],
         ['key' => 'tax', 'label' => __('Tax Receipt'), 'has' => (bool) $doc->tax_invoice, 'url' => $doc->tax_invoice ? $doc->tax_invoice_url : null, 'upload' => 'upload-tax'],
@@ -17,7 +22,7 @@
     <div class="tx-main">
         <div class="tx-panel tx-who">
             <div><span class="tx-av">{{ mb_strtoupper(mb_substr($name ?: '?', 0, 1)) }}</span><div><strong>{{ $name }}</strong><small>{{ __('Payment recipient') }}</small></div></div>
-            <span class="tx-chip tx-chip--{{ $chipClass }}">{{ __($chipLabel) }}</span>
+            <span><span class="tx-chip tx-chip--{{ $chipClass }}">{{ __($chipLabel) }}</span>@if ($mergedInto)<small class="ms-2">&rarr; {{ $mergedInto['label'] }}@if ($mergedInto['status'] !== 'carried_over') · {{ __($statusMap[$mergedInto['status']][1] ?? ucfirst($mergedInto['status'])) }}@endif</small>@endif</span>
         </div>
 
         <div class="tx-panel tx-sum">
@@ -49,7 +54,7 @@
                             </tr>
                         @endforeach
                         <tr class="tx-total"><td class="tx-n" colspan="{{ $multi ? 3 : 1 }}">{{ __('Total Revenue') }}</td><td class="tx-n">{{ $fmt($subtotal) }}</td></tr>
-                        <tr class="tx-total"><td class="tx-n" colspan="{{ $multi ? 3 : 1 }}">{{ __('Carried Over') }}</td><td class="tx-n">{{ $fmt($carried) }}</td></tr>
+                        <tr class="tx-total"><td class="tx-n" colspan="{{ $multi ? 3 : 1 }}">{{ __('Carried Over') }}@foreach ($carriedFrom as $quarter => $amount)<small class="d-block">{{ __('From') }} {{ $quarter }} · {{ $fmt($amount) }}</small>@endforeach</td><td class="tx-n">{{ $fmt($carried) }}</td></tr>
                         <tr class="tx-total"><td class="tx-n" colspan="{{ $multi ? 3 : 1 }}">{{ __('PPh 21') }}</td><td class="tx-n {{ $tax < 0 ? 'tx-neg' : '' }}">{{ $fmt($tax) }}</td></tr>
                         <tr class="tx-total tx-total--last"><td class="tx-n" colspan="{{ $multi ? 3 : 1 }}">{{ __('Grand Total Revenue') }}</td><td class="tx-n">{{ $fmt($total) }}</td></tr>
                     </tbody>

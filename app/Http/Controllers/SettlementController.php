@@ -15,13 +15,14 @@ class SettlementController extends Controller
             ->orderByDesc('year')->orderByDesc('quarter')->orderByDesc('id')->get();
         $transferredTotal = (float) $settlements->where('status', 'transferred')->sum('total');
         $pendingTotal = (float) $settlements->where('status', 'pending')->sum('total');
-        $carriedTotal = (float) $settlements->where('status', 'carried_over')->sum('total');
+        $outstanding = $settlements->where('status', 'carried_over')->where('skip_carryover_check', false); // merged rows are already counted in a later settlement
+        $carriedTotal = (float) $outstanding->sum('total');
         $currentSettlement = $settlements->firstWhere('status', 'pending')
-            ?? $settlements->firstWhere('status', 'carried_over')
+            ?? $outstanding->first()
             ?? $settlements->firstWhere('status', 'transferred');
 
         return view('customer.settlement.index', compact(
-            'settlements', 'transferredTotal', 'pendingTotal', 'carriedTotal', 'currentSettlement'
+            'settlements', 'transferredTotal', 'pendingTotal', 'carriedTotal', 'outstanding', 'currentSettlement'
         ));
     }
 

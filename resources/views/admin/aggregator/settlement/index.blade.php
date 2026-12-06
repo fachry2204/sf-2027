@@ -226,11 +226,18 @@ Aggregator Transactions
     <script src="{{ URL::asset('build/plugins/datatable/js/dataTables.bootstrap5.min.js') }}"></script>
     <script src="{{ URL::asset('build/plugins/select2/js/select2.min.js') }}"></script>
     <script>
-        function badge_transaction(status) {
+        function badge_transaction(status, merged, into) {
             if (status == 'pending') {
                 return `@include('components.badge-settlement', [ 'status' => 'pending' ])`;
             } else if (status == 'transferred') {
                 return `@include('components.badge-settlement', [ 'status' => 'transferred' ])`;
+            } else if (status == 'carried_over' && merged) {
+                const tag = (s) => ({ pending: 'bg-warning text-dark', transferred: 'bg-success text-light', carried_over: 'bg-danger text-light' }[s] || 'bg-secondary');
+                const label = (s) => ({ pending: @json(__('Pending')), transferred: @json(__('Transferred')), carried_over: @json(__('Carried Over')) }[s] || s);
+                // The destination's own row already shows "Carried Over", so only paid / waiting destinations get a badge.
+                const paid = into && into.status != 'carried_over' ? ` <span class="badge ${tag(into.status)}">${label(into.status)}</span>` : '';
+                const to = into ? ` <small class="text-muted">&rarr; ${$('<i>').text(into.label).html()}</small>${paid}` : '';
+                return `<span class="text-nowrap"><span class="badge bg-secondary">${@json(__('Merged'))}</span>${to}</span>`;
             } else if (status == 'carried_over') {
                 return `@include('components.badge-settlement', [ 'status' => 'carried_over' ])`;
             } else {
@@ -337,7 +344,7 @@ Aggregator Transactions
                     },
                     {
                         render: function(data, type, row) {
-                            return badge_transaction(row.status);
+                            return badge_transaction(row.status, row.merged, row.merged_into);
                         }
                     },
                     {
