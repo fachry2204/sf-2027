@@ -2,22 +2,13 @@
 @section('title')
 Create Broadcast Message
 @endsection
-@section('header')
-    <div class="d-flex flex-row align-items-center justify-content-between">
-        <div>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb mb-0 p-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.broadcast.index') }}">{{ __('Broadcast Messages') }}</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">{{ __('Create') }}</li>
-                </ol>
-            </nav>
-        </div>
-    </div>
-    <div class="d-flex flex-row align-items-center justify-content-between mb-5">
-        <h4 class="mb-0 fs-2">{{ __('Create Broadcast Message') }}</h4>
-    </div>
-@endsection
 @section('content')
+<div class="cm">
+    <header class="cm-form-top">
+        <a href="{{ route('admin.broadcast.index') }}" class="cm-back"><span class="material-icons-outlined" aria-hidden="true">arrow_back</span>{{ __('Broadcast Messages') }}</a>
+        <h1>{{ __('Create Broadcast Message') }}</h1>
+        <p>{{ __('Write the message, then choose who receives it.') }}</p>
+    </header>
 <form action="{{ route('admin.broadcast.store') }}" method="POST" id="broadcast-form">
     @csrf
 
@@ -73,6 +64,8 @@ Create Broadcast Message
         </div>
     </div>
 
+    @include('admin.broadcast._announcement')
+
     <div class="row mb-3">
         <div class="col-lg-12">
             <div class="card">
@@ -85,7 +78,7 @@ Create Broadcast Message
                 <div class="card-body">
                     <div class="mb-3">
                         <label class="form-label">{{ __('Selection Mode') }}</label>
-                        <div class="btn-group w-100" role="group">
+                        <div class="cm-seg" role="group">
                             <input type="radio" class="btn-check" name="selection_mode" id="mode_exclude" value="exclude" checked>
                             <label class="btn btn-outline-primary d-flex align-items-center justify-content-center" for="mode_exclude">
                                 <span class="material-icons-outlined align-middle me-1" style="font-size: 18px;">block</span>
@@ -138,9 +131,11 @@ Create Broadcast Message
         </button>
     </div>
 </form>
+</div>
 @endsection
 
 @push('css')
+    <link href="{{ URL::asset('css/sf-communication.css') }}?v={{ filemtime(public_path('css/sf-communication.css')) }}" rel="stylesheet" />
     <link href="{{ URL::asset('build/plugins/select2/css/select2.min.css') }}" rel="stylesheet" />
     <link href="{{ URL::asset('build/plugins/select2/css/select2-bootstrap4.css') }}" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />

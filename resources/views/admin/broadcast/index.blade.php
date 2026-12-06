@@ -2,22 +2,9 @@
 @section('title')
 Broadcast Messages
 @endsection
-@section('header')
-    <div class="bc-top">
-        <div>
-            <h1>{{ __('Broadcast Messages') }}</h1>
-            <p>{{ __('Send updates, announcements and important information to your Soundfresh community.') }}</p>
-        </div>
-        @can('broadcast')
-            <a href="{{ route('admin.broadcast.create') }}" class="bc-btn bc-btn--main">
-                <span class="material-icons-outlined">add_circle_outline</span>
-                {{ __('Create Broadcast') }}
-            </a>
-        @endcan
-    </div>
-@endsection
 @section('content')
-    <div class="bc">
+    <div class="bc cm">
+        @include('admin.communication._top', ['active' => 'broadcast'])
         <div class="bc-tiles">
             <div class="bc-tile bc-tile--total"><span class="bc-ico"><i class="material-icons-outlined">campaign</i></span><span><strong>{{ number_format($broadcastSummary['total']) }}</strong><small>{{ __('Total Broadcasts') }}</small></span></div>
             <div class="bc-tile bc-tile--sent"><span class="bc-ico"><i class="material-icons-outlined">send</i></span><span><strong>{{ number_format($broadcastSummary['sent']) }}</strong><small>{{ __('Sent') }}</small></span></div>
@@ -47,6 +34,7 @@ Broadcast Messages
 @push('css')
     <link href="{{ URL::asset('build/plugins/datatable/css/dataTables.bootstrap5.min.css') }}" rel="stylesheet" />
     <link href="{{ URL::asset('css/sf-broadcast.css') }}?v={{ filemtime(public_path('css/sf-broadcast.css')) }}" rel="stylesheet" />
+    <link href="{{ URL::asset('css/sf-communication.css') }}?v={{ filemtime(public_path('css/sf-communication.css')) }}" rel="stylesheet" />
 @endpush
 
 @push('script')

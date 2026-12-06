@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreBroadcastRequest;
 use App\Http\Requests\Admin\UpdateBroadcastRequest;
+use App\Models\Announcement;
 use App\Models\Broadcast;
 use App\Models\User\User;
 use Illuminate\Http\Request;
@@ -153,11 +154,16 @@ class BroadcastController extends Controller
                     $recipientCount = $totalUsers - count($selectedIds);
                 }
 
+                $showInAnnouncement = $request->boolean('show_in_announcement');
+
                 // Create broadcast
                 $broadcast = Broadcast::create([
                     'subject' => $request->subject,
                     'message' => $request->message,
                     'selection_mode' => $selectionMode,
+                    'show_in_announcement' => $showInAnnouncement,
+                    'announcement_start' => $showInAnnouncement ? $request->announcement_start : null,
+                    'announcement_end' => $showInAnnouncement ? $request->announcement_end : null,
                     'created_by' => Auth::id(),
                     'excluded_user_ids' => $selectedIds,
                     'recipient_count' => $recipientCount,
@@ -287,10 +293,15 @@ class BroadcastController extends Controller
                     $recipientCount = $totalUsers - count($selectedIds);
                 }
 
+                $showInAnnouncement = $request->boolean('show_in_announcement');
+
                 $broadcast->update([
                     'subject' => $request->subject,
                     'message' => $request->message,
                     'selection_mode' => $selectionMode,
+                    'show_in_announcement' => $showInAnnouncement,
+                    'announcement_start' => $showInAnnouncement ? $request->announcement_start : null,
+                    'announcement_end' => $showInAnnouncement ? $request->announcement_end : null,
                     'excluded_user_ids' => $selectedIds,
                     'recipient_count' => $recipientCount,
                 ]);
@@ -405,6 +416,18 @@ class BroadcastController extends Controller
                 'completed_chunks' => 0,
                 'failed_chunks' => 0,
             ]);
+
+            // Also show it on the users' Overview page when the author asked for that.
+            if ($broadcast->show_in_announcement && $broadcast->announcement_start && $broadcast->announcement_end) {
+                Announcement::create([
+                    'title' => $broadcast->subject,
+                    'content' => json_encode(['ops' => [['insert' => $broadcast->message . "
+"]]]),
+                    'start_date' => $broadcast->announcement_start,
+                    'end_date' => $broadcast->announcement_end,
+                    'user_id' => Auth::id(),
+                ]);
+            }
 
             Log::info("Broadcast send initiated: {$id} by user " . Auth::id(), [
                 'broadcast_id' => $broadcastId,

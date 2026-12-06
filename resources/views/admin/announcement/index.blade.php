@@ -1,132 +1,92 @@
 @extends('layouts.app')
 @section('title')
-Announcements
-@endsection
-@section('header')
-    <div class="admin-list-header">
-        <div>
-            <h1>{{ __('Announcements') }}</h1>
-            <p>{{ __('Kelola pengumuman yang akan tampil kepada komunitas Soundfresh.') }}</p>
-        </div>
-        <a href="{{ route('admin.announcement.create') }}" class="announcement-create-btn"><i class="material-icons-outlined">add</i> {{ __('Buat pengumuman') }}</a>
-    </div>
+{{ __('Announcements') }}
 @endsection
 @section('content')
-    <div class="admin-summary-grid announcement-summary-grid">
-        <article><span class="admin-summary-icon blue"><i class="material-icons-outlined">campaign</i></span><div><small>{{ __('Total pengumuman') }}</small><strong>{{ number_format($announcementSummary['total']) }}</strong><em>{{ __('Seluruh pengumuman') }}</em></div></article>
-        <article><span class="admin-summary-icon green"><i class="material-icons-outlined">check_circle</i></span><div><small>{{ __('Sedang aktif') }}</small><strong>{{ number_format($announcementSummary['active']) }}</strong><em>{{ __('Tampil saat ini') }}</em></div></article>
-        <article><span class="admin-summary-icon purple"><i class="material-icons-outlined">schedule</i></span><div><small>{{ __('Terjadwal') }}</small><strong>{{ number_format($announcementSummary['scheduled']) }}</strong><em>{{ __('Menunggu tanggal mulai') }}</em></div></article>
-        <article><span class="admin-summary-icon orange"><i class="material-icons-outlined">inventory_2</i></span><div><small>{{ __('Sudah berakhir') }}</small><strong>{{ number_format($announcementSummary['expired']) }}</strong><em>{{ __('Perlu ditinjau ulang') }}</em></div></article>
+<div class="bc cm">
+    @include('admin.communication._top', ['active' => 'announcement'])
+
+    <div class="bc-tiles cm-tiles4">
+        <div class="bc-tile bc-tile--total"><span class="bc-ico"><i class="material-icons-outlined">push_pin</i></span><span><strong>{{ number_format($announcementSummary['total']) }}</strong><small>{{ __('Total pengumuman') }}</small></span></div>
+        <div class="bc-tile bc-tile--active"><span class="bc-ico"><i class="material-icons-outlined">check_circle</i></span><span><strong>{{ number_format($announcementSummary['active']) }}</strong><small>{{ __('Sedang aktif') }}</small></span></div>
+        <div class="bc-tile bc-tile--sched"><span class="bc-ico"><i class="material-icons-outlined">schedule</i></span><span><strong>{{ number_format($announcementSummary['scheduled']) }}</strong><small>{{ __('Terjadwal') }}</small></span></div>
+        <div class="bc-tile bc-tile--old"><span class="bc-ico"><i class="material-icons-outlined">inventory_2</i></span><span><strong>{{ number_format($announcementSummary['expired']) }}</strong><small>{{ __('Sudah berakhir') }}</small></span></div>
     </div>
 
-    <section class="admin-data-panel announcement-data-panel">
-        <header><div><h2>{{ __('Daftar pengumuman') }}</h2><p>{{ __('Cari, edit, atau hapus pengumuman dari satu tempat.') }}</p></div><span><i class="material-icons-outlined">manage_search</i> {{ __('Pencarian tersedia') }}</span></header>
-        <div class="table-responsive">
-            <table class="table" id="announcement-table">
-                <thead>
-                    <tr><th>{{ __('Judul') }}</th><th>{{ __('Mulai') }}</th><th>{{ __('Berakhir') }}</th><th>{{ __('Dibuat oleh') }}</th><th>{{ __('Dibuat pada') }}</th><th>{{ __('Aksi') }}</th></tr>
-                </thead>
-            </table>
+    <div class="bc-panel">
+        <div class="bc-bar">
+            <h2>{{ __('Daftar pengumuman') }}</h2>
+            <input type="search" id="bc-search" class="bc-search" placeholder="{{ __('Search title or creator') }}" aria-label="{{ __('Search title or creator') }}">
         </div>
-    </section>
+        <table class="bc-grid" id="announcement-table">
+            <thead>
+                <tr>
+                    <th>{{ __('Judul') }}</th>
+                    <th>{{ __('Status') }}</th>
+                    <th>{{ __('Mulai') }}</th>
+                    <th>{{ __('Berakhir') }}</th>
+                    <th>{{ __('Dibuat oleh') }}</th>
+                    <th><span class="visually-hidden">{{ __('Aksi') }}</span></th>
+                </tr>
+            </thead>
+        </table>
+    </div>
+</div>
 @endsection
 
 @push('css')
     <link href="{{ URL::asset('build/plugins/datatable/css/dataTables.bootstrap5.min.css') }}" rel="stylesheet" />
-    <style>
-        .sf-app .main-wrapper .main-content{max-width:1440px!important;padding:28px 32px 46px!important;background:#0d0d0d!important}.admin-list-header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px}.admin-list-header h1{margin:0;color:#f6faff!important;font-size:1.9rem!important;font-weight:800!important}.admin-list-header p{margin:6px 0 0;color:#91afd0;font-size:.78rem}.announcement-create-btn{display:inline-flex;align-items:center;gap:5px;padding:10px 13px;border-radius:8px;background:#ff6a00;color:#0a0a0a!important;font-size:.72rem;font-weight:800;text-decoration:none;box-shadow:0 8px 20px rgba(255,113,70,.2)}.announcement-create-btn:hover{background:#ff875f}.announcement-create-btn i{font-size:17px}.admin-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:17px}.admin-summary-grid article{display:flex;align-items:center;gap:12px;min-height:105px;padding:16px;border:1px solid #294c71;border-radius:13px;background:linear-gradient(140deg,#151515,#101010)}.admin-summary-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:11px}.admin-summary-icon i{font-size:22px}.admin-summary-icon.blue{background:rgba(88,158,255,.16);color:#79b5ff}.admin-summary-icon.purple{background:rgba(166,123,255,.16);color:#be9cff}.admin-summary-icon.green{background:rgba(73,219,155,.15);color:#65e2aa}.admin-summary-icon.orange{background:rgba(255,151,92,.15);color:#ffab7f}.admin-summary-grid small{display:block;color:#93b3d4;font-size:.68rem}.admin-summary-grid strong{display:block;margin:2px 0;color:#f5f9ff;font-size:1.43rem;line-height:1.05}.admin-summary-grid em{display:block;color:#789aba;font-size:.64rem;font-style:normal}.admin-data-panel{overflow:hidden;border:1px solid #294c71;border-radius:14px;background:linear-gradient(145deg,#141414,#101010);box-shadow:0 14px 28px rgba(0,0,0,.12)}.admin-data-panel>header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:17px 19px;border-bottom:1px solid rgba(75,116,157,.35)}.admin-data-panel h2{margin:0;color:#f4f9ff;font-size:1rem;font-weight:800}.admin-data-panel header p{margin:4px 0 0;color:#8faecc;font-size:.72rem}.admin-data-panel header>span{display:inline-flex;align-items:center;gap:5px;color:#9cc4e8;font-size:.67rem;font-weight:700;white-space:nowrap}.admin-data-panel header>span i{font-size:16px}.admin-data-panel .table-responsive{padding:0 12px 10px}.admin-data-panel .dataTables_wrapper{padding-top:12px;color:#a9c3dc;font-size:.72rem}.admin-data-panel .dataTables_filter input,.admin-data-panel .dataTables_length select{border:1px solid #365b83;border-radius:7px;background:#0f0f0f;color:#edf6ff;padding:5px 8px;outline:0}.admin-data-panel .dataTables_filter input:focus{border-color:#72b4f4}.admin-data-panel table{margin:12px 0!important;color:#c4d6e8}.admin-data-panel table thead th{padding:10px 9px;border-bottom:1px solid #3a5b7d!important;color:#8eb3d7;font-size:.63rem;letter-spacing:.06em;text-align:left;text-transform:uppercase}.admin-data-panel table tbody td{padding:12px 9px;border-color:rgba(57,90,124,.48);vertical-align:middle;font-size:.75rem}.announcement-title{display:block;color:#eef6ff;font-weight:800}.announcement-date{color:#a7c2db;white-space:nowrap}.announcement-action{padding:5px 8px!important;border-radius:6px!important;font-size:.66rem!important;font-weight:800!important}.admin-data-panel .dataTables_paginate .paginate_button{border:1px solid #365b83!important;border-radius:6px!important;color:#b8d4ee!important;background:transparent!important}.admin-data-panel .dataTables_paginate .paginate_button.current{border-color:#ff6a00!important;background:#ff6a00!important;color:#fff!important}.admin-data-panel .dataTables_paginate .paginate_button:hover{border-color:#ff8b68!important;background:#1d1d1d!important;color:#fff!important}@media(max-width:900px){.admin-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.sf-app .main-wrapper .main-content{padding:18px!important}.admin-list-header,.admin-data-panel>header{align-items:flex-start;flex-direction:column}.admin-summary-grid{grid-template-columns:1fr}.admin-data-panel .table-responsive{padding:0 7px 8px}}
-    </style>
+    <link href="{{ URL::asset('css/sf-broadcast.css') }}?v={{ filemtime(public_path('css/sf-broadcast.css')) }}" rel="stylesheet" />
+    <link href="{{ URL::asset('css/sf-communication.css') }}?v={{ filemtime(public_path('css/sf-communication.css')) }}" rel="stylesheet" />
 @endpush
 
 @push('script')
     <script src="{{ URL::asset('build/plugins/datatable/js/jquery.dataTables.min.js') }}"></script>
     <script src="{{ URL::asset('build/plugins/datatable/js/dataTables.bootstrap5.min.js') }}"></script>
+    @php
+        $text = [
+            'untitled' => __('Untitled Announcement'), 'edit' => __('Edit'), 'delete' => __('Hapus'),
+            'active' => __('Active'), 'scheduled' => __('Terjadwal'), 'ended' => __('Sudah berakhir'),
+            'confirm' => __('Are you sure you want to delete this announcement?'),
+            'info' => __('Showing _START_–_END_ of _TOTAL_'), 'empty' => __('No announcements found'),
+        ];
+        $locale = str_replace('_', '-', app()->getLocale());
+    @endphp
     <script>
-        $(document).ready(function() {
-            $('#announcement-table').DataTable({
-                processing: true,
-                serverSide: true,
-                ajax: "{{ route('admin.announcement.get_data') }}",
-                pageLength: 10,
-                lengthChange: false,
-                order: [[0, 'asc']], // Sort by title ascending
+        const text = @json($text), locale = @json($locale), csrf = @json(csrf_token());
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const day = v => v ? new Date(v) : null;
+        const fmt = v => v ? '<span class="bc-date">' + esc(day(v).toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' })) + '</span>' : '-';
+
+        $(function () {
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const table = $('#announcement-table').DataTable({
+                processing: true, serverSide: true, ajax: @json(route('admin.announcement.get_data')),
+                pageLength: 10, lengthChange: false, dom: 't<"bc-foot"ip>', order: [[2, 'desc']],
+                language: { info: text.info, infoEmpty: '', infoFiltered: '', emptyTable: text.empty, zeroRecords: text.empty, paginate: { previous: '‹', next: '›' } },
                 columns: [
-                    {
-                        data: 'title',
-                        render: function(data) {
-                            return `<span class="announcement-title">${escapeHtml(data || 'Tanpa judul')}</span>`;
-                        }
-                    },
-                    {
-                        data: 'start_date',
-                        render: function(data, type, row) {
-                            const value = data ? new Date(data).toLocaleDateString('default', {
-                                year: 'numeric', month: 'short', day: 'numeric'
-                            }) : '-';
-                            return `<span class="announcement-date">${value}</span>`;
-                        }
-                    },
-                    {
-                        data: 'end_date',
-                        render: function(data, type, row) {
-                            const value = data ? new Date(data).toLocaleDateString('default', {
-                                year: 'numeric', month: 'short', day: 'numeric'
-                            }) : '-';
-                            return `<span class="announcement-date">${value}</span>`;
-                        }
-                    },
-                    { data: 'creator_name' },
-                    {
-                        data: "created_at",
-                        render: function(data, type, row) {
-                            const value = data ? new Date(data).toLocaleString('default', {
-                                year: 'numeric', month: 'short', day: 'numeric',
-                                hour: '2-digit', minute: '2-digit'
-                            }) : '-';
-                            return `<span class="announcement-date">${value}</span>`;
-                        }
-                    },
-                    {
-                        data: null,
-                        orderable: false,
-                        render: function(data, type, row) {
-                            let buttons = `<a href="/admin/announcement/${row.id}/edit" class="btn btn-sm btn-outline-secondary announcement-action">{{ __('Edit') }}</a>`;
-                            buttons += ` <button class="btn btn-sm btn-outline-danger announcement-action" onclick="deleteAnnouncement(${row.id})">Hapus</button>`;
-                            return buttons;
-                        }
-                    }
-                ]
+                    { data: 'title', render: d => '<span class="bc-subj">' + esc(d || text.untitled) + '</span>' },
+                    { data: null, orderable: false, render: (d, t, row) => {
+                        const start = day(row.start_date), end = day(row.end_date);
+                        const state = start > today ? ['sched', text.scheduled] : (end < today ? ['draft', text.ended] : ['active', text.active]);
+                        return '<span class="bc-chip bc-chip--' + state[0] + '">' + esc(state[1]) + '</span>';
+                    } },
+                    { data: 'start_date', render: fmt },
+                    { data: 'end_date', render: fmt },
+                    { data: 'creator_name', render: d => '<span class="bc-by"><span class="bc-av">' + esc(String(d || '?').trim().charAt(0).toUpperCase()) + '</span>' + esc(d) + '</span>' },
+                    { data: null, orderable: false, render: (d, t, row) => '<div class="bc-acts"><a href="/admin/announcement/' + Number(row.id) + '/edit" class="bc-btn">' + esc(text.edit) + '</a>'
+                        + '<button type="button" class="bc-btn bc-btn--danger" data-delete="' + Number(row.id) + '">' + esc(text.delete) + '</button></div>' },
+                ],
+            });
+            let timer;
+            $('#bc-search').on('input', function () { clearTimeout(timer); const v = this.value; timer = setTimeout(() => table.search(v).draw(), 300); });
+            $('#announcement-table').on('click', '[data-delete]', function () {
+                if (!confirm(text.confirm)) return;
+                const form = document.createElement('form');
+                form.method = 'POST'; form.action = '/admin/announcement/' + Number(this.dataset.delete);
+                [['_token', csrf], ['_method', 'DELETE']].forEach(([n, v]) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = n; i.value = v; form.appendChild(i); });
+                document.body.appendChild(form); form.submit();
             });
         });
-
-        function deleteAnnouncement(id) {
-            if (confirm('Are you sure you want to delete this announcement?')) {
-                const form = document.createElement('form');
-                form.method = 'POST';
-                form.action = '/admin/announcement/' + id;
-
-                const csrfInput = document.createElement('input');
-                csrfInput.type = 'hidden';
-                csrfInput.name = '_token';
-                csrfInput.value = '{{ csrf_token() }}';
-
-                const methodInput = document.createElement('input');
-                methodInput.type = 'hidden';
-                methodInput.name = '_method';
-                methodInput.value = 'DELETE';
-
-                form.appendChild(csrfInput);
-                form.appendChild(methodInput);
-
-                document.body.appendChild(form);
-                form.submit();
-            }
-        }
-
-        function escapeHtml(text) {
-            return String(text).replace(/[&<>"']/g, function(character) {
-                return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[character];
-            });
-        }
     </script>
 @endpush

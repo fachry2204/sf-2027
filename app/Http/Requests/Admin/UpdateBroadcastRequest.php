@@ -28,6 +28,9 @@ class UpdateBroadcastRequest extends FormRequest
             'selection_mode' => 'required|in:exclude,include',
             'excluded_user_ids' => 'nullable|array',
             'excluded_user_ids.*' => 'exists:users,id',
+            'show_in_announcement' => 'nullable|boolean',
+            'announcement_start' => 'required_if:show_in_announcement,1|nullable|date',
+            'announcement_end' => 'required_if:show_in_announcement,1|nullable|date|after_or_equal:announcement_start',
         ];
     }
 

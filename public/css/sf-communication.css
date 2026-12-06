@@ -1,0 +1,91 @@
+/* Communication menu (broadcast messages + announcements): shared header, tabs and create/edit forms.
+   cm- prefix avoids the old light theme repainting card/head/title/box classes. The list tables reuse sf-broadcast.css (bc-). */
+html[data-bs-theme] body .cm { --cm-bg:#fff; --cm-soft:#F5F6F8; --cm-line:#E8E8E8; --cm-ink:#0f172a; --cm-muted:#64748b; --cm-accent:#d9480f; --cm-grad:linear-gradient(90deg,#ED3024,#FF9629); display:grid; gap:16px; color:var(--cm-ink); padding-bottom:40px; }
+html[data-bs-theme="dark"] body .cm { --cm-bg:#15171C; --cm-soft:#1C1F26; --cm-line:#292B31; --cm-ink:#f4f4f5; --cm-muted:#a1a7b3; --cm-accent:#ff9a45; }
+
+.cm-top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:12px; }
+html[data-bs-theme] body .cm-top h1, html[data-bs-theme] body .cm-form-top h1 { margin:0; font:800 clamp(24px,2.8vw,30px)/1.15 'Plus Jakarta Sans','Inter',sans-serif; letter-spacing:-.02em; color:var(--cm-ink); }
+html[data-bs-theme] body .cm-top p, html[data-bs-theme] body .cm-form-top p { margin:4px 0 0; color:var(--cm-muted); }
+
+html[data-bs-theme] body.sf-app .cm a.cm-primary, html[data-bs-theme] body.sf-app .cm button.cm-primary { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:42px; padding:0 18px; border:0; border-radius:12px; background:var(--cm-grad) !important; color:#fff !important; -webkit-text-fill-color:#fff !important; font:700 14px 'Inter',sans-serif; text-decoration:none; cursor:pointer; box-shadow:0 8px 18px rgba(237,48,36,.28), inset 0 1px 0 rgba(255,255,255,.25); transition:transform .2s, box-shadow .2s; }
+html[data-bs-theme] body.sf-app .cm a.cm-primary:hover, html[data-bs-theme] body.sf-app .cm button.cm-primary:hover { transform:translateY(-1px); box-shadow:0 12px 22px rgba(237,48,36,.34), inset 0 1px 0 rgba(255,255,255,.25); }
+html[data-bs-theme] body.sf-app .cm a.cm-ghost { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:0 18px; border:1px solid var(--cm-line); border-radius:12px; background:var(--cm-soft) !important; color:var(--cm-ink) !important; -webkit-text-fill-color:currentColor !important; font:700 14px 'Inter',sans-serif; text-decoration:none; }
+.cm .cm-primary:focus-visible, .cm .cm-ghost:focus-visible, .cm-tabs a:focus-visible { outline:3px solid #FF9629; outline-offset:2px; }
+
+/* Tabs: two cards, the open one carries the brand gradient. */
+.cm-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+html[data-bs-theme] body.sf-app .cm-tabs a { display:flex; align-items:center; gap:12px; min-width:0; padding:14px 16px; border:1px solid var(--cm-line, #E8E8E8); border-radius:16px; background:var(--cm-bg, #fff) !important; color:var(--cm-ink, #0f172a) !important; -webkit-text-fill-color:currentColor !important; text-decoration:none; box-shadow:0 8px 24px rgba(15,23,42,.06); transition:transform .2s, box-shadow .2s; }
+html[data-bs-theme="dark"] body.sf-app .cm-tabs a { background:#15171C !important; border-color:#292B31; color:#f4f4f5 !important; }
+html[data-bs-theme] body.sf-app .cm-tabs a:hover { transform:translateY(-2px); }
+html[data-bs-theme] body.sf-app .cm-tabs a[aria-current="page"] { border-color:transparent; background:var(--cm-grad, linear-gradient(90deg,#ED3024,#FF9629)) !important; color:#fff !important; box-shadow:0 10px 22px rgba(237,48,36,.3); }
+.cm-tabs .material-icons-outlined { font-size:26px; }
+.cm-tabs a > span:last-child { display:grid; gap:2px; min-width:0; }
+.cm-tabs strong { font-size:15px; font-weight:800; }
+.cm-tabs small { font-size:12.5px; opacity:.85; }
+html[data-bs-theme] body.sf-app .cm-tabs a[aria-current="page"] small { color:#fff; opacity:.95; }
+html[data-bs-theme] body.sf-app .cm-tabs a[aria-current="page"] :is(strong,small) { color:#fff !important; -webkit-text-fill-color:#fff !important; opacity:1; }
+html[data-bs-theme] body.sf-app .cm-tabs a :is(strong,small) { -webkit-text-fill-color:currentColor; }
+/* White text on the orange end of the gradient fails contrast, so the open tab keeps its text on the red side only. */
+html[data-bs-theme] body.sf-app .cm-tabs a[aria-current="page"] { background:linear-gradient(90deg,#ED3024 0%,#F2561F 100%) !important; }
+
+.cm-tiles4 { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.bc-tile--active .bc-ico { background:#dcfce7; } .bc-tile--sched .bc-ico { background:#ede9fe; } .bc-tile--old .bc-ico { background:#e5e7eb; }
+html[data-bs-theme="dark"] body .bc-tile--active .bc-ico { background:#12301d; } html[data-bs-theme="dark"] body .bc-tile--sched .bc-ico { background:#2a2147; } html[data-bs-theme="dark"] body .bc-tile--old .bc-ico { background:#2a2d34; }
+html[data-bs-theme] body .bc-chip--active { background:#15803d; color:#fff; }
+html[data-bs-theme] body .bc-chip--sched { background:#7c3aed; color:#fff; }
+
+/* Create / edit forms */
+.cm-form-top { display:grid; gap:6px; }
+html[data-bs-theme] body.sf-app .cm-form-top a.cm-back { display:inline-flex; align-items:center; gap:4px; width:fit-content; color:var(--cm-accent) !important; -webkit-text-fill-color:currentColor !important; font-weight:700; font-size:13px; text-decoration:none; }
+.cm-grid { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:16px; align-items:start; }
+html[data-bs-theme] body .cm .cm-block { min-width:0; padding:20px; border:1px solid var(--cm-line); border-radius:18px; background:var(--cm-bg) !important; box-shadow:0 8px 24px rgba(15,23,42,.06); }
+html[data-bs-theme] body .cm .cm-block > h2 { margin:0 0 4px; font:800 16px 'Plus Jakarta Sans','Inter',sans-serif; color:var(--cm-ink); }
+html[data-bs-theme] body .cm .cm-block > p { margin:0 0 16px; color:var(--cm-muted); font-size:13px; }
+.cm-block--wide { grid-column:1 / -1; }
+html[data-bs-theme] body .cm .form-label { font-weight:700; font-size:13px; color:var(--cm-ink); }
+html[data-bs-theme] body .cm .form-control, html[data-bs-theme] body .cm .form-select { min-height:44px; border:1px solid var(--cm-line); border-radius:12px; background:var(--cm-soft); color:var(--cm-ink); }
+html[data-bs-theme] body .cm textarea.form-control { min-height:180px; }
+html[data-bs-theme] body .cm .form-control:focus, html[data-bs-theme] body .cm .form-select:focus { border-color:#FF9629; box-shadow:0 0 0 4px rgba(255,150,41,.18); }
+html[data-bs-theme] body .cm .form-text { color:var(--cm-muted); }
+.cm .ql-toolbar.ql-snow, .cm .ql-container.ql-snow { border-color:var(--cm-line) !important; background:var(--cm-soft); color:var(--cm-ink); }
+.cm .ql-toolbar.ql-snow { border-radius:12px 12px 0 0; } .cm .ql-container.ql-snow { border-radius:0 0 12px 12px; }
+.cm .ql-editor { min-height:260px; color:var(--cm-ink); }
+html[data-bs-theme="dark"] .cm .ql-snow .ql-stroke { stroke:#d4d7de; } html[data-bs-theme="dark"] .cm .ql-snow .ql-fill { fill:#d4d7de; } html[data-bs-theme="dark"] .cm .ql-snow .ql-picker { color:#d4d7de; }
+
+/* Preview card: what the reader will see. */
+.cm-preview { display:grid; gap:10px; padding:16px; border:1px solid var(--cm-line); border-radius:14px; background:var(--cm-soft); }
+.cm-preview-head { display:flex; gap:12px; align-items:center; }
+.cm-preview-head > .material-icons-outlined { flex:0 0 40px; display:grid; place-items:center; height:40px; border-radius:12px; background:var(--cm-grad); color:#fff; font-size:22px; }
+html[data-bs-theme] body .cm .cm-preview h3 { margin:0; font:800 15px 'Plus Jakarta Sans','Inter',sans-serif; color:var(--cm-ink); overflow-wrap:anywhere; }
+.cm-preview small { color:var(--cm-muted); }
+.cm-preview-body { color:var(--cm-ink); font-size:13.5px; line-height:1.6; overflow-wrap:anywhere; max-height:320px; overflow:auto; }
+.cm-note { display:flex; gap:10px; align-items:flex-start; margin-top:14px; padding:12px 14px; border-radius:12px; background:var(--cm-soft); color:var(--cm-muted); font-size:13px; }
+.cm-note .material-icons-outlined { color:var(--cm-accent); font-size:20px; }
+
+/* Segmented control for the recipient mode (keeps the existing radios and ids). */
+.cm-seg { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.cm-seg label.btn { min-height:48px; border:1px solid var(--cm-line) !important; border-radius:12px !important; background:var(--cm-soft) !important; color:var(--cm-ink) !important; font-weight:700; }
+.cm-seg .btn-check:checked + label.btn { border-color:transparent !important; background:linear-gradient(90deg,#ED3024,#F2561F) !important; color:#fff !important; box-shadow:0 8px 18px rgba(237,48,36,.28); }
+.cm-seg .btn-check:focus-visible + label.btn { outline:3px solid #FF9629; outline-offset:2px; }
+
+.cm-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; }
+
+@media (max-width:1100px) { .cm-grid { grid-template-columns:minmax(0,1fr); } .cm-tiles4 { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:640px) {
+  .cm-tabs { grid-template-columns:minmax(0,1fr); }
+  .cm-tiles4 { grid-template-columns:minmax(0,1fr); }
+  .cm-top .cm-primary, .cm-actions > * { width:100%; }
+  .cm-seg { grid-template-columns:minmax(0,1fr); }
+}
+@media (prefers-reduced-motion:reduce) { .cm-tabs a, .cm .cm-primary { transition:none; } }
+
+/* Broadcast forms and details keep their Bootstrap cards; only the surface changes. */
+html[data-bs-theme] body.sf-app .cm .card { border:1px solid var(--cm-line) !important; border-radius:18px !important; background:var(--cm-bg) !important; box-shadow:0 8px 24px rgba(15,23,42,.06); color:var(--cm-ink); }
+html[data-bs-theme] body.sf-app .cm .card-header { padding:16px 20px; border-bottom:1px solid var(--cm-line) !important; background:transparent !important; }
+html[data-bs-theme] body.sf-app .cm .card-header h6 { font:800 16px 'Plus Jakarta Sans','Inter',sans-serif; color:var(--cm-ink); }
+html[data-bs-theme] body.sf-app .cm .card-body { padding:20px; }
+html[data-bs-theme] body .cm .bg-body-secondary { background:var(--cm-soft) !important; border-radius:12px !important; }
+html[data-bs-theme] body .cm .alert { border-radius:12px; }
+html[data-bs-theme] body.sf-app .cm .btn { min-height:42px; border-radius:12px; font-weight:700; }
+html[data-bs-theme] body.sf-app .cm button.btn-primary[type="submit"], html[data-bs-theme] body.sf-app .cm .btn-primary { border:0; background:linear-gradient(90deg,#ED3024,#F2561F) !important; color:#fff !important; box-shadow:0 8px 18px rgba(237,48,36,.28); }
+.cm .select2-container { max-width:100%; }

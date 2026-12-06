@@ -2,41 +2,34 @@
 @section('title')
 Broadcast Details
 @endsection
-@section('header')
-    <div class="d-flex flex-row align-items-center justify-content-between">
-        <div>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb mb-0 p-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.broadcast.index') }}">{{ __('Broadcast Messages') }}</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">{{ __('Details') }}</li>
-                </ol>
-            </nav>
-        </div>
-    </div>
-    <div class="d-flex flex-row align-items-center justify-content-between mb-5">
-        <h4 class="mb-0 fs-2">{{ __('Broadcast Details') }}</h4>
-        <div class="d-flex gap-2">
-            @can('broadcast')
-                @if($broadcast->status === 'draft')
-                    <a href="{{ route('admin.broadcast.edit', $broadcast->id) }}" class="btn btn-outline-primary d-flex align-items-center">
-                        <span class="material-icons-outlined me-1">edit</span>
-                        {{ __('Edit') }}
-                    </a>
-                    <form action="{{ route('admin.broadcast.destroy', $broadcast->id) }}" method="POST" style="display: inline;">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-outline-danger d-flex align-items-center"
-                                onclick="return confirm('Are you sure you want to delete this broadcast?')">
-                            <span class="material-icons-outlined me-1">delete</span>
-                            {{ __('Delete') }}
-                        </button>
-                    </form>
-                @endif
-            @endcan
-        </div>
-    </div>
-@endsection
 @section('content')
+<div class="cm">
+    <header class="cm-form-top">
+        <a href="{{ route('admin.broadcast.index') }}" class="cm-back"><span class="material-icons-outlined" aria-hidden="true">arrow_back</span>{{ __('Broadcast Messages') }}</a>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h1>{{ __('Broadcast Details') }}</h1>
+            <div class="d-flex gap-2">
+                @can('broadcast')
+                    @if($broadcast->status === 'draft')
+                        <a href="{{ route('admin.broadcast.edit', $broadcast->id) }}" class="btn btn-outline-primary d-flex align-items-center">
+                            <span class="material-icons-outlined me-1">edit</span>
+                            {{ __('Edit') }}
+                        </a>
+                        <form action="{{ route('admin.broadcast.destroy', $broadcast->id) }}" method="POST" style="display: inline;">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-outline-danger d-flex align-items-center"
+                                    onclick="return confirm('Are you sure you want to delete this broadcast?')">
+                                <span class="material-icons-outlined me-1">delete</span>
+                                {{ __('Delete') }}
+                            </button>
+                        </form>
+                    @endif
+                @endcan
+            </div>
+        </div>
+        <p>{{ __('Check the message and recipients before it is sent.') }}</p>
+    </header>
     <div class="row">
         <div class="col-lg-8">
             <div class="card mb-3">
@@ -118,6 +111,12 @@ Broadcast Details
                         <label class="form-label fw-bold">{{ __('Last Updated') }}</label>
                         <p>{{ $broadcast->updated_at->format('F d, Y H:i') }}</p>
                     </div>
+                    @if($broadcast->show_in_announcement)
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">{{ __('Show in Announcements') }}</label>
+                            <p>{{ $broadcast->announcement_start?->format('d M Y') }} – {{ $broadcast->announcement_end?->format('d M Y') }}</p>
+                        </div>
+                    @endif
                 </div>
             </div>
 
@@ -191,4 +190,9 @@ Broadcast Details
             </div>
         </div>
     </div>
+</div>
 @endsection
+
+@push('css')
+    <link href="{{ URL::asset('css/sf-communication.css') }}?v={{ filemtime(public_path('css/sf-communication.css')) }}" rel="stylesheet" />
+@endpush
