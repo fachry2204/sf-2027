@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup Detail Transaksi</title>
+<style>
+:root{--bg:#F7F8FA;--box:#fff;--soft:#F5F6F8;--line:#E8E8E8;--ink:#0f172a;--muted:#64748b;--link:#d9480f}
+.dk{--bg:#101114;--box:#15171C;--soft:#1C1F26;--line:#292B31;--ink:#f4f4f5;--muted:#a1a7b3;--link:#ff9a45}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,system-ui,sans-serif}
+button,a{font:inherit;cursor:pointer}
+.demo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px dashed var(--line);color:var(--muted);font-size:12px}
+.demo button{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:8px;padding:4px 10px}
+.new{background:#fde68a;color:#78350f;border-radius:6px;padding:0 6px;font-size:11px;font-weight:700;margin-left:6px;white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:16px}
+.box{background:var(--box);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 24px rgba(15,23,42,.06);min-width:0}
+.pad{padding:18px 20px}
+.crumb{color:var(--muted);font-size:13px}.crumb a{color:var(--link);font-weight:700;text-decoration:none}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}
+h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}
+h2{margin:0 0 12px;font-size:15px;font-weight:800}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}
+.btn.main{border:0;color:#fff;background:linear-gradient(90deg,#ED3024,#e8571f);box-shadow:0 8px 18px rgba(237,48,36,.25)}
+.btn.sm{min-height:34px;padding:0 12px}
+.cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
+.stack{display:grid;gap:16px;min-width:0}
+.who{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.who>div{display:flex;gap:14px;align-items:center}
+.av{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#ED3024,#FF9629);color:#fff;font-size:20px;font-weight:800}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.ok{background:#15803d;color:#fff}.pend{background:#facc15;color:#3b2f00}.carry{background:#b91c1c;color:#fff}
+.total{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between}
+.total strong{font-size:34px;font-weight:800;letter-spacing:-.02em;background:linear-gradient(90deg,#ED3024,#FF9629);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tile{border-left:5px solid #FF9629}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 16px;text-align:left;border-top:1px solid var(--line)}
+th{border-top:0;background:var(--soft);font-size:12px;color:var(--muted);white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.sum td{font-weight:700}
+tr.sum.last td{font-size:16px;font-weight:800;background:var(--soft)}
+.neg{color:#dc2626}
+.scroll{overflow-x:auto}
+dl{display:grid;gap:12px;margin:0}
+dt{font-size:12px;color:var(--muted)}dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.acc{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.doc{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+.doc:first-of-type{border-top:0;padding-top:0}
+.doc b{display:block}
+.state{font-size:12px;font-weight:700}.state.have{color:#15803d}.dk .state.have{color:#4ade80}.state.none{color:var(--muted)}
+.gap{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.top .btn{width:100%}}
+</style>
+</head>
+<body>
+<div class="demo">Mockup Detail Transaksi (data contoh, bukan data asli). <button onclick="document.body.classList.toggle('dk')">Terang / Gelap</button> Persempit jendela untuk ponsel.</div>
+<div class="wrap">
+  <div class="top">
+    <div><div class="crumb"><a>‹ Transaksi Aggregator</a> / Lihat Transaksi</div><h1>Lihat Transaksi</h1></div>
+    <a class="btn main">Tandai Sudah Ditransfer</a>
+  </div>
+
+  <div class="cols">
+    <div class="stack">
+      <div class="box pad who">
+        <div><span class="av">N</span><div><strong style="font-size:18px">Nama Artis Contoh</strong><div class="muted">Penerima pembayaran</div></div></div>
+        <span class="chip ok">Ditransfer</span>
+      </div>
+
+      <div class="box pad tile total">
+        <div><div class="muted">Total pendapatan keseluruhan<span class="new">BARU: angka utama</span></div><strong>Rp 49.392</strong></div>
+        <div class="muted">Pendapatan 50.659 − PPh 21 1.266</div>
+      </div>
+
+      <div class="box">
+        <div class="pad" style="padding-bottom:0"><h2>Rincian pendapatan</h2></div>
+        <div class="scroll"><table>
+          <thead><tr><th>Periode</th><th class="n">Jumlah<span class="new">BARU: 1 kolom</span></th></tr></thead>
+          <tbody>
+            <tr><td>Royalti Januari 2026</td><td class="n">32.368</td></tr>
+            <tr><td>Royalti Februari 2026</td><td class="n">8.397</td></tr>
+            <tr><td>Royalti Maret 2026</td><td class="n">9.894</td></tr>
+            <tr class="sum"><td class="n">Total Pendapatan</td><td class="n">50.659</td></tr>
+            <tr class="sum"><td class="n">Dibawa ke Periode Berikut</td><td class="n">0</td></tr>
+            <tr class="sum"><td class="n">PPh 21</td><td class="n neg">-1.266</td></tr>
+            <tr class="sum last"><td class="n">Total Pendapatan Keseluruhan</td><td class="n">49.392</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="box pad">
+        <h2>Rekening tujuan</h2>
+        <dl>
+          <div><dt>Bank</dt><dd>BCA</dd></div>
+          <div><dt>Nama rekening</dt><dd>Nama Artis Contoh</dd></div>
+          <div><dt>Nomor rekening</dt><dd class="acc"><span>0000000000</span><a class="btn sm">Salin<span class="new">BARU</span></a></dd></div>
+        </dl>
+      </div>
+
+      <div class="box pad">
+        <h2>Dokumen</h2>
+        <div class="doc"><div><b>Bukti Transaksi</b><span class="state have">Sudah diunggah</span></div><div class="gap"><a class="btn sm">Unduh</a><a class="btn sm">Ganti</a></div></div>
+        <div class="doc"><div><b>Bukti Pajak</b><span class="state none">Belum diunggah</span></div><div class="gap"><a class="btn sm main">Unggah</a></div></div>
+        <div class="muted" style="font-size:12px;margin-top:6px">Tombol Unggah dan Ganti hanya tampil untuk admin yang berhak. Pengguna biasa hanya melihat Unduh.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

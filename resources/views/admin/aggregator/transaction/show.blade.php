@@ -44,7 +44,7 @@ View Transaction
                                 <input type="file" class="form-control" name="slip" id="slip" required>
                             </div>
                             <div class="mb-3">
-                                <label for="tax" class="form-label">{{ __('Tax Invoice (Faktur Pajak)') }}</label>
+                                <label for="tax" class="form-label">{{ __('Tax Receipt (Bukti Pajak)') }}</label>
                                 <input type="file" class="form-control" name="tax" id="tax" required>
                             </div>
                             <div class="d-flex justify-content-end">

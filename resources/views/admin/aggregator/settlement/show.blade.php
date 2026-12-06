@@ -23,33 +23,14 @@ View Transaction
     </div>
 @endsection
 @section('content')
-    <div class="row g-3 justify-content-center">
-        <div class="col-md-9">
-            @include('components.settlement', ['transaction' => $settlement])
-        </div>
-    
-        @can('manage-generated-transactions')
-            <div class="col-md-3">
-                <div class="card">
-                    <div class="card-header">
-                        <h6 class="card-title mb-0 fw-bold">{{ __('Actions') }}</h6>
-                    </div>
-                    <div class="card-body">
-                        <ul>
-                            <li><a href="#" id="upload-slip">{{ __('Upload Transaction Slip') }}</a></li>
-                            <li><a href="#" id="upload-tax">{{ __('Upload Payment Receipt') }}</a></li>
-                        </ul>
-
-                        <form action="{{ route('admin.releases.settlement.upload', $settlement->id) }}" method="POST" class="d-none" enctype="multipart/form-data">
-                            @csrf
-                            <input type="hidden" name="type" id="type" required>
-                            <input type="file" name="file" id="file" required>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        @endcan
-    </div>
+    @include('components.settlement', ['transaction' => $settlement])
+    @can('manage-generated-transactions')
+        <form action="{{ route('admin.releases.settlement.upload', $settlement->id) }}" method="POST" class="d-none" enctype="multipart/form-data">
+            @csrf
+            <input type="hidden" name="type" id="type" required>
+            <input type="file" name="file" id="file" required>
+        </form>
+    @endcan
 @endsection
 @push('modals')
     @can('manage-generated-transactions')
