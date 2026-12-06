@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup Detail Pengguna</title>
+<style>
+:root{--bg:#F7F8FA;--box:#fff;--soft:#F5F6F8;--line:#E8E8E8;--ink:#0f172a;--muted:#64748b}
+.dk{--bg:#101114;--box:#15171C;--soft:#1C1F26;--line:#292B31;--ink:#f4f4f5;--muted:#a1a7b3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,system-ui,sans-serif}
+button,a{font:inherit;cursor:pointer}
+.demo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px dashed var(--line);color:var(--muted);font-size:12px}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:16px}
+.box{background:var(--box);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 24px rgba(15,23,42,.06);min-width:0}
+.pad{padding:18px 20px}
+h1{margin:0;font-size:24px;font-weight:800}
+h2{margin:0 0 10px;font-size:15px;font-weight:800}
+.muted{color:var(--muted)}
+.crumb a{color:#d9480f;font-weight:700;text-decoration:none}
+.hero{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.ava{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#ED3024,#FF9629);color:#fff;font-size:24px;font-weight:800}
+.who{flex:1 1 260px;min-width:0}
+.meta{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--muted)}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;vertical-align:middle;margin-left:6px}
+.pending{background:#facc15;color:#3b2f00}.verified{background:#15803d;color:#fff}.blocked{background:#b91c1c;color:#fff}.plain{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font-weight:700}
+.btn.main{border:0;color:#fff;background:linear-gradient(90deg,#ED3024,#e8571f)}
+.btn.warn{color:#b45309;border-color:#f59e0b}.btn.danger{color:#dc2626;border-color:#f87171}
+.more{position:relative}.more summary{list-style:none}.more div{position:absolute;right:0;top:46px;z-index:5;display:grid;gap:6px;width:210px;padding:8px}
+.note{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 18px;border-left:5px solid #f59e0b}
+.note.red{border-left-color:#dc2626}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--soft);border:1px solid var(--line);width:fit-content;max-width:100%;overflow-x:auto}
+.tabs button{border:0;background:transparent;color:var(--muted);font-weight:700;padding:8px 18px;min-height:40px;border-radius:9px;white-space:nowrap}
+.tabs button.on{color:#fff;background:linear-gradient(90deg,#ED3024,#FF9629)}
+.cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
+.stack{display:grid;gap:16px}
+dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin:0}
+dt{font-size:12px;color:var(--muted)}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.full{grid-column:1/-1}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.sw{width:44px;height:24px;border:0;border-radius:99px;background:#cbd5e1;position:relative;flex:0 0 44px}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}
+.sw[aria-checked=true]{background:#ea580c}.sw[aria-checked=true]::after{left:23px}
+.ok{color:#15803d;font-weight:700}.no{color:#dc2626;font-weight:700}
+.docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.doc{overflow:hidden}.thumb{display:grid;place-items:center;height:140px;background:var(--soft);color:var(--muted)}
+.doc.miss{border-style:dashed;border-color:#f87171}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{padding:12px 16px;border-top:1px solid var(--line);text-align:left;white-space:nowrap}th{font-size:12px;color:var(--muted)}
+.new{font-size:11px;font-weight:800;color:#7c3aed;border:1px solid #c4b5fd;border-radius:6px;padding:0 6px;margin-left:6px}
+:focus-visible{outline:3px solid #FF9629;outline-offset:2px}
+[hidden]{display:none!important}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){dl{grid-template-columns:minmax(0,1fr)}.acts{width:100%}.acts>*{flex:1}}
+</style>
+</head>
+<body>
+<div class="demo">Pratinjau (data contoh):
+  <button class="btn" data-state="pending">Menunggu</button>
+  <button class="btn" data-state="verified">Terverifikasi</button>
+  <button class="btn" data-state="blocked">Diblokir</button>
+  <button class="btn" id="theme">Gelap / terang</button>
+  <span><span class="new">BARU</span> = belum ada di halaman sekarang, perlu persetujuan</span>
+</div>
+<main class="wrap">
+  <div class="crumb muted"><a href="#">‹ Manajemen Pengguna</a> / Detail Pengguna</div>
+
+  <section class="box pad hero">
+    <div class="ava">C</div>
+    <div class="who">
+      <h1>Contoh Pengguna <span class="chip" id="status"></span><span class="chip plain">Personal</span></h1>
+      <div class="meta"><span>contoh@example.test</span><a href="#" class="muted">0800 0000 0000 · WhatsApp</a><span>Daftar 12 Sep 2026 <span class="new">BARU</span></span></div>
+    </div>
+    <div class="acts">
+      <button class="btn main" data-show="pending">Verifikasi Pengguna</button>
+      <button class="btn main" data-show="blocked">Buka Blokir</button>
+      <button class="btn">Edit</button>
+      <button class="btn">Kirim Pesan</button>
+      <button class="btn">Masuk sebagai</button>
+      <details class="more"><summary class="btn">Lainnya ▾</summary>
+        <div class="box">
+          <button class="btn">Verifikasi email</button>
+          <button class="btn warn" data-show="pending verified">Blokir</button>
+          <button class="btn danger">Hapus pengguna</button>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="box note" data-show="pending">
+    <div><b>Menunggu verifikasi</b><div class="muted">Periksa dokumen. Kalau ada yang salah, kembalikan untuk diperbaiki.</div></div>
+    <button class="btn warn">Kembalikan untuk Revisi</button>
+  </section>
+  <section class="box note red" data-show="blocked"><div><b>Akun diblokir</b><div class="muted">Alasan: contoh alasan pemblokiran.</div></div></section>
+  <section class="box note red">
+    <div><b>Nomor KTP dipakai akun lain</b> <span class="new">BARU</span><div class="muted">Sama dengan: <a href="#">Contoh Kedua</a></div></div>
+  </section>
+
+  <nav class="tabs">
+    <button class="on" data-tab="info">Ringkasan</button>
+    <button data-tab="docs">Dokumen 2/3</button>
+    <button data-tab="contracts">Kontrak 2</button>
+  </nav>
+
+  <div class="cols" data-panel="info">
+    <div class="stack">
+      <section class="box pad"><h2>Data Pribadi</h2><dl>
+        <div><dt>Nama depan</dt><dd>Contoh</dd></div><div><dt>Nama belakang</dt><dd>Pengguna</dd></div>
+        <div><dt>Email</dt><dd>contoh@example.test</dd></div><div><dt>Telepon</dt><dd>0800 0000 0000</dd></div>
+      </dl></section>
+      <section class="box pad"><h2>Alamat</h2><dl>
+        <div class="full"><dt>Alamat</dt><dd>Jl. Contoh No. 1, RT 01 / RW 02</dd></div>
+        <div><dt>Kelurahan</dt><dd>Contoh Kelurahan</dd></div><div><dt>Kecamatan</dt><dd>Contoh Kecamatan</dd></div>
+        <div><dt>Kota</dt><dd>Contoh Kota</dd></div><div><dt>Provinsi</dt><dd>Contoh Provinsi</dd></div>
+        <div><dt>Kode pos</dt><dd>00000</dd></div><div><dt>Negara</dt><dd>Indonesia</dd></div>
+      </dl></section>
+      <section class="box pad"><h2>Rekening Bank</h2><dl>
+        <div><dt>Bank</dt><dd>Bank Contoh</dd></div><div><dt>Cabang</dt><dd>Cabang Contoh</dd></div>
+        <div><dt>Nama pemilik</dt><dd>Contoh Pengguna</dd></div><div><dt>Nomor rekening</dt><dd>0000000000</dd></div>
+      </dl></section>
+    </div>
+    <div class="stack">
+      <section class="box pad"><h2>Fitur</h2>
+        <div class="row"><span>Aggregator</span><button class="sw" role="switch" aria-checked="true" aria-label="Aggregator"></button></div>
+        <div class="row"><span>Publishing</span><button class="sw" role="switch" aria-checked="true" aria-label="Publishing"></button></div>
+        <div class="row"><span>Multi-Channel Network</span><button class="sw" role="switch" aria-checked="false" aria-label="Multi-Channel Network"></button></div>
+        <div class="muted">Setiap perubahan tetap minta konfirmasi.</div>
+      </section>
+      <section class="box pad"><h2>Kelengkapan Dokumen</h2>
+        <div class="row"><span>KTP</span><span class="ok">✓ Ada</span></div>
+        <div class="row"><span>Tanda tangan</span><span class="ok">✓ Ada</span></div>
+        <div class="row"><span>NPWP pribadi</span><span class="no">✕ Belum</span></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="docs" data-panel="docs" hidden>
+    <a class="box doc"><div class="thumb">Pratinjau KTP</div><div class="pad"><b>KTP</b><div class="muted">Buka ↗</div></div></a>
+    <a class="box doc"><div class="thumb">Pratinjau tanda tangan</div><div class="pad"><b>Tanda tangan</b><div class="muted">Buka ↗</div></div></a>
+    <div class="box doc miss"><div class="thumb">Belum diunggah</div><div class="pad"><b>NPWP pribadi</b><div class="no">Belum ada</div></div></div>
+  </div>
+
+  <section class="box" data-panel="contracts" hidden>
+    <div class="pad acts" style="justify-content:flex-end"><button class="btn main">+ Kontrak Aggregator</button><button class="btn main">+ Kontrak Publishing</button></div>
+    <div class="scroll"><table>
+      <tr><th>Nomor dokumen</th><th>Jenis</th><th>Tanggal</th><th>Aksi</th></tr>
+      <tr><td>001/SF-AGG/IX/2026</td><td>Aggregator</td><td>12 Sep 2026</td><td class="acts"><button class="btn">Kontrak Non Materai</button><button class="btn">Kontrak Bermaterai</button><button class="btn">Unggah</button><button class="btn danger">Hapus</button></td></tr>
+      <tr><td>002/SF-PUB/IX/2026</td><td>Publishing</td><td>13 Sep 2026</td><td class="acts"><button class="btn">Kontrak Non Materai</button><button class="btn">Unggah</button><button class="btn danger">Hapus</button></td></tr>
+    </table></div>
+  </section>
+</main>
+<script>
+const names={pending:'Menunggu',verified:'Terverifikasi',blocked:'Diblokir'};
+function state(s){
+  const c=document.getElementById('status');c.textContent=names[s];c.className='chip '+s;
+  document.querySelectorAll('[data-show]').forEach(e=>e.hidden=!e.dataset.show.split(' ').includes(s));
+}
+document.querySelectorAll('[data-state]').forEach(b=>b.onclick=()=>state(b.dataset.state));
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==b.dataset.tab);
+});
+document.getElementById('theme').onclick=()=>document.documentElement.classList.toggle('dk');
+state('pending');
+</script>
+</body>
+</html>

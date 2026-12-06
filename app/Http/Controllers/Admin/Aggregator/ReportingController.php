@@ -41,8 +41,15 @@ class ReportingController extends Controller
             'needs_attention' => $batches->whereNotIn('status', ['completed'])->count(),
         ];
 
+        // Rows whose ISRC did not match any track, so no account owns them yet.
+        $orphans = ReportRow::where('status', 'incomplete')
+            ->selectRaw('isrc, upc, MAX(track_title) as track_title, MAX(artist_name) as artist_name, COUNT(*) as total_rows')
+            ->groupBy('isrc', 'upc')
+            ->orderByDesc('total_rows')
+            ->get();
+
         return view('admin.aggregator.reporting.index', compact(
-            'userprofiles', 'artists', 'years', 'platforms', 'regions', 'batches', 'reportingSummary'
+            'userprofiles', 'artists', 'years', 'platforms', 'regions', 'batches', 'reportingSummary', 'orphans'
         ));
     }
 

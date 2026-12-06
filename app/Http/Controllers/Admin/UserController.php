@@ -38,13 +38,36 @@ class UserController extends Controller
                 $profile->setAttribute('is_profile_complete', empty(array_diff($required, $present)));
             });
 
+            // Same rule as registration: digits only, placeholders such as 000... identify nobody.
+            $ktp = fn ($customer) => preg_replace('/\D/', '', (string) $customer->profile->ktp_num);
+            $duplicateKtp = $customers->map($ktp)
+                ->filter(fn ($number) => $number !== '' && ! preg_match('/^(\d)\1*$/', $number))
+                ->countBy()
+                ->filter(fn ($count) => $count > 1);
+            // Accounts with the same number get the same group number; the number itself stays here.
+            $groups = $duplicateKtp->keys()->flip();
+            $customers->each(function ($customer) use ($ktp, $groups) {
+                $group = $groups->get($ktp($customer));
+                $customer->profile->setAttribute('is_ktp_duplicate', $group !== null);
+                $customer->profile->setAttribute('duplicate_group', $group === null ? null : $group + 1);
+            });
+
             $userSummary = [
+                'duplicate_ktp' => $customers->filter(fn ($customer) => $customer->profile->is_ktp_duplicate)->count(),
                 'total' => $customers->count(),
                 'pending' => $customers->filter(fn ($customer) => $customer->profile->status === 'pending')->count(),
                 'verified' => $customers->filter(fn ($customer) => $customer->profile->status === 'verified')->count(),
                 'incomplete' => $customers->filter(fn ($customer) => ! $customer->profile->is_profile_complete)->count(),
             ];
             $roles      = Role::all();
+
+            // The table ships as JSON inside the page: send only what it shows, never the identity data.
+            $customers = $customers->map(fn ($customer) => [
+                'id' => $customer->id,
+                'email' => $customer->email,
+                'created_at' => $customer->created_at,
+                'profile' => $customer->profile->only(['full_name', 'phone', 'status', 'is_profile_complete', 'is_ktp_duplicate', 'duplicate_group']),
+            ])->values();
 
             return view('admin.user.index', compact('customers', 'roles', 'userSummary'));
         }
@@ -229,7 +252,17 @@ class UserController extends Controller
                 $required = $user->profile->is_company ? ['ktp','signature', 'npwpcompany', 'nibcompany', 'deed', 'establishment'] : ['ktp','signature', 'npwppersonal'];
             }
 
-            return view('admin.user.show', compact('user', 'identitymap', 'required'));
+            // Other accounts that registered with the same KTP number (placeholders like 000... match nobody).
+            $duplicates = collect();
+            $ktp = $user->profile ? preg_replace('/\D/', '', (string) $user->profile->ktp_num) : '';
+            if ($ktp !== '' && ! preg_match('/^(\d)\1*$/', $ktp)) {
+                $duplicates = \App\Models\User\Profile::where('id', '!=', $user->profile->id)
+                    ->whereRaw("REGEXP_REPLACE(ktp_num, '[^0-9]', '') = ?", [$ktp])
+                    ->get()
+                    ->map(fn ($other) => ['id' => $other->userid, 'name' => $other->full_name]);
+            }
+
+            return view('admin.user.show', compact('user', 'identitymap', 'required', 'duplicates'));
         }
         catch( \Illuminate\Database\Eloquent\ModelNotFoundException $e ) {
             Log::warning($e->getMessage(), ['stack' => $e->getTraceAsString()]);

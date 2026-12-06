@@ -325,10 +325,5 @@
             @endcan
         </ul>
         <!--end navigation-->
-        <div class="sf-brand-card" aria-hidden="true">
-            <strong>SOUNDFRESH</strong>
-            <span>Aggregator</span>
-            <small>{{ __('Music Distribution • Publishing • Royalty') }}</small>
-        </div>
     </div>
 </aside>

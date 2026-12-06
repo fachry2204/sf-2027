@@ -2,53 +2,55 @@
 @section('title')
 Aggregator Contracts
 @endsection
-@section('header')
-    <div class="contract-page-header d-flex flex-row align-items-center justify-content-between mb-4">
-        <div><h4 class="mb-0 fs-2">{{ __('Aggregator Contracts') }}</h4><p class="mb-0">{{ __('Manage user contracts for your aggregator partnership.') }}</p></div>
-        @can('generate-contracts')
-            <button type="button" class="btn contract-create-button" data-bs-toggle="modal" data-bs-target="#create-contract-modal"><i class="material-icons-outlined">add</i> {{ __('Create Contract') }}</button>
-        @endcan
-    </div>
-@endsection
 @section('content')
-    <div class="contract-summary-grid">
-        <div class="contract-summary-card contract-summary-card--generated"><span class="material-icons-outlined">description</span><div><small>{{ __('Contracts Generated') }}</small><strong>{{ number_format($generatedContractUsers) }}</strong><p>{{ __('users with an active contract') }}</p></div></div>
-        <div class="contract-summary-card contract-summary-card--missing"><span class="material-icons-outlined">group</span><div><small>{{ __('Users Without Contract') }}</small><strong>{{ number_format($usersWithoutContract) }}</strong><p>{{ __('users still need a contract') }}</p></div><button type="button" class="contract-review-users" id="review-users">{{ __('Review Users') }} <i class="material-icons-outlined">arrow_forward</i></button></div>
-    </div>
+@php
+    $total = $generatedContractUsers + $usersWithoutContract;
+    $coverage = $total ? round($generatedContractUsers / $total * 100) : 0;
+    $icon = fn ($d) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $d . '</svg>';
+@endphp
+<div class="kt">
+    <section class="kt-wrap kt-hero">
+        <span class="kt-mark">{!! $icon('<path d="M14 3H6v18h12V7zM14 3v4h4M9 12h6M9 16h6"/>') !!}</span>
+        <div><h4>{{ __('Aggregator Contracts') }}</h4><p>{{ __('Manage user contracts for your aggregator partnership.') }}</p></div>
+        @can('generate-contracts')
+            <button type="button" class="kt-btn is-primary" data-bs-toggle="modal" data-bs-target="#create-contract-modal">{!! $icon('<path d="M12 5v14M5 12h14"/>') !!}{{ __('Create Contract') }}</button>
+        @endcan
+    </section>
 
-    <ul class="nav nav-pills contract-tabs mb-3 fw-bold">
-        <li class="nav-item">
-            <button class="nav-link active" id="contracts-tab" data-bs-toggle="tab" data-bs-target="#contracts" type="button" role="tab" aria-controls="contracts" aria-selected="true">{{ __('All Contracts') }}</button>
-        </li>
-        <li class="nav-item" id="per-user">
-            <button class="nav-link" id="per-users-tab" data-bs-toggle="tab" data-bs-target="#per-users" type="button" role="tab" aria-controls="per-users" aria-selected="false">{{ __('Per User') }}</button>
-        </li>
-    </ul>
+    <section class="kt-figures">
+        <div class="kt-wrap kt-figure is-green">
+            <span class="kt-mark">{!! $icon('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>') !!}</span>
+            <small>{{ __('Contracts Generated') }}</small><strong>{{ number_format($generatedContractUsers) }}</strong>
+        </div>
+        <div class="kt-wrap kt-figure">
+            <span class="kt-mark">{!! $icon('<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M17 8v6M14 11h6"/>') !!}</span>
+            <small>{{ __('Users Without Contract') }}</small><strong>{{ number_format($usersWithoutContract) }}</strong>
+            <button type="button" class="kt-link" id="review-users">{{ __('Review Users') }} →</button>
+        </div>
+        <div class="kt-wrap kt-figure">
+            <span class="kt-mark">{!! $icon('<path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"/>') !!}</span>
+            <small>{{ __('Contract coverage') }}</small><strong>{{ $coverage }}%</strong>
+            <span class="kt-meter"><i style="width:{{ $coverage }}%"></i></span>
+        </div>
+    </section>
 
-    <div class="tab-content contract-table-panel pb-5">
-        <div class="tab-pane fade show active" id="contracts" role="tabpanel" aria-labelledby="contracts-tab">
-            <table class="table table-striped" id="all-table">
-                <thead>
-                    <th>{{ __('User') }}</th>
-                    <th>{{ __('Document Number') }}</th>
-                    <th>{{ __('Date Created') }}</th>
-                    <th>{{ __('Actions') }}</th>
-                </thead>
+    <section class="kt-wrap">
+        <div class="kt-tools">
+            <div class="kt-tabs" role="tablist">
+                <button type="button" role="tab" class="on" aria-selected="true" data-tab="all">{{ __('All Contracts') }}</button>
+                <button type="button" role="tab" aria-selected="false" data-tab="none">{{ __('No Contract Yet') }}</button>
+                <button type="button" role="tab" aria-selected="false" data-tab="nopdf">{{ __('Without Stamp Duty') }}</button>
+            </div>
+            <input type="search" id="kt-search" placeholder="{{ __('Search name or document number') }}" aria-label="{{ __('Search name or document number') }}">
+            <select id="kt-length" aria-label="{{ __('Rows per page') }}"><option>10</option><option>25</option><option>50</option></select>
+        </div>
+        <div class="kt-scroll">
+            <table class="table w-100 mb-0" id="kt-table">
+                <thead><tr><th>{{ __('User') }}</th><th>{{ __('Document Number') }}</th><th>{{ __('Date Created') }}</th><th class="text-end">{{ __('Actions') }}</th></tr></thead>
             </table>
         </div>
-        <div class="tab-pane fade" id="per-users" role="tabpanel" aria-labelledby="per-users-tab">
-            <p>{{ __('This table only list all user with aggregator feature enabled and their contracts.') }}</p>
-            <table class="table table-striped table-sm" style="width:100%" id="user-table">
-                <thead>
-                    <th>{{ __('User') }}</th>
-                    <th>{{ __('Document Number') }}</th>
-                    <th>{{ __('Date Created') }}</th>
-                    <th>{{ __('Actions') }}</th>
-                </thead>
-            </table>
-        </div>
-    </div>
-
+    </section>
+</div>
 @endsection
 @push('modals')
     @can('generate-contracts')
@@ -120,138 +122,124 @@ Aggregator Contracts
         </div>
     @endcan
 @endpush
+@push('modals')
+    @can('upload-contracts')
+        <div class="modal fade" id="upload-contract-modal">
+            <div class="modal-dialog modal-dialog-centered">
+                <form class="modal-content" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    <div class="modal-header border-bottom-0 py-2">
+                        <h5 class="modal-title">{{ __('Upload Stamped Contract') }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="fw-bold" id="upload-contract-name"></p>
+                        <input type="file" name="file" class="form-control" accept="application/pdf" required>
+                    </div>
+                    <div class="modal-footer border-top-0">
+                        <button class="btn btn-primary" type="submit">{{ __('Upload') }}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endcan
+@endpush
 @push('css')
     <link href="{{ URL::asset('build/plugins/datatable/css/dataTables.bootstrap5.min.css') }}" rel="stylesheet" />
-    <style>
-        .contract-page-header h4{color:#f7fbff;letter-spacing:-.035em}.contract-page-header p{margin-top:4px;color:#8eafd0;font-size:.82rem}.contract-create-button{display:inline-flex;align-items:center;gap:7px;min-height:42px;border:0;background:#ff7043;color:#fff;font-size:.8rem;font-weight:800;box-shadow:0 8px 18px rgba(255,112,67,.2)}.contract-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:20px}.contract-summary-card{position:relative;display:flex;align-items:center;gap:16px;min-height:125px;padding:22px;border:1px solid #2f5d86;border-radius:14px;background:linear-gradient(120deg,#191919,#141414);overflow:hidden}.contract-summary-card>span{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:50%;font-size:27px}.contract-summary-card small{display:block;color:#c5dcf2;font-size:.8rem;font-weight:800}.contract-summary-card strong{display:block;margin:2px 0;color:#fff;font-size:2rem;line-height:1;font-weight:800}.contract-summary-card p{margin:5px 0 0;color:#8facca;font-size:.75rem}.contract-summary-card--generated{border-color:#2c9b78}.contract-summary-card--generated>span{background:rgba(60,219,159,.15);color:#46dfaa}.contract-summary-card--missing{border-color:#cf7446}.contract-summary-card--missing>span{background:rgba(255,145,87,.16);color:#ff9b65}.contract-review-users{margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:9px 11px;border:1px solid #4e91c7;border-radius:8px;background:transparent;color:#a9d4fa;font-size:.75rem;font-weight:800}.contract-review-users i{font-size:17px}.contract-tabs{display:flex;gap:5px;padding:7px;border:1px solid #294d74;border-radius:11px;background:#121212;width:max-content}.contract-tabs .nav-link{padding:9px 16px;border-radius:7px;color:#a8c3e0;font-size:.8rem}.contract-tabs .nav-link.active{background:#1d69bc;color:#fff}.contract-table-panel{padding:18px;border:1px solid #294d74;border-radius:13px;background:#121212}.contract-table-panel .dataTables_filter label,.contract-table-panel .dataTables_length label{color:#c9dbed}.contract-table-panel .dataTables_filter input,.contract-table-panel .dataTables_length select{border-color:#45688d;background:#0f0f0f;color:#eef6ff;border-radius:7px}.contract-table-panel table{margin-top:16px!important}.contract-table-panel table thead th{border-bottom:0;background:#1d1d1d;color:#b5d0ec;font-size:.7rem;text-transform:uppercase}.contract-table-panel table tbody td{border-color:rgba(59,94,129,.48);color:#d8e6f5}.contract-table-panel .btn-outline-primary{border-color:#5b88b5;color:#a9cdf2}.contract-table-panel .btn-outline-primary:hover{border-color:#ff7043;background:#ff7043;color:#fff}
-        #user-table td{
-            height: 40px;
-        }
-        #user-table td:first-child {
-            /* white-space: nowrap; */
-            width: 30%;
-        }
-        #user-table td:last-child{
-            width: 15%;
-        }
-        @media(max-width:767px){.contract-page-header{align-items:flex-start!important;flex-direction:column;gap:12px}.contract-summary-grid{grid-template-columns:1fr}.contract-summary-card{min-height:112px}.contract-review-users{position:absolute;right:16px;bottom:15px}.contract-table-panel{padding:12px;overflow-x:auto}}
-    </style>
+    <link href="{{ asset('css/sf-contracts.css') }}?v={{ filemtime(public_path('css/sf-contracts.css')) }}" rel="stylesheet">
 @endpush
 @push('script')
     <script src="{{ URL::asset('build/plugins/datatable/js/jquery.dataTables.min.js') }}"></script>
     <script src="{{ URL::asset('build/plugins/datatable/js/dataTables.bootstrap5.min.js') }}"></script>
+    @php
+        $config = [
+            'urls' => [
+                'all' => route('admin.releases.contract.get_data'),
+                'none' => route('admin.releases.contract.get_data_per_user', ['without_contract' => 1]),
+                'nopdf' => route('admin.releases.contract.get_data', ['no_pdf' => 1]),
+            ],
+            'view' => route('admin.releases.contract.view_raw', ':id'),
+            'pdf' => route('admin.releases.contract.view_uploaded', ':id'),
+            'upload' => route('admin.releases.contract.pdf_upload', ':id'),
+            'canCreate' => auth()->user()->can('generate-contracts'),
+            'canUpload' => auth()->user()->can('upload-contracts'),
+            'text' => [
+                'view' => __('Non-Stamped Contract'),
+                'pdf' => __('Stamped Contract'),
+                'create' => __('Create Contract'),
+                'upload' => __('Upload Stamped'),
+                'none' => __('None yet'),
+            ],
+        ];
+    @endphp
     <script>
-        $(document).ready(function() {
-            $('#review-users').on('click', function () { $('#per-users-tab').tab('show'); });
-            $('#all-table').DataTable({
+        $(function () {
+            var cfg = @json($config);
+            var tab = 'all';
+            // Names are typed by users and DataTables inserts cells as HTML.
+            var esc = function (value) { return $('<i>').text(value == null ? '' : value).html(); };
+            var table = $('#kt-table').DataTable({
                 processing: true,
                 serverSide: true,
-                ajax: "{{ route('admin.releases.contract.get_data') }}",
+                autoWidth: false,
+                dom: 'rt<"kt-foot"ip>',
+                ajax: cfg.urls.all,
                 pageLength: 10,
-                lengthChange: true,
-                columnDefs: [
-                    { responsivePriority: 1, targets: 0 },
-                    { responsivePriority: 2, targets: 1 },
-                    { responsivePriority: 3, targets: 2 },
-                    { responsivePriority: 4, targets: 3 },
-                    { targets: 3, orderable: false, searchable: false },
-                ],
-
-                order: [[ 2, "desc" ]],
+                order: [[2, 'desc']],
                 columns: [
-                    { data: 'fullname' },
-                    {
-                        data: 'docnum',
-                        render: {
-                            display: function(data, type, row) {
-                                return data ? data : '-';
-                            },
-                            sort: function(data, type, row) {
-                                return row.sort;
-                            }
+                    { data: 'fullname', render: function (name) {
+                        var initials = String(name || '?').trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase();
+                        return '<div class="kt-who"><span class="kt-ava">' + esc(initials) + '</span>' + esc(name) + '</div>';
+                    } },
+                    { data: 'docnum', defaultContent: '', render: function (number, type, row) {
+                        return row.id ? '<span class="kt-doc">' + esc(number || '-') + '</span>' : '<span class="kt-muted">' + esc(cfg.text.none) + '</span>';
+                    } },
+                    { data: 'created_at', defaultContent: '', render: function (date) {
+                        return date ? new Date(date).toLocaleDateString(document.documentElement.lang || 'id', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
+                    } },
+                    { data: 'id', defaultContent: '', orderable: false, searchable: false, render: function (id, type, row) {
+                        var html = '';
+                        if (!id) {
+                            if (cfg.canCreate) html = '<button type="button" class="kt-btn is-primary js-create" data-profile="' + esc(row.profile_id) + '">+ ' + esc(cfg.text.create) + '</button>';
+                        } else {
+                            html = '<a class="kt-btn" target="_blank" href="' + cfg.view.replace(':id', id) + '">' + esc(cfg.text.view) + '</a>';
+                            if (row.file) html += '<a class="kt-btn" target="_blank" href="' + cfg.pdf.replace(':id', id) + '">' + esc(cfg.text.pdf) + '</a>';
+                            if (tab === 'nopdf' && cfg.canUpload) html += '<button type="button" class="kt-btn is-primary js-upload" data-id="' + id + '">' + esc(cfg.text.upload) + '</button>';
                         }
-                    },
-                    {
-                        data: "created_at",
-                        render: {
-                            display: function(data, type, row) {
-                                return data ? new Date(data).toLocaleDateString('default', { month: 'long', day: 'numeric', year: 'numeric' }) : '-';
-                            },
-                            sort: function(data, type, row) {
-                                return data;
-                            }
-                        }
-                    },
-                    {
-                        data: 'id',
-                        render: function(data, type, row) {
-                            if(data) {
-                                var generate_url = "{{ route('admin.releases.contract.view_raw', ':id') }}".replace(':id', data);
-                                var generate = `<a href="${generate_url}" target="_blank" class="btn btn-outline-primary btn-sm">View Contract</a>`;
-                                var pdf_url = "{{ route('admin.releases.contract.view_uploaded', ':id') }}".replace(':id', data);
-                                var pdf = row.file ? `<a href="${pdf_url}" target="_blank" class="btn btn-outline-primary btn-sm">PDF</a>` : '';
-                                return `<div class="d-flex justify-content-end" style="width: fit-content; gap: 5px">` + generate + pdf + `</div>`;
-                            }
-                        }
-                    }
+                        return '<div class="kt-acts">' + html + '</div>';
+                    } }
                 ]
             });
 
-            $('#user-table').DataTable({
-                processing: true,
-                serverSide: true,
-                ajax: "{{ route('admin.releases.contract.get_data_per_user') }}",
-                pageLength: 10,
-                lengthChange: true,
-                columnDefs: [
-                    { responsivePriority: 1, targets: 0 },
-                    { responsivePriority: 2, targets: 1 },
-                    { responsivePriority: 3, targets: 2 },
-                    { responsivePriority: 4, targets: 3 },
-                    { targets: 3, orderable: false, searchable: false },
-                ],
+            function show(name) {
+                tab = name;
+                $('.kt-tabs button').each(function () {
+                    var on = this.dataset.tab === name;
+                    $(this).toggleClass('on', on).attr('aria-selected', on);
+                });
+                table.order(name === 'none' ? [0, 'asc'] : [2, 'desc']);
+                table.ajax.url(cfg.urls[name]).load();
+            }
+            $('.kt-tabs button').on('click', function () { show(this.dataset.tab); });
+            $('#review-users').on('click', function () { show('none'); });
 
-                order: [[ 2, "desc" ]],
-                columns: [
-                    { data: 'fullname' },
-                    {
-                        defaultContent: "",
-                        data: 'docnum',
-                        render: {
-                            display: function(data, type, row) {
-                                return data ? data : '-';
-                            },
-                            sort: function(data, type, row) {
-                                return row.sort;
-                            }
-                        }
-                    },
-                    {
-                        defaultContent: "",
-                        data: "created_at",
-                        render: {
-                            display: function(data, type, row) {
-                                return data ? new Date(data).toLocaleDateString('default', { month: 'long', day: 'numeric', year: 'numeric' }) : '-';
-                            },
-                            sort: function(data, type, row) {
-                                return data;
-                            }
-                        }
-                    },
-                    {
-                        defaultContent: "",
-                        data: 'id',
-                        render: function(data, type, row) {
-                            if(data) {
-                                var generate_url = "{{ route('admin.releases.contract.view_raw', ':id') }}".replace(':id', data);
-                                var generate = `<a href="${generate_url}" target="_blank" class="btn btn-outline-primary btn-sm">{{ __('View') }}</a>`;
-                                var pdf_url = "{{ route('admin.releases.contract.view_uploaded', ':id') }}".replace(':id', data);
-                                var pdf = row.file ? `<a href="${pdf_url}" target="_blank" class="btn btn-outline-primary btn-sm">PDF</a>` : '';
-                                return `<div class="d-flex justify-content-end" style="width: fit-content; gap: 5px">` + generate + pdf + `</div>`;
-                            }
-                        }
-                    }
-                ]
+            var wait;
+            $('#kt-search').on('input', function () {
+                var value = this.value;
+                clearTimeout(wait);
+                wait = setTimeout(function () { table.search(value).draw(); }, 300);
+            });
+            $('#kt-length').on('change', function () { table.page.len(+this.value).draw(); });
+
+            $('#kt-table').on('click', '.js-create', function () {
+                $('#profileid').val(this.dataset.profile).trigger('change');
+                bootstrap.Modal.getOrCreateInstance('#create-contract-modal').show();
+            });
+            $('#kt-table').on('click', '.js-upload', function () {
+                var row = table.row($(this).closest('tr')).data();
+                $('#upload-contract-modal form').attr('action', cfg.upload.replace(':id', this.dataset.id));
+                $('#upload-contract-name').text(row.fullname + ' · ' + (row.docnum || '-'));
+                bootstrap.Modal.getOrCreateInstance('#upload-contract-modal').show();
             });
         });
     </script>

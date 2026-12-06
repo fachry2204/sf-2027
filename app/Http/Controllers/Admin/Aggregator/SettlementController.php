@@ -246,7 +246,7 @@ class SettlementController extends Controller
             'userid'    => ['nullable', 'integer', 'exists:user_profiles,id'],
             'year'      => ['nullable', 'string', 'max:4'],
             'quarter'   => ['nullable', 'integer', 'in:1,2,3,4'],
-            'status'    => ['nullable', 'string', 'in:pending,completed,carried_over'],
+            'status'    => ['nullable', 'string', 'in:pending,transferred,carried_over'],
         ]);
         
         $query = Settlement::with('profile');
@@ -298,7 +298,7 @@ class SettlementController extends Controller
                 'userid'    => ['nullable', 'integer', 'exists:user_profiles,id'],
                 'year'      => ['nullable', 'string', 'max:4'],
                 'quarter'   => ['nullable', 'integer', 'in:1,2,3,4'],
-                'status'    => ['nullable', 'string', 'in:pending,completed,carried_over'],
+                'status'    => ['nullable', 'string', 'in:pending,transferred,carried_over'],
             ]);
             
             $query = Settlement::with('profile');

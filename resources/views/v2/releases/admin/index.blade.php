@@ -113,7 +113,7 @@
 @push('css')
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link href="{{ URL::asset('build/plugins/datatable/css/dataTables.bootstrap5.min.css') }}" rel="stylesheet">
-    <link href="{{ URL::asset('css/sf-releases.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/sf-releases.css') }}?v={{ filemtime(public_path('css/sf-releases.css')) }}" rel="stylesheet">
     <style>.rl-hero::after { background-image:url('{{ asset('images/soundfresh-account-pending-bg.webp') }}'); }</style>
 @endpush
 

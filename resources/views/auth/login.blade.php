@@ -81,7 +81,7 @@
 
     {{-- Forgot password without leaving the page; posts to the existing password.email route. --}}
     @if (Route::has('password.email'))
-    <dialog class="lg-modal" id="forgot-modal" aria-labelledby="forgot-title">
+    <dialog class="lg-modal" id="forgot-modal" aria-labelledby="forgot-title" @if (session('forgot')) data-open @endif>
         <button type="button" class="lg-modal-close" data-close aria-label="{{ __('Tutup') }}"><span class="material-icons-outlined" aria-hidden="true">close</span></button>
         <span class="material-icons-outlined lg-modal-icon lg-modal-icon-brand" aria-hidden="true">lock_reset</span>
         <h2 id="forgot-title">{{ __('Lupa password?') }}</h2>
@@ -139,7 +139,7 @@ body.soundfresh-login { margin:0; background:#f5f7fa; font-family:var(--font-bod
 .lg-invalid { border-color:#dc2626; }
 .lg-input > span { font-size:22px; color:var(--lg-muted); }
 .soundfresh-login .lg-input input { flex:1; min-width:0; width:auto; height:100%; margin:0; padding:0; border:0; outline:0; background:transparent; color:var(--lg-text); font-family:var(--font-body); font-size:16px; -webkit-text-fill-color:var(--lg-text); text-align:left !important; text-indent:0 !important; direction:ltr; }
-.soundfresh-login .lg-input input#email::placeholder, .soundfresh-login .lg-input input#password::placeholder { color:var(--lg-muted) !important; -webkit-text-fill-color:var(--lg-muted); opacity:1; text-align:left !important; }
+.soundfresh-login .lg-input input#email::placeholder, .soundfresh-login .lg-input input#password::placeholder { color:var(--lg-muted) !important; -webkit-text-fill-color:var(--lg-muted); opacity:1!important; text-align:left !important; }
 .soundfresh-login .lg-input input#email, .soundfresh-login .lg-input input#password { border:0 !important; box-shadow:none !important; }
 .soundfresh-login .lg-input input#email:-webkit-autofill, .soundfresh-login .lg-input input#password:-webkit-autofill { box-shadow:0 0 0 1000px #fff inset !important; }
 .lg-input button { display:grid; place-items:center; width:44px; height:44px; margin-right:-10px; padding:0; border:0; background:transparent; color:var(--lg-muted); cursor:pointer; }
@@ -182,7 +182,7 @@ body.soundfresh-login { margin:0; background:#f5f7fa; font-family:var(--font-bod
 .lg-modal-close { position:absolute; top:10px; right:10px; display:grid; place-items:center; width:44px; height:44px; border:0; border-radius:12px; background:transparent; color:#4b5563; cursor:pointer; }
 .lg-modal-icon-brand { background:#fff1e3; color:#d62a1f; }
 .soundfresh-login .lg-input input#forgot-email { border:0 !important; box-shadow:none !important; }
-.soundfresh-login .lg-input input#forgot-email::placeholder { color:var(--lg-muted) !important; -webkit-text-fill-color:var(--lg-muted); opacity:1; }
+.soundfresh-login .lg-input input#forgot-email::placeholder { color:var(--lg-muted) !important; -webkit-text-fill-color:var(--lg-muted); opacity:1!important; }
 .lg-modal .lg-input { text-align:left; height:54px; }
 .lg-modal .lg-forgot-message { min-height:20px; margin:8px 0 10px; font-size:13px; line-height:1.5; text-align:left; }
 .lg-forgot-message.is-error { color:#b91c1c; }
@@ -299,6 +299,7 @@ try { sessionStorage.removeItem('sf-register-draft'); } catch (e) {}
             field.focus();
         }));
         forgot.querySelector('[data-close]').addEventListener('click', () => forgot.close());
+        if (forgot.hasAttribute('data-open')) { forgot.showModal(); field.focus(); }
 
         form.addEventListener('submit', async event => {
             event.preventDefault();

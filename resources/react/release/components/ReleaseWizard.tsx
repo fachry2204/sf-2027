@@ -169,12 +169,15 @@ export const ReleaseWizard: React.FC<{ recordId?: number | null; apiScope?: Scop
     try {
       const result = await save(() => buildReleaseFormData(formData));
       adoptSavedRelease(result);
-      isNavigatingRef.current = true;
-      window.location.href = editUrl(result.id);
+      // A new record needs its own URL; an edit stays on the step being worked on.
+      if (!recordId) {
+        isNavigatingRef.current = true;
+        window.location.href = editUrl(result.id);
+      }
     } catch (e) {
       errors.capture(e);
     }
-  }, [formData, save, errors, adoptSavedRelease]);
+  }, [formData, save, errors, adoptSavedRelease, recordId]);
 
   const handleSubmit = useCallback(async () => {
     errors.clear();
@@ -207,6 +210,11 @@ export const ReleaseWizard: React.FC<{ recordId?: number | null; apiScope?: Scop
                 <li className="breadcrumb-item">
                   <a href={listUrl}>{listLabel}</a>
                 </li>
+                {recordId && (
+                  <li className="breadcrumb-item">
+                    <a href={showUrl(recordId)}>{t('View Release')}</a>
+                  </li>
+                )}
               </ol>
             </nav>
             <h1 className="h3 fw-bold m-0">{recordId ? t('Edit Release') : t('Create New Release')}</h1>

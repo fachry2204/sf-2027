@@ -22,44 +22,22 @@
 
     $tracks = $release->tracks;
     $artist = $names($release->primaryartists);
-    $totalDuration = $tracks->sum(fn ($track) => (int) $track->duration);
-    $instrumental = $tracks->isEmpty() ? $dash : ($tracks->every(fn ($t) => $t->instrumental) ? __('Yes') : ($tracks->contains(fn ($t) => $t->instrumental) ? __('Partly') : __('No')));
-    $explicit = $tracks->isEmpty() ? $dash : ($tracks->contains(fn ($t) => $t->explicit === 'explicit') ? 'Explicit' : 'Non-Explicit');
     $cover = $release->cover_url ?: URL::asset('build/images/album-placeholder.webp');
 
-    $dates = array_filter([
-        ['event', __('Planned Release Date'), $date($release->releaseon)],
-        $release->released ? ['history', __('Original Released Date'), $date($release->releaseddate)] : null,
-        $release->tiktok_ytmusic_rerelease_date ? ['schedule', __('TikTok & YouTube Music Pre-Release Date'), $date($release->tiktok_ytmusic_rerelease_date)] : null,
-        ['graphic_eq', __('Total Duration'), $formatDuration($totalDuration)],
-    ]);
-    $facts = [
-        ['music_note', __('Version'), $release->versionname],
-        ['sell', __('Genre'), $release->genrename],
-        ['layers', __('Subgenre'), $release->subgenrename],
-        ['language', __('Title Language'), $release->titlelangname],
-        ['business', __('Record Label'), $release->recordlabel],
-    ];
-    $info = [
-        ['layers', __('Type'), ucfirst($release->type)],
-        ['bar_chart', __('Number of Tracks'), $tracks->count()],
-        ['qr_code', 'ISRC', $tracks->count() === 1 ? $tracks->first()->isrc : null],
-        ['graphic_eq', __('Instrumental'), $instrumental],
-        ['article', __('Explicit content'), $explicit],
-    ];
-    $extra = [
-        ['person', __('Primary Artists'), $artist],
-        ['group', __('Featured artists'), $names($tracks->flatMap(fn ($t) => $t->featuredartists))],
-        ['edit', __('Songwriter'), $tracks->flatMap(fn ($t) => $roles($sheetOf($t)))->unique()->implode(', ')],
-        ['settings', __('Production / Engineering'), $tracks->flatMap(fn ($t) => $t->productions_pretty)->map(fn ($p) => "{$p->name} ({$p->role})")->unique()->implode(', ')],
-        ['tune', __('Contributors'), $tracks->flatMap(fn ($t) => $t->contributors_pretty)->map(fn ($c) => "{$c->name} ({$c->role})")->unique()->implode(', ')],
-    ];
-    $tabs = [
-        'tracks' => ['queue_music', __('Tracklist') . ' (' . $tracks->count() . ')'],
-        'info' => ['info', __('Track Information')],
-        'credits' => ['group', __('Credits & Contributors')],
-        'splits' => ['pie_chart', __('Split Sheet')],
-        'docs' => ['description', __('Documents')],
+    $columns = [
+        array_filter([
+            [__('Planned Release Date'), $date($release->releaseon)],
+            $release->released ? [__('Original Released Date'), $date($release->releaseddate)] : null,
+            $release->tiktok_ytmusic_rerelease_date ? [__('TikTok & YouTube Music Pre-Release Date'), $date($release->tiktok_ytmusic_rerelease_date)] : null,
+            [__('Version'), $release->versionname],
+            [__('Genre'), $release->genrename],
+            [__('Subgenre'), $release->subgenrename],
+        ]),
+        [
+            [__('Title Language'), $release->titlelangname],
+            ['UPC', $release->upc],
+            [__('Record Label'), $release->recordlabel],
+        ],
     ];
 @endphp
 
@@ -68,32 +46,41 @@
         <div class="sfrd-cover">
             <img src="{{ $cover }}" loading="lazy" alt="{{ __('Album Cover') }}"
                 onerror="this.onerror=null;this.src='/build/images/album-placeholder.webp';">
-            @if($release->cover_url)
-                <div class="sfrd-cover-tools">
-                    @if($canDownload)
-                        <a href="{{ $release->cover_url }}" download="release-{{ $release->id }}-cover" title="{{ __('Download') }}" aria-label="{{ __('Download') }}"><i class="material-icons-outlined">download</i></a>
-                    @endif
-                    <a href="{{ $release->cover_url }}" target="_blank" rel="noopener" title="{{ __('Open full size') }}" aria-label="{{ __('Open full size') }}"><i class="material-icons-outlined">open_in_full</i></a>
-                </div>
+            @if($canDownload && $release->cover_url)
+                <a class="sfrd-btn is-primary" href="{{ $release->cover_url }}" download="release-{{ $release->id }}-cover"><i class="material-icons-outlined" aria-hidden="true">download</i>{{ __('Album Cover') }}</a>
+            @elseif($canDownload)
+                <button type="button" class="sfrd-btn is-primary" disabled><i class="material-icons-outlined" aria-hidden="true">download</i>{{ __('Album Cover') }}</button>
+            @endif
+            @if($release->ipl_url)
+                <a class="sfrd-btn" href="{{ $release->ipl_url }}" target="_blank" rel="noopener"><i class="material-icons-outlined" aria-hidden="true">description</i>{{ __('IPL') }}</a>
             @endif
         </div>
         <div class="sfrd-main">
             <h2>{{ $release->title }}</h2>
-            <div class="sfrd-artist"><span class="sfrd-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($artist, 0, 1)) ?: '♪' }}</span>{{ $artist ?: $dash }}</div>
+            <div class="sfrd-artist">{{ $artist ?: $dash }}</div>
             <div class="sfrd-chips">
                 @include('components.badge-release', ['status' => $release->status])
                 <span class="sfrd-chip">{{ ucfirst($release->type) }}</span>
-                <span class="sfrd-upc">UPC: {{ $release->upc ?: $dash }}</span>
-                @if($release->upc)
-                    <button type="button" class="sfrd-copy" data-copy="{{ $release->upc }}" title="{{ __('Copy') }}" aria-label="{{ __('Copy') }} UPC"><i class="material-icons-outlined">content_copy</i></button>
-                @endif
             </div>
             <div class="sfrd-facts">
-                @foreach([$dates, $facts] as $column)
-                    <dl>
-                        @foreach($column as [$icon, $label, $value])
-                            <div><i class="material-icons-outlined" aria-hidden="true">{{ $icon }}</i><dt>{{ $label }}</dt><dd>{{ $value ?: $dash }}</dd></div>
+                @foreach($columns as $rows)
+                    <dl class="sfrd-rows">
+                        @foreach($rows as [$label, $value])
+                            <div>
+                                <dt>{{ $label }}</dt>
+                                <dd>{{ $value ?: $dash }}
+                                    @if($label === 'UPC' && $value)
+                                        <button type="button" class="sfrd-copy" data-copy="{{ $value }}" title="{{ __('Copy') }}" aria-label="{{ __('Copy') }} UPC"><i class="material-icons-outlined">content_copy</i></button>
+                                    @endif
+                                </dd>
+                            </div>
                         @endforeach
+                        @if($loop->last)
+                            <div>
+                                <dt>{{ __('Primary Artists') }}</dt>
+                                <dd>@include('v2.releases.partials.artists', ['list' => $people($release->primaryartists)])</dd>
+                            </div>
+                        @endif
                     </dl>
                 @endforeach
             </div>
@@ -113,190 +100,155 @@
         </div>
     @endif
 
-    <ul class="nav sfrd-tabs" role="tablist">
-        @foreach($tabs as $key => [$icon, $label])
-            <li role="presentation">
-                <button type="button" role="tab" class="{{ $loop->first ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#sfrd-{{ $key }}" aria-controls="sfrd-{{ $key }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}">
-                    <i class="material-icons-outlined" aria-hidden="true">{{ $icon }}</i>{{ $label }}
-                </button>
-            </li>
-        @endforeach
-    </ul>
-
-    <div class="tab-content">
-        <div class="tab-pane fade show active" id="sfrd-tracks" role="tabpanel">
-            <section class="sfrd-panel">
-                <h3><i class="material-icons-outlined" aria-hidden="true">list</i>{{ __('Track List') }}</h3>
-                <div class="table-responsive">
-                    <table class="table align-middle mb-0 sfrd-list">
-                        <thead>
-                            <tr><th>#</th><th>{{ __('Track Title') }}</th><th>{{ __('Duration') }}</th><th>{{ __('Lyrics Language') }}</th><th>{{ __('Explicit content') }}</th><th>{{ __('Preview') }}</th></tr>
-                        </thead>
-                        <tbody>
-                            @forelse($tracks as $index => $track)
-                                <tr>
-                                    <td>{{ $index + 1 }}</td>
-                                    <td class="fw-bold">{{ $track->title }}</td>
-                                    <td>{{ $formatDuration($track->duration) }}</td>
-                                    <td>{{ $track->instrumental ? $dash : ($track->lyriclangname ?: $dash) }}</td>
-                                    <td>
-                                        @if($track->instrumental)
-                                            <span class="sfrd-chip">{{ __('Instrumental') }}</span>
-                                        @else
-                                            <span class="sfrd-chip {{ $track->explicit === 'explicit' ? 'is-explicit' : 'is-clean' }}">{{ $track->explicitname ?: $dash }}</span>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        @if($canDownload && ($track->full_exists || $track->trimmed_exists))
-                                            <div class="sfrd-play">
-                                                @if($track->full_exists)
-                                                    @if($track->full_file?->identifier)
-                                                        <audio preload="none" controls src="{{ $track->full_url }}" title="{{ $track->full_name }}"></audio>
-                                                    @endif
-                                                    <a class="btn-download" href="{{ $track->full_url }}" download="release-{{ $release->id }}-track-{{ $track->id }}"><i class="material-icons-outlined">download</i>{{ __('Track') }}</a>
-                                                @endif
-                                                @if($track->trimmed_exists)
-                                                    @if($track->trimmed_file?->identifier)
-                                                        <audio preload="none" controls src="{{ $track->trimmed_url }}" title="{{ $track->trimmed_name }}"></audio>
-                                                    @endif
-                                                    <a class="btn-download" href="{{ $track->trimmed_url }}" download="release-{{ $release->id }}-track-{{ $track->id }}-trimmed"><i class="material-icons-outlined">download</i>{{ __('Trimmed') }}</a>
-                                                @endif
-                                            </div>
-                                        @else
-                                            {{ $dash }}
-                                        @endif
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr><td colspan="6" class="text-center text-muted">{{ __('No tracks yet.') }}</td></tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-
-            @foreach([['info', __('Release Information'), $info], ['person_add', __('Additional Information'), $extra]] as [$headIcon, $head, $cells])
-                <section class="sfrd-panel">
-                    <h3><i class="material-icons-outlined" aria-hidden="true">{{ $headIcon }}</i>{{ $head }}</h3>
-                    <dl class="sfrd-grid">
-                        @foreach($cells as [$icon, $label, $value])
-                            <div><i class="material-icons-outlined" aria-hidden="true">{{ $icon }}</i><dt>{{ $label }}</dt><dd>{{ ($value === null || $value === '') ? $dash : $value }}</dd></div>
-                        @endforeach
-                    </dl>
-                </section>
-            @endforeach
-        </div>
-
-        <div class="tab-pane fade" id="sfrd-info" role="tabpanel">
-            @foreach($tracks as $index => $track)
-                <section class="sfrd-panel">
-                    <h3><span class="sfrd-no">{{ $index + 1 }}</span>{{ $track->title }}</h3>
-                    <dl class="sfrd-grid">
-                        @foreach(array_filter([
-                            ['schedule', __('Duration'), $formatDuration($track->duration)],
-                            ['language', __('Title language'), $track->titlelangname],
-                            ['music_note', __('Version'), $track->versionname],
-                            ['sell', __('Genre'), $track->genrename],
-                            ['layers', __('Subgenre'), $track->subgenrename],
-                            ['qr_code', 'ISRC', $track->isrc],
-                            ['graphic_eq', __('Instrumental'), $track->instrumental ? __('Yes') : __('No')],
-                            $track->instrumental ? null : ['translate', __('Lyrics Language'), $track->lyriclangname],
-                            $track->instrumental ? null : ['article', __('Explicit content'), $track->explicitname],
-                        ]) as [$icon, $label, $value])
-                            <div><i class="material-icons-outlined" aria-hidden="true">{{ $icon }}</i><dt>{{ $label }}</dt><dd>{{ $value ?: $dash }}</dd></div>
-                        @endforeach
-                    </dl>
-                    @if(!empty($track->lyrics))
-                        <button type="button" class="btn btn-sm btn-outline-secondary mt-2" data-bs-toggle="collapse" data-bs-target="#lyrics-{{ $track->id }}" aria-expanded="false" aria-controls="lyrics-{{ $track->id }}">{{ __('Show/Hide Lyrics') }}</button>
-                        <div class="collapse" id="lyrics-{{ $track->id }}"><pre class="sfrd-lyrics">{{ $track->lyrics }}</pre></div>
-                    @endif
-                </section>
-            @endforeach
-        </div>
-
-        <div class="tab-pane fade" id="sfrd-credits" role="tabpanel">
-            @foreach($tracks as $index => $track)
-                <section class="sfrd-panel">
-                    <h3><span class="sfrd-no">{{ $index + 1 }}</span>{{ $track->title }}</h3>
-                    <div class="sfrd-columns">
-                        @foreach([__('Primary artists') => $track->primaryartists, __('Featured artists') => $track->featuredartists] as $label => $list)
-                            <div>
-                                <h4>{{ $label }}</h4>
-                                @forelse($people($list) as $person)
-                                    <p>{{ $person->name ?? '' }}
-                                        @if($link($person->social ?? null))
-                                            <a target="_blank" rel="noopener" href="{{ $link($person->social) }}" aria-label="{{ __('Social profile') }}"><i class="material-icons-outlined">language</i></a>
-                                        @endif
-                                        @if($link($person->spotify ?? null))
-                                            <a target="_blank" rel="noopener" href="{{ $link($person->spotify) }}"><img src="{{ URL::asset('build/images/spotify.png') }}" alt="Spotify" width="20" height="20"></a>
-                                        @endif
-                                    </p>
-                                @empty
-                                    <p class="text-muted">{{ $dash }}</p>
-                                @endforelse
-                            </div>
-                        @endforeach
-                        @foreach([__('Contributors') => $track->contributors_pretty, __('Production / Engineering') => $track->productions_pretty] as $label => $list)
-                            <div>
-                                <h4>{{ $label }}</h4>
-                                @forelse($list as $person)
-                                    <p>{{ $person->name }} ({{ $person->role }})</p>
-                                @empty
-                                    <p class="text-muted">{{ $dash }}</p>
-                                @endforelse
+    @forelse($tracks as $index => $track)
+        @php $sheet = $sheetOf($track); @endphp
+        <details class="sfrd-panel sfrd-track" name="sfrd-track" @if($loop->first) open @endif>
+            <summary>
+                <span class="sfrd-no">{{ $index + 1 }}</span>
+                <span class="sfrd-name"><strong>{{ $track->title }}</strong><small>{{ $names($track->primaryartists) ?: $artist }}</small></span>
+                <small class="sfrd-time">{{ $formatDuration($track->duration) }}</small>
+                <i class="material-icons-outlined sfrd-caret" aria-hidden="true">expand_more</i>
+            </summary>
+            <div class="sfrd-body">
+                @if($canDownload)
+                    <div class="sfrd-audio">
+                        @foreach([
+                            [$track->full_exists, __('Full Track'), $track->full_name, $track->full_url, (bool) $track->full_file?->identifier, ''],
+                            [$track->trimmed_exists, __('Trimmed Track'), $track->trimmed_name, $track->trimmed_url, (bool) $track->trimmed_file?->identifier, '-trimmed'],
+                        ] as [$exists, $label, $file, $url, $playable, $suffix])
+                            <div class="sfrd-player">
+                                <div class="sfrd-player-top">
+                                    <div><strong>{{ $label }}</strong><small>{{ $exists ? $file : __('No audio file yet.') }}</small></div>
+                                    @if($exists)
+                                        <a class="sfrd-btn" href="{{ $url }}" download="release-{{ $release->id }}-track-{{ $track->id }}{{ $suffix }}"><i class="material-icons-outlined" aria-hidden="true">download</i>{{ __('Download') }}</a>
+                                    @else
+                                        <button type="button" class="sfrd-btn" disabled><i class="material-icons-outlined" aria-hidden="true">download</i>{{ __('Download') }}</button>
+                                    @endif
+                                </div>
+                                @if($exists && $playable)
+                                    <audio preload="none" controls src="{{ $url }}" title="{{ $file }}"></audio>
+                                @else
+                                    <audio controls aria-label="{{ $label }}"></audio>
+                                @endif
                             </div>
                         @endforeach
                     </div>
-                </section>
-            @endforeach
-        </div>
+                @endif
 
-        <div class="tab-pane fade" id="sfrd-splits" role="tabpanel">
-            @foreach($tracks as $index => $track)
-                @php $sheet = $sheetOf($track); @endphp
-                <section class="sfrd-panel">
-                    <h3><span class="sfrd-no">{{ $index + 1 }}</span>{{ $track->title }}</h3>
-                    @if($sheet && $sheet->members->isNotEmpty())
-                        @foreach($roles($sheet) as $line)
-                            <p class="mb-1">{{ $line }}</p>
+                <div class="sfrd-box">
+                    <h4>{{ __('Track Information') }}</h4>
+                    <dl class="sfrd-rows">
+                        @foreach(array_filter([
+                            [__('Title'), $track->title],
+                            [__('Title language'), $track->titlelangname],
+                            [__('Version'), $track->versionname],
+                            [__('Genre'), $track->genrename],
+                            [__('Subgenre'), $track->subgenrename],
+                            ['ISRC', $track->isrc],
+                            [__('Instrumental'), $track->instrumental ? __('Yes') : __('No')],
+                            $track->instrumental ? null : [__('Lyrics Language'), $track->lyriclangname],
+                            $track->instrumental ? null : [__('Explicit content'), $track->explicitname],
+                        ]) as [$label, $value])
+                            <div><dt>{{ $label }}</dt><dd>{{ $value ?: $dash }}</dd></div>
                         @endforeach
-                        <div class="text-muted small mt-2">{{ __('Split sheet :number', ['number' => $sheet->internal_number]) }} · {{ ucfirst($sheet->state) }}</div>
-                    @else
-                        <p class="text-muted mb-0">{{ __('No split sheet yet.') }}</p>
-                    @endif
-                </section>
-            @endforeach
-        </div>
+                    </dl>
+                </div>
 
-        <div class="tab-pane fade" id="sfrd-docs" role="tabpanel">
-            <section class="sfrd-panel">
-                <h3><i class="material-icons-outlined" aria-hidden="true">description</i>{{ __('Documents') }}</h3>
-                @if($release->ipl_url)
-                    <a href="{{ $release->ipl_url }}" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm me-2">{{ __('IPL') }}</a>
-                @endif
-                @if($canDownload && $release->cover_url)
-                    <a href="{{ $release->cover_url }}" download="release-{{ $release->id }}-cover" class="btn btn-outline-primary btn-sm">{{ __('Album Cover') }}</a>
-                @endif
-                @if(!$release->ipl_url && !($canDownload && $release->cover_url))
-                    <p class="text-muted mb-0">{{ __('No documents yet.') }}</p>
-                @endif
-            </section>
-        </div>
-    </div>
+                <div class="sfrd-box">
+                    <h4>{{ __('Artists & Songwriters') }}</h4>
+                    <dl class="sfrd-rows">
+                        <div><dt>{{ __('Primary artists') }}</dt><dd>@include('v2.releases.partials.artists', ['list' => $people($track->primaryartists)])</dd></div>
+                        <div><dt>{{ __('Featured artists') }}</dt><dd>@include('v2.releases.partials.artists', ['list' => $people($track->featuredartists)])</dd></div>
+                        <div>
+                            <dt>{{ __('Songwriter') }}</dt>
+                            <dd>
+                                @forelse($roles($sheet) as $line)<div>{{ $line }}</div>@empty {{ $dash }} @endforelse
+                                @if($sheet)
+                                    <small>{{ __('Split sheet :number', ['number' => $sheet->internal_number]) }} · {{ ucfirst($sheet->state) }}</small>
+                                @endif
+                            </dd>
+                        </div>
+                    </dl>
+                </div>
 
-    @if($release->histories && $release->histories->isNotEmpty())
-        <section class="sfrd-panel">
-            <h3><i class="material-icons-outlined" aria-hidden="true">history</i>{{ __('Release History') }}</h3>
-            <ol class="sfrd-timeline">
+                <div class="sfrd-box">
+                    <h4>{{ __('Contributors & Production') }}</h4>
+                    <dl class="sfrd-rows">
+                        @foreach([__('Contributors') => $track->contributors_pretty, __('Production / Engineering') => $track->productions_pretty] as $label => $list)
+                            <div>
+                                <dt>{{ $label }}</dt>
+                                <dd>@forelse($list as $person)<div>{{ $person->name }} ({{ $person->role }})</div>@empty {{ $dash }} @endforelse</dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                </div>
+
+                <div class="text-end">
+                    <button type="button" class="sfrd-btn" data-bs-toggle="collapse" data-bs-target="#lyrics-{{ $track->id }}" aria-expanded="false" aria-controls="lyrics-{{ $track->id }}" @disabled(empty($track->lyrics))>{{ __('Show/Hide Lyrics') }}</button>
+                </div>
+                <div class="collapse" id="lyrics-{{ $track->id }}"><pre class="sfrd-lyrics">{{ $track->lyrics }}</pre></div>
+            </div>
+        </details>
+    @empty
+        <section class="sfrd-panel text-center text-muted">{{ __('No tracks yet.') }}</section>
+    @endforelse
+
+        @php
+            // action => [what happened, icon]
+            $events = [
+                'submit' => [__('The release was submitted by the user.'), 'send'],
+                'adminReview' => [__('The release was reviewed by an administrator.'), 'shield'],
+                'adminAcceptRevision' => [__('The revision was accepted by an administrator.'), 'shield'],
+                'adminUpload' => [__('The release was uploaded by an administrator.'), 'upload'],
+                'adminApprove' => [__('The release was approved by an administrator.'), 'shield'],
+                'adminReject' => [__('The release was rejected by an administrator.'), 'cross'],
+            ];
+            $shapes = [
+                'send' => '<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',
+                'shield' => '<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/>',
+                'upload' => '<path d="M12 16V4m-5 5 5-5 5 5M4 20h16"/>',
+                'cross' => '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>',
+                'clock' => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+                'date' => '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4m6-4v4"/>',
+            ];
+            $svg = fn ($name) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $shapes[$name] . '</svg>';
+        @endphp
+        <section class="sfrd-panel sfrh">
+            <div class="sfrh-intro">
+                <span class="sfrh-mark">{!! $svg('clock') !!}</span>
+                <div>
+                    <h3>{{ __('Release History') }}</h3>
+                    <p>{{ __('Activity log of the release, from submission to review.') }}</p>
+                </div>
+                <svg class="sfrh-wave" viewBox="0 0 320 60" fill="none" stroke="#FF9629" stroke-linecap="round" aria-hidden="true">
+                    <path d="M2 52C60 40 80 18 130 24s60 34 110 22 50-34 78-34" stroke-width="1.5"/>
+                    <path d="M150 26v4m8-7v10m8-15v20m8-28v36m8-31v26m8-22v18m8-13v8m8-6v4" stroke-width="3"/>
+                </svg>
+            </div>
+            @if($release->histories->isEmpty())
+                <p class="text-muted mb-0">{{ __('No activity recorded yet.') }}</p>
+            @endif
+            <ol class="sfrh-list">
                 @foreach($release->histories as $history)
-                    <li class="is-{{ $history->type }}">
-                        <span style="white-space:pre-wrap">{{ $history->message }}</span>
-                        <time>{{ $history->created_at?->isoFormat('dddd, LL HH:mm') }}</time>
+                    @php [$about, $icon] = $events[$history->action] ?? [null, 'clock']; @endphp
+                    <li class="is-{{ $history->type }} {{ $loop->first ? 'is-latest' : '' }}">
+                        <span class="sfrh-dot" aria-hidden="true"></span>
+                        <div class="sfrh-entry">
+                            <span class="sfrh-icon">{!! $svg($icon) !!}</span>
+                            <div class="sfrh-text">
+                                <strong>{{ $history->message }}</strong>
+                                @if($about)<small>{{ $about }}</small>@endif
+                            </div>
+                            @if($history->created_at)
+                                <time datetime="{{ $history->created_at->toIso8601String() }}">
+                                    {!! $svg('date') !!}<span>{{ $history->created_at->isoFormat('dddd, LL') }}</span><b>{{ $history->created_at->format('H:i') }}</b>
+                                </time>
+                            @endif
+                        </div>
                     </li>
                 @endforeach
             </ol>
         </section>
-    @endif
 </div>
 
 @push('css')

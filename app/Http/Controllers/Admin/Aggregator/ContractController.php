@@ -196,6 +196,10 @@ class ContractController extends Controller
         try {
             // Get records with certain status
             $query = Contract::where('type', 'aggregator');
+            // "Tanpa Materai" tab: no signed PDF has been uploaded yet.
+            if ($request->boolean('no_pdf')) {
+                $query->whereDoesntHave('file');
+            }
             $recordsTotal = $query->get()->count();
 
             // Searching
@@ -270,6 +274,9 @@ class ContractController extends Controller
                     $join->on('contracts.profileid', '=', 'user_profiles.id')
                         ->where('contracts.type', '=', 'aggregator');
                 });
+            if ($request->boolean('without_contract')) {
+                $query->whereNull('contracts.id');
+            }
 
             $recordsTotal = $query->get()->count();
 
@@ -284,6 +291,7 @@ class ContractController extends Controller
                     'contracts.year as year',
                     'contracts.sort as sort',
                     'contracts.docnum as docnum',
+                    'user_profiles.id as profile_id',
                     'user_profiles.firstname as firstname',
                     'user_profiles.lastname as lastname',
                     DB::raw("CONCAT_WS(' ', user_profiles.firstname, user_profiles.lastname) AS fullname")

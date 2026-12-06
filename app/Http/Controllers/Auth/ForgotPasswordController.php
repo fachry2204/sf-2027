@@ -19,4 +19,10 @@ class ForgotPasswordController extends Controller
     */
 
     use SendsPasswordResetEmails;
+
+    /** The login page's modal replaced the standalone request page; old links open the modal. */
+    public function showLinkRequestForm()
+    {
+        return redirect()->route('login')->with('forgot', true);
+    }
 }

@@ -1,0 +1,32 @@
+/* Aggregator reporting page; builds on sf-contracts.css (kt-). */
+html[data-bs-theme] body .kt.rp { grid-template-columns:minmax(0,1fr); }
+.rp .tab-content { min-width:0; }
+.rp-actions { display:flex; flex-wrap:wrap; gap:8px; margin-left:auto; }
+.rp-figures { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+.rp-figure { display:grid; gap:10px; align-content:start; padding:18px; }
+.rp-label { display:flex; align-items:center; gap:12px; font-weight:600; color:var(--kt-muted); }
+.rp .rp-figure .kt-mark { width:42px; height:42px; flex:0 0 42px; color:var(--rp); background:color-mix(in srgb,var(--rp) 15%,transparent); }
+.rp-figure strong { font-size:30px; line-height:1.1; }
+.rp-figure .kt-meter { margin:0; }
+.rp-figure .kt-meter i { background:var(--rp); }
+.rp .rp-tabs { width:max-content; }
+.rp .rp-tabs i { font-style:normal; font-size:12px; margin-left:6px; padding:1px 8px; border-radius:999px; background:rgba(148,163,184,.25); }
+.rp-note { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding:14px 16px 0; color:var(--kt-muted); }
+html[data-bs-theme] body .rp .rp-tabs button.active { color:#fff; background:linear-gradient(90deg,#ED3024,#FF9629) !important; }
+html[data-bs-theme] body .rp .dataTables_wrapper :is(.dataTables_length select,.dataTables_filter input) { min-height:40px; border:1px solid var(--kt-line); border-radius:10px; background:var(--kt-soft) !important; color:var(--kt-ink); }
+.rp .kt-tools { justify-content:space-between; }
+.rp .kt-tools label { margin:0; }
+.rp-file { min-width:220px; max-width:340px; overflow-wrap:anywhere; }
+.rp-file b { display:block; }
+.rp-file small { font-size:12px; }
+.rp-who { display:flex; align-items:center; gap:10px; min-width:150px; }
+.rp-who .kt-ava { flex-basis:32px; height:32px; width:32px; font-size:12px; }
+html[data-bs-theme] body .rp .kt-btn.rp-delete { color:#dc2626; border-color:rgba(220,38,38,.4); background:transparent; }
+#earnings-modal .rp-money { height:100%; padding:14px 16px; border:1px solid var(--bs-border-color); border-radius:14px; }
+#earnings-modal .rp-money h5 { margin:4px 0 0; font-weight:800; }
+@media (max-width:991.98px) { .rp-figures { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:575.98px) { .rp-figures { grid-template-columns:minmax(0,1fr); } .rp-actions { margin-left:0; width:100%; } .rp-actions .kt-btn { flex:1 1 100%; } }
+/* Keep every column, including Delete, visible at 1366px. */
+html[data-bs-theme] body .rp table.table :is(th,td) { padding-left:10px; padding-right:10px; }
+.rp .kt-who, .rp-who { min-width:0; }
+.rp-file { min-width:200px; }

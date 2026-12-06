@@ -118,7 +118,7 @@ html[data-bs-theme="light"] body.sf-app .dataTables_length select {
 
 html[data-bs-theme="light"] body.sf-app input::placeholder,
 html[data-bs-theme="light"] body.sf-app textarea::placeholder {
-    color: #94a3b8 !important;
+    color: #6b7280 !important;
     opacity: 1 !important;
 }
 

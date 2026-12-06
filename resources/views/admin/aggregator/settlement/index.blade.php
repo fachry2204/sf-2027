@@ -2,167 +2,111 @@
 @section('title')
 Aggregator Transactions
 @endsection
-@section('header')
-    <div class="transaction-page-heading">
-        <div>
-            <h4 class="mb-1 fs-2">{{ __('Aggregator Transactions') }}</h4>
-            <p class="mb-0">{{ __('View and manage revenue transactions from aggregator partners.') }}</p>
-        </div>
+@section('content')
+@php
+    $icon = fn ($d) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $d . '</svg>';
+    $filterIcons = [
+        'user' => '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+        'year' => '<path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4"/>',
+        'quarter' => '<path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/>',
+        'status' => '<path d="M3 3h8l10 10-8 8L3 11zM7.5 7.5h.01"/>',
+    ];
+@endphp
+<div class="kt st">
+    <section class="st-hero">
+        <div><h4>{{ __('Aggregator Transactions') }}</h4><p>{{ __('View and manage revenue transactions from aggregator partners.') }}</p></div>
+        <svg class="st-wave" viewBox="0 0 260 60" aria-hidden="true"><path d="M0 40C40 10 70 55 110 30S180 5 260 28" /><path d="M96 24v14M106 14v32M116 6v46M126 18v26M136 10v38M146 22v18M156 27v8" /></svg>
         @can('generate-transactions')
-            <button type="button" class="btn btn-primary transaction-generate-btn" data-bs-toggle="modal" data-bs-target="#generate-transaction-modal"><i class="material-icons-outlined">add_circle_outline</i>{{ __('Generate Transaction') }}</button>
+            <button type="button" class="kt-btn is-primary" data-bs-toggle="modal" data-bs-target="#generate-transaction-modal">{!! $icon('<path d="M12 5v14M5 12h14"/>') !!}{{ __('Generate Transaction') }}</button>
+        @endcan
+    </section>
+
+    <section class="kt-wrap st-filter">
+        <h5>{!! $icon('<path d="M3 4h18l-7 8v7l-4 2v-9z"/>') !!}{{ __('Transaction Filter') }}</h5>
+        <p>{{ __('Use the filter below to view transactions based on the selected criteria.') }}</p>
+        <form id="filter-report" class="st-fields">
+            <div class="st-field"><span aria-hidden="true">{!! $icon($filterIcons['user']) !!}{{ __('User') }}</span>
+                <select name="userid" id="userid" class="form-select" aria-label="{{ __('User') }}">
+                    <option value="">{{ __('Any') }}</option>
+                    @foreach ($userprofiles as $userprofile)
+                        <option value="{{ $userprofile->id }}">{{ $userprofile->full_name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <label for="year"><span>{!! $icon($filterIcons['year']) !!}{{ __('Year') }}</span>
+                <select name="year" id="year" class="form-select">
+                    @foreach ($years as $year)
+                        <option value="{{ $year }}">{{ $year }}</option>
+                    @endforeach
+                </select>
+            </label>
+            <label for="quarter"><span>{!! $icon($filterIcons['quarter']) !!}{{ __('Quarter') }}</span>
+                <select name="quarter" id="quarter" class="form-select">
+                    <option value="">{{ __('Any') }}</option>
+                    <option value="1">Q1</option>
+                    <option value="2">Q2</option>
+                    <option value="3">Q3</option>
+                    <option value="4">Q4</option>
+                </select>
+            </label>
+            <label for="status"><span>{!! $icon($filterIcons['status']) !!}{{ __('Status') }}</span>
+                <select name="status" id="status" class="form-select">
+                    <option value="">{{ __('Any') }}</option>
+                    <option value="pending">{{ __('Pending') }}</option>
+                    <option value="transferred">{{ __('Transferred') }}</option>
+                    <option value="carried_over">{{ __('Carried Over') }}</option>
+                </select>
+            </label>
+            <button type="submit" class="kt-btn is-primary">{!! $icon('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>') !!}{{ __('Get Data') }}</button>
+        </form>
+    </section>
+
+    <section class="st-figures">
+        @foreach ([
+            ['sum-total', __('Total Transaction'), '#16a34a', '<path d="M3 6h18v12H3zM3 10h18M7 15h4"/>'],
+            ['sum-aggregator', __('Aggregator Share'), '#f59e0b', '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.700 3 3 7 3s7-1.300 7-3V6M5 12c0 1.700 3 3 7 3s7-1.300 7-3"/>'],
+            ['sum-client', __('Client Share'), '#2563eb', '<circle cx="9" cy="8" r="3.500"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 5a3.500 3.500 0 0 1 0 7M18 14c2 .700 3 2.700 3 6"/>'],
+        ] as [$id, $label, $color, $path])
+            <div class="kt-wrap st-figure" style="--st:{{ $color }}">
+                <span class="kt-mark">{!! $icon($path) !!}</span>
+                <div><strong id="{{ $id }}">…</strong><small>{{ $label }}</small></div>
+            </div>
+        @endforeach
+    </section>
+
+    <div class="st-note">{!! $icon('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.01"/>') !!}<span>{{ __('The numbers above are taken from transactions with status') }} <strong>pending</strong> {{ __('or') }} <strong>transferred</strong>.</span></div>
+
+    <div class="st-toolbar">
+        <form id="export-report" action="{{ route('admin.releases.settlement.export') }}" method="POST" class="d-none">
+            @csrf
+            <input type="hidden" name="userid" id="export-userid">
+            <input type="hidden" name="year" id="export-year">
+            <input type="hidden" name="quarter" id="export-quarter">
+            <input type="hidden" name="status" id="export-status">
+        </form>
+        <button type="submit" form="export-report" class="kt-btn st-export">{!! $icon('<path d="M12 4v11M7 10l5 5 5-5M4 20h16"/>') !!}{{ __('Export Report as CSV') }}</button>
+        @can('delete-transactions')
+            <button type="button" id="delete-selected-transactions" class="kt-btn st-delete" disabled>{!! $icon('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>') !!}{{ __('Delete Selected') }} <span id="selected-transaction-count">(0)</span></button>
         @endcan
     </div>
-@endsection
-@section('content')
-    <div class="row g-4 transaction-page">
-        <div class="col-12 mb-3">
-            <div class="card rounded-4 transaction-filter-card">
-                <div class="card-header p-3">
-                    <h6 class="card-title mb-0 fw-bold"><i class="material-icons-outlined">filter_alt</i>{{ __('Transaction Filter') }}</h6>
-                </div>
-                <div class="card-body">
-                    <p>{{ __('Use the filter below to view transactions based on the selected criteria.') }}</p>
-                    <form id="filter-report">
-                        <div class="row mb-3 justify-content-center align-items-end">
-                            <div class="col-lg-3 col-sm-6 mb-3 mb-lg-0">
-                                <label for="userid" class="form-label">{{ __('User') }}</label>
-                                <select name="userid" id="userid" class="form-select form-select-sm">
-                                    <option value="">{{ __('Any') }}</option>
-                                    @foreach ($userprofiles as $userprofile)
-                                        <option value="{{ $userprofile->id }}">{{ $userprofile->full_name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="col-lg-2 col-sm-6 mb-3 mb-lg-0">
-                                <label for="year" class="form-label">{{ __('Year') }}</label>
-                                <select name="year" id="year" class="form-select form-select-sm">
-                                    @foreach ($years as $year)
-                                        <option value="{{ $year }}">{{ $year }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="col-lg-2 col-sm-6 mb-3 mb-lg-0">
-                                <label for="quarter" class="form-label">{{ __('Quarter') }}</label>
-                                <select name="quarter" id="quarter" class="form-select form-select-sm">
-                                    <option value="">{{ __('Any') }}</option>
-                                    <option value="1">Q1</option>
-                                    <option value="2">Q2</option>
-                                    <option value="3">Q3</option>
-                                    <option value="4">Q4</option>
-                                </select>
-                            </div>
-                            <div class="col-lg-2 col-sm-6 mb-3 mb-lg-0">
-                                <label for="status" class="form-label">{{ __('Status') }}</label>
-                                <select name="status" id="status" class="form-select form-select-sm">
-                                    <option value="">{{ __('Any') }}</option>
-                                    <option value="pending">{{ __('Pending') }}</option>
-                                    <option value="transferred">transferred</option>
-                                    <option value="carried_over">{{ __('Carried Over') }}</option>
-                                </select>
-                            </div>
-                            <div class="col-lg-2 col-sm-6 mb-3 mb-lg-0 text-center text-lg-start">
-                                <button type="submit" class="btn btn-primary btn-sm transaction-filter-submit"><i class="material-icons-outlined">search</i>{{ __('Get Data') }}</button>
-                            </div>
-                        </div>
-                        {{-- <div class="d-flex">
-                            <button type="submit" class="btn btn-primary btn-sm ms-auto me-auto">Get Data</button>
-                        </div> --}}
-                    </form>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 mb-3">
-            <div class="row justify-content-center g-3 transaction-summary-grid">
-                <div class="col-12 col-sm-6 col-lg-3">
-                    <div class="card rounded-4 mb-0 transaction-summary-card transaction-summary-card--total">
-                        <div class="card-body">
-                            <div class="d-flex align-items-center justify-content-between gap-3">
-                                <div class="wh-48 d-flex bg-info text-info bg-opacity-10 align-items-center justify-content-center rounded-circle">
-                                    <span class="material-icons-outlined">payments</span>
-                                </div>
-                                <div class="">
-                                    <h5 class="mb-0" id="sum-total">{{ __('Waiting for data...') }}</h5>
-                                    <p class="mb-0">{{ __('Total Transaction') }}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
 
-                <div class="col-12 col-sm-6 col-lg-3">
-                    <div class="card rounded-4 mb-0 transaction-summary-card transaction-summary-card--aggregator">
-                        <div class="card-body">
-                            <div class="d-flex align-items-center justify-content-between gap-3">
-                                <div class="wh-48 d-flex bg-success text-success bg-opacity-10 align-items-center justify-content-center rounded-circle">
-                                    <span class="material-icons-outlined">corporate_fare</span>
-                                </div>
-                                <div class="">
-                                    <h5 class="mb-0" id="sum-aggregator">{{ __('Waiting for data...') }}</h5>
-                                    <p class="mb-0">{{ __('Aggregator Share') }}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-12 col-sm-6 col-lg-3">
-                    <div class="card rounded-4 mb-0 transaction-summary-card transaction-summary-card--client">
-                        <div class="card-body">
-                            <div class="d-flex align-items-center justify-content-between gap-3">
-                                <div class="wh-48 d-flex bg-warning text-warning bg-opacity-10 align-items-center justify-content-center rounded-circle">
-                                    <span class="material-symbols-outlined">artist</span>
-                                </div>
-                                <div class="">
-                                    <h5 class="mb-0" id="sum-client">{{ __('Waiting for data...') }}</h5>
-                                    <p class="mb-0">{{ __('Client Share') }}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="col-12 col-sm-12 col-lg-9">
-                    <div class="transaction-note mt-3 mb-0">
-                        <span class="material-icons-outlined align-middle" style="font-size:1.2em;vertical-align:middle;">info</span>
-                        <span class="align-middle">
-                            {{ __('The numbers above are taken from transactions with status') }} <strong>pending</strong> or <strong>transferred</strong>.
-                        </span>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 mb-3">
-            <div class="transaction-table-toolbar">
-                <form id="export-report" action="{{ route('admin.releases.settlement.export') }}" method="POST" class="d-none">
-                    @csrf
-                    <input type="hidden" name="userid" id="export-userid">
-                    <input type="hidden" name="year" id="export-year">
-                    <input type="hidden" name="quarter" id="export-quarter">
-                    <input type="hidden" name="status" id="export-status">
-                </form>
-                <button type="submit" form="export-report" class="btn btn-outline-primary btn-sm"><i class="material-icons-outlined">download</i>{{ __('Export Report as CSV') }}</button>
+    <section class="kt-wrap">
+        <table id="rows-table" class="table w-100">
+            <thead><tr>
                 @can('delete-transactions')
-                    <button type="button" id="delete-selected-transactions" class="btn btn-outline-danger btn-sm ms-2" disabled><i class="material-icons-outlined">delete</i>{{ __('Delete Selected') }} <span id="selected-transaction-count">(0)</span></button>
+                    <th class="transaction-select-column"><input type="checkbox" id="select-all-transactions" aria-label="{{ __('Select all eligible transactions') }}"></th>
                 @endcan
-            </div>
-        </div>
-        <div class="col-12 mb-3">
-            <div class="transaction-table-shell"><div class="table-responsive"><table id="rows-table" class="table table-striped">
-                <thead>
-                    @can('delete-transactions')
-                        <th class="transaction-select-column"><input type="checkbox" id="select-all-transactions" aria-label="{{ __('Select all eligible transactions') }}"></th>
-                    @endcan
-                    <th>{{ __('User') }}</th>
-                    <th>{{ __('Year') }}</th>
-                    <th>{{ __('Quarter') }}</th>
-                    <th>{{ __('Amount') }}</th>
-                    <th>{{ __('Status') }}</th>
-                    <th>{{ __('Generated At') }}</th>
-                    <th>{{ __('Action') }}</th>
-                </thead>
-            </table></div></div>
-        </div>
-    </div>
+                <th>{{ __('User') }}</th>
+                <th>{{ __('Year') }}</th>
+                <th>{{ __('Quarter') }}</th>
+                <th>{{ __('Amount') }}</th>
+                <th>{{ __('Status') }}</th>
+                <th>{{ __('Generated At') }}</th>
+                <th class="text-end">{{ __('Action') }}</th>
+            </tr></thead>
+        </table>
+    </section>
+</div>
 @endsection
 @push('modals')
     @can('delete-transactions')
@@ -273,13 +217,14 @@ Aggregator Transactions
 @endpush
 @push('css')
     <link href="{{ URL::asset('build/plugins/datatable/css/dataTables.bootstrap5.min.css') }}" rel="stylesheet" />
-    <style>
-        .transaction-page-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:1.5rem;margin-bottom:2rem}.transaction-page-heading h4{color:#f4f8ff;font-weight:700;letter-spacing:-.025em}.transaction-page-heading p{color:#8fb9e8;font-size:.94rem}.transaction-generate-btn{display:inline-flex;align-items:center;gap:.42rem;padding:.5rem .78rem;border-radius:.5rem;font-size:.82rem;font-weight:700}.transaction-generate-btn .material-icons-outlined{font-size:17px}.transaction-filter-card{overflow:hidden;border:1px solid #27618f;background:#191919}.transaction-filter-card .card-header{padding:1rem 1.25rem!important;background:#252525;border-bottom:1px solid #28618e}.transaction-filter-card .card-header .card-title{display:flex;align-items:center;gap:.5rem;color:#f3f8ff}.transaction-filter-card .card-header .material-icons-outlined{color:#8fc8ff;font-size:19px}.transaction-filter-card .card-body{padding:1.2rem 1.25rem;color:#c9e0f7;background:#191919}.transaction-filter-card .card-body>p{margin-bottom:1rem;color:#9fc3e8;font-size:.88rem}.transaction-filter-card .form-label{margin-bottom:.35rem;color:#cfe4f7;font-size:.8rem;font-weight:700}.transaction-filter-card .form-select{min-height:38px;color:#edf6ff;background:#121212;border-color:#356e9f;font-size:.86rem}.transaction-filter-submit{display:inline-flex;align-items:center;gap:.35rem;padding:.48rem .72rem;font-size:.8rem;font-weight:700}.transaction-filter-submit .material-icons-outlined{font-size:16px}.transaction-summary-card{border:1px solid #27618f;background:linear-gradient(135deg,#1f1f1f,#181818);box-shadow:0 9px 20px rgba(0,0,0,.14)}.transaction-summary-card .card-body{padding:1rem 1.1rem;background:transparent;color:#edf7ff}.transaction-summary-card h5{color:#fff;font-size:1.15rem;font-weight:750;white-space:nowrap}.transaction-summary-card p{color:#acd0f4;font-size:.78rem;font-weight:650}.transaction-summary-card .wh-48{width:44px!important;height:44px!important}.transaction-summary-card--total .wh-48{background:rgba(39,135,234,.18)!important;color:#69b6ff!important}.transaction-summary-card--aggregator .wh-48{background:rgba(128,85,241,.18)!important;color:#b499ff!important}.transaction-summary-card--client .wh-48{background:rgba(46,191,151,.18)!important;color:#67e1bd!important}.transaction-note{display:flex;align-items:center;gap:.5rem;padding:.75rem 1rem;color:#b8e4ff;background:rgba(37,37,37,.54);border:1px solid #1e88a9;border-radius:.55rem;font-size:.83rem}.transaction-note .material-icons-outlined{color:#57caf3;font-size:18px}.transaction-table-toolbar{display:flex;justify-content:flex-end}.transaction-table-toolbar .btn{display:inline-flex;align-items:center;gap:.4rem;padding:.45rem .7rem;border-radius:.42rem;font-size:.8rem;font-weight:700}.transaction-table-toolbar .material-icons-outlined{font-size:16px}.transaction-table-shell{padding:1rem;border:1px solid #27618f;border-radius:.8rem;background:rgba(22,22,22,.77)}#rows-table{margin-top:.45rem!important;color:#eaf5ff;border-color:#234d73}#rows-table thead th{color:#d3e8ff;background:rgba(39,39,39,.76);border-bottom-color:#3972a0;font-size:.8rem;letter-spacing:.01em;white-space:nowrap}#rows-table td{padding:.75rem .5rem;vertical-align:middle;border-color:#234d73}#rows-table tbody tr:hover{background:rgba(37,94,143,.19)}#rows-table .btn{border-radius:.4rem;padding:.35rem .65rem;font-size:.78rem;font-weight:700}.transaction-table-shell .dataTables_filter input,.transaction-table-shell .dataTables_length select{color:#edf6ff;background:#121212;border-color:#356e9f;border-radius:.4rem}@media(max-width:700px){.transaction-page-heading{flex-direction:column}.transaction-generate-btn{width:100%;justify-content:center}.transaction-filter-card .card-body{padding:1rem}.transaction-table-shell{padding:.65rem}}
-    </style>
+    <link href="{{ URL::asset('build/plugins/select2/css/select2.min.css') }}" rel="stylesheet" />
+    <link href="{{ asset('css/sf-contracts.css') }}?v={{ filemtime(public_path('css/sf-contracts.css')) }}" rel="stylesheet">
+    <link href="{{ asset('css/sf-settlements.css') }}?v={{ filemtime(public_path('css/sf-settlements.css')) }}" rel="stylesheet">
 @endpush
 @push('script')
     <script src="{{ URL::asset('build/plugins/datatable/js/jquery.dataTables.min.js') }}"></script>
     <script src="{{ URL::asset('build/plugins/datatable/js/dataTables.bootstrap5.min.js') }}"></script>
+    <script src="{{ URL::asset('build/plugins/select2/js/select2.min.js') }}"></script>
     <script>
         function badge_transaction(status) {
             if (status == 'pending') {
@@ -313,6 +258,10 @@ Aggregator Transactions
         @endcan
 
         $(document).ready(function() {
+
+            // Type to find a user; select2 matches any part of the name.
+            $('#userid').select2({ width: '100%', language: { noResults: () => @json(__('No users found')) } })
+                .on('select2:open', () => document.querySelector('.select2-container--open .select2-search__field')?.focus());
 
             $('#export-report').submit(function(e) {
                 e.preventDefault();
@@ -361,7 +310,7 @@ Aggregator Transactions
                         }
                     },
                     @endcan
-                    { data: "profile_name" },
+                    { data: "profile_name", render: (name) => $('<b>').text(name ?? '').prop('outerHTML') },
                     { data: "year" },
                     {
                         data: "quarter",
@@ -395,7 +344,7 @@ Aggregator Transactions
                         data: "created_at",
                         render: {
                             display: function(data, type, row) {
-                                return row.created_at ? new Date(row.created_at).toLocaleString('default', { month: 'long', day: 'numeric', year: 'numeric' }) : '-';
+                                return row.created_at ? new Date(row.created_at).toLocaleDateString(document.documentElement.lang || 'id', { month: 'short', day: 'numeric', year: 'numeric' }) : '-';
 
                             },
                             sort: function(data, type, row) {
@@ -406,16 +355,19 @@ Aggregator Transactions
                     {
                         render: function(data, type, row) {
                             var url = "{{ route('admin.releases.settlement.show', ':id') }}".replace(':id', row.id);
-                            var action = `<a href="${url}" class="btn btn-sm btn-outline-primary">Open</a>`;
+                            var action = `<a href="${url}" class="kt-btn st-open">Open</a>`;
                             @can('delete-transactions')
                                 if (row.status !== 'transferred') {
-                                    action += `<button type="button" class="btn btn-sm btn-outline-danger ms-1" onclick="deleteTransaction(${row.id})">{{ __('Delete') }}</button>`;
+                                    action += `<button type="button" class="kt-btn st-delete" onclick="deleteTransaction(${row.id})">{{ __('Delete') }}</button>`;
                                 }
                             @endcan
-                            return action;
+                            return '<div class="kt-acts">' + action + '</div>';
                         }
                     },
                 ],
+                autoWidth: false,
+                dom: '<"st-tools"lf><"kt-scroll"t><"kt-foot"ip>',
+                language: { searchPlaceholder: @json(__('Search transactions...')) },
             });
 
             $('#filter-report').on('submit', function(e) {
