@@ -1848,5 +1848,13 @@
     "Inactive": "Tidak aktif",
     "Document Completeness": "Kelengkapan Dokumen",
     "Not uploaded yet": "Belum diunggah",
-    "Delete this contract? This cannot be undone.": "Hapus kontrak ini? Tindakan ini tidak bisa dibatalkan."
+    "Delete this contract? This cannot be undone.": "Hapus kontrak ini? Tindakan ini tidak bisa dibatalkan.",
+    "recipients": "penerima",
+    "selected manually": "dipilih manual",
+    "except :n accounts": "kecuali :n akun",
+    "Sending…": "Mengirim…",
+    "Delete this broadcast? This cannot be undone.": "Hapus siaran ini? Tindakan ini tidak bisa dibatalkan.",
+    "Showing _START_–_END_ of _TOTAL_": "Menampilkan _START_–_END_ dari _TOTAL_",
+    "No broadcasts found": "Belum ada siaran",
+    "Search subject or creator": "Cari subjek atau pembuat"
 }

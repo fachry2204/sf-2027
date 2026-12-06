@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup Pesan Siaran</title>
+<style>
+:root{--bg:#F7F8FA;--box:#fff;--soft:#F5F6F8;--line:#E8E8E8;--ink:#0f172a;--muted:#64748b;--link:#d9480f}
+.dk{--bg:#101114;--box:#15171C;--soft:#1C1F26;--line:#292B31;--ink:#f4f4f5;--muted:#a1a7b3;--link:#ff9a45}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,system-ui,sans-serif}
+button,a,input{font:inherit}
+button,a{cursor:pointer}
+.demo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px dashed var(--line);color:var(--muted);font-size:12px}
+.demo button{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:8px;padding:4px 10px}
+.new{background:#fde68a;color:#78350f;border-radius:6px;padding:0 6px;font-size:11px;font-weight:700;margin-left:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:16px}
+.box{background:var(--box);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 24px rgba(15,23,42,.06);min-width:0}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}
+h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}
+.btn.main{border:0;color:#fff;background:linear-gradient(90deg,#ED3024,#e8571f);box-shadow:0 8px 18px rgba(237,48,36,.25)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile{display:flex;align-items:center;gap:14px;padding:16px 18px}
+.ico{display:grid;place-items:center;flex:0 0 46px;height:46px;border-radius:14px;font-size:22px}
+.i1{background:#fff1e5;color:#ea580c}.i2{background:#dcfce7;color:#15803d}.i3{background:#e5e7eb;color:#4b5563}
+.dk .i1{background:#3a2412}.dk .i2{background:#12301d}.dk .i3{background:#2a2d34;color:#cbd5e1}
+.tile strong{display:block;font-size:28px;line-height:1.1;font-weight:800}
+.tile small{color:var(--muted);font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.bar h2{margin:0;font-size:15px;font-weight:800}
+.search{min-height:40px;width:260px;max-width:100%;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink)}
+.search::placeholder{color:var(--muted);opacity:1}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:14px 16px;text-align:left;border-top:1px solid var(--line);vertical-align:middle}
+th{border-top:0;font-size:12px;color:var(--muted);font-weight:700;background:var(--soft);white-space:nowrap}
+tbody tr:hover{background:var(--soft)}
+.subj{font-weight:700;color:var(--link);text-decoration:none;display:block;max-width:360px}
+.by{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.av{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#ED3024,#FF9629);color:#fff;font-size:12px;font-weight:800}
+.rcp{white-space:nowrap}.rcp small{display:block;color:var(--muted)}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.sent{background:#15803d;color:#fff}.pend{background:#facc15;color:#3b2f00}.draft{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.date{white-space:nowrap;color:var(--muted)}
+.acts{display:flex;gap:6px;justify-content:flex-end}
+.acts .btn{min-height:34px;padding:0 12px}
+.danger{color:#dc2626;border-color:#f87171}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:12px 16px;border-top:1px solid var(--line);color:var(--muted)}
+.pg{display:flex;gap:4px}.pg button{min-width:36px;min-height:36px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:8px;font-weight:700}
+.pg .on{border:0;color:#fff;background:linear-gradient(90deg,#ED3024,#FF9629)}
+.cards{display:none}
+@media(max-width:760px){
+  .tiles{grid-template-columns:1fr}
+  .scroll{display:none}.cards{display:grid;gap:10px;padding:12px}
+  .cd{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--box);display:grid;gap:8px}
+  .cd .l{display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .top .btn{width:100%}.search{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="demo">Mockup Pesan Siaran (data contoh, bukan data asli). <button onclick="document.body.classList.toggle('dk')">Terang / Gelap</button> Persempit jendela untuk melihat tampilan ponsel.</div>
+<div class="wrap">
+  <div class="top">
+    <div><h1>Pesan Siaran</h1><div class="muted">Kirim kabar, pengumuman, dan informasi penting ke komunitas Soundfresh.</div></div>
+    <a class="btn main">+ Buat Siaran</a>
+  </div>
+
+  <div class="tiles">
+    <div class="box tile"><span class="ico i1">📣</span><span><strong>13</strong><small>Total siaran</small></span></div>
+    <div class="box tile"><span class="ico i2">✈️</span><span><strong>13</strong><small>Terkirim</small></span></div>
+    <div class="box tile"><span class="ico i3">📝</span><span><strong>0</strong><small>Draft</small></span></div>
+  </div>
+
+  <div class="box">
+    <div class="bar"><h2>Riwayat pesan</h2><input class="search" placeholder="Cari subjek atau pembuat"></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Subjek</th><th>Dibuat oleh</th><th>Penerima<span class="new">BARU: teks jelas</span></th><th>Status</th><th>Tanggal<span class="new">BARU: bahasa Indonesia</span></th><th></th></tr></thead>
+      <tbody>
+        <tr><td><a class="subj">PEMBERITAHUAN! MENU PENDAFTARAN PUBLISHING SUDAH TERSEDIA!</a></td><td><span class="by"><span class="av">Z</span>Zahwa Akya</span></td><td class="rcp">1 penerima<small>dipilih manual</small></td><td><span class="chip sent">Terkirim</span></td><td class="date">15 Jul 2026, 13.11</td><td><div class="acts"><a class="btn">Lihat</a></div></td></tr>
+        <tr><td><a class="subj">PEMBERITAHUAN! MENU PENDAFTARAN PUBLISHING SUDAH TERSEDIA!</a></td><td><span class="by"><span class="av">Z</span>Zahwa Akya</span></td><td class="rcp">1.095 penerima</td><td><span class="chip sent">Terkirim</span></td><td class="date">13 Jul 2026, 15.54</td><td><div class="acts"><a class="btn">Lihat</a></div></td></tr>
+        <tr><td><a class="subj">Frontend and Backend SDLC</a></td><td><span class="by"><span class="av">E</span>Ezra</span></td><td class="rcp">1 penerima<small>dipilih manual</small></td><td><span class="chip sent">Terkirim</span></td><td class="date">13 Jul 2026, 15.12</td><td><div class="acts"><a class="btn">Lihat</a></div></td></tr>
+        <tr><td><a class="subj">PENOLAKAN LAGU AI</a></td><td><span class="by"><span class="av">F</span>Fachry Hidayat</span></td><td class="rcp">633 penerima<small>kecuali 2 akun</small></td><td><span class="chip sent">Terkirim</span></td><td class="date">27 Mar 2026, 17.00</td><td><div class="acts"><a class="btn">Lihat</a></div></td></tr>
+        <tr><td><a class="subj">Jadwal pemeliharaan sistem</a></td><td><span class="by"><span class="av">E</span>Ezra</span></td><td class="rcp">0 penerima</td><td><span class="chip draft">Draft</span></td><td class="date">10 Mar 2026, 09.30</td><td><div class="acts"><a class="btn">Lihat</a><a class="btn">Ubah</a><a class="btn danger">Hapus</a></div></td></tr>
+        <tr><td><a class="subj">Pengumuman royalti bulan ini</a></td><td><span class="by"><span class="av">F</span>Fachry Hidayat</span></td><td class="rcp">1.095 penerima</td><td><span class="chip pend">Mengirim…</span></td><td class="date">09 Mar 2026, 10.02</td><td><div class="acts"><a class="btn">Lihat</a></div></td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="cards">
+      <div class="cd"><a class="subj">PEMBERITAHUAN! MENU PENDAFTARAN PUBLISHING SUDAH TERSEDIA!</a><div class="l"><span class="chip sent">Terkirim</span><span class="date">15 Jul 2026, 13.11</span></div><div class="l"><span class="by"><span class="av">Z</span>Zahwa Akya</span><span class="muted">1 penerima</span></div><div class="acts"><a class="btn">Lihat</a></div></div>
+      <div class="cd"><a class="subj">Jadwal pemeliharaan sistem</a><div class="l"><span class="chip draft">Draft</span><span class="date">10 Mar 2026, 09.30</span></div><div class="l"><span class="by"><span class="av">E</span>Ezra</span><span class="muted">0 penerima</span></div><div class="acts"><a class="btn">Lihat</a><a class="btn">Ubah</a><a class="btn danger">Hapus</a></div></div>
+    </div>
+
+    <div class="foot"><span>Menampilkan 1–10 dari 13</span><div class="pg"><button>‹</button><button class="on">1</button><button>2</button><button>›</button></div></div>
+  </div>
+</div>
+</body>
+</html>
