@@ -36,6 +36,9 @@ Route::prefix('regions')->group(function () {
 // Terms and conditions page
 Route::get('terms-and-conditions', [RegisterController::class, 'tnc'])->name('register.tnc');
 
+// Privacy policy page
+Route::view('kebijakan-privasi', 'auth.privacy')->name('privacy.policy');
+
 // Authenticated and email verified routes
 Route::middleware(['auth','verified'])->group(function () {
 
