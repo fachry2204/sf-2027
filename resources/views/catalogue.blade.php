@@ -55,5 +55,5 @@
     </div>
 </section>
 </main>
-<footer class="site-footer"><div class="wrap footer-bottom"><span>© {{ date('Y') }} {{ app_name() }}. Semua hak dilindungi.</span><span><a href="{{ route('privacy.policy') }}">Kebijakan Privasi</a> · <a href="{{ route('landing') }}">Kembali ke Beranda</a></span></div></footer>
+<footer class="site-footer"><div class="wrap footer-bottom"><span>© {{ date('Y') }} {{ app_name() }}. Semua hak dilindungi.</span><span><a href="{{ route('privacy.policy') }}">Kebijakan Privasi</a> · <a href="{{ route('terms.service') }}">Ketentuan Layanan</a> · <a href="{{ route('landing') }}">Kembali ke Beranda</a></span></div></footer>
 </body></html>

@@ -39,6 +39,9 @@ Route::get('terms-and-conditions', [RegisterController::class, 'tnc'])->name('re
 // Privacy policy page
 Route::view('kebijakan-privasi', 'auth.privacy')->name('privacy.policy');
 
+// Terms of service page
+Route::view('ketentuan-layanan', 'auth.terms-of-service')->name('terms.service');
+
 // Authenticated and email verified routes
 Route::middleware(['auth','verified'])->group(function () {
 
