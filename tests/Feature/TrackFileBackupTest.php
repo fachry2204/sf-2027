@@ -167,6 +167,7 @@ class TrackFileBackupTest extends TestCase
         ]);
         $role->permissions()->attach($permission->id);
         $admin->roles()->attach($role->id);
+        $role->notificationPreferences()->create(['category' => 'system']);
 
         Storage::disk('local')->put('tracks/abc.wav', 'fake-audio-content');
 

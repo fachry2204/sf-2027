@@ -128,7 +128,7 @@ class AvailableTracksTest extends TestCase
         $this->assertNull($item['contractDetails']);
         $this->assertNull($item['splitSheet']);
         $this->assertSame(
-            route('file.access', ['file' => $cover->id, 'hash' => sha1($cover->id . '|' . $cover->updated_at)]),
+            route('file.access', ['file' => $cover->id, 'hash' => hash_hmac('sha256', $cover->id.'|'.$cover->updated_at, config('app.key'))]),
             $item['coverUrl']
         );
     }
@@ -155,7 +155,7 @@ class AvailableTracksTest extends TestCase
 
         // The cover resolves to the newest RELEASED release — never the draft.
         $this->assertSame(
-            route('file.access', ['file' => $newerCover->id, 'hash' => sha1($newerCover->id . '|' . $newerCover->updated_at)]),
+            route('file.access', ['file' => $newerCover->id, 'hash' => hash_hmac('sha256', $newerCover->id.'|'.$newerCover->updated_at, config('app.key'))]),
             $response->json('data.0.coverUrl')
         );
     }

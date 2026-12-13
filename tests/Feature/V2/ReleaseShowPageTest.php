@@ -96,7 +96,9 @@ class ReleaseShowPageTest extends TestCase
         ]);
         $release->tracks()->attach([$track->id => ['track_order' => 0]]);
 
+        // Pages default to Indonesian; this file checks the English wording.
         $this->actingAs($user)
+            ->withCookie(\App\Http\Middleware\SetLocale::COOKIE, 'en')
             ->get("/v2/releases/{$release->id}")
             ->assertStatus(200)
             ->assertSee('No split sheet yet.');

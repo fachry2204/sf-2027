@@ -23,6 +23,11 @@ class WhatsAppTest extends TestCase
      */
     public function test(): void
     {
+        // Manual check only: it messages a real person, so it never runs with the normal test suite.
+        if (! env('RUN_WHATSAPP_TEST')) {
+            $this->markTestSkipped('Set RUN_WHATSAPP_TEST=1 to send a real WhatsApp message.');
+        }
+
         $user       = User::where('email', 'eadriadi@gmail.com')->first();
         $release    = Release::latest()->first();
         

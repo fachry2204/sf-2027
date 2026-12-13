@@ -162,7 +162,7 @@
                         <div>
                             <dt>{{ __('Songwriter') }}</dt>
                             <dd>
-                                @forelse($roles($sheet) as $line)<div>{{ $line }}</div>@empty {{ $dash }} @endforelse
+                                @forelse($roles($sheet) as $line)<div>{{ $line }}</div>@empty {{ $sheet ? $dash : __('No split sheet yet.') }} @endforelse
                                 @if($sheet)
                                     <small>{{ __('Split sheet :number', ['number' => $sheet->internal_number]) }} · {{ ucfirst($sheet->state) }}</small>
                                 @endif

@@ -303,11 +303,14 @@ class PublishingReviewStageTest extends TestCase
         $this->step('start_uploading', $publishing)->assertSessionHasNoErrors();
 
         // Mid-flow: still "Under Review", no stage, no admin history.
+        // The layout's search script lists every status label, so scripts are left out of this check.
+        $visible = preg_replace('#<script\b.*?</script>#s', '', $this->actingAsUser($user)->get("/v2/publishing/{$publishing->id}")->getContent());
+        $this->assertStringNotContainsString('Uploading', $visible);
+
         $this->actingAsUser($user)->get("/v2/publishing/{$publishing->id}")
             ->assertOk()
             ->assertSee('Under Review')
             ->assertDontSee('Process Upload')
-            ->assertDontSee('Uploading')
             ->assertDontSee('Upload processing started by admin')
             ->assertDontSee('Upload started by admin')
             ->assertDontSee('Returned to process upload by admin');
