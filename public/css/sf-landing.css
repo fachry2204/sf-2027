@@ -375,3 +375,11 @@ section.wrap[id]::before{content:"";position:absolute;z-index:-1;left:50%;top:40
 .join-actions{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
 .join-login{display:inline-flex;align-items:center;min-height:44px;color:#fff;font-weight:600;text-decoration:underline}
 .join-actions .btn{display:inline-flex;align-items:center;gap:8px}
+/* Featured release: play button on the cover, and a record that visibly turns. */
+.stage .vinyl::after{content:"";position:absolute;left:50%;top:calc(50% - 56px);width:8px;height:22px;margin-left:-4px;border-radius:4px;background:rgba(255,255,255,.75)}
+.sleeve .play{position:absolute;left:50%;top:50%;display:grid;place-items:center;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:linear-gradient(135deg,#ED3024,#FF9629);box-shadow:0 12px 30px rgba(0,0,0,.55),0 0 0 8px rgba(255,255,255,.14);transform:rotate(7deg);transition:transform .2s,box-shadow .2s}
+.sleeve .play svg{width:30px;height:30px;margin-left:5px;fill:#fff}
+.sleeve .play:hover{transform:rotate(7deg) scale(1.08)}
+.sleeve .play:focus-visible{outline:3px solid #fff;outline-offset:6px}
+/* The record keeps turning, slowly, even when the device turns animations off (asked for by the owner). */
+@media (prefers-reduced-motion:reduce){.stage .vinyl{animation:spin 14s linear infinite!important}}
