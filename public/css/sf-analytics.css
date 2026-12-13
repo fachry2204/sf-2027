@@ -420,3 +420,9 @@ html[data-bs-theme] body.sf-app .an-tabs.an-views button[aria-pressed="true"] { 
 html[data-bs-theme] body.sf-app .an-views { justify-self:start; }
 html[data-bs-theme] body.sf-app [data-view="aggregator"] [data-svc="publishing"], html[data-bs-theme] body.sf-app [data-view="publishing"] [data-svc="aggregator"] { display:none; }
 html[data-bs-theme] body.sf-app .an-places .an-row { grid-template-columns:minmax(0,1.3fr) minmax(70px,1fr) auto; }
+/* Period picker above the admin tabs; applies to every tab. */
+html[data-bs-theme] body.sf-app .an-period .ov-f { flex:0 1 220px; }
+html[data-bs-theme] body.sf-app .an-period .ov-f[hidden], html[data-bs-theme] body.sf-app .an-period .an-apply[hidden] { display:none; }
+html[data-bs-theme] body.sf-app .an-period input[type="month"] { flex:1; min-width:0; min-height:44px; border:0 !important; background:transparent !important; box-shadow:none; color:inherit; font-weight:600; color-scheme:light; }
+html[data-bs-theme="dark"] body.sf-app .an-period input[type="month"] { color-scheme:dark; }
+html[data-bs-theme] body.sf-app .an-apply { min-height:46px; padding:0 22px; border:0; border-radius:12px; background:var(--ds-gradient); color:#fff; font-weight:700; }

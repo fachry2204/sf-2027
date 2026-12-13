@@ -2,15 +2,18 @@
 
 // Competitor notes shown on the admin Analytics page and given to the AI as context.
 // Verify against each company's site before acting: pricing and offers change.
+// Company sites last checked 2026-12.
 return [
     'competitors' => [
         'aggregator' => [
             ['name' => 'ONErpm', 'type' => 'Global distributor (office in Indonesia)', 'strength' => 'Wide network, label and creator services, YouTube focus', 'gap' => 'Local support, Indonesian onboarding, simple contract'],
             ['name' => 'Believe / TuneCore', 'type' => 'Global distributor', 'strength' => 'Big brand, analytics tools, artist services', 'gap' => 'Rupiah pricing, local payout, WhatsApp support'],
             ['name' => 'DistroKid', 'type' => 'Subscription aggregator', 'strength' => 'Cheap, fast, unlimited uploads', 'gap' => 'Human support, integrated publishing, local payouts'],
-            ['name' => 'NextArt.id', 'type' => 'Local aggregator', 'strength' => 'Low per-song fee, targets regional musicians', 'gap' => 'Analytics, transparent royalty split, publishing'],
-            ['name' => 'KreasiPro Music Distribution', 'type' => 'Local aggregator', 'strength' => 'Data and royalty transparency, regional reach', 'gap' => 'Scale, processing speed, publishing features'],
-            ['name' => 'Playlist Music', 'type' => 'Local aggregator', 'strength' => 'Direct links to Spotify, TikTok, YouTube, Langit Musik', 'gap' => 'Digital copyright and split sheet services'],
+            ['name' => 'Creates', 'type' => 'Local aggregator', 'strength' => 'Free distribution, legal cover song licences', 'gap' => 'Publishing and split sheets in the same account, human support'],
+            ['name' => 'Euphoria Media', 'type' => 'Local distributor and publisher', 'strength' => 'Distribution, publishing, rights management and promotion', 'gap' => 'Self-service sign-up, transparent split per platform'],
+            ['name' => 'Musicblast', 'type' => 'Local aggregator', 'strength' => 'Early local player, states more than 45,000 songs released', 'gap' => 'Publishing, split sheets, royalty reports per platform'],
+            ['name' => 'Netrilis', 'type' => 'Local aggregator', 'strength' => 'Long-running local distributor, worldwide platforms', 'gap' => 'Publishing, analytics, human support'],
+            ['name' => 'Dominasi Music', 'type' => 'Local aggregator and label', 'strength' => '150+ platforms, official ISRC/UPC, YouTube Content ID', 'gap' => 'Publishing, split sheets, analytics'],
         ],
         'publishing' => [
             ['name' => 'WAMI', 'type' => 'Collecting society (LMK)', 'strength' => 'Represents thousands of writers and publishers, collects digital royalties', 'gap' => 'Not a rival: help artists register works and split sheets'],

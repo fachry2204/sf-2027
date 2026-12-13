@@ -37,9 +37,13 @@
 
 {{-- Filters --}}
 <form class="ov-fbar" method="GET" action="{{ request()->url() }}">
+    @if ($isAdmin)
+        <input type="hidden" name="range" value="{{ $ov['range']['key'] }}">
+    @else
     <label class="ov-f ov-f-period"><span>{{ __('Period') }}</span>
         <div class="ov-sel"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
             <select name="range" onchange="this.form.submit()">@foreach (['6' => __('Last 6 months'), '12' => __('Last 12 months'), 'ytd' => __('This year'), 'all' => __('All time')] as $k => $label)<option value="{{ $k }}" @selected($ov['range']['key'] === (string) $k)>{{ $label }}</option>@endforeach</select></div></label>
+    @endif
     <label class="ov-f"><span>{{ __('DSP Platform') }}</span><div class="ov-sel"><select name="platform" onchange="this.form.submit()"><option value="">{{ __('All platforms') }}</option>@foreach ($ov['platformOptions'] as $v)<option value="{{ $v }}" @selected($fl['platform'] === $v)>{{ $v }}</option>@endforeach</select></div></label>
     @if ($isAdmin)
         <label class="ov-f"><span>{{ __('Label') }}</span><div class="ov-sel"><select name="label" onchange="this.form.submit()"><option value="">{{ __('All labels') }}</option>@foreach ($o['label'] as $v)<option value="{{ $v }}" @selected($fl['label'] === $v)>{{ $v }}</option>@endforeach</select></div></label>

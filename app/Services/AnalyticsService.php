@@ -15,19 +15,12 @@ use Illuminate\Support\Facades\Schema;
  */
 class AnalyticsService
 {
-    public const RANGES = ['6', '12', 'ytd', 'all'];
-
     public function build(string $range): array
     {
-        $range = in_array($range, self::RANGES, true) ? $range : '6';
+        $range = OverviewAnalytics::range($range);
         $last = DB::table('report_aggregate_monthly')->max('sales_month');
         $to = $last ? Carbon::parse($last)->startOfMonth() : now()->startOfMonth();
-        $from = match ($range) {
-            '12' => $to->copy()->subMonths(11),
-            'ytd' => $to->copy()->startOfYear(),
-            'all' => null,
-            default => $to->copy()->subMonths(5),
-        };
+        [$from, $to] = OverviewAnalytics::window($range, $to);
         $months = $from ? (int) $from->diffInMonths($to) + 1 : null;
         $prev = $from ? [$from->copy()->subMonths($months), $from->copy()->subMonth()] : null;
 

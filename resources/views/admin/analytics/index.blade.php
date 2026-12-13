@@ -35,6 +35,21 @@
         <div><h1>{{ __('Analytics') }}</h1><p class="muted">{{ __('Aggregator and publishing performance across the whole platform.') }} <b>{{ $periodLabel }}</b></p></div>
     </div>
 
+    @php $key = $d['range']['key']; $custom = str_contains($key, ':'); @endphp
+    <form class="ov-fbar an-period" method="GET" action="{{ request()->url() }}">
+        <label class="ov-f"><span>{{ __('Period') }}</span><div class="ov-sel"><select name="range">
+            @foreach (['6' => __('Last 6 months'), '12' => __('Last 12 months'), 'ytd' => __('This year'), 'all' => __('All time'), 'custom' => __('Custom range')] as $k => $label)
+                <option value="{{ $k }}" @selected($custom ? $k === 'custom' : $key === (string) $k)>{{ $label }}</option>
+            @endforeach
+        </select></div></label>
+        <label class="ov-f" data-custom @if (!$custom) hidden @endif><span>{{ __('From month') }}</span><div class="ov-sel"><input type="month" name="from" value="{{ $d['range']['from'] }}" required @disabled(!$custom)></div></label>
+        <label class="ov-f" data-custom @if (!$custom) hidden @endif><span>{{ __('To month') }}</span><div class="ov-sel"><input type="month" name="to" value="{{ $d['range']['to'] }}" required @disabled(!$custom)></div></label>
+        <button type="submit" class="an-apply" data-custom @if (!$custom) hidden @endif>{{ __('Apply') }}</button>
+        @foreach (request()->only(\App\Services\OverviewAnalytics::FILTERS) as $name => $value)
+            @if (is_string($value) && $value !== '')<input type="hidden" name="{{ $name }}" value="{{ $value }}">@endif
+        @endforeach
+    </form>
+
     <nav class="an-tabs" role="tablist" aria-label="{{ __('Analytics') }}">
         @foreach ($tabs as $key => $label)
             <button type="button" role="tab" data-tab="{{ $key }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}">{{ $label }}</button>
@@ -205,6 +220,14 @@
                 insight.dataset.view = b.dataset.show;
                 insight.querySelectorAll('[data-show]').forEach(x => x.setAttribute('aria-pressed', x === b));
             }));
+            const period = document.querySelector('.an-period');
+            period.addEventListener('submit', () => { period.action = location.pathname + location.hash; });
+            period.querySelector('[name="range"]').addEventListener('change', e => {
+                const custom = e.target.value === 'custom';
+                period.querySelectorAll('[data-custom]').forEach(el => el.hidden = !custom);
+                period.querySelectorAll('[type="month"]').forEach(el => el.disabled = !custom);
+                if (!custom) period.requestSubmit();
+            });
             const start = location.hash.slice(1);
             if (document.querySelector('[data-pane="' + start + '"]')) show(start);
         })();

@@ -19,7 +19,7 @@ class OverviewExport
         $format = in_array($format, ['xlsx', 'pdf'], true) ? $format : 'csv';
         $name = 'analytics-'.$ov['range']['to'].'.'.$format;
         if (auth()->id() && Schema::hasTable('analytics_exports')) { // table comes from a migration; a missing one must not break the download
-            DB::table('analytics_exports')->insert(['user_id' => auth()->id(), 'scope' => $admin ? 'admin' : 'artist', 'format' => $format, 'range_key' => $ov['range']['key'],
+            DB::table('analytics_exports')->insert(['user_id' => auth()->id(), 'scope' => $admin ? 'admin' : 'artist', 'format' => $format, 'range_key' => strlen($ov['range']['key']) > 10 ? 'custom' : $ov['range']['key'],
                 'platform' => $ov['platform'], 'filename' => $name, 'created_at' => now(), 'updated_at' => now()]);
         }
 

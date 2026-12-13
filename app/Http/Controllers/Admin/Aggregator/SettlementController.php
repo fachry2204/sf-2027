@@ -286,7 +286,7 @@ class SettlementController extends Controller
             'results'   => $results->map(function ($row) use ($destinations) {
                 return [
                     'id'            => $row->id,
-                    'profile_name'  => $row->profile->full_name,
+                    'profile_name'  => $row->profile?->full_name ?? '-',
                     'year'          => $row->year,
                     'quarter'       => $row->quarter,
                     'status'        => $row->status,
@@ -326,7 +326,7 @@ class SettlementController extends Controller
 
             $results    = $query->get()->map(function ($row) {
                 return [
-                    $row->profile->full_name,
+                    $row->profile?->full_name ?? '-',
                     $row->year,
                     $row->quarter,
                     (floatval($row->subtotal) + floatval($row->carryover)),

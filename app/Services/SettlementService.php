@@ -238,7 +238,7 @@ class SettlementService
         });
 
         // Send email
-        $user = $settlement->profile->user;
+        $user = $settlement->profile?->user;
         if($user) {
             $user->notify(new Completed($settlement));
         }

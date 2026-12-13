@@ -22,9 +22,37 @@ class OverviewAnalytics
     /** Reports arrive about a quarter late; older than this many months counts as delayed. */
     private const DELAY_MONTHS = 4;
 
+    /** A preset, or a month range written as "2025-01:2025-06". Anything else is the default. */
+    public static function range(string $range): string
+    {
+        return in_array($range, self::RANGES, true) || preg_match('~^(19|20)\d\d-(0[1-9]|1[0-2]):(19|20)\d\d-(0[1-9]|1[0-2])$~', $range) ? $range : '6';
+    }
+
+    /**
+     * First and last month of a range; the first is null for all time. Reports are monthly, so months are the finest step.
+     *
+     * @return array{0: ?Carbon, 1: Carbon}
+     */
+    public static function window(string $range, Carbon $latest): array
+    {
+        if (str_contains($range, ':')) {
+            $months = explode(':', $range);
+            sort($months); // picked the wrong way round
+
+            return [Carbon::createFromFormat('!Y-m', $months[0]), Carbon::createFromFormat('!Y-m', $months[1])];
+        }
+
+        return [match ($range) {
+            '12' => $latest->copy()->subMonths(11),
+            'ytd' => $latest->copy()->startOfYear(),
+            'all' => null,
+            default => $latest->copy()->subMonths(5),
+        }, $latest->copy()];
+    }
+
     public function build(?int $profileId, string $range, string|array|null $filters = null): array
     {
-        $range = in_array($range, self::RANGES, true) ? $range : '6';
+        $range = self::range($range);
         $f = is_array($filters) ? $filters : ['platform' => $filters];
         $f = collect(self::FILTERS)->mapWithKeys(fn ($k) => [$k => (isset($f[$k]) && $f[$k] !== '') ? (string) $f[$k] : null])->all();
         if ($profileId) { // an artist never filters by other artists or labels
@@ -43,12 +71,8 @@ class OverviewAnalytics
 
         $last = $table('report_aggregate_monthly')->max('sales_month');
         $to = $last ? Carbon::parse($last)->startOfMonth() : now()->startOfMonth();
-        $from = match ($range) {
-            '12' => $to->copy()->subMonths(11),
-            'ytd' => $to->copy()->startOfYear(),
-            'all' => null,
-            default => $to->copy()->subMonths(5),
-        };
+        $latest = $to;
+        [$from, $to] = self::window($range, $latest);
         $months = $from ? (int) $from->diffInMonths($to) + 1 : null;
         $window = $from ? [$from, $to] : null;
         $prev = $from ? [$from->copy()->subMonths($months), $from->copy()->subMonth()] : null;
@@ -187,8 +211,8 @@ class OverviewAnalytics
             'countries' => $countries->map(fn ($r) => ['name' => $r->name, 'streams' => (int) $r->streams, 'share' => round($r->streams / $countryTotal * 100, 1)])->values(),
             'types' => $types->map(fn ($r) => ['name' => $r->name ?: '-', 'streams' => (int) $r->streams, 'share' => round($r->streams / $typeTotal * 100)])->values(),
             'freshness' => [
-                'through' => $last ? $to->format('Y-m') : null,
-                'delayed' => !$last || $to->lt(now()->startOfMonth()->subMonths(self::DELAY_MONTHS)),
+                'through' => $last ? $latest->format('Y-m') : null,
+                'delayed' => !$last || $latest->lt(now()->startOfMonth()->subMonths(self::DELAY_MONTHS)),
                 'lastImport' => $lastImport?->created_at, 'source' => $lastImport?->source,
             ],
         ];

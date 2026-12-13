@@ -14,6 +14,10 @@ class AnalyticsController extends Controller
     public function index(Request $request, AnalyticsService $analytics, OverviewAnalytics $overview, OverviewExport $export): mixed
     {
         $range = (string) $request->query('range', '6');
+        if ($range === 'custom') {
+            $range = $request->query('from').':'.$request->query('to');
+        }
+        $range = OverviewAnalytics::range($range);
         $platform = $request->only(OverviewAnalytics::FILTERS);
 
         if (in_array($request->query('export'), ['csv', 'xlsx', 'pdf'], true)) {
