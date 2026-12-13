@@ -138,6 +138,19 @@
             <div class="an-sec"><div class="an-bar"><div><h2>{{ __('What is going well') }}</h2></div></div><div class="an-ins">@include('admin.analytics._insights', ['items' => collect($d['insights'])->where('level', 'good')])</div></div>
             <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Needs attention') }}</h2></div></div><div class="an-ins">@include('admin.analytics._insights', ['items' => collect($d['insights'])->where('level', '!=', 'good')])</div></div>
         </div>
+
+        @php $promo = $d['promo']; @endphp
+        <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Social media plan this week') }}</h2><small>{{ __('Focus song: :s. New ideas every week.', ['s' => $promo['song']]) }}</small></div></div>
+            <div class="an-scroll"><table class="an-grid"><thead><tr><th>{{ __('Day') }}</th><th>{{ __('Channel') }}</th><th>{{ __('Format') }}</th><th>{{ __('Content idea') }}</th></tr></thead><tbody>
+                @foreach ($promo['social'] as $row)<tr><td><b>{{ $row['day'] }}</b></td><td>{{ $row['channel'] }}</td><td>{{ $row['format'] }}</td><td>{{ $row['idea'] }}</td></tr>@endforeach
+            </tbody></table></div></div>
+
+        <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Four-week marketing plan') }}</h2><small>{{ __('To get the song known and played more. Results depend on the song and how consistent you are.') }}</small></div></div>
+            <div class="an-ins an-ins-2">@foreach ($promo['marketing'] as [$title, $steps, $measure])<div class="an-in"><strong>{{ $title }}</strong><ul>@foreach ($steps as $step)<li>{{ $step }}</li>@endforeach</ul><small class="muted">{{ $measure }}</small></div>@endforeach</div></div>
+
+        <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Tips for your platforms') }}</h2></div></div>
+            <div class="an-ins an-ins-2">@foreach ($promo['platforms'] as $p)<div class="an-in"><strong>{{ $p['name'] }}</strong><p>{{ $p['tip'] }}</p></div>@endforeach</div>
+            <p class="muted">{{ __('Never buy streams or followers: platforms can remove the song and hold the royalty.') }}</p></div>
     </section>
 
     {{-- Publishing --}}

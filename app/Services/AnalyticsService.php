@@ -104,9 +104,8 @@ class AnalyticsService
         ];
         // Insights are a weekly edition: built on the first visit of each week, so no cron is needed.
         $weekly = Cache::remember('analytics.weekly.'.$range.'.'.app()->getLocale().'.'.now()->format('o-W'), now()->endOfWeek(),
-            fn () => ['insights' => array_merge($this->weeklyInsights(), $this->insights($data)), 'targets' => $this->targets($data), 'plan' => $this->contentPlan($data), 'at' => now()->toDateTimeString()]);
+            fn () => ['insights' => array_merge($this->weeklyInsights(), $this->insights($data)), 'plan' => $this->contentPlan($data), 'at' => now()->toDateTimeString()]);
         $data['insights'] = $weekly['insights'];
-        $data['targets'] = $weekly['targets'];
         $data['plan'] = $weekly['plan'];
         $data['insightsAt'] = Carbon::parse($weekly['at']);
 
@@ -352,29 +351,5 @@ class AnalyticsService
                 [4, 'Internal', 'Review', ['Check sign-ups, releases and campaign cost against last week', 'Review which post brought the most sign-ups', 'Plan content for listeners in :country and nearby markets', 'Collect artist questions for next week\'s content'], 'Measurement'],
             ]),
         ];
-    }
-
-    /** Rule-based suggested targets: +10% on the monthly averages, half the held-up releases, +10 points on publishing. */
-    private function targets(array $d): array
-    {
-        $fmt = fn ($n) => number_format($n, 0, ',', '.');
-        $pct = fn ($n) => str_replace('.', ',', (string) $n).'%';
-        $months = max(1, $d['monthly']->count());
-        $streams = (int) round($d['revenue']['streams'] / $months);
-        $system = (int) round($d['revenue']['system'] / $months);
-        $stuck = (int) $d['catalog']['stuck'];
-        $pen = (float) $d['publishing']['penetration'];
-        $done = (float) $d['publishing']['completion'];
-        $rows = [
-            [__('Streams per month'), 'aggregator', $fmt($streams), $fmt(round($streams * 1.1))],
-            [__('System revenue per month'), 'aggregator', 'Rp '.$fmt($system), 'Rp '.$fmt(round($system * 1.1))],
-            [__('Releases held up (Pending + Revision)'), 'aggregator', $fmt($stuck), $fmt((int) ceil($stuck / 2))],
-            [__('Publishing penetration'), 'publishing', $pct($pen), $pct(min(100, $pen + 10))],
-        ];
-        if ($d['publishing']['total'] > 0) {
-            $rows[] = [__('Publishing requests completed'), 'publishing', $pct($done), $pct(min(100, round($done + 10, 1)))];
-        }
-
-        return $rows;
     }
 }

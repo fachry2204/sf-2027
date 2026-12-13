@@ -21,7 +21,7 @@
     };
     $monthlyMax = max(1, $d['monthly']->max('streams'));
     $revMax = max(1, $d['monthly']->max('total'));
-    $tabs = ['summary' => __('Summary'), 'streaming' => __('Streaming & Platforms'), 'revenue' => __('Revenue'), 'catalog' => __('Catalogue & Artists'), 'users' => __('Users'), 'publishing' => __('Publishing'), 'insight' => __('Insights')];
+    $tabs = ['summary' => __('Summary'), 'streaming' => __('Streaming & Platforms'), 'revenue' => __('Revenue'), 'catalog' => __('Catalogue & Artists'), 'users' => __('Users'), 'publishing' => __('Publishing'), 'insight' => __('Insights'), 'kpi' => 'KPI'];
     $svc = ['aggregator' => 'Aggregator', 'publishing' => 'Publishing'];
     $month = fn ($ym) => \Carbon\Carbon::createFromFormat('!Y-m', $ym)->locale(app()->getLocale())->isoFormat('MMMM YYYY');
     $periodLabel = $d['range']['from'] ? $month($d['range']['from']).' – '.$month($d['range']['to']) : __('All data up to :m', ['m' => $month($d['range']['to'])]);
@@ -155,6 +155,8 @@
     </section>
 
     {{-- Insights --}}
+    <section class="an-pane" data-pane="kpi">@include('admin.analytics._kpi')</section>
+
     <section class="an-pane" data-pane="insight" data-view="aggregator">
         <p class="an-intro">{{ __('What the numbers mean for SoundFresh as an aggregator and as a publisher, and what to do next.') }}
             <br><small class="muted">{{ __('Weekly edition, updated :at. Next update :next.', ['at' => $d['insightsAt']->locale(app()->getLocale())->isoFormat('D MMMM YYYY'), 'next' => $d['insightsAt']->copy()->startOfWeek()->addWeek()->locale(app()->getLocale())->isoFormat('dddd, D MMMM YYYY')]) }}</small></p>
@@ -174,11 +176,6 @@
                     @foreach ($d['plan'][$k] as $row)<tr><td><b>{{ $row['day'] }}</b></td><td>{{ $row['channel'] }}</td><td>{{ $row['format'] }}</td><td>{{ $row['idea'] }}</td><td>{{ $row['goal'] }}</td></tr>@endforeach
                 </tbody></table></div></div>
         @endforeach
-
-        <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Suggested targets') }}</h2><small>{{ __('A starting point from a simple rule (+10% on averages, half the held-up releases, +10 points on publishing). Adjust to your plan.') }}</small></div></div>
-            <div class="an-scroll"><table class="an-grid"><thead><tr><th>{{ __('Indicator') }}</th><th>{{ __('Service') }}</th><th class="num">{{ __('Now') }}</th><th class="num">{{ __('Target') }}</th></tr></thead><tbody>
-                @foreach ($d['targets'] as $t)<tr data-svc="{{ $t[1] }}"><td>{{ $t[0] }}</td><td><span class="an-chip is-{{ $t[1] }}">{{ $svc[$t[1]] }}</span></td><td class="num">{{ $t[2] }}</td><td class="num"><b>{{ $t[3] }}</b></td></tr>@endforeach
-            </tbody></table></div></div>
 
         <div class="an-sec"><div class="an-bar"><div><h2>{{ __('What sets SoundFresh apart') }}</h2></div></div><div class="an-ins an-ins-2">@foreach ($strategy['differentiators'] as [$t, $x])<div class="an-in is-good"><strong>{{ __($t) }}</strong><p>{{ __($x) }}</p></div>@endforeach</div></div>
 

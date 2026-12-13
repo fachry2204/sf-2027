@@ -51,6 +51,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Analytics (read-only figures).
         Route::prefix('analytics')->middleware(['can:view-reporting'])->group(function () {
             Route::get('/', [AnalyticsController::class, 'index'])->name('admin.analytics.index');
+            Route::post('kpi', [AnalyticsController::class, 'saveKpi'])->middleware('can:manage-settings')->name('admin.analytics.kpi');
         });
 
         // Integration settings (WhatsApp, SMTP, FTP). Secrets are encrypted; see IntegrationSettings.

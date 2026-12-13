@@ -70,7 +70,7 @@ class HomeController extends Controller
 
     }
     
-    public function earnings()
+    public function earnings(Request $request)
     {
         $profileid = current_user()->profile->id;
 
@@ -165,10 +165,17 @@ class HomeController extends Controller
 
         $latestReportDate = DB::table('report_aggregate_monthly')->where('profileid', $profileid)->max('reporting_month');
         $latestReportDate = $latestReportDate ? Carbon::parse($latestReportDate)->endOfMonth() : null;
-        $periodStart = $latestReportDate ? $latestReportDate->copy()->subMonths(11)->startOfMonth() : null;
+        $range = (string) $request->query('range', '12');
+        if ($range === 'custom') {
+            $range = $request->query('from').':'.$request->query('to');
+        }
+        $range = \App\Services\OverviewAnalytics::range($range);
+        [$periodStart, $periodTo] = \App\Services\OverviewAnalytics::window($range, ($latestReportDate ?? now())->copy()->startOfMonth());
+        $periodEnd = $periodTo->copy()->endOfMonth();
+        $periodMonths = $periodStart ? (int) $periodStart->diffInMonths($periodTo) + 1 : null;
 
         $monthly = DB::table('report_aggregate_monthly')->where('profileid', $profileid)
-            ->when($periodStart, fn ($query) => $query->whereBetween('reporting_month', [$periodStart, $latestReportDate]))
+            ->when($periodStart, fn ($query) => $query->whereBetween('reporting_month', [$periodStart, $periodEnd]))
             ->selectRaw('reporting_month, SUM(client_rupiah_exact) as earnings')
             ->groupBy('reporting_month')->orderBy('reporting_month')->get();
         $monthsChart = $monthly->map(fn ($row) => Carbon::parse($row->reporting_month)->locale('id')->isoFormat('MMM YYYY'))->values();
@@ -176,16 +183,16 @@ class HomeController extends Controller
         $periodEarnings = (float) $monthly->sum('earnings');
         $totalEarnings = (float) DB::table('report_aggregate_monthly')->where('profileid', $profileid)->sum('client_rupiah_exact');
         $previousPeriodEarnings = $periodStart
-            ? (float) DB::table('report_aggregate_monthly')->where('profileid', $profileid)->whereBetween('reporting_month', [$periodStart->copy()->subMonths(12), $periodStart->copy()->subMonth()->endOfMonth()])->sum('client_rupiah_exact')
+            ? (float) DB::table('report_aggregate_monthly')->where('profileid', $profileid)->whereBetween('reporting_month', [$periodStart->copy()->subMonths($periodMonths), $periodStart->copy()->subMonth()->endOfMonth()])->sum('client_rupiah_exact')
             : 0;
         $trend = $previousPeriodEarnings > 0 ? (($periodEarnings - $previousPeriodEarnings) / $previousPeriodEarnings) * 100 : null;
 
         $platformDistribution = ReportRow::where('profileid', $profileid)->where('status', 'finalized')
-            ->when($periodStart, fn ($query) => $query->whereBetween('reporting_month', [$periodStart, $latestReportDate]))
+            ->when($periodStart, fn ($query) => $query->whereBetween('reporting_month', [$periodStart, $periodEnd]))
             ->selectRaw('platform, SUM(client_rupiah_exact) as total_earnings')
             ->groupBy('platform')->orderByDesc('total_earnings')->limit(6)->get();
         $recentRows = ReportRow::where('profileid', $profileid)->where('status', 'finalized')
-            ->when($latestReportDate, fn ($query) => $query->where('reporting_month', '<=', $latestReportDate))
+            ->when($periodStart, fn ($query) => $query->whereBetween('reporting_month', [$periodStart, $periodEnd]))
             ->selectRaw('reporting_month, platform, release_title, track_title, SUM(quantity) as streams, SUM(client_rupiah_exact) as earnings')
             ->groupBy('reporting_month', 'platform', 'release_title', 'track_title')
             ->orderByDesc('reporting_month')->orderByDesc('earnings')->limit(4)->get();
@@ -214,8 +221,11 @@ class HomeController extends Controller
             ->map(fn ($region) => ['code' => $region, 'name' => $this->countryName($region)]);
         $reportReleases = $reportFilterOptions->pluck('release_title')->filter()->unique()->sort()->values();
 
+        $periodFrom = ($periodStart ?? $periodTo)->format('Y-m');
+        $periodUntil = $periodTo->format('Y-m');
+
         return view('customer.earnings', compact(
-            'latestReportDate', 'monthsChart', 'earningsData', 'periodEarnings', 'totalEarnings', 'trend',
+            'range', 'periodFrom', 'periodUntil', 'latestReportDate', 'monthsChart', 'earningsData', 'periodEarnings', 'totalEarnings', 'trend',
             'platformDistribution', 'recentRows', 'lastSettlement', 'pendingSettlement', 'estimatedBalance',
             'reportYears', 'reportPlatforms', 'reportRegions', 'reportReleases'
         ));

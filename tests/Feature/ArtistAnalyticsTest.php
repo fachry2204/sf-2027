@@ -53,10 +53,12 @@ class ArtistAnalyticsTest extends TestCase
         $this->seedArtist($mine, 'Lagu Saya', 1000, 'Spotify', 'Indonesia');
         $this->seedArtist($this->user('LAIN'), 'Lagu Orang Lain', 9000, 'TikTok', 'Malaysia');
 
-        $this->actingAs($mine)->get('/analytics?range=all')->assertOk()
+        $page = $this->actingAs($mine)->get('/analytics?range=all')->assertOk()
             ->assertSee('Lagu Saya')->assertSee('2.000')->assertSee('Rp 6.000')->assertSee('Spotify')->assertSee('Indonesia')
-            ->assertDontSee('Lagu Orang Lain')->assertDontSee('TikTok')->assertDontSee('Malaysia')->assertDontSee('Rp 8.000')
+            ->assertDontSee('Lagu Orang Lain')->assertDontSee('Malaysia')->assertDontSee('Rp 8.000')
             ->assertDontSee('data-tab="publishing"', false);
+        // the social plan names TikTok for everyone, so the other artist's platform is checked in the data
+        $this->assertSame(['Spotify'], $page->viewData('d')['platforms']->pluck('name')->all());
     }
 
     public function test_release_detail_ignores_other_artists_release_id(): void

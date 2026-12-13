@@ -84,6 +84,7 @@ class ArtistAnalyticsService
             'publishing' => $publishing,
         ];
         $data['insights'] = $this->insights($data, $profileId);
+        $data['promo'] = $this->promo($data, $profileId);
 
         return $data;
     }
@@ -198,6 +199,75 @@ class ArtistAnalyticsService
             $add('warn', __('No new release in 90 days'), __('Active artists tend to release every 1 to 2 months.'));
         }
 
+        // Where the plays come from, so the plan below has a reason.
+        if ($track = $d['topTracks']->first()) {
+            $share = round($track->streams / max(1, $r['streams']) * 100);
+            $add('good', __('":t" is your strongest song', ['t' => $track->name]), __('Lead your content with it, then point new listeners to your other songs.'), __(':n streams, :share% of the period', ['n' => $fmt($track->streams), 'share' => $share]));
+        }
+        if ($platform = $d['platforms']->first()) {
+            $share = round($platform->streams / max(1, $d['platforms']->sum('streams')) * 100);
+            $add($share >= 70 ? 'warn' : 'info', __(':p brings :share% of your streams', ['p' => $platform->name, 'share' => $share]),
+                $share >= 70 ? __('You depend on one platform: share links to others too.') : __('Put your effort here first, then grow the next platform.'));
+        }
+        if ($month = $d['monthly']->sortByDesc('streams')->first()) {
+            $add('info', __('Best month: :m', ['m' => $month['label']]), __('Look at what you released or posted then, and repeat it.'), __(':n streams', ['n' => $fmt($month['streams'])]));
+        }
+
         return $out;
+    }
+
+    /** A weekly social plan and a four-week release plan, rule-based and filled with this artist's own figures. */
+    private function promo(array $d, int $profileId): array
+    {
+        $song = $d['topTracks']->first()->name
+            ?? DB::table('releases')->where('profileid', $profileId)->whereNotIn('status', ['draft'])->orderByDesc('releaseon')->value('title')
+            ?? __('your newest song');
+        $v = [
+            'song' => $song,
+            'platform' => $d['platforms']->first()->name ?? 'Spotify',
+            'country' => $d['countries']->first()->name ?? __('your own city'),
+        ];
+        $week = (int) now()->format('W');
+        $start = now()->startOfWeek();
+        $slots = [
+            ['TikTok', 'Short video', ['Play the best 15 seconds of ":song" and ask viewers to finish the lyric', 'Tell the true story behind ":song" in 30 seconds', 'Film an acoustic version of ":song"']],
+            ['Instagram', 'Reels', ['Behind the scenes of recording ":song"', 'Put the chorus of ":song" over a daily moment your listeners know', 'Show the lyric that means the most to you']],
+            ['Instagram', 'Story + poll', ['Ask which line of ":song" people like most', 'Let followers vote on your next cover song', 'Question box: what should the next song be about?']],
+            ['YouTube Shorts', 'Short video', ['Lyric video of the chorus of ":song"', 'A one-take live performance', 'Before and after: demo to final version']],
+            ['TikTok + Instagram', 'Collaboration', ['Invite a creator from :country to use ":song" in a video', 'Duet or remix with another independent artist', 'Start a simple challenge using the chorus of ":song"']],
+            ['Live', 'Live session', ['30-minute live: sing requests and end with ":song"', 'Live chat about your writing process', 'Live with a fellow artist and share each other\'s audience']],
+            ['WhatsApp / Community', 'Message', ['Thank your supporters and share the :platform link', 'Ask friends to save ":song" and add it to their playlists', 'Send this week\'s best video to your community']],
+        ];
+        $social = [];
+        foreach ($slots as $i => [$channel, $format, $ideas]) {
+            $social[] = [
+                'day' => $start->copy()->addDays($i)->locale(app()->getLocale())->isoFormat('dddd, D MMM'),
+                'channel' => __($channel), 'format' => __($format), 'idea' => __($ideas[($week + $i) % count($ideas)], $v),
+            ];
+        }
+
+        $marketing = [
+            [__('Week 1: get ready'), [__('Pick the 15-second part of ":song" that is easiest to remember', $v), __('Update your artist photo, bio and links on every platform'), __('For an unreleased song, pitch it in Spotify for Artists at least 7 days before release')], __('Measure: followers and profile visits')],
+            [__('Week 2: introduce'), [__('Post 4 to 5 short videos with the same part of the song'), __('Send the song to 10 playlist curators that match your genre'), __('Ask friends and fans to save the song, not only play it')], __('Measure: video views and saves')],
+            [__('Week 3: widen'), [__('Work with 3 small creators, especially from :country', $v), __('Try a small paid promotion on your best video, only after it works without ads'), __('Offer the story of the song to local radio, media or community pages')], __('Measure: new listeners and creations using your sound')],
+            [__('Week 4: keep it going'), [__('Release another version: acoustic, live or remix'), __('Reply to comments and repost videos made by listeners'), __('Compare the numbers and repeat what worked for the next release')], __('Measure: streams compared with week 1')],
+        ];
+
+        $tips = [
+            'spotify' => 'Keep your profile active, pick an artist pick and pitch every new release early.',
+            'tiktok' => 'Use your own official sound and post the same part several times in different ways.',
+            'instagram' => 'Add your song from the music library to Reels and Stories so others can use it.',
+            'facebook' => 'Add your song from the music library to Reels and Stories so others can use it.',
+            'youtube' => 'Publish Shorts, a lyric video and a clear title with the artist and song name.',
+            'apple' => 'Claim your Apple Music for Artists profile and share the link with your followers.',
+        ];
+        $names = $d['platforms']->take(3)->pluck('name');
+        $platforms = ($names->isEmpty() ? collect(['Spotify', 'TikTok', 'YouTube']) : $names)->map(function ($name) use ($tips) {
+            $key = collect(array_keys($tips))->first(fn ($k) => stripos($name, $k) !== false);
+
+            return ['name' => $name, 'tip' => __($tips[$key] ?? 'Share this platform\'s link with your followers and check which songs they play.')];
+        })->values();
+
+        return ['song' => $song, 'social' => $social, 'marketing' => $marketing, 'platforms' => $platforms];
     }
 }
