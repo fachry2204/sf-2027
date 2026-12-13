@@ -131,9 +131,10 @@ class LandingArticleTest extends TestCase
         $this->assertStringStartsWith('promosi, lagu, baru, playlist', $article->keywords());
         $this->get('/artikel/promosi-lagu-baru-uji')->assertOk()->assertSee('<meta name="keywords" content="promosi, lagu, baru, playlist', false);
         // Edit and delete appear on the article only for those who may manage it.
-        $this->get('/artikel/promosi-lagu-baru-uji')->assertDontSee('post-tools', false);
+        $this->get('/artikel/promosi-lagu-baru-uji')->assertDontSee('post-tools', false)->assertSee('join-card', false);
+        $this->actingAs(User::factory()->create())->get('/artikel/promosi-lagu-baru-uji')->assertDontSee('join-card', false);
         Gate::before(fn () => true);
-        $this->actingAs(User::factory()->create())->get('/artikel/promosi-lagu-baru-uji')->assertSee(route('admin.articles.edit', $article), false);
+        $this->actingAs(User::factory()->create())->get('/artikel/promosi-lagu-baru-uji')->assertSee(route('admin.articles.edit', $article), false)->assertSee('join-card', false);
         $this->get(route('admin.articles.index'))->assertSee('row-item', false);
         $this->get(route('admin.articles.edit', $article))->assertSee('toastui-editor-all.min.js', false)
             ->assertSee('gemini.google.com/app', false)->assertSee('judul artikel ini: &quot;__TITLE__&quot;', false);

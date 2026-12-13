@@ -61,7 +61,8 @@
         </div>
         @if ($image)<img class="post-cover" src="{{ $image }}" alt="{{ $article->title }}" width="1200" height="630">@endif
         <article class="legal-doc">{!! $article->html() !!}</article>
-        @guest
+        {{-- Visitors, plus admins as a preview; members already have an account. --}}
+        @if (auth()->guest() || auth()->user()->can('manage-settings'))
             <aside class="join-card" aria-labelledby="join-title">
                 <h2 id="join-title">{{ __('Rilis lagumu bersama SoundFresh.ID') }}</h2>
                 <p>{{ __('Buat akun gratis, unggah karyamu, dan pantau royaltinya dari satu tempat.') }}</p>
@@ -75,7 +76,7 @@
                     <a class="join-login" href="{{ route('login') }}">{{ __('Sudah punya akun? Masuk') }}</a>
                 </div>
             </aside>
-        @endguest
+        @endif
     </div>
 
     <aside class="news-side">
