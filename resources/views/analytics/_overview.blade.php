@@ -50,7 +50,6 @@
     @endif
     <label class="ov-f"><span>{{ __('Release type') }}</span><div class="ov-sel"><select name="type" onchange="this.form.submit()"><option value="">{{ __('All types') }}</option>@foreach ($o['type'] as $v)<option value="{{ $v }}" @selected($fl['type'] === $v)>{{ ucfirst($v) }}</option>@endforeach</select></div></label>
     <label class="ov-f"><span>{{ __('Country') }}</span><div class="ov-sel"><select name="country" onchange="this.form.submit()"><option value="">{{ __('All countries') }}</option>@foreach ($o['country'] as $v)<option value="{{ $v }}" @selected($fl['country'] === $v)>{{ $cname($v) }}</option>@endforeach</select></div></label>
-    <a class="ov-reset" href="{{ request()->url() }}" title="{{ __('Reset') }}" aria-label="{{ __('Reset') }}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 11-2.6-5.9M20 4v5h-5"/></svg></a>
 </form>
 
 @if ($ov['hasData'])
