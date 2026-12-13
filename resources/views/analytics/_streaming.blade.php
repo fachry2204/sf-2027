@@ -16,5 +16,5 @@
 <div class="an-sec">
     <div class="an-bar"><div><h2>{{ __('Countries') }}</h2><small>{{ __('Top 8 by streams. City level is not in the reports.') }}</small></div></div>
     <div class="an-rows">@php $cm = max(1, $ov['countries']->max('streams')); @endphp
-        @forelse ($ov['countries']->take(8) as $c)<div class="an-row"><span>{{ $c['name'] }}</span><span class="t"><i style="width:{{ round($c['streams'] / $cm * 100) }}%"></i></span><span>{{ $n($c['streams']) }} · {{ $dec($c['share']) }}%</span></div>@empty<p class="muted">{{ __('No data yet') }}</p>@endforelse</div>
+        @forelse ($ov['countries']->take(8) as $c)<div class="an-row"><span>{{ \App\Helpers\CountryMatcher::name($c['name']) }}</span><span class="t"><i style="width:{{ round($c['streams'] / $cm * 100) }}%"></i></span><span>{{ $n($c['streams']) }} · {{ $dec($c['share']) }}%</span></div>@empty<p class="muted">{{ __('No data yet') }}</p>@endforelse</div>
 </div>

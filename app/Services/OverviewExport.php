@@ -117,7 +117,7 @@ class OverviewExport
             'Platforms' => array_merge([['Platform', 'Streams', 'Share (%)', $rev, 'Per 1,000 streams (Rp)', 'Growth (%)']],
                 $ov['platforms']->map(fn ($p) => [$p['name'], $p['streams'], $p['share'], $p['revenue'], $p['per1000'], $p['growth']])->all()),
             'Countries' => array_merge([['Country', 'Streams', 'Share (%)']],
-                $ov['countries']->map(fn ($c) => [$c['name'], $c['streams'], $c['share']])->all()),
+                $ov['countries']->map(fn ($c) => [\App\Helpers\CountryMatcher::name($c['name']), $c['streams'], $c['share']])->all()),
             'Top tracks' => array_merge([['Track', 'Streams', $rev, 'Growth (%)']],
                 $ov['tracks']->map(fn ($t) => [$t->name, (int) $t->streams, (float) $t->revenue, $t->growth])->all()),
         ];

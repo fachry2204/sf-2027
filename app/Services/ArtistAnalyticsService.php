@@ -47,7 +47,8 @@ class ArtistAnalyticsService
         $group = fn (string $table, string $col) => $between(DB::table($table)->where('profileid', $profileId), $window)
             ->selectRaw("$col name, $money")->groupBy($col)->orderByDesc('streams')->limit(8)->get();
         $platforms = $group('report_aggregate_platforms', 'platform');
-        $countries = $group('report_aggregate_countries', 'country');
+        $countries = $group('report_aggregate_countries', 'country')
+            ->each(fn ($row) => $row->name = \App\Helpers\CountryMatcher::name($row->name));
 
         $topTracks = $between(DB::table('report_aggregate_tracks as r')->where('r.profileid', $profileId), null)
             ->when($window, fn ($q) => $q->whereBetween('r.sales_month', [$from->toDateString(), $to->copy()->endOfMonth()->toDateString()]))
@@ -135,7 +136,8 @@ class ArtistAnalyticsService
             'monthly' => $rows()->selectRaw("DATE_FORMAT(sales_month,'%Y-%m') ym, $money")->groupBy('ym')->orderBy('ym')->get()->slice(-12)
                 ->map(fn ($r) => ['label' => $this->monthLabel($r->ym), 'streams' => (int) $r->streams])->values(),
             'platforms' => $rows()->whereNotNull('platform')->selectRaw("platform name, $money")->groupBy('platform')->orderByDesc('streams')->limit(8)->get(),
-            'countries' => $rows()->whereNotNull('region')->selectRaw("region name, $money")->groupBy('region')->orderByDesc('streams')->limit(8)->get(),
+            'countries' => $rows()->whereNotNull('region')->selectRaw("region name, $money")->groupBy('region')->orderByDesc('streams')->limit(8)->get()
+                ->each(fn ($row) => $row->name = \App\Helpers\CountryMatcher::name($row->name)),
             'tracks' => DB::table('tracks')->whereIn('tracks.id', $trackIds)
                 ->leftJoin('report_rows as rr', function ($j) use ($profileId) {
                     $j->on('rr.trackid', '=', 'tracks.id')->where('rr.profileid', $profileId)->where('rr.status', 'finalized');

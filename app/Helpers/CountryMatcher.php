@@ -81,6 +81,22 @@ class CountryMatcher
         'serbia and montenegro' => 'CS', // deprecated ISO; you may want null instead
     ];
 
+    /** Full country name for a stored ISO code; anything else is returned as it is. Never show the code itself. */
+    public static function name(?string $code): string
+    {
+        $code = trim((string) $code);
+        // Imported reports cut some long names short or store a placeholder.
+        $code = ['Iran, islamic republ' => 'IR', 'Syrian Arab Republic' => 'SY', 'R??union' => 'RE', 'DEFAULT' => 'ZZ'][$code] ?? $code;
+        if (strlen($code) !== 2) {
+            return $code;
+        }
+        try {
+            return Countries::getOne(strtoupper($code), app()->getLocale() === 'id' ? 'id' : 'en') ?: __('Unknown country');
+        } catch (\Throwable) {
+            return __('Unknown country');
+        }
+    }
+
     public function __construct()
     {
         $this->countries = Countries::getList('en'); // ["ID" => "Indonesia", ...]

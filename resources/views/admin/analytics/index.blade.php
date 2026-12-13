@@ -141,7 +141,8 @@
 
     {{-- Insights --}}
     <section class="an-pane" data-pane="insight" data-view="aggregator">
-        <p class="an-intro">{{ __('What the numbers mean for SoundFresh as an aggregator and as a publisher, and what to do next.') }}</p>
+        <p class="an-intro">{{ __('What the numbers mean for SoundFresh as an aggregator and as a publisher, and what to do next.') }}
+            <br><small class="muted">{{ __('Weekly edition, updated :at. Next update :next.', ['at' => $d['insightsAt']->locale(app()->getLocale())->isoFormat('D MMMM YYYY'), 'next' => $d['insightsAt']->copy()->startOfWeek()->addWeek()->locale(app()->getLocale())->isoFormat('dddd, D MMMM YYYY')]) }}</small></p>
         <div class="an-tabs an-views" role="group" aria-label="{{ __('Service') }}">
             @foreach (['aggregator', 'publishing'] as $k)
                 <button type="button" data-show="{{ $k }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">{{ $svc[$k] }}</button>
@@ -150,6 +151,13 @@
 
         @foreach (['aggregator' => __('Aggregator insights'), 'publishing' => __('Publishing insights')] as $k => $heading)
             <div class="an-sec" data-svc="{{ $k }}"><div class="an-bar"><div><h2>{{ $heading }}</h2><small>{{ __('calculated from the data') }}</small></div></div><div class="an-ins an-ins-2">@include('admin.analytics._insights', ['items' => collect($d['insights'])->where('service', $k)])</div></div>
+        @endforeach
+
+        @foreach (['social' => __('Content planner: social media team'), 'marketing' => __('Content planner: marketing team')] as $k => $heading)
+            <div class="an-sec"><div class="an-bar"><div><h2>{{ $heading }}</h2><small>{{ __('This week, built from your data. Ideas change every week.') }}</small></div></div>
+                <div class="an-scroll"><table class="an-grid"><thead><tr><th>{{ __('Day') }}</th><th>{{ __('Channel') }}</th><th>{{ __('Format') }}</th><th>{{ __('Content idea') }}</th><th>{{ __('Goal') }}</th></tr></thead><tbody>
+                    @foreach ($d['plan'][$k] as $row)<tr><td><b>{{ $row['day'] }}</b></td><td>{{ $row['channel'] }}</td><td>{{ $row['format'] }}</td><td>{{ $row['idea'] }}</td><td>{{ $row['goal'] }}</td></tr>@endforeach
+                </tbody></table></div></div>
         @endforeach
 
         <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Suggested targets') }}</h2><small>{{ __('A starting point from a simple rule (+10% on averages, half the held-up releases, +10 points on publishing). Adjust to your plan.') }}</small></div></div>

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Release;
 use App\Models\Track;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -50,7 +51,8 @@ class AnalyticsService
                 'streams' => (int) $r->streams, 'total' => (float) $r->total, 'user' => (float) $r->user, 'system' => (float) $r->system,
             ])->when(!$from, fn ($c) => $c->slice(-24))->values();
         $platforms = $scoped('report_aggregate_platforms')->selectRaw("platform name, $money")->groupBy('platform')->orderByDesc('streams')->limit(8)->get();
-        $countries = $scoped('report_aggregate_countries')->selectRaw("country name, $money")->groupBy('country')->orderByDesc('streams')->limit(8)->get();
+        $countries = $scoped('report_aggregate_countries')->selectRaw("country name, $money")->groupBy('country')->orderByDesc('streams')->limit(8)->get()
+            ->each(fn ($row) => $row->name = \App\Helpers\CountryMatcher::name($row->name));
         $artists = $scoped('report_aggregate_artists')->selectRaw("artist_name name, $money")->groupBy('artist_name')->orderByDesc('streams')->limit(5)->get();
         $topTracks = $scoped('report_aggregate_tracks as r')->join('tracks', 'tracks.id', '=', 'r.trackid')
             ->selectRaw('tracks.title name, COALESCE(SUM(r.quantity),0) streams, COALESCE(SUM(r.rupiah_exact),0) total')
@@ -107,8 +109,13 @@ class AnalyticsService
             'unsettled' => ['reports' => (int) $unsettled->n, 'amount' => (float) $unsettled->amount],
             'funnel' => ['registered' => $registered, 'verified' => $verified, 'released' => $releasedEver, 'publishing' => $features['publishing'], 'active90' => $active90],
         ];
-        $data['insights'] = $this->insights($data);
-        $data['targets'] = $this->targets($data);
+        // Insights are a weekly edition: built on the first visit of each week, so no cron is needed.
+        $weekly = Cache::remember('analytics.weekly.'.$range.'.'.app()->getLocale().'.'.now()->format('o-W'), now()->endOfWeek(),
+            fn () => ['insights' => array_merge($this->weeklyInsights(), $this->insights($data)), 'targets' => $this->targets($data), 'plan' => $this->contentPlan($data), 'at' => now()->toDateTimeString()]);
+        $data['insights'] = $weekly['insights'];
+        $data['targets'] = $weekly['targets'];
+        $data['plan'] = $weekly['plan'];
+        $data['insightsAt'] = Carbon::parse($weekly['at']);
 
         return $data;
     }
@@ -212,7 +219,146 @@ class AnalyticsService
             $add('publishing', 'warn', __(':n drafts not submitted', ['n' => $fmt($drafts)]), __('Remind artists to finish their split sheet.'), __('Conversion'));
         }
 
+        foreach ($this->moreInsights($d) as $row) {
+            $add(...$row);
+        }
+
         return $out;
+    }
+
+    /**
+     * What happened in the last 7 days against the 7 days before.
+     *
+     * @return list<array{service: string, level: string, title: string, text: string, tag: string}>
+     */
+    private function weeklyInsights(): array
+    {
+        $now = now();
+        $count = fn (string $table, int $from, int $to) => DB::table($table)
+            ->where('created_at', '>=', $now->copy()->subDays($from))->where('created_at', '<', $now->copy()->subDays($to))->count();
+        $out = [];
+        foreach ([
+            ['aggregator', 'user_profiles', __('new users this week')],
+            ['aggregator', 'releases', __('new releases this week')],
+            ['publishing', 'publishings', __('new publishing requests this week')],
+        ] as [$service, $table, $what]) {
+            $last = $count($table, 7, 0);
+            $before = $count($table, 14, 7);
+            $out[] = ['service' => $service, 'level' => $last > $before ? 'good' : ($last < $before ? 'warn' : 'info'),
+                'title' => number_format($last, 0, ',', '.').' '.$what,
+                'text' => __('The week before: :n.', ['n' => number_format($before, 0, ',', '.')]), 'tag' => __('This week')];
+        }
+
+        return $out;
+    }
+
+    /** @return list<array{0: string, 1: string, 2: string, 3: string, 4: string}> service, level, title, text, tag */
+    private function moreInsights(array $d): array
+    {
+        $r = $d['revenue'];
+        $fmt = fn ($n) => number_format((float) $n, 0, ',', '.');
+        $pct = fn ($part, $whole) => str_replace('.', ',', (string) ($whole > 0 ? round($part / $whole * 100, 1) : 0)).'%';
+        $list = fn ($rows) => $rows->map(fn ($row) => $row->name.' ('.$pct($row->streams, $r['streams']).')')->implode(', ');
+        $out = [];
+
+        if ($r['change']['total'] !== null) {
+            $out[] = ['aggregator', $r['change']['total'] >= 0 ? 'good' : 'warn', __('Total revenue Rp :n', ['n' => $fmt($r['total'])]),
+                __(':pct against the previous period.', ['pct' => ($r['change']['total'] >= 0 ? '+' : '-').str_replace('.', ',', (string) abs($r['change']['total'])).'%']), __('Revenue')];
+        }
+        $best = $d['monthly']->sortByDesc('streams')->first();
+        if ($best && $best['streams'] > 0) {
+            $out[] = ['aggregator', 'info', __('Best month: :m', ['m' => $best['label']]), __(':n streams and Rp :t.', ['n' => $fmt($best['streams']), 't' => $fmt($best['total'])]), __('Trend')];
+        }
+        if ($r['streams'] > 0 && $d['platforms']->isNotEmpty()) {
+            $out[] = ['aggregator', 'info', __('Top 3 platforms'), $list($d['platforms']->take(3)), __('Platform')];
+        }
+        if ($r['streams'] > 0 && $d['countries']->isNotEmpty()) {
+            $out[] = ['aggregator', 'info', __('Top 3 listener countries'), $list($d['countries']->take(3)), __('Region')];
+        }
+        if ($artist = $d['artists']->first()) {
+            $out[] = ['aggregator', 'info', __('Top artist: :a', ['a' => $artist->name]), __(':n streams, :pct of the total.', ['n' => $fmt($artist->streams), 'pct' => $pct($artist->streams, $r['streams'])]), __('Artist')];
+        }
+        if ($track = $d['topTracks']->first()) {
+            $out[] = ['aggregator', 'info', __('Top track: :t', ['t' => $track->name]), __(':n streams, :pct of the total.', ['n' => $fmt($track->streams), 'pct' => $pct($track->streams, $r['streams'])]), __('Catalog')];
+        }
+        $c = $d['catalog'];
+        $out[] = ['aggregator', 'info', __(':n releases published', ['n' => $fmt($c['status']['released'])]),
+            __(':t tracks and :a albums. :q in review or uploading.', ['t' => $fmt($c['tracks']), 'a' => $fmt($c['albums']), 'q' => $fmt($c['status']['review'] + $c['status']['uploading'])]), __('Catalog')];
+        $u = $d['users'];
+        $out[] = ['aggregator', 'info', __(':n registered users', ['n' => $fmt($u['registered'])]),
+            __(':p personal and :c company. :v verified.', ['p' => $fmt($u['personal']), 'c' => $fmt($u['company']), 'v' => $pct($u['verified'], $u['registered'])]), __('Users')];
+        foreach ([['country', __('Most users by country')], ['province', __('Most users by province')], ['city', __('Most users by city')]] as [$level, $title]) {
+            $top = array_slice($u['locations'][$level]['top'], 0, 3, true);
+            if ($top) {
+                $out[] = ['aggregator', 'info', $title, implode(', ', array_map(fn ($place, $n) => $place.' ('.$fmt($n).')', array_keys($top), $top)), __('Users')];
+            }
+        }
+        $f = $d['funnel'];
+        $out[] = ['aggregator', $f['released'] * 2 >= $f['verified'] ? 'good' : 'warn', __(':pct of verified users have released', ['pct' => $pct($f['released'], $f['verified'])]),
+            __(':a released at least once, :b in the last 90 days.', ['a' => $fmt($f['released']), 'b' => $fmt($f['active90'])]), __('Activation')];
+        $pub = $d['publishing'];
+        if ($pub['total'] > 0) {
+            $month = collect($pub['perMonth']);
+            $out[] = ['publishing', 'info', __(':n publishing requests in total', ['n' => $fmt($pub['total'])]),
+                __(':a this month, :b last month.', ['a' => $fmt($month->last()['n'] ?? 0), 'b' => $fmt($month->slice(-2, 1)->first()['n'] ?? 0)]), __('Trend')];
+            $failed = (int) $pub['status']->get('rejected', 0) + (int) $pub['status']->get('cancelled', 0) + (int) $pub['status']->get('expired', 0);
+            $out[] = ['publishing', $failed * 10 > $pub['total'] ? 'warn' : 'good', __(':pct of requests did not go through', ['pct' => $pct($failed, $pub['total'])]),
+                __(':n rejected, cancelled or expired.', ['n' => $fmt($failed)]), __('Quality')];
+        }
+
+        return $out;
+    }
+
+    /**
+     * This week's content plan, built from the figures. Ideas rotate by week number so they do not repeat at once.
+     *
+     * @return array<string, list<array{day: string, channel: string, format: string, idea: string, goal: string}>>
+     */
+    private function contentPlan(array $d): array
+    {
+        $week = (int) now()->format('W');
+        $none = __('a featured one');
+        $v = [
+            'artist' => $d['artists']->first()->name ?? $none,
+            'track' => $d['topTracks']->first()->name ?? $none,
+            'platform' => $d['platforms']->first()->name ?? $none,
+            'country' => $d['countries']->first()->name ?? $none,
+            'city' => array_key_first($d['users']['locations']['city']['top']) ?? $none,
+            'inactive' => number_format($d['users']['inactive90'], 0, ',', '.'),
+            'stuck' => number_format($d['catalog']['stuck'], 0, ',', '.'),
+            'drafts' => number_format((int) ($d['publishing']['status']['draft'] ?? 0), 0, ',', '.'),
+        ];
+        $pick = fn (array $pool, int $slot) => $pool[($week + $slot) % count($pool)];
+        $start = now()->startOfWeek();
+        $build = function (array $slots) use ($v, $pick, $start) {
+            $rows = [];
+            foreach ($slots as $i => [$offset, $channel, $format, $pool, $goal]) {
+                $rows[] = [
+                    'day' => $start->copy()->addDays($offset)->locale(app()->getLocale())->isoFormat('dddd, D MMM'),
+                    'channel' => __($channel), 'format' => __($format), 'idea' => __($pick($pool, $i), $v), 'goal' => __($goal),
+                ];
+            }
+
+            return $rows;
+        };
+
+        return [
+            'social' => $build([
+                [0, 'Instagram', 'Carousel', ['5 things to prepare before releasing a song', 'How royalties flow from :platform to the artist', 'Cover art rules that get releases approved', 'Release timeline: what to do 4 weeks before'], 'Education'],
+                [1, 'TikTok', 'Short video', ['30 seconds with :track: tell the story behind the song', 'Before and after: from demo to released track', 'One mistake that delays a release', 'A day in the life of an independent artist'], 'Reach'],
+                [2, 'Instagram', 'Story + poll', ['Poll: which platform do you listen on most?', 'Ask artists what blocks their next release', 'Quiz: what is a split sheet?', 'Vote for this week\'s favourite new release'], 'Engagement'],
+                [3, 'YouTube Shorts', 'Short video', ['Publishing explained in one minute', 'What is a songwriter\'s right, in plain words', 'How to read your royalty report', 'Why metadata matters'], 'Education'],
+                [4, 'Instagram + TikTok', 'Artist spotlight', ['New Music Friday: spotlight on :artist', 'This week\'s releases from SoundFresh artists', 'Artist story: how :artist reaches listeners', 'Listener favourite of the week: :track'], 'Loyalty'],
+                [5, 'WhatsApp Channel', 'Broadcast', ['Weekly recap and next week\'s release schedule', 'Tips: pitch your song before release day', 'Reminder: complete your profile and documents', 'Share the newest SoundFresh article'], 'Retention'],
+            ]),
+            'marketing' => $build([
+                [0, 'Email / WhatsApp', 'Campaign', ['Win back :inactive artists without a release in 90 days', 'Remind artists to finish :drafts publishing drafts', 'Help fix :stuck held-up releases', 'Invite verified users to publish their first release'], 'Activation'],
+                [1, 'Meta + TikTok Ads', 'Paid test', ['Small test ad for musicians in :city', 'Retarget website visitors who did not register', 'Compare two hooks: free distribution vs royalty reports', 'Lookalike audience from active artists'], 'Acquisition'],
+                [2, 'Website / SEO', 'Article', ['Article: how to release a song on :platform', 'Article: royalties for songwriters', 'Article: split sheet guide with examples', 'Article: planning a release calendar'], 'Organic traffic'],
+                [3, 'Community', 'Partnership', ['Contact one music community or campus in :city', 'Offer a free release clinic to local studios', 'Find a music school partner for a publishing class', 'Invite a producer collective to register together'], 'Partnership'],
+                [4, 'Internal', 'Review', ['Check sign-ups, releases and campaign cost against last week', 'Review which post brought the most sign-ups', 'Plan content for listeners in :country and nearby markets', 'Collect artist questions for next week\'s content'], 'Measurement'],
+            ]),
+        ];
     }
 
     /** Rule-based suggested targets: +10% on the monthly averages, half the held-up releases, +10 points on publishing. */

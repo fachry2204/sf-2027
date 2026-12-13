@@ -5,10 +5,7 @@
     $dec = fn ($v) => str_replace('.', ',', (string) $v);
     $kv = fn ($k, $v) => $k['format'] === 'rp' ? $rp($v) : $n($v);
     $ym = fn ($v) => \Carbon\Carbon::createFromFormat('!Y-m', $v)->locale(app()->getLocale())->isoFormat('MMMM YYYY');
-    $cname = function ($code) {
-        if (strlen((string) $code) !== 2) return $code;
-        try { return \Monarobase\CountryList\CountryListFacade::getOne(strtoupper($code), app()->getLocale() === 'id' ? 'id' : 'en') ?: $code; } catch (\Throwable $e) { return $code; }
-    };
+    $cname = fn ($code) => \App\Helpers\CountryMatcher::name($code);
     $colors = ['#22c55e', '#ec4899', '#ef4444', '#3b82f6', '#a855f7', '#6b7280'];
     $svg = [
         'streams' => '<path d="M8 5v14l11-7z"/>',
@@ -168,7 +165,7 @@
             <div class="ov-ctry">
                 <b class="ov-ch">{{ __('Top countries') }} ({{ __('Streams') }})</b>
                 @forelse ($top5 as $c)
-                    <div><i class="ov-cc" style="background:{{ ['#ef4444', '#3b82f6', '#6366f1', '#f97316', '#22c55e'][$loop->index % 5] }}">{{ strtoupper(strlen($c['name']) === 2 ? $c['name'] : mb_substr($c['name'], 0, 2)) }}</i><span>{{ $cname($c['name']) }}</span><b>{{ $n($c['streams']) }}</b><em>{{ $dec(round($c['streams'] / max(1, $ov['streams']) * 100, 1)) }}%</em></div>
+                    <div><i class="ov-cc" style="background:{{ ['#ef4444', '#3b82f6', '#6366f1', '#f97316', '#22c55e'][$loop->index % 5] }}">{{ $loop->iteration }}</i><span>{{ $cname($c['name']) }}</span><b>{{ $n($c['streams']) }}</b><em>{{ $dec(round($c['streams'] / max(1, $ov['streams']) * 100, 1)) }}%</em></div>
                 @empty<p class="muted">{{ __('No data yet') }}</p>@endforelse
                 @if ($top5->isNotEmpty() && $rest > 0)<div><i class="ov-cc" style="background:#6b7280">…</i><span>{{ __('Others') }}</span><b>{{ $n($rest) }}</b><em>{{ $dec(round($rest / max(1, $ov['streams']) * 100, 1)) }}%</em></div>@endif
             </div>
