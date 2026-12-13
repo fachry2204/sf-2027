@@ -43,7 +43,15 @@
 @include('partials.landing-header', ['base' => ''])
 
 <main id="konten">
-    <div class="wrap hero">
+    @php $videoId = preg_match('~(?:youtu\.be/|[?&]v=|/embed/|/shorts/)([\w-]{11})~', (string) $c['hero_video'], $m) ? $m[1] : null; @endphp
+    <div class="wrap hero {{ $videoId ? 'has-video' : '' }}">
+        @if ($videoId)
+            {{-- Decoration only: muted (browsers refuse to autoplay with sound), looping, not clickable. --}}
+            <div class="hero-video" aria-hidden="true">
+                <iframe src="https://www.youtube-nocookie.com/embed/{{ $videoId }}?autoplay=1&mute=1&loop=1&playlist={{ $videoId }}&controls=0&playsinline=1&rel=0&modestbranding=1&disablekb=1&iv_load_policy=3"
+                    title="" tabindex="-1" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            </div>
+        @endif
         <div>
             {{-- The label sits inside the h1 so the main heading names what SoundFresh is. --}}
             <h1><span class="chip"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>{{ $c['hero_chip'] }}</span><span class="sr">: </span>{{ $c['hero_title1'] }} <br><em>{{ $c['hero_title2'] }}</em> <br><span class="hl">{{ $c['hero_title3'] }}<svg viewBox="0 0 200 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13C40 2 60 16 100 9s70-8 97-2"/></svg></span></h1>

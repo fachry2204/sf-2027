@@ -50,7 +50,7 @@ function showDialog(type: 'error' | 'warning', msg: string, { title, file, hint,
     created.setAttribute('aria-labelledby', 'sf-dlg-name');
 
     const icon = document.createElement('img');
-    icon.src = `/icons/sf/${type === 'error' ? 'error' : 'info'}.svg`;
+    icon.src = `/images/sf-icons/${type === 'error' ? 'error' : 'info'}.svg`;
     icon.alt = '';
 
     const name = el('h2', 'sf-dlg-name', title ?? (type === 'error' ? t('Something went wrong') : t('Please check')));
@@ -89,7 +89,7 @@ ${msg}`));
     dialog.setAttribute('aria-labelledby', 'sf-ask-name');
 
     const icon = document.createElement('img');
-    icon.src = '/icons/sf/help.svg';
+    icon.src = '/images/sf-icons/help.svg';
     icon.alt = '';
     const name = el('h2', 'sf-dlg-name', title);
     name.id = 'sf-ask-name';

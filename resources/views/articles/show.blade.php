@@ -51,7 +51,21 @@
         </div>
         @if ($image)<img class="post-cover" src="{{ $image }}" alt="{{ $article->title }}" width="1200" height="630">@endif
         <article class="legal-doc">{!! $article->html() !!}</article>
-        <p class="more"><a class="btn main" href="{{ route('register') }}">{{ $c['btn_register'] }}</a></p>
+        @guest
+            <aside class="join-card" aria-labelledby="join-title">
+                <h2 id="join-title">{{ __('Rilis lagumu bersama SoundFresh.ID') }}</h2>
+                <p>{{ __('Buat akun gratis, unggah karyamu, dan pantau royaltinya dari satu tempat.') }}</p>
+                <ul>
+                    <li>{{ __('Distribusi ke Spotify, Apple Music, YouTube Music, dan lainnya') }}</li>
+                    <li>{{ __('Publishing musik dan split sheet') }}</li>
+                    <li>{{ __('Laporan pemutaran dan royalti') }}</li>
+                </ul>
+                <div class="join-actions">
+                    <a class="btn light" href="{{ route('register') }}">{{ $c['btn_register'] }} <span aria-hidden="true">→</span></a>
+                    <a class="join-login" href="{{ route('login') }}">{{ __('Sudah punya akun? Masuk') }}</a>
+                </div>
+            </aside>
+        @endguest
     </div>
 
     <aside class="news-side">

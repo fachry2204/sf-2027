@@ -39,6 +39,7 @@ class LandingSettings
                 'btn_register' => [__('Tombol daftar'), 'text', __('Daftar Gratis')],
             ]],
             'hero' => [__('Bagian utama'), [
+                'hero_video' => [__('Video latar YouTube (isi "tidak" untuk mematikan)'), 'text', 'https://www.youtube.com/watch?v=CZ6wd4lp-S4'],
                 'hero_chip' => [__('Label kecil'), 'text', __('Aggregator musik Indonesia dan publishing')],
                 'hero_title1' => [__('Judul baris 1'), 'text', __('Bawa lagumu')],
                 'hero_title2' => [__('Judul baris 2 (berwarna)'), 'text', __('ke telinga')],
@@ -119,7 +120,6 @@ class LandingSettings
                 'footer_privacy' => [__('Tautan privasi'), 'text', __('Privacy')],
                 'footer_terms' => [__('Tautan syarat'), 'text', __('Term & Condition')],
                 'footer_contact' => [__('Tautan kontak'), 'text', __('Contact Us')],
-                'footer_big' => [__('Tulisan besar di bawah'), 'text', 'soundfresh'],
             ]],
         ];
     }

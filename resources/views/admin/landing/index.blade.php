@@ -47,10 +47,12 @@
             <section data-pane="{{ $key }}" aria-label="{{ $title }}" @if ($key !== $current) hidden @endif>
                 @if ($key === 'featured')
                     <label class="field">{{ __('Rilis yang tampil besar di halaman depan') }}
-                        <select name="featured">
+                        <input type="search" id="featured-q" placeholder="{{ __('Cari judul rilis atau nama artis') }}" autocomplete="off" aria-controls="featured-list">
+                        <select name="featured" id="featured-list" size="8">
                             <option value="">{{ __('Tidak ada (tampilkan sampul contoh)') }}</option>
                             @foreach ($options as $r)<option value="{{ $r->id }}" @selected((int) old('featured', $featured?->id) === $r->id)>{{ $r->title }} - {{ \App\Services\LandingSettings::artists($r) }}</option>@endforeach
                         </select>
+                        <small id="featured-count" role="status" data-none="{{ __('Tidak ada rilis yang cocok.') }}" data-found="{{ __('rilis cocok') }}"></small>
                         <small>{{ __('Hanya rilis Published yang bisa dipilih. Judul, artis, dan cover ikut tampil.') }}</small>
                         @if ($featured && ! ($featured->cover && \Illuminate\Support\Facades\Storage::disk('local')->exists((string) $featured->cover->identifier)))
                             <small class="warn">{{ __('File cover rilis ini tidak ada di server ini, jadi yang tampil warna polos.') }}</small>
@@ -82,6 +84,29 @@
 </form>
 <script>
     (function () {
+        // Featured release search: every typed word must appear in the title or artist, in any order.
+        const q = document.getElementById('featured-q'), list = document.getElementById('featured-list'), count = document.getElementById('featured-count');
+        const all = [...list.options];
+        function filter() {
+            const words = q.value.toLowerCase().split(/\s+/).filter(Boolean), chosen = list.value;
+            let found = 0;
+            // The chosen release stays listed, so searching never changes what gets saved.
+            const shown = all.filter(o => {
+                const hit = words.every(w => o.text.toLowerCase().includes(w));
+                if (hit && o.value) found++;
+                return hit || o.value === chosen;
+            });
+            list.replaceChildren(...shown);
+            list.value = chosen;
+            count.textContent = words.length ? (found ? found + ' ' + count.dataset.found : count.dataset.none) : '';
+        }
+        q.addEventListener('input', e => { e.stopPropagation(); filter(); });
+        q.addEventListener('keydown', e => { // Enter picks the first match instead of saving the form
+            if (e.key !== 'Enter') return;
+            e.preventDefault();
+            const first = [...list.options].find(o => o.value && q.value.toLowerCase().split(/\s+/).every(w => o.text.toLowerCase().includes(w)));
+            if (first) { list.value = first.value; list.dispatchEvent(new Event('input', { bubbles: true })); }
+        });
         const tabs = document.querySelectorAll('[data-tab]'), form = document.querySelector('form');
         let dirty = false;
         function show(key) {

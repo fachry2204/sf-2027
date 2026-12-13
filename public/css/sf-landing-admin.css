@@ -27,7 +27,7 @@ h1{font-size:22px;font-weight:800}
 section{margin-top:16px;display:grid;gap:18px;padding:22px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
 section[hidden]{display:none}
 .field{display:grid;gap:6px;font-weight:600}
-input[type=text],input[type=number],textarea,select{width:100%;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--text);font:inherit;font-weight:400}
+input[type=text],input[type=search],input[type=number],textarea,select{width:100%;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--text);font:inherit;font-weight:400}
 textarea{resize:vertical}
 small{font-weight:400;color:var(--muted)}
 .warn{color:#FF9629}
@@ -56,3 +56,6 @@ input[type=password]{width:100%;min-height:44px;padding:10px 14px;border:1px sol
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .thumb{display:block;width:100%;max-width:480px;height:auto;aspect-ratio:1200/630;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
 input[type=file]{min-height:44px;font:inherit;font-weight:400;color:var(--muted)}
+select[size]{padding:6px;max-height:320px}
+select[size] option{padding:8px 10px;border-radius:8px}
+select[size] option:checked{background:linear-gradient(90deg,#ED3024,#FF9629);color:#fff}
