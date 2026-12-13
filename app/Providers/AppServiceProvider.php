@@ -73,5 +73,8 @@ class AppServiceProvider extends ServiceProvider
         \App\V2\Domains\Publishing\Models\Publishing::observe(
             \App\V2\Domains\Publishing\Observers\PublishingObserver::class
         );
+
+        // WhatsApp, SMTP and FTP values saved under Admin > Settings override .env.
+        app(\App\Services\IntegrationSettings::class)->apply();
     }
 }

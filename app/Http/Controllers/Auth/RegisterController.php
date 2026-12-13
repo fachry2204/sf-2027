@@ -44,12 +44,12 @@ class RegisterController extends Controller
 
     public function __construct()
     {
-        $this->middleware('guest');
+        $this->middleware('guest')->except('tnc'); // the terms are linked from the public footer
     }
 
     public function tnc()
     {
-        return view('auth.tnc');
+        return view('legal', app(\App\Services\LandingSettings::class)->legalPage('terms'));
     }
 
     /** Early warning for the wizard; register() repeats the same check. */

@@ -42,10 +42,7 @@ class SpotifyArtistService
      */
     public function name(string $id): ?string
     {
-        $token = Cache::remember('spotify.token', 3000, fn () => Http::asForm()->timeout(10)
-            ->withBasicAuth(config('services.spotify.client_id'), config('services.spotify.client_secret'))
-            ->post('https://accounts.spotify.com/api/token', ['grant_type' => 'client_credentials'])
-            ->throw()->json('access_token'));
+        $token = $this->token();
 
         $response = Http::withToken($token)->timeout(10)->get("https://api.spotify.com/v1/artists/{$id}");
 
@@ -57,5 +54,29 @@ class SpotifyArtistService
         }
 
         return $response->throw()->json('name');
+    }
+
+    /** The Spotify album with this UPC, or null. Cached: a release's link does not change. */
+    public function albumUrl(string $upc): ?string
+    {
+        if ($url = Cache::get("spotify.upc.{$upc}")) {
+            return $url;
+        }
+        $url = Http::withToken($this->token())->timeout(10)
+            ->get('https://api.spotify.com/v1/search', ['q' => "upc:{$upc}", 'type' => 'album', 'limit' => 1])
+            ->throw()->json('albums.items.0.external_urls.spotify');
+        if ($url) {
+            Cache::put("spotify.upc.{$upc}", $url, now()->addDays(30));
+        }
+
+        return $url;
+    }
+
+    private function token(): string
+    {
+        return Cache::remember('spotify.token', 3000, fn () => Http::asForm()->timeout(10)
+            ->withBasicAuth(config('services.spotify.client_id'), config('services.spotify.client_secret'))
+            ->post('https://accounts.spotify.com/api/token', ['grant_type' => 'client_credentials'])
+            ->throw()->json('access_token'));
     }
 }

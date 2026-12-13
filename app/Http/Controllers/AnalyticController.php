@@ -11,14 +11,20 @@ use Carbon\Carbon;
 use App\Models\Track;
 use App\Models\Release;
 use App\Services\ArtistAnalyticsService;
+use App\Services\OverviewAnalytics;
+use App\Services\OverviewExport;
 
 
 class AnalyticController extends Controller
 {
-    public function index(Request $request, ArtistAnalyticsService $svc)
+    public function index(Request $request, ArtistAnalyticsService $svc, OverviewAnalytics $overview, OverviewExport $export)
     {
         $profileId = current_user()->profile->id;
         $d = $svc->build($profileId, (string) $request->query('range', '6'), $request->integer('release') ?: null);
+
+        if (in_array($request->query('export'), ['csv', 'xlsx', 'pdf'], true)) {
+            return $export->response($overview->build($profileId, (string) $request->query('range', '6'), $request->only(OverviewAnalytics::FILTERS)), false, $request->query('export'));
+        }
 
         if ($request->boolean('csv')) {
             return response()->streamDownload(function () use ($d) {
@@ -36,7 +42,11 @@ class AnalyticController extends Controller
             }, 'analitik-'.$d['range']['to'].'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
         }
 
-        return view('customer.analytic.index', ['d' => $d]);
+        return view('customer.analytic.index', [
+            'd' => $d,
+            'exports' => $export->history('artist'),
+            'ov' => $overview->build($profileId, (string) $request->query('range', '6'), $request->only(OverviewAnalytics::FILTERS)),
+        ]);
     }
 
     public function releaseStatistics(Request $request, $id)

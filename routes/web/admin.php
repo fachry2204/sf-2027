@@ -8,11 +8,13 @@ use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\AutomationController;
 use App\Http\Controllers\Admin\BroadcastController;
+use App\Http\Controllers\Admin\CsOnlineController;
 /**
  * Aggregator
  */
 use App\Http\Controllers\Admin\HomeController;
 use App\Http\Controllers\Admin\ImpersonateController;
+use App\Http\Controllers\Admin\LandingPageController;
 use App\Http\Controllers\Admin\LogActivityController;
 use App\Http\Controllers\Admin\MCN\MainController as McnController;
 /**
@@ -22,6 +24,7 @@ use App\Http\Controllers\Admin\Publishing\ContractController as PublishingContra
 use App\Http\Controllers\Admin\Publishing\MainController as PublishingController;
 use App\Http\Controllers\Admin\Publishing\ReportingController as PublishingReportingController;
 use App\Http\Controllers\Admin\Publishing\SettlementController as PublishingSettlementController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserAdminController;
 /**
  * MCN
@@ -48,6 +51,40 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Analytics (read-only figures).
         Route::prefix('analytics')->middleware(['can:view-reporting'])->group(function () {
             Route::get('/', [AnalyticsController::class, 'index'])->name('admin.analytics.index');
+        });
+
+        // Integration settings (WhatsApp, SMTP, FTP). Secrets are encrypted; see IntegrationSettings.
+        Route::prefix('settings')->middleware(['can:manage-settings'])->group(function () {
+            Route::get('/', [SettingsController::class, 'index'])->name('admin.settings.index');
+            Route::post('{section}', [SettingsController::class, 'update'])->whereIn('section', ['wa', 'mail', 'ftp'])->name('admin.settings.update');
+            Route::post('{section}/test', [SettingsController::class, 'test'])->whereIn('section', ['wa', 'mail', 'ftp'])->middleware('throttle:10,1')->name('admin.settings.test');
+            Route::post('wa/webhook', [SettingsController::class, 'webhook'])->name('admin.settings.webhook');
+        });
+
+        // Public landing page: featured release and contacts.
+        Route::prefix('landing-page')->middleware(['can:manage-settings'])->group(function () {
+            Route::get('/', [LandingPageController::class, 'index'])->name('admin.landing.index');
+            Route::get('preview', [\App\Http\Controllers\LandingController::class, 'preview'])->name('admin.landing.preview');
+            Route::controller(\App\Http\Controllers\Admin\ArticleController::class)->prefix('artikel')->group(function () {
+                Route::get('/', 'index')->name('admin.articles.index');
+                Route::post('/', 'store')->name('admin.articles.store');
+                Route::post('gemini', 'key')->name('admin.articles.key');
+                Route::post('generate', 'generate')->middleware('throttle:10,1')->name('admin.articles.generate');
+                Route::get('{article}', 'edit')->whereNumber('article')->name('admin.articles.edit');
+                Route::post('{article}', 'update')->whereNumber('article')->name('admin.articles.update');
+                Route::delete('{article}', 'destroy')->whereNumber('article')->name('admin.articles.destroy');
+            });
+            Route::post('/', [LandingPageController::class, 'update'])->name('admin.landing.update');
+        });
+
+        // CS Online: WhatsApp inbox (messages arrive through the MPWA webhook).
+        Route::prefix('cs-online')->middleware(['can:manage-cs'])->group(function () {
+            Route::get('/', [CsOnlineController::class, 'index'])->name('admin.cs.index');
+            Route::get('poll', [CsOnlineController::class, 'poll'])->middleware('throttle:60,1')->name('admin.cs.poll');
+            Route::get('media/{message}', [CsOnlineController::class, 'media'])->name('admin.cs.media');
+            Route::post('{conversation}/send', [CsOnlineController::class, 'send'])->middleware('throttle:30,1')->name('admin.cs.send');
+            Route::post('{conversation}/retry/{message}', [CsOnlineController::class, 'retry'])->middleware('throttle:30,1')->name('admin.cs.retry');
+            Route::post('{conversation}', [CsOnlineController::class, 'update'])->name('admin.cs.update');
         });
         /**
          * Aggregator

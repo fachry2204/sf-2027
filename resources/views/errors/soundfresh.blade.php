@@ -17,7 +17,7 @@
 
     $buttons = [
         'login' => [__('Sign In Now'), url('/login')],
-        'home' => [__('Back to Dashboard'), url('/')],
+        'home' => [__('Back to Dashboard'), url('/login')],
         'back' => [__('Go Back'), 'javascript:history.back()'],
         'previous' => [__('Reload Page'), url()->previous()],
         'retry' => [__('Try Again'), 'javascript:location.reload()'],

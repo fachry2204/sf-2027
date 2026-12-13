@@ -134,7 +134,7 @@ class AnalyticsService
         $fmt = fn ($n) => number_format($n, 0, ',', '.');
         $pct = fn ($n) => str_replace('.', ',', (string) $n).'%';
 
-        if ($r['change']['streams'] !== null) {
+        if ($r['change']['streams'] !== null && $r['streams'] >= 100) { // tiny volumes swing wildly
             $add('aggregator', $r['change']['streams'] >= 0 ? 'good' : 'warn', __('Streams :dir :pct', ['dir' => $r['change']['streams'] >= 0 ? __('up') : __('down'), 'pct' => $pct(abs($r['change']['streams']))]), __(':n streams in the selected period.', ['n' => $fmt($r['streams'])]), __('Growth'));
         }
         if ($r['change']['per1000'] !== null && $r['change']['per1000'] < 0) {

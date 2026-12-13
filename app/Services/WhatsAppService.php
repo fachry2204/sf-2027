@@ -17,7 +17,7 @@ class WhatsAppService {
     public function send(object $notifiable, Notification $notification): void
     {
         // Skip the channel entirely when the gateway isn't configured.
-        if (! env('WHATSAPP_API_URL')) {
+        if (! config('services.whatsapp.url')) {
             return;
         }
 
@@ -56,8 +56,8 @@ class WhatsAppService {
 
         // Define payload
         $payload = [
-            "api_key"   => env('WHATSAPP_API_TOKEN'),
-            "sender"    => env('WHATSAPP_API_NUMBER'),
+            "api_key"   => config('services.whatsapp.token'),
+            "sender"    => config('services.whatsapp.number'),
             "number"    => $number,
             "message"   => $message
         ];
@@ -74,7 +74,7 @@ class WhatsAppService {
         // Log sent message
         DB::table('notify_whatsapp')->insert([
             'gwid'      => null,
-            'deviceid'  => env('WHATSAPP_API_NUMBER'),
+            'deviceid'  => config('services.whatsapp.number'),
             'phone'     => $number,
             'message'   => $message,
             'added_on'  => now()
@@ -86,19 +86,26 @@ class WhatsAppService {
     private static function hit($endpoint, $payload)
     {
         $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, env('WHATSAPP_API_URL') . $endpoint);
+        curl_setopt($ch, CURLOPT_URL, config('services.whatsapp.url') . $endpoint);
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
             'Content-Type: application/json',
         ]);
         curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
+        $verify = (bool) config('services.whatsapp.verify_ssl', true); // off only for gateways with a self-signed certificate
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, $verify ? 2 : 0);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, $verify);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 20);
 
         $result = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlError = curl_error($ch);
         curl_close($ch);
+
+        if ($result === false) {
+            throw new \Exception("Unable to reach WhatsApp Gateway: {$curlError}");
+        }
 
         $decode = json_decode($result, 1);
         if($decode) {

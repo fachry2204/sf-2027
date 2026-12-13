@@ -123,3 +123,5 @@ html[data-bs-theme="dark"] .rl-stats .rl-stat { box-shadow:0 0 0 1px rgba(255,15
 @media (min-width:1200px) { .rl-wave { display:flex; left:auto; } .rl-hero { padding-right:0; } .rl-hero::after { display:block; } }
 /* Plain icon: no round badge behind it. Only the colour is cleared: sf-icons.css draws the icon as the background image. */
 html[data-bs-theme] body .rl-stats .rl-stat .rl-icon { flex:0 0 auto; width:1em !important; height:1em; font-size:36px !important; border:0 !important; border-radius:0; background-color:transparent !important; box-shadow:none !important; }
+
+html[data-bs-theme] body.sf-app .rl-note { margin:0 0 14px; padding:12px 14px; border-radius:12px; border:1px solid rgba(239,68,68,.35); border-left:4px solid #ef4444; background:rgba(239,68,68,.08); color:var(--ds-text,inherit); font-size:.92rem; line-height:1.5; }

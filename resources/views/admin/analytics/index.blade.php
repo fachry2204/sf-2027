@@ -33,14 +33,6 @@
 <div class="an">
     <div class="an-top">
         <div><h1>{{ __('Analytics') }}</h1><p class="muted">{{ __('Aggregator and publishing performance across the whole platform.') }} <b>{{ $periodLabel }}</b></p></div>
-        <form method="GET" action="{{ route('admin.analytics.index') }}">
-            <label for="an-range">{{ __('Period') }}</label>
-            <select id="an-range" name="range" onchange="this.form.submit()">
-                @foreach (['6' => __('Last 6 months'), '12' => __('Last 12 months'), 'ytd' => __('This year'), 'all' => __('All time')] as $k => $label)
-                    <option value="{{ $k }}" @selected($d['range']['key'] === $k)>{{ $label }}</option>
-                @endforeach
-            </select>
-        </form>
     </div>
 
     <nav class="an-tabs" role="tablist" aria-label="{{ __('Analytics') }}">
@@ -51,21 +43,7 @@
 
     {{-- Summary --}}
     <section class="an-pane is-on" data-pane="summary">
-        <p class="an-intro">{{ __('The big picture: money, listening, catalogue and users for the selected period.') }}</p>
-        @include('admin.analytics._money', compact('r', 'rp', 'delta'))
-        <div class="an-g4">
-            <div class="an-sec an-kpi" style="--a:#ed3024"><span>{{ __('Total streams') }}</span><strong>{{ $n($r['streams']) }}</strong>{!! $delta($r['change']['streams']) !!}<small>{{ __('Plays counted in the royalty reports.') }}</small></div>
-            <div class="an-sec an-kpi" style="--a:#16a34a"><span>{{ __('Per 1,000 streams') }}</span><strong>{{ $rp($r['per1000']) }}</strong>{!! $delta($r['change']['per1000']) !!}<small>{{ __('Average earning per 1,000 plays.') }}</small></div>
-            <div class="an-sec an-kpi" style="--a:#2563eb"><span>{{ __('Active releases (Published)') }}</span><strong>{{ $n($d['catalog']['status']['released']) }}</strong><small>{{ __(':n tracks in total.', ['n' => $n($d['catalog']['tracks'])]) }}</small></div>
-            <div class="an-sec an-kpi" style="--a:#9333ea"><span>{{ __('Registered users') }}</span><strong>{{ $n($d['users']['registered']) }}</strong><small>{{ __(':n verified.', ['n' => $n($d['users']['verified'])]) }}</small></div>
-        </div>
-        <div class="an-g2">
-            <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Monthly streams') }}</h2><small>{{ __('Plays per month') }}</small></div></div>
-                <div class="an-chart" role="img" aria-label="{{ __('Monthly streams') }}">@forelse ($d['monthly'] as $m)<div class="an-col"><div class="an-bw"><span>{{ $n($m['streams']) }}</span><i style="height:{{ max(1, round($m['streams'] / $monthlyMax * 85)) }}%"></i></div><b>{{ $m['label'] }}</b></div>@empty<p class="muted">{{ __('No data yet') }}</p>@endforelse</div></div>
-            <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Top countries') }}</h2><small>{{ __('By streams') }}</small></div></div>
-                <div class="an-rows">@forelse ($bars($d['countries']->take(5), 'streams') as $i)<div class="an-row"><span>{{ $i['name'] }}</span><span class="t"><i style="width:{{ $i['pct'] }}%"></i></span><span>{{ $n($i['v']) }}</span></div>@empty<p class="muted">{{ __('No data yet') }}</p>@endforelse</div></div>
-        </div>
-        <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Key insights') }}</h2><small>{{ __('Calculated from the data above. More in the Insights tab.') }}</small></div></div><div class="an-ins an-ins-2">@include('admin.analytics._insights', ['items' => collect($d['insights'])->take(4)])</div></div>
+        @include('analytics._overview', ['ov' => $ov, 'insights' => $d['insights'], 'isAdmin' => true, 'exports' => $exports])
     </section>
 
     {{-- Streaming --}}
@@ -76,15 +54,13 @@
             <div class="an-sec an-kpi" style="--a:#ea580c"><span>{{ __('Total streams') }}</span><strong>{{ $n($r['streams']) }}</strong>{!! $delta($r['change']['streams']) !!}</div>
             <div class="an-sec an-kpi" style="--a:#2563eb"><span>{{ __('Platforms with streams') }}</span><strong>{{ $d['platforms']->count() }}</strong><small>{{ __('Top 8 are shown below.') }}</small></div>
         </div>
-        <div class="an-g2e">
-            <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Streams by platform') }}</h2><small>{{ __('Share of listening per platform') }}</small></div></div><div class="an-rows">@forelse ($bars($d['platforms'], 'streams') as $i)<div class="an-row"><span>{{ $i['name'] }}</span><span class="t"><i style="width:{{ $i['pct'] }}%"></i></span><span>{{ $n($i['v']) }}</span></div>@empty<p class="muted">{{ __('No data yet') }}</p>@endforelse</div></div>
-            <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Streams by country') }}</h2><small>{{ __('Top 8 countries') }}</small></div></div><div class="an-rows">@forelse ($bars($d['countries'], 'streams') as $i)<div class="an-row"><span>{{ $i['name'] }}</span><span class="t"><i style="width:{{ $i['pct'] }}%"></i></span><span>{{ $n($i['v']) }}</span></div>@empty<p class="muted">{{ __('No data yet') }}</p>@endforelse</div></div>
-        </div>
+        @include('analytics._streaming', ['ov' => $ov, 'isAdmin' => true])
     </section>
 
     {{-- Revenue --}}
     <section class="an-pane" data-pane="revenue">
         <p class="an-intro">{{ __('How much money came in, and how it is split between artists and SoundFresh.') }}</p>
+        @include('analytics._royalty', ['ov' => $ov])
         @include('admin.analytics._money', compact('r', 'rp', 'delta'))
         <div class="an-g3">
             <div class="an-sec an-kpi" style="--a:#d97706"><span>{{ __('Per 1,000 streams') }}</span><strong>{{ $rp($r['per1000']) }}</strong>{!! $delta($r['change']['per1000']) !!}<small>{{ __('Average earning per 1,000 plays.') }}</small></div>

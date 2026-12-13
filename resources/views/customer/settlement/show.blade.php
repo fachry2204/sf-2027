@@ -1,24 +1,89 @@
 @extends('layouts.app')
-@section('title','Detail Settlement')
-@section('header')
-<div class="sd-head"><a href="{{ route('settlements.index') }}"><span class="material-icons-outlined">arrow_back</span>{{ __('My Transactions') }}</a><h1>{{ __('Detail settlement') }}</h1></div>
+@section('title')
+{{ __('Detail settlement') }}
 @endsection
-@section('content')
-@push('css')<style>.sd-card:has(.sd-download) h2,.sd-card:has(.sd-bank) h2{font-size:20px!important;line-height:1.25!important}.sd-card:has(.sd-download) header,.sd-card:has(.sd-bank) header{margin-bottom:10px!important}</style>@endpush
-<script>document.addEventListener('DOMContentLoaded',function(){const card=document.querySelector('.sd-bank')?.closest('.sd-card');if(!card)return;card.querySelector('h2').textContent=@json(__('Destination account and NPWP'));const rows=card.querySelectorAll('.sd-bank div');const account=@json($settlement->profile?->accountnumber);const npwp=@json($settlement->profile?->npwppersonal_num ?: $settlement->profile?->npwpcompany_num);if(rows[2])rows[2].querySelector('dd').textContent=account||'—';const row=document.createElement('div');row.innerHTML='<dt></dt><dd></dd>';row.querySelector('dt').textContent=@json(__('NPWP number'));row.querySelector('dd').textContent=npwp||'—';card.querySelector('.sd-bank').appendChild(row);});</script>
-<script>document.addEventListener('DOMContentLoaded',function(){const link=document.querySelector('.sd-download');if(!link)return;const card=link.closest('.sd-card');const heading=card.querySelector('h2');if(heading)heading.textContent='Bukti Transfer & Faktur Pajak';const url=@json($settlement->tax_invoice_url);const name=@json($settlement->tax_invoice?->original_name);if(url&&!card.querySelector('[data-tax-invoice]')){const invoice=link.cloneNode(true);invoice.dataset.taxInvoice='1';invoice.href=url;invoice.querySelector('strong').textContent='Unduh faktur pajak';invoice.querySelector('small').textContent=name||'Dokumen faktur pajak';invoice.querySelector('.material-icons-outlined').textContent='receipt_long';invoice.style.marginTop='8px';link.after(invoice);}});</script>
-@push('css')<style>.sd-download{padding:10px!important}.sd-download strong{font-size:13px!important}.sd-download small{font-size:11px!important}.sd-download+.sd-download{margin-top:8px}</style>@endpush
-@push('js')<script>document.addEventListener('DOMContentLoaded',function(){const link=document.querySelector('.sd-download');if(!link)return;const card=link.closest('.sd-card');card.querySelector('h2').textContent='Bukti Transfer & Faktur Pajak';const url=@json($settlement->tax_invoice_url);const name=@json($settlement->tax_invoice?->original_name);if(url){const invoice=link.cloneNode(true);invoice.href=url;invoice.querySelector('strong').textContent='Unduh faktur pajak';invoice.querySelector('small').textContent=name||'Dokumen faktur pajak';invoice.querySelector('.material-icons-outlined').textContent='receipt_long';invoice.style.marginTop='8px';link.after(invoice);}});</script>@endpush
+
 @php
-  $money=fn($v)=>'Rp '.number_format((float)$v,0,',','.');
-  $revenue=$settlement->items->where('type','revenue');
-  $mask=fn($v)=>$v?str_repeat('•',max(0,strlen($v)-4)).substr($v,-4):'—';
-  $proof=$settlement->slip ?: $settlement->tax_invoice;
-  $proofUrl=$settlement->slip_url ?: $settlement->tax_invoice_url;
+    $money = fn ($v) => 'Rp '.number_format((float) $v, 0, ',', '.');
+    $rate = fn ($v) => rtrim(rtrim(number_format(abs((float) $v), 3, ',', ''), '0'), ',');
+    $mask = fn ($v) => $v ? str_repeat('•', max(0, strlen($v) - 4)).substr($v, -4) : '—';
+    $s = $settlement;
+    $revenue = $s->items->where('type', 'revenue');
+    $carried = $s->items->where('type', 'carried_over');
+    $profile = $s->profile;
+    $npwp = $profile?->npwppersonal_num ?: $profile?->npwpcompany_num;
+    $proof = $s->slip;
+    $proofUrl = $s->slip_url;
+    $state = match ($s->status) { 'transferred' => ['is-ok', '', 'Ditransfer'], 'pending' => ['is-wait', 'is-wait', 'Diproses'], default => ['is-carry', 'is-carry', 'Dibawa ke periode berikutnya'] };
+    $two = $s->status === 'pending' ? 'is-now' : ($s->status === 'transferred' ? 'is-done' : '');
 @endphp
-<main class="sd-page">
- <section class="sd-hero"><div><span class="material-icons-outlined">account_balance_wallet</span><div><h2>Settlement Q{{ $settlement->quarter }} {{ $settlement->year }}</h2><p>{{ __('Rincian pembayaran royalti Anda.') }}</p></div></div><b class="sd-status {{ $settlement->status }}">{{ $settlement->status==='transferred'?'Ditransfer':'Diproses' }}</b><div class="sd-total"><small>{{ __('Total diterima') }}</small><strong>{{ $money($settlement->total) }}</strong></div></section>
- <section class="sd-grid"><article class="sd-card"><header><h2>{{ __('Rincian royalty') }}</h2><p>{{ __('Nilai royalty yang membentuk settlement ini.') }}</p></header><div class="table-responsive"><table><colgroup><col class="desc"><col><col><col></colgroup><thead><tr><th>{{ __('Deskripsi') }}</th><th>{{ __('Revenue bruto') }}</th><th>{{ __('Share Soundfresh') }}</th><th>{{ __('Total diterima') }}</th></tr></thead><tbody>@forelse($revenue as $item)<tr><td>{{ $item->description ?: 'Royalti distribusi' }}</td><td>{{ $money($item->gross ?: $item->amount) }}</td><td>{{ $money($item->aggregator) }}</td><td>{{ $money($item->amount) }}</td></tr>@empty<tr><td colspan="4">{{ __('Tidak ada item royalty.') }}</td></tr>@endforelse</tbody></table></div><dl class="sd-breakdown"><div><dt>{{ __('Total revenue bruto') }}</dt><dd>{{ $money($revenue->sum('gross')) }}</dd></div><div><dt>{{ __('Total share Soundfresh') }}</dt><dd>{{ $money($revenue->sum('aggregator')) }}</dd></div><div class="final"><dt>{{ __('Total diterima') }}</dt><dd>{{ $money($settlement->total) }}</dd></div></dl></article><aside><article class="sd-card"><header><h2>{{ __('Rekening tujuan') }}</h2></header><dl class="sd-bank"><div><dt>{{ __('Bank') }}</dt><dd>{{ $settlement->profile?->bankname ?: '—' }}</dd></div><div><dt>{{ __('Nama pemilik rekening') }}</dt><dd>{{ $settlement->profile?->accountname ?: '—' }}</dd></div><div><dt>{{ __('Nomor rekening') }}</dt><dd>{{ $mask($settlement->profile?->accountnumber) }}</dd></div></dl></article><article class="sd-card"><header><h2>{{ __('Bukti transfer') }}</h2></header>@if($proofUrl)<a class="sd-download" href="{{ $proofUrl }}" target="_blank"><span class="material-icons-outlined">description</span><div><strong>{{ __('Unduh bukti transfer') }}</strong><small>{{ $proof?->original_name ?: 'Dokumen pembayaran settlement' }}</small></div><span class="material-icons-outlined">download</span></a>@else<p class="sd-muted">{{ __('Bukti transfer belum dilampirkan.') }}</p>@endif</article></aside></section>
-</main>
+
+@section('content')
+<div class="st">
+    <div><a class="st-back" href="{{ route('settlements.index') }}">← {{ __('My Transactions') }}</a></div>
+
+    <div class="st-sec st-hero {{ $state[1] }}">
+        <div>
+            <h2>Settlement Q{{ $s->quarter }} {{ $s->year }}</h2>
+            <p class="muted">{{ __('Rincian pembayaran royalti Anda.') }}</p>
+            <p style="margin-top:10px"><span class="st-pill {{ $state[0] }}">{{ __($state[2]) }}</span></p>
+        </div>
+        <div class="st-big"><small>{{ __('Total diterima') }}</small><strong>{{ $money($s->total) }}</strong><small>{{ __('After tax') }}</small></div>
+    </div>
+
+    <div class="st-sec">
+        <div class="st-flow">
+            <div class="st-stp is-done"><i>✓</i><b>{{ __('Perhitungan selesai') }}</b><span>{{ __('Laporan telah diverifikasi') }}</span></div>
+            <div class="st-stp {{ $two }}"><i>{{ $two === 'is-done' ? '✓' : '2' }}</i><b>{{ __('Menunggu transfer') }}</b><span>{{ __('Proses ke rekening Anda') }}</span></div>
+            <div class="st-stp {{ $s->status === 'transferred' ? 'is-done' : '' }}"><i>{{ $s->status === 'transferred' ? '✓' : '3' }}</i><b>{{ __('Selesai') }}</b><span>{{ __('Dana telah ditransfer') }}</span></div>
+        </div>
+    </div>
+
+    <div class="st-g2">
+        <div class="st-sec">
+            <div class="st-bar"><div><h2>Rincian pendapatan</h2><small>{{ __('Nilai royalty yang membentuk settlement ini.') }}</small></div></div>
+            @php $n = fn ($v) => number_format((float) $v, 0, ',', '.'); @endphp
+            <div class="st-scroll"><table class="st-grid"><thead><tr><th>Periode</th><th class="num">Total Pendapatan</th><th class="num">Share Aggregator</th><th class="num">Yang Diterima</th></tr></thead><tbody>
+                @foreach ($revenue as $item)
+                    <tr><td>{{ $item->description ?: 'Royalti distribusi' }}</td><td class="num">{{ $n($item->gross ?: $item->amount) }}</td><td class="num">{{ $n($item->aggregator) }}</td><td class="num">{{ $n($item->amount) }}</td></tr>
+                @endforeach
+                @if ($revenue->isEmpty())
+                    <tr><td colspan="4" class="st-empty">{{ __('Tidak ada item royalty.') }}</td></tr>
+                @endif
+            </tbody><tfoot>
+                <tr><td colspan="3" class="lbl">Total Pendapatan</td><td class="num">{{ $n($revenue->sum('amount')) }}</td></tr>
+                <tr><td colspan="3" class="lbl">Dibawa ke Periode Berikut</td><td class="num">{{ $n($carried->sum('amount')) }}</td></tr>
+                @if ((float) $s->tax != 0)<tr class="is-tax"><td colspan="3" class="lbl">PPh 21 <small>({{ $rate($s->taxrate) }}%)</small></td><td class="num">{{ ((float) $s->tax < 0 ? '-' : '').$n(abs($s->tax)) }}</td></tr>@endif
+                @if ((float) $s->tax2 != 0)<tr class="is-tax"><td colspan="3" class="lbl">{{ __('Other tax (:rate%)', ['rate' => $rate($s->taxrate2)]) }}</td><td class="num">{{ ((float) $s->tax2 < 0 ? '-' : '').$n(abs($s->tax2)) }}</td></tr>@endif
+                <tr class="is-final"><td colspan="3" class="lbl">Total Pendapatan Keseluruhan</td><td class="num">{{ $n($s->total) }}</td></tr>
+            </tfoot></table></div>
+        </div>
+
+        <div class="st-stack">
+            <div class="st-sec">
+                <div class="st-bar"><h2>{{ __('Destination account and NPWP') }}</h2></div>
+                <dl class="st-kv">
+                    <div><dt>{{ __('Bank') }}</dt><dd>{{ $profile?->bankname ?: '—' }}</dd></div>
+                    <div><dt>{{ __('Nama pemilik rekening') }}</dt><dd>{{ $profile?->accountname ?: '—' }}</dd></div>
+                    <div><dt>{{ __('Nomor rekening') }}</dt><dd>{{ $mask($profile?->accountnumber) }}</dd></div>
+                    <div><dt>{{ __('NPWP number') }}</dt><dd>{{ $npwp ?: '—' }}</dd></div>
+                </dl>
+            </div>
+            <div class="st-sec">
+                <div class="st-bar"><h2>{{ __('Transfer proof and tax invoice') }}</h2></div>
+                @if (!$proofUrl && !$s->tax_invoice_url)<p class="muted">{{ __('Bukti transfer belum dilampirkan.') }}</p>@endif
+                @if ($proofUrl)
+                    <a class="st-dl" href="{{ $proofUrl }}" target="_blank" rel="noopener"><span class="ic material-icons-outlined" aria-hidden="true">description</span><div><b>{{ __('Unduh bukti transfer') }}</b><small>{{ $proof?->original_name ?: 'Dokumen pembayaran settlement' }}</small></div><span class="go material-icons-outlined" aria-hidden="true">download</span></a>
+                @endif
+                @if ($s->tax_invoice_url)
+                    <a class="st-dl" href="{{ $s->tax_invoice_url }}" target="_blank" rel="noopener"><span class="ic material-icons-outlined" aria-hidden="true">receipt_long</span><div><b>{{ __('Unduh faktur pajak') }}</b><small>{{ $s->tax_invoice?->original_name ?: 'Dokumen faktur pajak' }}</small></div><span class="go material-icons-outlined" aria-hidden="true">download</span></a>
+                @endif
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
-@push('css')<style>.sf-app .main-wrapper .main-content{max-width:1440px!important;padding:2rem!important;background:#000000!important}.sd-head a{color:#b5c8db;text-decoration:none}.sd-head h1{color:#f8fafc}.sd-page{color:#dbe7f4}.sd-hero,.sd-card{background:#111111;border:1px solid #2d4968;border-radius:13px}.sd-hero{display:grid;grid-template-columns:1fr auto 1fr;gap:24px;align-items:center;padding:24px;margin-bottom:16px}.sd-hero>div:first-child{display:flex;gap:14px;align-items:center}.sd-hero>div:first-child>span{color:#ff8050;font-size:30px}.sd-hero h2,.sd-card h2{margin:0;color:#f7fafc}.sd-hero p,.sd-card header p,.sd-muted{color:#9eb1c9;font-size:12px}.sd-status{padding:7px 11px;border-radius:20px;background:#123f36;color:#51dfa3;font-size:11px}.sd-total{border-left:1px solid #35506d;padding-left:24px}.sd-total strong{display:block;color:#ff8150;font-size:28px}.sd-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:16px}.sd-card{padding:19px;margin-bottom:16px}.sd-card table{width:100%;table-layout:fixed;border-collapse:collapse}.sd-card col.desc{width:42%}.sd-card th{padding:11px;background:#1a1a1a;color:#aec1d5;text-align:left;font-size:11px}.sd-card th:not(:first-child),.sd-card td:not(:first-child){text-align:right;white-space:nowrap}.sd-card td{padding:13px 11px;border-bottom:1px solid #2a3d56}.sd-breakdown,.sd-bank{margin:18px 0 0}.sd-breakdown div,.sd-bank div{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid #2a3d56}.sd-breakdown dt,.sd-bank dt{color:#9eb1c8;font-size:11px}.sd-breakdown dd,.sd-bank dd{margin:0;color:#f2f7fc}.sd-breakdown .final dd{color:#ff8150;font-size:18px}.sd-download{display:flex;align-items:center;gap:11px;padding:13px;border:1px solid #35506d;border-radius:9px;color:#edf4fb;text-decoration:none}.sd-download>span:last-child{margin-left:auto;color:#ff8050}.sd-download small{display:block;color:#9eb1c9}@media(max-width:950px){.sd-hero,.sd-grid{grid-template-columns:1fr}}@media(max-width:600px){.sd-card table{min-width:620px}}</style>@endpush
+
+@push('css')
+    <link href="{{ URL::asset('css/sf-transactions.css') }}?v={{ filemtime(public_path('css/sf-transactions.css')) }}" rel="stylesheet" />
+@endpush

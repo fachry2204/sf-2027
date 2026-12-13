@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\DB;
  */
 class ArtistAnalyticsService
 {
+    private const MIN_STREAMS = 100;
+
     public const RANGES = ['6', '12', 'ytd', 'all'];
 
     public function build(int $profileId, string $range, ?int $releaseId = null): array
@@ -157,19 +159,20 @@ class ArtistAnalyticsService
     private function insights(array $d, int $profileId): array
     {
         $out = [];
-        $add = function (string $level, string $title, string $text) use (&$out) { $out[] = compact('level', 'title', 'text'); };
+        $add = function (string $level, string $title, string $text, ?string $evidence = null) use (&$out) { $out[] = compact('level', 'title', 'text', 'evidence'); };
         $fmt = fn ($n) => number_format($n, 0, ',', '.');
         $pct = fn ($n) => str_replace('.', ',', (string) abs($n)).'%';
         $r = $d['revenue'];
 
-        if ($r['change']['streams'] !== null) {
+        // Tiny volumes swing wildly, so a percentage on them says nothing.
+        if ($r['change']['streams'] !== null && $r['streams'] >= self::MIN_STREAMS) {
             $up = $r['change']['streams'] >= 0;
-            $add($up ? 'good' : 'warn', $up ? __('Streams up :pct', ['pct' => $pct($r['change']['streams'])]) : __('Streams down :pct', ['pct' => $pct($r['change']['streams'])]), __(':n streams in the selected period.', ['n' => $fmt($r['streams'])]));
+            $add($up ? 'good' : 'warn', $up ? __('Streams up :pct', ['pct' => $pct($r['change']['streams'])]) : __('Streams down :pct', ['pct' => $pct($r['change']['streams'])]), __(':n streams in the selected period.', ['n' => $fmt($r['streams'])]), __('Change against the previous period of equal length.'));
         }
         $released = $d['releases']->where('status', 'released');
         if ($best = $released->whereNotNull('change')->sortByDesc('change')->first()) {
             if ($best->change > 0) {
-                $add('good', __('":t" grew :pct', ['t' => $best->title, 'pct' => $pct($best->change)]), __('Your fastest-growing release. Keep it going with short clips on TikTok or Instagram.'));
+                $add('good', __('":t" grew :pct', ['t' => $best->title, 'pct' => $pct($best->change)]), __('Your fastest-growing release. Keep it going with short clips on TikTok or Instagram.'), __(':n streams in the period', ['n' => $fmt($best->streams)]));
             }
         }
         if ($worst = $released->whereNotNull('change')->sortBy('change')->first()) {
@@ -183,7 +186,7 @@ class ArtistAnalyticsService
         if ($top = $d['countries']->first()) {
             $total = max(1, $d['countries']->sum('streams'));
             $share = round($top->streams / $total * 100);
-            $add('info', __(':share% of listeners are in :c', ['share' => $share, 'c' => $top->name]), __('Other countries are room to grow: try targeted promotion there.'));
+            $add('info', __(':share% of listeners are in :c', ['share' => $share, 'c' => $top->name]), __('Other countries are room to grow: try targeted promotion there.'), __(':a of :b streams in the top countries', ['a' => $fmt($top->streams), 'b' => $fmt($total)]));
         }
         if ($r['change']['per1000'] !== null && $r['change']['per1000'] <= -5) {
             $add('info', __('Earning per 1,000 streams fell :pct', ['pct' => $pct($r['change']['per1000'])]), __('This depends on the mix of platforms and countries, not only on how much you are played.'));

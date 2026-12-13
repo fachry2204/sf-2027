@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup Statistik Artis (gaya dashboard)</title>
+<style>
+  :root { --bg:#08080a; --card:#15171C; --soft:#1C1F26; --line:#292B31; --ink:#f4f4f5; --muted:#b6bcc7; --red:#ED3024; --orange:#FF9629; --good:#22c55e; --bad:#ef4444; --shadow:0 10px 28px rgba(0,0,0,.4); --glow:rgba(237,48,36,.16); }
+  html[data-theme="light"] { --bg:#F7F8FA; --card:#fff; --soft:#F5F6F8; --line:#E8E8E8; --ink:#111827; --muted:#4b5563; --good:#15803d; --bad:#b91c1c; --shadow:0 8px 24px rgba(15,23,42,.08); --glow:rgba(237,48,36,.08); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:Inter,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); font-size:15px; line-height:1.5; padding:24px; }
+  h1,h2,h3,strong,b { font-family:"Plus Jakarta Sans",Inter,"Segoe UI",sans-serif; }
+  main { max-width:1280px; margin:0 auto; display:grid; gap:16px; grid-template-columns:minmax(0,1fr); }
+  button, select { font:inherit; color:inherit; }
+  small, .muted { color:var(--muted); } small { font-size:13.5px; }
+  .panel { background:linear-gradient(180deg,var(--glow),transparent 38%),var(--card); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow); padding:18px; min-width:0; }
+  .head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; } .head h2 { font-size:18px; } .head small { display:block; }
+  .bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .bar .sp { margin-left:auto; display:flex; gap:8px; }
+  select, .btn { min-height:44px; border:1px solid var(--line); background:var(--card); border-radius:12px; padding:0 14px; font-weight:600; cursor:pointer; }
+  .btn { display:inline-flex; align-items:center; gap:8px; }
+  .seg { display:inline-flex; gap:3px; background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:3px; }
+  .seg button { border:0; background:transparent; padding:8px 14px; border-radius:9px; font-weight:700; cursor:pointer; color:var(--muted); }
+  .seg button.on { color:#fff; background:linear-gradient(90deg,#ED3024,#e8571f); }
+  .g4 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+  .kpi { display:grid; grid-template-columns:48px 1fr; gap:4px 14px; align-items:center; position:relative; overflow:hidden; }
+  .kpi .ic { width:48px; height:48px; border-radius:50%; display:grid; place-items:center; background:rgba(237,48,36,.18); color:var(--orange); font-weight:800; grid-row:span 3; }
+  .kpi span { color:var(--muted); font-weight:600; } .kpi strong { font-size:28px; line-height:1.15; font-variant-numeric:tabular-nums; }
+  .chip { display:inline-block; width:max-content; padding:2px 10px; border-radius:8px; font-weight:800; font-size:13px; } .chip.up { background:rgba(34,197,94,.18); color:var(--good); } .chip.down { background:rgba(239,68,68,.18); color:var(--bad); }
+  .kpi svg { position:absolute; right:12px; bottom:10px; width:90px; height:34px; opacity:.9; }
+  .main { display:grid; grid-template-columns:minmax(0,1.9fr) minmax(0,1fr); gap:16px; }
+  .chart { width:100%; height:290px; display:block; } .legend { display:flex; gap:18px; flex-wrap:wrap; color:var(--muted); font-size:13.5px; margin-top:8px; } .legend i { display:inline-block; width:12px; height:3px; border-radius:3px; margin-right:6px; vertical-align:middle; }
+  .ins { display:grid; gap:10px; }
+  .in { display:grid; grid-template-columns:36px 1fr auto; gap:4px 12px; align-items:center; padding:12px 14px; border-radius:14px; border:1px solid var(--line); background:var(--soft); }
+  .in .ic { width:36px; height:36px; border-radius:50%; display:grid; place-items:center; font-weight:800; grid-row:span 2; background:rgba(255,150,41,.2); color:var(--orange); }
+  .in.good .ic { background:rgba(34,197,94,.2); color:var(--good); } .in.warn .ic { background:rgba(239,68,68,.2); color:var(--bad); }
+  .in b { font-size:14.5px; } .in p { grid-column:2 / 4; color:var(--muted); font-size:13.5px; }
+  .tri { display:grid; grid-template-columns:1.1fr 1fr 1fr; gap:16px; }
+  table { width:100%; border-collapse:collapse; } th { text-align:left; font-size:13px; color:var(--muted); padding:8px 10px; font-weight:700; white-space:nowrap; }
+  td { padding:10px; border-top:1px solid var(--line); vertical-align:middle; } .num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .cv { display:inline-block; width:38px; height:38px; border-radius:8px; vertical-align:middle; margin-right:10px; }
+  .scroll { overflow-x:auto; }
+  .donut { display:grid; grid-template-columns:150px 1fr; gap:18px; align-items:center; }
+  .ring { width:150px; height:150px; border-radius:50%; background:conic-gradient(#ED3024 0 40%,#FF9629 40% 62%,#7c3aed 62% 77%,#2563eb 77% 88%,#16a34a 88% 95%,#6b7280 95% 100%); display:grid; place-items:center; }
+  .ring div { width:96px; height:96px; border-radius:50%; background:var(--card); display:grid; place-items:center; text-align:center; line-height:1.2; } .ring strong { font-size:18px; }
+  .rows { display:grid; gap:11px; } .row { display:grid; grid-template-columns:minmax(80px,120px) 1fr auto; gap:10px; align-items:center; }
+  .row .t { height:9px; border-radius:9px; background:var(--soft); overflow:hidden; } .row .t i { display:block; height:100%; border-radius:9px; background:var(--c,#ED3024); } .row span:last-child { font-weight:700; font-variant-numeric:tabular-nums; text-align:right; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:8px; background:var(--c); }
+  .map { height:150px; border-radius:14px; background:radial-gradient(circle at 70% 60%,rgba(255,150,41,.3),transparent 40%),var(--soft); border:1px dashed var(--line); display:grid; place-items:center; color:var(--muted); font-size:13.5px; text-align:center; padding:10px; margin-bottom:14px; }
+  .sw { display:flex; gap:8px; margin-left:auto; }
+  .note { border-style:dashed; color:var(--muted); line-height:1.6; }
+  .note b { color:var(--ink); }
+  @media (max-width:1100px) { .g4 { grid-template-columns:repeat(2,minmax(0,1fr)); } .main,.tri { grid-template-columns:minmax(0,1fr); } }
+  @media (max-width:560px) { body { padding:14px; } .g4 { grid-template-columns:minmax(0,1fr); } .donut { grid-template-columns:minmax(0,1fr); justify-items:center; } .bar .sp { margin-left:0; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="bar">
+    <select><option>6 bulan terakhir</option><option>12 bulan terakhir</option><option>Tahun ini</option><option>Semua waktu</option></select>
+    <select><option>Semua platform</option><option>Spotify</option><option>TikTok</option></select>
+    <select><option>Semua rilisan</option><option>Senja di Kota</option><option>Hujan Pertama</option></select>
+    <div class="sp"><button class="btn" type="button">⬇ Unduh CSV</button><button class="btn" id="theme" type="button">Tema: gelap</button></div>
+  </div>
+
+  <!-- KPI -->
+  <div class="g4">
+    <div class="panel kpi"><div class="ic">▶</div><span>Total stream</span><strong>184.320</strong><b class="chip up">▲ 12,4%</b><small>vs periode sebelumnya</small>
+      <svg viewBox="0 0 90 34" fill="none" stroke="#FF9629" stroke-width="2.4" stroke-linecap="round"><path d="M2 28 L18 22 L32 25 L48 14 L64 16 L78 6 L88 4"/></svg></div>
+    <div class="panel kpi"><div class="ic">Rp</div><span>Penghasilanmu</span><strong>Rp 2.480.500</strong><b class="chip up">▲ 9,1%</b><small>vs periode sebelumnya</small>
+      <svg viewBox="0 0 90 34" fill="none" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round"><path d="M2 26 L18 24 L32 20 L48 22 L64 12 L78 10 L88 5"/></svg></div>
+    <div class="panel kpi"><div class="ic">‰</div><span>Per 1.000 stream</span><strong>Rp 13.460</strong><b class="chip down">▼ 2,8%</b><small>vs periode sebelumnya</small>
+      <svg viewBox="0 0 90 34" fill="none" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round"><path d="M2 8 L18 10 L32 9 L48 16 L64 14 L78 22 L88 24"/></svg></div>
+    <div class="panel kpi"><div class="ic">♫</div><span>Rilisan tayang</span><strong>7 / 9</strong><b class="chip up">2 diproses</b><small>dari semua rilisanmu</small>
+      <svg viewBox="0 0 90 34" fill="none" stroke="#60a5fa" stroke-width="2.4" stroke-linecap="round"><path d="M2 30 L18 30 L32 24 L48 24 L64 16 L78 16 L88 8"/></svg></div>
+  </div>
+
+  <!-- Chart + insight -->
+  <div class="main">
+    <div class="panel"><div class="head"><div><h2>Performa streaming</h2><small>Periode ini dibanding periode sebelumnya</small></div><div class="seg"><button class="on" type="button">Stream</button><button type="button">Penghasilan</button></div></div>
+      <svg class="chart" viewBox="0 0 700 290" preserveAspectRatio="none" role="img" aria-label="Grafik stream per bulan">
+        <defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FF9629" stop-opacity=".45"/><stop offset="1" stop-color="#ED3024" stop-opacity="0"/></linearGradient></defs>
+        <g stroke="currentColor" stroke-opacity=".12"><line x1="40" x2="690" y1="30" y2="30"/><line x1="40" x2="690" y1="90" y2="90"/><line x1="40" x2="690" y1="150" y2="150"/><line x1="40" x2="690" y1="210" y2="210"/><line x1="40" x2="690" y1="260" y2="260"/></g>
+        <g fill="currentColor" fill-opacity=".6" font-size="11"><text x="0" y="34">50 rb</text><text x="0" y="94">40 rb</text><text x="0" y="154">30 rb</text><text x="0" y="214">20 rb</text><text x="0" y="264">10 rb</text></g>
+        <path d="M60 200 L170 170 L280 130 L390 150 L500 95 L630 40 L630 260 L60 260 Z" fill="url(#g)"/>
+        <path d="M60 200 L170 170 L280 130 L390 150 L500 95 L630 40" fill="none" stroke="#FF9629" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M60 215 L170 200 L280 175 L390 185 L500 150 L630 120" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="2.4" stroke-dasharray="6 6"/>
+        <circle cx="630" cy="40" r="6" fill="#FF9629"/>
+        <g fill="currentColor" fill-opacity=".7" font-size="11" text-anchor="middle"><text x="60" y="282">Jan 26</text><text x="170" y="282">Feb 26</text><text x="280" y="282">Mar 26</text><text x="390" y="282">Apr 26</text><text x="500" y="282">Mei 26</text><text x="630" y="282">Jun 26</text></g>
+      </svg>
+      <div class="legend"><span><i style="background:#FF9629"></i>Periode ini (184.320 stream)</span><span><i style="background:#9aa3b2"></i>Periode sebelumnya (163.980 stream)</span></div></div>
+    <div class="panel"><div class="head"><div><h2>Insight</h2><small>Dihitung dari datamu</small></div></div><div class="ins">
+      <div class="in good"><div class="ic">▲</div><b>"Senja di Kota" naik</b><span class="chip up">+18%</span><p>Rilisan yang tumbuh paling cepat. Pertahankan dengan konten pendek di TikTok.</p></div>
+      <div class="in"><div class="ic">◎</div><b>71% pendengar dari Indonesia</b><span class="chip up">Info</span><p>Negara lain adalah peluang: coba promosi yang menyasar ke sana.</p></div>
+      <div class="in warn"><div class="ic">▼</div><b>"Lampu Jalan" turun</b><span class="chip down">−21%</span><p>Pertimbangkan promosi ulang atau masukkan ke playlist.</p></div></div></div>
+  </div>
+
+  <!-- Tracks / platforms / countries -->
+  <div class="tri">
+    <div class="panel"><div class="head"><h2>Lagu teratas</h2><div class="seg"><button class="on" type="button">Stream</button><button type="button">Penghasilan</button></div></div>
+      <div class="scroll"><table><thead><tr><th>#</th><th>Lagu</th><th class="num">Stream</th><th class="num">Penghasilan</th><th class="num">Tren</th></tr></thead><tbody>
+        <tr><td>1</td><td><span class="cv" style="background:linear-gradient(135deg,#ED3024,#FF9629)"></span><b>Senja di Kota</b></td><td class="num">61.200</td><td class="num">Rp 823.000</td><td class="num"><span class="chip up">▲ 18%</span></td></tr>
+        <tr><td>2</td><td><span class="cv" style="background:linear-gradient(135deg,#2563eb,#60a5fa)"></span><b>Hujan Pertama</b></td><td class="num">41.800</td><td class="num">Rp 562.400</td><td class="num"><span class="chip up">▲ 6%</span></td></tr>
+        <tr><td>3</td><td><span class="cv" style="background:linear-gradient(135deg,#7c3aed,#c084fc)"></span><b>Pulang</b></td><td class="num">27.100</td><td class="num">Rp 364.700</td><td class="num"><span class="chip down">▼ 9%</span></td></tr>
+        <tr><td>4</td><td><span class="cv" style="background:linear-gradient(135deg,#16a34a,#86efac)"></span><b>Lampu Jalan</b></td><td class="num">19.000</td><td class="num">Rp 255.800</td><td class="num"><span class="chip down">▼ 21%</span></td></tr>
+      </tbody></table></div></div>
+    <div class="panel"><div class="head"><h2>Distribusi platform</h2></div>
+      <div class="donut"><div class="ring"><div><strong>184.320<br><small>stream</small></strong></div></div>
+        <div class="rows">
+          <div class="row" style="--c:#ED3024"><span><i class="dot" style="--c:#ED3024"></i>Spotify</span><span class="t"><i style="width:100%"></i></span><span>40%</span></div>
+          <div class="row" style="--c:#FF9629"><span><i class="dot" style="--c:#FF9629"></i>TikTok</span><span class="t"><i style="width:55%"></i></span><span>22%</span></div>
+          <div class="row" style="--c:#7c3aed"><span><i class="dot" style="--c:#7c3aed"></i>YouTube Music</span><span class="t"><i style="width:38%"></i></span><span>15%</span></div>
+          <div class="row" style="--c:#2563eb"><span><i class="dot" style="--c:#2563eb"></i>Apple Music</span><span class="t"><i style="width:27%"></i></span><span>11%</span></div>
+          <div class="row" style="--c:#6b7280"><span><i class="dot" style="--c:#6b7280"></i>Lainnya</span><span class="t"><i style="width:30%"></i></span><span>12%</span></div>
+        </div></div></div>
+    <div class="panel"><div class="head"><h2>Negara pendengar</h2></div>
+      <div class="map">Peta dunia tidak dibuat (butuh aset peta). Diganti daftar negara dengan bar.</div>
+      <div class="rows">
+        <div class="row" style="--c:#ED3024"><span>Indonesia</span><span class="t"><i style="width:100%"></i></span><span>131.900</span></div>
+        <div class="row" style="--c:#FF9629"><span>Malaysia</span><span class="t"><i style="width:22%"></i></span><span>29.100</span></div>
+        <div class="row" style="--c:#7c3aed"><span>Singapura</span><span class="t"><i style="width:9%"></i></span><span>11.800</span></div>
+      </div></div>
+  </div>
+
+  <div class="panel note"><b>Mockup, bukan data nyata.</b> Pengganti tab Ringkasan di Analitik artis, dengan gaya dashboard seperti gambar acuan tapi memakai warna merek (merah/oranye), bukan hijau. <b>Disesuaikan dengan data yang ada:</b> "Monthly Listeners" dan "Active Artists" tidak punya datanya, jadi diganti Per 1.000 stream dan Rilisan tayang. "AI Insights" diganti Insight berbasis aturan (tanpa AI). Filter yang dipakai: periode, platform, dan rilisan; filter artis/label/negara tidak dibuat karena satu akun hanya melihat datanya sendiri. Peta dunia diganti daftar negara. Tab lain (Rilisan Saya, Detail Rilisan, Penghasilan, Insight, Publishing) tetap seperti sekarang. Belum ada kode atau database yang diubah.</div>
+</main>
+<script>
+document.getElementById('theme').onclick=function(){const h=document.documentElement,l=h.dataset.theme==='dark';h.dataset.theme=l?'light':'dark';this.textContent='Tema: '+(l?'terang':'gelap');};
+document.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.onclick=()=>{s.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));}));
+</script>
+</body>
+</html>

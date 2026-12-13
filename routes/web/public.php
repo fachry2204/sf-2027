@@ -14,10 +14,21 @@ use App\Http\Middleware\HasRole;
 use App\Http\Middleware\NoCacheMiddleware;
 use App\Http\Middleware\Publishing\SigneeToken as PublishingSigneeToken;
 
-// Redirect root to login
-Route::get('/', function () {
-    return redirect()->route('login');
-});
+// Guests see the landing page; signed-in users go on as before (login redirects them home).
+Route::get('/', [\App\Http\Controllers\LandingController::class, 'index']);
+Route::get('robots.txt', [\App\Http\Controllers\LandingController::class, 'robots']);
+Route::get('privacy', [\App\Http\Controllers\LandingController::class, 'privacy'])->name('landing.privacy');
+Route::get('artikel', [\App\Http\Controllers\ArticleController::class, 'index'])->name('articles.index');
+Route::get('artikel/{slug}', [\App\Http\Controllers\ArticleController::class, 'show'])->name('articles.show');
+Route::get('sitemap.xml', [\App\Http\Controllers\LandingController::class, 'sitemap'])->name('landing.sitemap');
+Route::get('rilis', [\App\Http\Controllers\LandingController::class, 'releases'])
+    ->middleware('throttle:120,1')->name('landing.releases'); // live search asks while typing
+Route::get('rilis-spotify/{release}', [\App\Http\Controllers\LandingController::class, 'spotify'])
+    ->whereNumber('release')->middleware('throttle:30,1')->name('landing.spotify');
+Route::get('rilis-cover/{release}', [\App\Http\Controllers\LandingController::class, 'cover'])
+    ->whereNumber('release')
+    ->middleware('throttle:120,1')
+    ->name('landing.cover');
 
 // Prevent cache for auth routes
 Route::middleware([NoCacheMiddleware::class])->group(function () {
@@ -89,3 +100,9 @@ Route::prefix('sign')->group(function () {
 if (app()->environment('local')) {
     Route::view('design-system', 'design.preview')->middleware(['auth', 'verified'])->name('design.preview');
 }
+
+// MPWA posts incoming WhatsApp messages here (CS Online). No session or CSRF: the secret in the URL authenticates it.
+Route::post('webhooks/mpwa/{secret}', \App\Http\Controllers\MpwaWebhookController::class)
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])
+    ->middleware('throttle:120,1')
+    ->name('webhooks.mpwa');

@@ -33,15 +33,6 @@
 <div class="an">
     <div class="an-top">
         <div><h1>{{ __('My Analytics') }}</h1><p class="muted">{{ __('Track how your releases are played and what they earn you.') }} @if ($periodLabel)<b>{{ $periodLabel }}</b>@endif</p></div>
-        <form method="GET" action="{{ route('analytics.index') }}">
-            <label for="an-range">{{ __('Period') }}</label>
-            <select id="an-range" name="range" onchange="this.form.submit()">
-                @foreach (['6' => __('Last 6 months'), '12' => __('Last 12 months'), 'ytd' => __('This year'), 'all' => __('All time')] as $k => $label)
-                    <option value="{{ $k }}" @selected($d['range']['key'] === $k)>{{ $label }}</option>
-                @endforeach
-            </select>
-            <a class="an-btn" href="{{ route('analytics.index', $rangeQs(['csv' => 1])) }}">{{ __('Download CSV') }}</a>
-        </form>
     </div>
 
     @unless ($d['hasData'] || $d['totalReleases'])
@@ -56,31 +47,7 @@
 
     {{-- Summary --}}
     <section class="an-pane is-on" data-pane="summary">
-        <p class="an-intro">{{ __('The short version: how much your songs are played, what you earn, and where your releases stand.') }}</p>
-        <div class="an-g4">
-            <div class="an-sec an-kpi" style="--a:#ed3024"><span>{{ __('Total streams') }}</span><strong>{{ $n($r['streams']) }}</strong>{!! $delta($r['change']['streams']) !!}<small>{{ __('Plays on all platforms.') }}</small></div>
-            <div class="an-sec an-kpi" style="--a:#16a34a"><span>{{ __('Your earnings') }}</span><strong>{{ $rp($r['revenue']) }}</strong>{!! $delta($r['change']['revenue']) !!}<small>{{ __('Your share, after the split.') }}</small></div>
-            <div class="an-sec an-kpi" style="--a:#d97706"><span>{{ __('Per 1,000 streams') }}</span><strong>{{ $rp($r['per1000']) }}</strong>{!! $delta($r['change']['per1000']) !!}<small>{{ __('Average earning per 1,000 plays.') }}</small></div>
-            <div class="an-sec an-kpi" style="--a:#2563eb"><span>{{ __('Live releases') }}</span><strong>{{ $n($d['status']['released']) }} / {{ $n($d['totalReleases']) }}</strong><small>{{ __(':n releases still in progress.', ['n' => $n($d['totalReleases'] - $d['status']['released'])]) }}</small></div>
-        </div>
-        <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Your release status') }}</h2></div><a class="an-btn" href="{{ route('releases.index') }}">{{ __('See all releases') }}</a></div>
-            <div class="an-stg">
-                @foreach ($d['status'] as $s => $c)
-                    <div class="an-st" style="--c:{{ $statusColors[$s] }}"><b><i></i>{{ __(config('release-status.'.$s.'.0')) }}</b><strong>{{ $n($c) }}</strong></div>
-                @endforeach
-            </div></div>
-        <div class="an-g2">
-            <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Monthly streams') }}</h2><small>{{ __('Plays per month') }}</small></div></div>
-                <div class="an-chart" role="img" aria-label="{{ __('Monthly streams') }}">@forelse ($d['monthly'] as $m)<div class="an-col"><div class="an-bw"><span>{{ $n($m['streams']) }}</span><i style="height:{{ max(1, round($m['streams'] / $monthlyMax * 85)) }}%"></i></div><b>{{ $m['label'] }}</b></div>@empty<p class="muted">{{ __('No data yet') }}</p>@endforelse</div></div>
-            <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Top tracks') }}</h2><small>{{ __('By streams') }}</small></div></div>
-                <div class="an-rows">@forelse ($bars($d['topTracks'], 'streams') as $i)<div class="an-row"><span>{{ $i['name'] }}</span><span class="t"><i style="width:{{ $i['pct'] }}%"></i></span><span>{{ $n($i['v']) }}</span></div>@empty<p class="muted">{{ __('No data yet') }}</p>@endforelse</div></div>
-        </div>
-        <div class="an-g2e">
-            <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Top platforms') }}</h2><small>{{ __('Where your songs are played most') }}</small></div></div>
-                <div class="an-rows">@forelse ($bars($d['platforms'], 'streams') as $i)<div class="an-row"><span>{{ $i['name'] }}</span><span class="t"><i style="width:{{ $i['pct'] }}%"></i></span><span>{{ $n($i['v']) }}</span></div>@empty<p class="muted">{{ __('No data yet') }}</p>@endforelse</div></div>
-            <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Listener countries') }}</h2><small>{{ __('From distribution reports') }}</small></div></div>
-                <div class="an-rows">@forelse ($bars($d['countries'], 'streams') as $i)<div class="an-row"><span>{{ $i['name'] }}</span><span class="t"><i style="width:{{ $i['pct'] }}%"></i></span><span>{{ $n($i['v']) }}</span></div>@empty<p class="muted">{{ __('No data yet') }}</p>@endforelse</div></div>
-        </div>
+        @include('analytics._overview', ['ov' => $ov, 'insights' => $d['insights'], 'isAdmin' => false, 'exports' => $exports])
     </section>
 
     {{-- My Releases --}}
@@ -150,6 +117,7 @@
     {{-- Earnings --}}
     <section class="an-pane" data-pane="revenue">
         <p class="an-intro">{{ __('What you earned from your streams. Payouts are shown in My Transactions.') }}</p>
+        @include('analytics._royalty', ['ov' => $ov])
         <div class="an-g3">
             <div class="an-sec an-kpi" style="--a:#16a34a"><span>{{ __('Earnings this period') }}</span><strong>{{ $rp($r['revenue']) }}</strong>{!! $delta($r['change']['revenue']) !!}</div>
             <div class="an-sec an-kpi" style="--a:#2563eb"><span>{{ __('Earnings all time') }}</span><strong>{{ $rp($r['allTime']) }}</strong></div>

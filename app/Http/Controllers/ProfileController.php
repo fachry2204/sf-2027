@@ -55,7 +55,7 @@ class ProfileController extends Controller
                 return view('customer.profile', $compact);
             }
 
-            return redirect()->to('/');
+            return redirect()->route('login');
 
         }
         catch (\Throwable $th) {

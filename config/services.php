@@ -16,6 +16,9 @@ return [
 
     'whatsapp' => [
         'url' => env('WHATSAPP_API_URL'),
+        'token' => env('WHATSAPP_API_TOKEN'),
+        'number' => env('WHATSAPP_API_NUMBER'),
+        'verify_ssl' => (bool) env('WHATSAPP_VERIFY_SSL', true),
     ],
 
     'postmark' => [

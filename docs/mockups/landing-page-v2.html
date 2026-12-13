@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup v2 landing page SoundFresh</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#ED3024;--orange:#FF9629;--bg:#0a0809;--line:rgba(255,255,255,.1);--muted:#b9b3b6;--cream:#fff4e8;--grad:linear-gradient(100deg,#ED3024,#FF9629)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:#fff;font:400 15px/1.6 Inter,Arial,sans-serif;overflow-x:hidden;width:100%}
+h1,h2,h3,.btn,.big,b{font-family:'Plus Jakarta Sans',Arial,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px;position:relative}
+.glow{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none}
+header{margin-top:20px;display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 24px;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.05);position:relative;z-index:3}
+header img{height:32px}
+nav{display:flex;gap:6px;color:var(--muted)}
+nav span{padding:8px 16px;border-radius:99px}
+nav .on{background:rgba(255,255,255,.1);color:#fff}
+.row{display:flex;gap:12px}
+.btn{display:inline-block;padding:12px 24px;border-radius:99px;font-weight:700;border:1px solid var(--line);background:rgba(255,255,255,.06)}
+.btn.main{border:0;background:linear-gradient(100deg,#c9241a,#ED3024 55%,#e85a1f);box-shadow:0 12px 34px rgba(237,48,36,.45),inset 0 1px 0 rgba(255,255,255,.3)}
+.btn.light{background:var(--cream);color:#1a0b06;border:0}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center;padding:76px 24px 96px}
+.chip{display:inline-flex;align-items:center;gap:10px;padding:7px 16px 7px 12px;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.05);font-size:13px}
+.eq{display:inline-flex;gap:3px;align-items:flex-end;height:14px}
+.eq i{width:3px;background:var(--grad);border-radius:3px}
+h1{font-size:76px;line-height:1.04;font-weight:800;letter-spacing:-.03em;margin:22px 0}
+h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 .hl{position:relative;display:inline-block}
+h1 .hl svg{position:absolute;left:0;bottom:-10px;width:100%;height:18px}
+.hero p{color:var(--muted);font-size:18px;max-width:440px;margin-bottom:30px}
+.people{display:flex;align-items:center;gap:14px;margin-top:36px;color:var(--muted);font-size:13px}
+.people i{width:38px;height:38px;border-radius:50%;border:2px solid var(--bg);margin-right:-24px}
+.people span{margin-left:28px}
+.stage{position:relative;height:560px}
+.ring{position:absolute;border:1px solid rgba(255,150,41,.22);border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%)}
+.vinyl{position:absolute;width:390px;height:390px;border-radius:50%;left:170px;top:70px;background:radial-gradient(circle,#0a0809 0 5px,transparent 6px),radial-gradient(circle,#FF9629 0 40px,#ED3024 41px 68px,transparent 69px),conic-gradient(from 20deg,transparent 0 10%,rgba(255,255,255,.16) 14%,transparent 19% 60%,rgba(255,255,255,.12) 64%,transparent 69%),repeating-radial-gradient(circle,#161214 0 2px,#050405 3px 5px);box-shadow:0 40px 70px rgba(0,0,0,.7)}
+.sleeve{position:absolute;width:370px;height:370px;left:30px;top:80px;border-radius:26px;transform:rotate(-7deg);overflow:hidden;box-shadow:0 40px 70px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.4);background:linear-gradient(165deg,#2c1040,#ED3024 55%,#FF9629)}
+.sleeve svg{width:100%;height:100%}
+.sleeve b{position:absolute;left:26px;top:22px;font-size:30px;line-height:1.15}
+.float{position:absolute;padding:14px 18px;border-radius:20px;background:rgba(28,22,26,.92);border:1px solid rgba(255,255,255,.14);box-shadow:0 20px 40px rgba(0,0,0,.5);font-size:12px;color:var(--muted)}
+.float b{display:block;color:#fff;font-size:18px}
+.f1{right:-6px;top:30px;transform:rotate(5deg)}
+.f2{left:-10px;bottom:36px;transform:rotate(-3deg);width:230px}
+.f3{right:20px;bottom:54px;transform:rotate(4deg);display:flex;gap:12px;align-items:center}
+.play{width:42px;height:42px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;flex:none}
+.wave{display:flex;align-items:center;gap:3px;height:34px;margin-top:8px}
+.wave i{flex:1;border-radius:3px;background:var(--grad)}
+.note{position:absolute;width:34px;height:34px;fill:none;stroke:#FF9629;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* tape */
+.tapes{position:relative;height:150px}
+.tape{position:absolute;left:-5%;width:110%;display:flex;gap:44px;justify-content:center;white-space:nowrap;padding:18px 0;font:800 24px 'Plus Jakarta Sans',Arial,sans-serif}
+.tape.back{top:30px;transform:rotate(3deg);background:#1d171a;color:#6f666b}
+.tape.front{top:34px;transform:rotate(-2.2deg);background:var(--grad);color:#1a0704;box-shadow:0 18px 40px rgba(237,48,36,.3)}
+
+section.wrap{padding-top:96px}
+h2{font-size:44px;font-weight:800;line-height:1.15;letter-spacing:-.02em}
+.sub{color:var(--muted);max-width:420px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:34px;gap:24px}
+
+/* bento */
+.bento{display:grid;grid-template-columns:1.35fr 1fr;grid-template-rows:auto auto;gap:18px}
+.tile{position:relative;overflow:hidden;border-radius:30px;border:1px solid var(--line);padding:32px;background:linear-gradient(160deg,#1b1619,#100d0f);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 24px 40px rgba(0,0,0,.4)}
+.tile h3{font-size:26px;margin-bottom:8px}
+.tile p{color:var(--muted);max-width:330px}
+.tile.hot{grid-row:span 2;background:linear-gradient(150deg,#c9241a,#ED3024 45%,#e8601f)}
+.tile.hot p{color:#fff}
+.tile.cream{background:var(--cream);color:#1a0b06}
+.tile.cream p{color:#5c433a}
+.globe{position:absolute;right:-90px;bottom:-110px;width:440px;height:440px;fill:none;stroke:rgba(255,255,255,.35);stroke-width:1.2}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:150px;max-width:360px;position:relative}
+.pills span{background:#1a0704;border-radius:99px;padding:8px 14px;font-size:13px;font-weight:600}
+.doc{position:absolute;right:30px;top:34px;width:92px;height:112px;border-radius:14px;background:#fff;transform:rotate(9deg);box-shadow:0 16px 30px rgba(90,40,10,.25);padding:18px 14px}
+.doc i{display:block;height:5px;border-radius:5px;background:#eadfd6;margin-bottom:9px}
+.doc i:last-child{background:var(--grad);width:60%;margin-top:18px}
+.cols{position:absolute;right:30px;bottom:0;display:flex;gap:9px;align-items:flex-end}
+.cols i{width:18px;border-radius:9px 9px 0 0;background:linear-gradient(#FF9629,rgba(237,48,36,.25))}
+
+/* releases */
+.rel{display:grid;grid-template-columns:repeat(5,1fr);gap:22px;align-items:start;padding-bottom:40px}
+.rel>div:nth-child(even){margin-top:40px}
+.cover{position:relative;aspect-ratio:1;margin-right:16px}
+.cover:before{content:"";position:absolute;inset:6% -16px 6% auto;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#FF9629 0 18px,transparent 19px),repeating-radial-gradient(circle,#191517 0 2px,#060506 3px 5px)}
+.art{position:absolute;inset:0;border-radius:20px;box-shadow:0 20px 36px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.35)}
+.a1{background:radial-gradient(circle at 50% 66%,#ffd08a 0 15%,transparent 16%),linear-gradient(#2b1a3f,#ED3024 60%,#3a0d08)}
+.a2{background:radial-gradient(circle at 25% 25%,#FF9629,transparent 50%),radial-gradient(circle at 80% 80%,#8b5cf6,transparent 55%),#3a0f16}
+.a3{background:repeating-radial-gradient(circle at 30% 70%,#FF9629 0 4px,#1c0a0c 5px 17px)}
+.a4{background:linear-gradient(160deg,#0f2f3a,#1d8a80 50%,#FF9629)}
+.a5{background:conic-gradient(from 200deg,#ED3024,#FF9629,#43112a,#ED3024)}
+.rel b{display:block;margin-top:14px;font-size:15px}
+.rel small{color:var(--muted)}
+
+.cta{margin-top:70px;position:relative;overflow:hidden;border-radius:40px;padding:80px 24px;text-align:center;background:linear-gradient(110deg,#a81b13,#ED3024 45%,#e8601f)}
+.cta h2{font-size:58px;margin-bottom:12px}
+.cta p{margin-bottom:30px;font-size:17px}
+.cta .ring{border-color:rgba(255,255,255,.22)}
+.cta>*:not(.ring){position:relative}
+.contact{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.links{display:flex;gap:12px}
+.links div{display:flex;gap:12px;align-items:center;padding:12px 22px 12px 12px;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.05);font-size:13px;color:var(--muted)}
+.links b{display:block;color:#fff;font-size:14px}
+.links svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round}
+footer{margin-top:80px;position:relative;overflow:hidden;border-top:1px solid var(--line);padding-top:30px}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}
+footer img{height:28px}
+.big{font-size:196px;font-weight:800;line-height:1;text-align:center;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1.5px rgba(255,150,41,.28);margin:10px 0 -20px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="glow" style="width:520px;height:520px;background:#ED3024;opacity:.28;right:-160px;top:40px"></div>
+<div class="glow" style="width:420px;height:420px;background:#FF9629;opacity:.14;left:-200px;top:420px"></div>
+
+<div class="wrap">
+  <header>
+    <img src="../../public/images/logo-putih.webp" alt="SoundFresh">
+    <nav><span class="on">Beranda</span><span>Layanan</span><span>Rilis</span><span>Kontak</span></nav>
+    <div class="row"><span class="btn">Masuk</span><span class="btn main">Daftar Gratis</span></div>
+  </header>
+</div>
+
+<div class="wrap hero">
+  <div>
+    <span class="chip"><span class="eq"><i style="height:6px"></i><i style="height:14px"></i><i style="height:9px"></i><i style="height:12px"></i></span>Distribusi musik dan publishing</span>
+    <h1>Bawa lagumu<br><em>ke telinga</em><br><span class="hl">dunia<svg viewBox="0 0 200 18" preserveAspectRatio="none"><path d="M3 13C40 2 60 16 100 9s70-8 97-2" fill="none" stroke="#FF9629" stroke-width="5" stroke-linecap="round"/></svg></span></h1>
+    <p>Rilis musik, daftarkan hak cipta, dan pantau royalti dari satu akun SoundFresh.</p>
+    <div class="row"><span class="btn main">Mulai Rilis</span><span class="btn">Lihat Layanan</span></div>
+    <div class="people"><i class="a1"></i><i class="a2"></i><i class="a4"></i><i class="a5"></i><span>Untuk musisi, label, dan kreator Indonesia</span></div>
+  </div>
+
+  <div class="stage">
+    <div class="ring" style="width:520px;height:520px"></div>
+    <div class="ring" style="width:660px;height:660px;opacity:.5"></div>
+    <div class="vinyl"></div>
+    <div class="sleeve">
+      <svg viewBox="0 0 370 370">
+        <circle cx="250" cy="130" r="68" fill="#ffd9a0"/>
+        <g fill="none" stroke="#fff" stroke-opacity=".35"><path d="M0 232Q90 196 185 232T370 232"/><path d="M0 252Q90 216 185 252T370 252"/><path d="M0 272Q90 236 185 272T370 272"/></g>
+      </svg>
+      <b>Lagu<br>pertamamu</b>
+    </div>
+    <div class="float f1">Contoh royalti bulan ini<b>Rp 2.450.000</b></div>
+    <div class="float f2">Contoh performa streaming
+      <div class="wave"><i style="height:30%"></i><i style="height:55%"></i><i style="height:40%"></i><i style="height:75%"></i><i style="height:60%"></i><i style="height:35%"></i><i style="height:80%"></i><i style="height:100%"></i><i style="height:65%"></i><i style="height:45%"></i><i style="height:70%"></i><i style="height:90%"></i><i style="height:55%"></i><i style="height:38%"></i><i style="height:62%"></i><i style="height:85%"></i></div>
+    </div>
+    <div class="float f3"><span class="play"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 1l10 6-10 6z" fill="#fff"/></svg></span><span>Status rilis<b>Published</b></span></div>
+    <svg class="note" style="left:6px;top:24px" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+    <svg class="note" style="right:-20px;top:250px;width:26px" viewBox="0 0 24 24"><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/></svg>
+  </div>
+</div>
+
+<div class="tapes">
+  <div class="tape back"><span>Single</span><span>Album</span><span>Publishing</span><span>Split sheet</span><span>Royalti</span><span>Analitik</span><span>Single</span><span>Album</span><span>Publishing</span><span>Split sheet</span></div>
+  <div class="tape front"><span>Spotify</span><span>&#10022;</span><span>Apple Music</span><span>&#10022;</span><span>YouTube Music</span><span>&#10022;</span><span>TikTok</span><span>&#10022;</span><span>Deezer</span><span>&#10022;</span><span>Spotify</span></div>
+</div>
+
+<section class="wrap">
+  <div class="head"><h2>Satu akun untuk<br>seluruh perjalanan lagumu</h2><p class="sub">Dari unggah master sampai laporan royalti, semuanya tercatat di tempat yang sama.</p></div>
+  <div class="bento">
+    <div class="tile hot">
+      <h3>Distribusi Digital</h3><p>Kirim single atau album ke platform streaming global dan pantau statusnya sampai terbit.</p>
+      <div class="pills"><span>Spotify</span><span>Apple Music</span><span>YouTube Music</span><span>TikTok</span><span>Deezer</span></div>
+      <svg class="globe" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92"/><ellipse cx="100" cy="100" rx="62" ry="92"/><ellipse cx="100" cy="100" rx="28" ry="92"/><path d="M8 100h184M20 55h160M20 145h160"/></svg>
+    </div>
+    <div class="tile cream">
+      <h3>Publishing</h3><p style="max-width:280px">Daftarkan karya, atur split sheet, dan simpan dokumen hak cipta dengan rapi.</p>
+      <div class="doc"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="tile">
+      <h3>Analitik dan Royalti</h3><p style="max-width:250px">Lihat performa streaming dan laporan royalti yang mudah dibaca.</p>
+      <div class="cols"><i style="height:38px"></i><i style="height:62px"></i><i style="height:50px"></i><i style="height:84px"></i><i style="height:120px"></i></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="head"><h2>Baru rilis dari<br>artis SoundFresh</h2><span class="btn">Lihat Semua Rilis</span></div>
+  <div class="rel">
+    <div><div class="cover"><div class="art a1"></div></div><b>Judul Lagu 1</b><small>Nama Artis</small></div>
+    <div><div class="cover"><div class="art a2"></div></div><b>Judul Lagu 2</b><small>Nama Artis</small></div>
+    <div><div class="cover"><div class="art a3"></div></div><b>Judul Lagu 3</b><small>Nama Artis</small></div>
+    <div><div class="cover"><div class="art a4"></div></div><b>Judul Lagu 4</b><small>Nama Artis</small></div>
+    <div><div class="cover"><div class="art a5"></div></div><b>Judul Lagu 5</b><small>Nama Artis</small></div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="cta">
+    <div class="ring" style="width:360px;height:360px;left:8%"></div><div class="ring" style="width:520px;height:520px;left:8%"></div>
+    <div class="ring" style="width:360px;height:360px;left:92%"></div><div class="ring" style="width:520px;height:520px;left:92%"></div>
+    <h2>Saatnya lagumu didengar</h2>
+    <p>Buat akun, unggah karya pertamamu, dan kami bantu sampai terbit.</p>
+    <span class="btn light">Daftar Sekarang</span>
+  </div>
+</div>
+
+<section class="wrap contact">
+  <h2 style="font-size:32px">Masih ada pertanyaan?</h2>
+  <div class="links">
+    <div><span class="play"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 7l9 7 9-7"/></svg></span><span><b>Email</b>email@domain-anda</span></div>
+    <div><span class="play"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12z"/></svg></span><span><b>WhatsApp</b>08xx-xxxx-xxxx</span></div>
+    <div><span class="play"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span><b>Lokasi</b>Nama kota</span></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap"><img src="../../public/images/logo-putih.webp" alt="SoundFresh"><span>Distribusi musik dan publishing untuk musisi Indonesia.</span><span>© 2026 SoundFresh</span></div>
+  <div class="big">soundfresh</div>
+</footer>
+</body>
+</html>

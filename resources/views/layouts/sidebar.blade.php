@@ -275,7 +275,7 @@
                     </li>
                 @endcan
 
-                @canany(['view-users', 'broadcast'])
+                @canany(['view-users', 'broadcast', 'manage-cs'])
                     <li class="menu-label">{{ __('Users & Communication') }}</li>
                 @endcanany
                 @can('view-users')
@@ -301,7 +301,19 @@
                     </li>
                 @endcan
 
-                @canany(['view-logging', 'view-roles', 'manage-automation'])
+                @can('manage-cs')
+                    @php($csUnread = \Illuminate\Support\Facades\Schema::hasTable('cs_conversations') ? \App\Models\Cs\Conversation::where('unread_count', '>', 0)->count() : 0)
+                    <li class="{{ request()->is('admin/cs-online*') ? 'mm-active' : '' }}">
+                        <a href="{{ route('admin.cs.index') }}">
+                            <div class="parent-icon">
+                                <span class="material-icons-outlined">support_agent</span>
+                            </div>
+                            <div class="menu-title">{{ __('CS Online') }}@if ($csUnread)<span class="sf-cs-dot" style="margin-left:8px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:inline-grid;place-items:center;font-size:.72rem;font-weight:800;color:#fff;background:#ED3024;vertical-align:middle;" aria-label="{{ __(':n unread', ['n' => $csUnread]) }}">{{ $csUnread }}</span>@endif</div>
+                        </a>
+                    </li>
+                @endcan
+
+                @canany(['view-logging', 'view-roles', 'manage-automation', 'manage-settings'])
                     <li class="menu-label">{{ __('System') }}</li>
                 @can('view-logging')
                     <li>
@@ -330,6 +342,24 @@
                                     <span class="material-icons-outlined">groups</span>
                                 </div>
                                 <div class="menu-title">{{ __('Admin Roles and Permissions') }}</div>
+                            </a>
+                        </li>
+                    @endcan
+                    @can('manage-settings')
+                        <li class="{{ request()->is('admin/landing-page*') ? 'mm-active' : '' }}">
+                            <a href="{{route('admin.landing.index')}}" target="_blank" rel="noopener">
+                                <div class="parent-icon">
+                                    <span class="material-icons-outlined">web</span>
+                                </div>
+                                <div class="menu-title">{{ __('Landing Page') }}</div>
+                            </a>
+                        </li>
+                        <li class="{{ request()->is('admin/settings*') ? 'mm-active' : '' }}">
+                            <a href="{{route('admin.settings.index')}}">
+                                <div class="parent-icon">
+                                    <span class="material-icons-outlined">settings</span>
+                                </div>
+                                <div class="menu-title">{{ __('Settings') }}</div>
                             </a>
                         </li>
                     @endcan

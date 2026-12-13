@@ -1,0 +1,153 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Setting;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Http;
+use RuntimeException;
+
+/** Writes article drafts with Google Gemini, from the server only: the key never reaches the browser or the logs. */
+class GeminiService
+{
+    private const API = 'https://generativelanguage.googleapis.com/v1beta/';
+
+    public const DAILY_LIMIT = 20;
+
+    public function key(): ?string
+    {
+        try {
+            $stored = Setting::read('gemini_key');
+
+            return $stored ? Crypt::decryptString($stored) : null;
+        } catch (\Throwable) {
+            return null; // saved under another APP_KEY, or no settings table: treat as not set
+        }
+    }
+
+    /** Empty until one has been detected or typed in. */
+    public function model(): string
+    {
+        return (string) Setting::read('gemini_model', '');
+    }
+
+    /**
+     * Text models this key can use, best first. Google retires names, so ask instead of hard coding one.
+     *
+     * @return list<string>
+     *
+     * @throws RuntimeException
+     */
+    public function available(): array
+    {
+        $response = $this->send(fn ($http) => $http->get(self::API.'models', ['pageSize' => 1000]));
+        if ($response->failed()) {
+            throw $this->refused($response->status());
+        }
+        $rank = [];
+        foreach ($response->json('models', []) as $model) {
+            $name = preg_replace('~^models/~', '', $model['name'] ?? '');
+            // Flash text models only: they have the free quota. Image, speech and live variants cannot write.
+            if (! in_array('generateContent', $model['supportedGenerationMethods'] ?? [], true)
+                || ! preg_match('~^gemini-.*flash~', $name) || preg_match('~image|tts|audio|live|embedding~', $name)) {
+                continue;
+            }
+            preg_match('~^gemini-(\d+(?:\.\d+)?)~', $name, $version);
+            // Google's "latest" alias first, then stable before preview, full before lite, newest first.
+            $rank[$name] = [$name === 'gemini-flash-latest', ! preg_match('~preview|exp~', $name), ! str_contains($name, 'lite'), (float) ($version[1] ?? 0)];
+        }
+        uasort($rank, fn ($a, $b) => $b <=> $a);
+
+        return array_keys($rank);
+    }
+
+    /** Saves and returns the best model for this key. */
+    public function detect(): string
+    {
+        $best = $this->available()[0] ?? throw new RuntimeException(__('API key ini tidak memiliki model teks yang bisa dipakai.'));
+        Setting::write('gemini_model', $best);
+
+        return $best;
+    }
+
+    private function send(\Closure $request): \Illuminate\Http\Client\Response
+    {
+        try {
+            return $request(Http::withHeaders(['x-goog-api-key' => (string) $this->key()])->timeout(90)->acceptJson());
+        } catch (\Illuminate\Http\Client\ConnectionException) {
+            throw new RuntimeException(__('Gemini tidak bisa dihubungi. Coba lagi.'));
+        }
+    }
+
+    /** Google's own message can name the key's project, so only the status is used. */
+    private function refused(int $status): RuntimeException
+    {
+        return new RuntimeException(match ($status) {
+            400, 401, 403 => __('API key ditolak Google (:status). Periksa atau buat ulang kuncinya.', ['status' => $status]),
+            429 => __('Kuota Gemini habis. Tunggu beberapa saat lalu coba lagi.'),
+            default => __('Gemini menolak permintaan (:status). Coba lagi nanti.', ['status' => $status]),
+        });
+    }
+
+    /**
+     * @return array{title: string, excerpt: string, body: string}
+     *
+     * @throws RuntimeException with a message safe to show
+     */
+    public function article(string $topic, string $keywords): array
+    {
+        $key = $this->key();
+        if (! $key) {
+            throw new RuntimeException(__('Isi API key Gemini terlebih dahulu.'));
+        }
+        $counter = 'gemini.articles.'.today()->toDateString();
+        if ((int) Cache::get($counter, 0) >= self::DAILY_LIMIT) {
+            throw new RuntimeException(__('Batas :n artikel per hari sudah tercapai.', ['n' => self::DAILY_LIMIT]));
+        }
+
+        $system = 'Kamu penulis konten SEO berbahasa Indonesia untuk SoundFresh, aggregator dan publishing musik. '
+            .'Tulis artikel yang berguna bagi musisi, 600 sampai 900 kata, bahasa yang jelas. '
+            .'Jangan mengarang angka, harga, statistik, kutipan, nama orang, atau fitur SoundFresh. '
+            .'Jawab hanya JSON: {"title": maksimal 70 karakter, "excerpt": maksimal 155 karakter, "body": Markdown dengan beberapa subjudul "##", tanpa judul utama}.';
+        Cache::put($counter, (int) Cache::get($counter, 0) + 1, now()->endOfDay());
+
+        $payload = [
+            'systemInstruction' => ['parts' => [['text' => $system]]],
+            'contents' => [['role' => 'user', 'parts' => [['text' => "Topik: {$topic}\nKata kunci: {$keywords}"]]]],
+            'generationConfig' => ['responseMimeType' => 'application/json', 'temperature' => 0.7],
+        ];
+        $ask = fn (string $model) => $this->send(fn ($http) => $http->post(self::API.'models/'.rawurlencode($model).':generateContent', $payload));
+
+        $model = $this->model() ?: $this->detect();
+        $response = $ask($model);
+        // 404: the saved name is gone for this key. Some listed names are gone too, so try the next few.
+        if ($response->status() === 404) {
+            foreach (array_slice(array_values(array_diff($this->available(), [$model])), 0, 3) as $next) {
+                $response = $ask($next);
+                if ($response->successful()) {
+                    Setting::write('gemini_model', $next);
+                }
+                if ($response->status() !== 404) {
+                    break;
+                }
+            }
+        }
+        if ($response->failed()) {
+            throw $this->refused($response->status());
+        }
+
+        $data = json_decode((string) $response->json('candidates.0.content.parts.0.text'), true);
+        foreach (['title', 'excerpt', 'body'] as $field) {
+            if (! is_string($data[$field] ?? null) || trim($data[$field]) === '') {
+                throw new RuntimeException(__('Jawaban Gemini tidak lengkap. Coba lagi.'));
+            }
+        }
+
+        return [
+            'title' => mb_substr(trim($data['title']), 0, 150),
+            'excerpt' => mb_substr(trim($data['excerpt']), 0, 300),
+            'body' => trim($data['body']),
+        ];
+    }
+}

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup landing page SoundFresh</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#ED3024;--orange:#FF9629;--bg:#080808;--card:#15171C;--line:#292B31;--muted:#a9adb7;--grad:linear-gradient(90deg,#ED3024,#FF9629)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:#fff;font:400 15px/1.6 Inter,Arial,sans-serif;overflow-x:hidden}
+h1,h2,h3,.btn,.kicker{font-family:'Plus Jakarta Sans',Arial,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+header{display:flex;align-items:center;justify-content:space-between;height:84px}
+header img{height:38px}
+nav{display:flex;gap:32px;color:var(--muted)}
+nav .on{color:#fff;border-bottom:2px solid var(--orange)}
+.btn{display:inline-block;padding:12px 24px;border-radius:12px;font-weight:700;border:1px solid var(--line);background:var(--card)}
+.btn.main{border:0;background:linear-gradient(90deg,#c9241a,#ED3024 55%,#e85a1f);box-shadow:0 10px 30px rgba(237,48,36,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+.row{display:flex;gap:12px}
+.hero{display:grid;grid-template-columns:5fr 7fr;gap:40px;align-items:center;padding-top:40px;padding-bottom:56px;position:relative}
+.kicker{font-weight:700;color:var(--orange);font-size:14px;margin-bottom:10px}
+h1{font-size:52px;line-height:1.12;font-weight:800;margin-bottom:18px}
+h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:17px;max-width:440px;margin-bottom:28px}
+.points{display:flex;gap:22px;margin-top:34px;color:var(--muted);font-size:13px}
+.points i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--grad);margin-right:7px}
+.stage{position:relative;padding-bottom:100px}
+.stage:before{content:"";position:absolute;inset:-40px;background:radial-gradient(closest-side,rgba(237,48,36,.28),transparent);}
+.dash{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;grid-template-columns:130px 1fr 150px;gap:16px;box-shadow:0 30px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)}
+.side div{padding:8px 10px;border-radius:8px;color:var(--muted);font-size:12px}
+.side .on{background:var(--grad);color:#fff;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.box{background:#1C1F26;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:11px;color:var(--muted)}
+.box b{display:block;font:800 20px 'Plus Jakarta Sans',Arial,sans-serif;color:#fff}
+.bar{margin:10px 0;font-size:11px;color:var(--muted)}
+.bar em{display:block;height:5px;border-radius:9px;background:var(--grad);margin-top:3px}
+.tag{position:absolute;top:-13px;left:18px;background:var(--orange);color:#1a0d00;font:700 11px 'Plus Jakarta Sans',Arial,sans-serif;padding:3px 10px;border-radius:99px;z-index:2}
+.covers{position:absolute;bottom:0;left:50px;display:flex;gap:16px}
+.art{border-radius:14px;aspect-ratio:1;border:2px solid rgba(255,255,255,.75);box-shadow:0 18px 35px rgba(0,0,0,.6)}
+.covers .art{width:126px}
+.a1{background:radial-gradient(circle at 50% 65%,#ffd08a 0 14%,transparent 15%),linear-gradient(#2b1a3f,#ED3024 60%,#3a0d08)}
+.a2{background:radial-gradient(circle at 30% 30%,#FF9629,transparent 45%),linear-gradient(135deg,#1C1F26,#7a1a12)}
+.a3{background:repeating-radial-gradient(circle at 50% 50%,#FF9629 0 3px,#14080a 4px 14px)}
+.a4{background:linear-gradient(160deg,#0f2f3a,#1d6f6a 50%,#FF9629)}
+.a5{background:conic-gradient(from 200deg,#ED3024,#FF9629,#43112a,#ED3024)}
+.a6{background:linear-gradient(#10121a 45%,#6b2416 46%,#ff7a2f)}
+.strip{border-block:1px solid var(--line);background:#0d0e11}
+.strip .wrap{display:flex;justify-content:space-between;align-items:center;height:80px;font:700 18px 'Plus Jakarta Sans',Arial,sans-serif;color:#d5d7dc}
+.strip small{font:400 13px Inter;color:var(--muted);max-width:150px}
+section.sec{padding-top:64px}
+h2{font-size:30px;font-weight:800;line-height:1.25;margin-bottom:22px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:linear-gradient(160deg,#1a1c22,#121318);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 16px 30px rgba(0,0,0,.4)}
+.ico{width:44px;height:44px;border-radius:12px;background:var(--grad);display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.ico svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card h3{font-size:18px;margin-bottom:6px}
+.card p{color:var(--muted);font-size:14px}
+.head{display:flex;justify-content:space-between;align-items:end}
+.head .btn{margin-bottom:22px}
+.rel{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.rel>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px}
+.rel .art{width:100%;border:0;box-shadow:none;border-radius:10px}
+.rel b{display:block;margin-top:10px;font-size:14px}
+.rel span{color:var(--muted);font-size:12px}
+.cta{margin-top:64px;border-radius:24px;border:1px solid rgba(255,150,41,.35);padding:38px 44px;display:flex;justify-content:space-between;align-items:center;background:radial-gradient(circle at 85% 50%,rgba(255,150,41,.45),transparent 40%),linear-gradient(120deg,#2a0d0a,#15171C 70%)}
+.cta h2{margin-bottom:8px}
+.cta p{color:#e2c9c2}
+.contact .card{display:flex;gap:16px;align-items:center;padding:18px}
+.contact .ico{margin:0;flex:none}
+footer{margin-top:64px;border-top:1px solid var(--line);padding:30px 0 26px}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px;flex-wrap:wrap;gap:16px}
+footer img{height:30px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="../../public/images/logo-putih.webp" alt="SoundFresh">
+    <nav><span class="on">Beranda</span><span>Layanan</span><span>Rilis</span><span>Kontak</span></nav>
+    <div class="row"><span class="btn">Masuk</span><span class="btn main">Daftar Gratis</span></div>
+  </header>
+
+  <div class="hero">
+    <div>
+      <div class="kicker">Distribusi musik dan publishing</div>
+      <h1>Bawa Lagumu<br><span>ke Telinga Dunia</span></h1>
+      <p>Rilis musik, daftarkan hak cipta, dan pantau royalti dari satu akun SoundFresh.</p>
+      <div class="row"><span class="btn main">Mulai Rilis</span><span class="btn">Lihat Layanan</span></div>
+      <div class="points"><span><i></i>Distribusi digital</span><span><i></i>Royalti transparan</span><span><i></i>Data terpusat</span></div>
+    </div>
+    <div class="stage">
+      <span class="tag">Contoh tampilan</span>
+      <div class="dash">
+        <div class="side"><div class="on">Beranda</div><div>Rilis Saya</div><div>Analitik</div><div>Royalti</div><div>Publishing</div><div>Pengaturan</div></div>
+        <div>
+          <div class="kpis"><div class="box">Total rilis<b>12</b></div><div class="box">Platform aktif<b>8</b></div><div class="box">Negara teratas<b>3</b></div></div>
+          <div class="box">Performa streaming
+            <svg viewBox="0 0 300 130" width="100%">
+              <defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF9629" stop-opacity=".45"/><stop offset="1" stop-color="#ED3024" stop-opacity="0"/></linearGradient></defs>
+              <path d="M0 105C30 100 40 70 70 78S110 100 140 70 180 30 205 48 250 60 300 15V130H0Z" fill="url(#f)"/>
+              <path d="M0 105C30 100 40 70 70 78S110 100 140 70 180 30 205 48 250 60 300 15" fill="none" stroke="#FF9629" stroke-width="3"/>
+            </svg>
+          </div>
+        </div>
+        <div class="box">Platform
+          <div class="bar">Spotify<em style="width:92%"></em></div>
+          <div class="bar">Apple Music<em style="width:62%"></em></div>
+          <div class="bar">YouTube Music<em style="width:46%"></em></div>
+          <div class="bar">TikTok<em style="width:30%"></em></div>
+          <div class="bar">Deezer<em style="width:16%"></em></div>
+        </div>
+      </div>
+      <div class="covers"><div class="art a1"></div><div class="art a2"></div><div class="art a4"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="strip"><div class="wrap"><small>Musikmu hadir di platform favorit</small><span>Spotify</span><span>Apple Music</span><span>YouTube Music</span><span>TikTok</span><span>Deezer</span></div></div>
+
+<div class="wrap">
+  <section class="sec">
+    <div class="kicker">Layanan</div>
+    <h2>Semua kebutuhan rilismu di satu tempat</h2>
+    <div class="cards">
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></div><h3>Distribusi Digital</h3><p>Kirim single atau album ke platform streaming global dan pantau statusnya sampai terbit.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M6 2h9l4 4v16H6zM14 2v5h5M9 13h7M9 17h7"/></svg></div><h3>Publishing</h3><p>Daftarkan karya, atur split sheet, dan simpan dokumen hak cipta dengan rapi.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M5 20v-8M12 20V4M19 20v-11"/></svg></div><h3>Analitik dan Royalti</h3><p>Lihat performa streaming dan laporan royalti lewat dashboard yang mudah dibaca.</p></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="head"><div><div class="kicker">Katalog</div><h2>Rilis terbaru artis SoundFresh</h2></div><span class="btn">Lihat Semua Rilis</span></div>
+    <div class="rel">
+      <div><div class="art a1"></div><b>Judul Lagu 1</b><span>Nama Artis<br>Single, 2026</span></div>
+      <div><div class="art a2"></div><b>Judul Lagu 2</b><span>Nama Artis<br>Single, 2026</span></div>
+      <div><div class="art a3"></div><b>Judul Lagu 3</b><span>Nama Artis<br>Single, 2026</span></div>
+      <div><div class="art a4"></div><b>Judul Lagu 4</b><span>Nama Artis<br>Single, 2026</span></div>
+      <div><div class="art a5"></div><b>Judul Lagu 5</b><span>Nama Artis<br>Single, 2026</span></div>
+      <div><div class="art a6"></div><b>Judul Lagu 6</b><span>Nama Artis<br>Single, 2026</span></div>
+    </div>
+  </section>
+
+  <div class="cta">
+    <div><h2>Saatnya lagumu didengar</h2><p>Buat akun, unggah karya pertamamu, dan kami bantu sampai terbit.</p></div>
+    <span class="btn main">Daftar Sekarang</span>
+  </div>
+
+  <section class="sec contact">
+    <div class="kicker">Kontak</div>
+    <h2>Ada pertanyaan? Tim kami siap membantu</h2>
+    <div class="cards">
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 7l9 7 9-7"/></svg></div><div><h3>Email</h3><p>email@domain-anda</p></div></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12z"/></svg></div><div><h3>WhatsApp</h3><p>08xx-xxxx-xxxx</p></div></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.200 7-12a7 7 0 0 0-14 0c0 5.800 7 12 7 12z"/><circle cx="12" cy="10" r="2.500"/></svg></div><div><h3>Lokasi</h3><p>Nama kota</p></div></div>
+    </div>
+  </section>
+</div>
+
+<footer><div class="wrap"><img src="../../public/images/logo-putih.webp" alt="SoundFresh"><span>Distribusi musik dan publishing untuk musisi Indonesia.</span><span>© 2026 SoundFresh</span></div></footer>
+</body>
+</html>

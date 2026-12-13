@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup Transaksi Saya</title>
+<style>
+  :root { --bg:#08080a; --card:#15171C; --soft:#1C1F26; --line:#292B31; --ink:#f4f4f5; --muted:#b6bcc7; --red:#ED3024; --orange:#FF9629; --good:#22c55e; --blue:#60a5fa; --warn:#fbbf24; --shadow:0 8px 24px rgba(0,0,0,.35); }
+  html[data-theme="light"] { --bg:#F7F8FA; --card:#fff; --soft:#F5F6F8; --line:#E8E8E8; --ink:#111827; --muted:#4b5563; --good:#15803d; --blue:#1d4ed8; --warn:#a16207; --shadow:0 8px 24px rgba(15,23,42,.07); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:Inter,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); font-size:15px; line-height:1.5; padding:28px; }
+  h1,h2,h3,strong { font-family:"Plus Jakarta Sans",Inter,"Segoe UI",sans-serif; }
+  main { max-width:1180px; margin:0 auto; display:grid; gap:16px; grid-template-columns:minmax(0,1fr); }
+  button, select, input { font:inherit; color:inherit; }
+  .muted, small { color:var(--muted); } small { font-size:13.5px; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow); padding:20px; min-width:0; }
+  .switch { display:flex; gap:4px; background:var(--soft); border:1px solid var(--line); border-radius:14px; padding:4px; width:max-content; max-width:100%; overflow-x:auto; }
+  .switch button { border:0; background:transparent; padding:9px 16px; border-radius:10px; font-weight:700; cursor:pointer; color:var(--muted); white-space:nowrap; }
+  .switch button.on { color:#fff; background:linear-gradient(90deg,#ED3024,#e8571f); }
+  [data-page] { display:none; gap:16px; grid-template-columns:minmax(0,1fr); } [data-page].on { display:grid; }
+  .btn { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 16px; border-radius:10px; border:1px solid var(--line); background:var(--soft); font-weight:700; cursor:pointer; white-space:nowrap; text-decoration:none; }
+  .btn.main { border:0; color:#fff; background:linear-gradient(90deg,#ED3024,#e8571f); box-shadow:0 8px 18px rgba(237,48,36,.28); }
+  .top { display:flex; flex-wrap:wrap; gap:14px; align-items:center; } .top h1 { font-size:30px; } .top .acts { margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; }
+  .back { color:var(--muted); font-weight:600; text-decoration:none; display:inline-block; margin-bottom:6px; }
+  .g3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+  .kpi { --a:#3b82f6; display:grid; gap:2px; position:relative; padding-left:26px; }
+  .kpi::before { content:""; position:absolute; left:0; top:16px; bottom:16px; width:5px; border-radius:0 6px 6px 0; background:var(--a); }
+  .kpi > span { color:var(--muted); font-weight:700; } .kpi strong { font-size:30px; line-height:1.2; font-variant-numeric:tabular-nums; }
+  .head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; align-items:center; margin-bottom:16px; } .head h2 { font-size:18px; } .head small { display:block; }
+  /* progress */
+  .flow { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); position:relative; }
+  .flow::before { content:""; position:absolute; top:19px; left:16.6%; right:16.6%; height:3px; border-radius:3px; background:var(--line); }
+  .stp { text-align:center; display:grid; gap:2px; justify-items:center; position:relative; }
+  .stp i { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; font-style:normal; font-weight:800; background:var(--soft); border:2px solid var(--line); color:var(--muted); z-index:1; }
+  .stp b { font-family:"Plus Jakarta Sans",sans-serif; margin-top:6px; } .stp span { color:var(--muted); font-size:13.5px; }
+  .stp.done i { background:var(--good); border-color:var(--good); color:#fff; } .stp.now i { background:var(--orange); border-color:var(--orange); color:#1a1a1a; box-shadow:0 0 0 6px rgba(255,150,41,.2); }
+  .stp.now b { color:var(--orange); }
+  html[data-theme="light"] .stp.now b { color:#b45309; }
+  .info { display:flex; gap:12px; align-items:center; padding:12px 16px; border-radius:14px; border:1px dashed var(--line); background:var(--soft); color:var(--muted); font-size:14.5px; }
+  .info i { font-style:normal; width:26px; height:26px; border-radius:50%; background:rgba(255,150,41,.2); color:var(--orange); display:grid; place-items:center; font-weight:800; flex:none; }
+  .tools { display:flex; gap:10px; flex-wrap:wrap; }
+  .tools input, .tools select { min-height:44px; border:1px solid var(--line); background:var(--soft); border-radius:10px; padding:0 12px; min-width:0; }
+  .scroll { overflow-x:auto; } table { width:100%; border-collapse:collapse; }
+  th { text-align:left; font-size:13px; color:var(--muted); padding:10px 14px; white-space:nowrap; font-weight:700; background:var(--soft); } th:first-child { border-radius:10px 0 0 10px; } th:last-child { border-radius:0 10px 10px 0; }
+  td { padding:14px; border-bottom:1px solid var(--line); vertical-align:middle; } tbody tr:hover { background:var(--soft); }
+  .num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; } td.num { font-weight:700; }
+  .per { font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; }
+  .pill { display:inline-flex; align-items:center; gap:6px; padding:4px 12px; border-radius:999px; font-size:13.5px; font-weight:700; }
+  .pill::before { content:""; width:8px; height:8px; border-radius:50%; background:currentColor; }
+  .pill.ok { background:rgba(34,197,94,.15); color:var(--good); } .pill.wait { background:rgba(255,150,41,.18); color:var(--orange); } .pill.carry { background:rgba(96,165,250,.16); color:var(--blue); }
+  html[data-theme="light"] .pill.wait { color:#b45309; }
+  .eye { display:inline-grid; place-items:center; width:40px; height:40px; border-radius:10px; border:1px solid var(--line); background:var(--soft); font-weight:700; cursor:pointer; text-decoration:none; color:var(--ink); }
+  .foot { display:flex; justify-content:space-between; gap:10px; margin-top:12px; color:var(--muted); font-size:14px; }
+  /* detail */
+  .hero { display:grid; grid-template-columns:1fr auto; gap:20px; align-items:center; border-left:5px solid var(--good); }
+  .hero h2 { font-size:26px; } .hero .big { text-align:right; } .hero .big small { display:block; } .hero .big strong { font-size:34px; color:var(--good); font-variant-numeric:tabular-nums; }
+  .hero.wait { border-left-color:var(--orange); } .hero.wait .big strong { color:var(--orange); }
+  html[data-theme="light"] .hero.wait .big strong { color:#b45309; }
+  .grid2 { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); gap:16px; align-items:start; } .stack { display:grid; gap:16px; }
+  .sum { display:grid; gap:0; margin-top:14px; border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .sum div { display:flex; justify-content:space-between; gap:12px; padding:12px 16px; border-top:1px solid var(--line); } .sum div:first-child { border-top:0; }
+  .sum dt { color:var(--muted); } .sum dd { font-weight:700; font-variant-numeric:tabular-nums; }
+  .sum .sub dd { font-size:16px; } .sum .tax dd { color:var(--bad,#ef4444); } html[data-theme="light"] .sum .tax dd { color:#b91c1c; } tr.carried td { color:var(--muted); } .sum .final { background:var(--soft); } .sum .final dt { color:var(--ink); font-weight:700; } .sum .final dd { font-size:20px; color:var(--good); }
+  .kv { display:grid; gap:0; } .kv div { display:flex; justify-content:space-between; gap:12px; padding:12px 0; border-top:1px solid var(--line); } .kv div:first-child { border-top:0; padding-top:0; }
+  .kv dt { color:var(--muted); } .kv dd { font-weight:700; text-align:right; word-break:break-all; }
+  .dl { display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:var(--soft); text-decoration:none; color:var(--ink); }
+  .dl + .dl { margin-top:10px; } .dl b { display:block; font-size:15px; } .dl small { display:block; } .dl .ic { width:40px; height:40px; border-radius:10px; display:grid; place-items:center; background:rgba(255,150,41,.18); color:var(--orange); font-weight:800; flex:none; } .dl .go { margin-left:auto; color:var(--orange); font-weight:800; }
+  .empty { color:var(--muted); padding:8px 0; }
+  .note { border-style:dashed; color:var(--muted); line-height:1.55; }
+  @media (max-width:1000px) { .g3,.grid2 { grid-template-columns:minmax(0,1fr); } .hero { grid-template-columns:1fr; } .hero .big { text-align:left; } }
+  @media (max-width:700px) {
+    body { padding:14px; }
+    .flow { grid-template-columns:1fr; gap:14px; } .flow::before { display:none; } .stp { grid-template-columns:40px 1fr; text-align:left; justify-items:start; column-gap:12px; } .stp i { grid-row:span 2; } .stp b { margin:0; }
+    .rtable thead { display:none; } .rtable, .rtable tbody, .rtable tr, .rtable td { display:block; } .rtable tr { border:1px solid var(--line); border-radius:14px; padding:10px 14px; margin-bottom:10px; }
+    .rtable td { border:0; padding:6px 0; display:flex; justify-content:space-between; gap:10px; text-align:right; } .rtable td::before { content:attr(data-l); color:var(--muted); font-weight:600; text-align:left; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><div class="switch"><button class="on" data-go="a" type="button">Halaman: Transaksi Saya</button><button data-go="b" type="button">Halaman: Detail Transaksi</button></div>
+    <div class="acts"><button class="btn" id="theme" type="button">Tema: gelap</button></div></div>
+
+  <!-- A. Transaksi Saya -->
+  <section data-page="a" class="on">
+    <div class="top"><div><h1>Transaksi Saya</h1><p class="muted">Riwayat settlement dan pembayaran royalti kamu.</p></div><div class="acts"><a class="btn main" href="#">⬇ Ekspor riwayat</a></div></div>
+    <div class="g3">
+      <div class="panel kpi" style="--a:#22c55e"><span>Total telah ditransfer</span><strong>Rp 17.671.241</strong><small>5 settlement</small></div>
+      <div class="panel kpi" style="--a:#FF9629"><span>Menunggu transfer</span><strong>Rp 0</strong><small>0 settlement</small></div>
+      <div class="panel kpi" style="--a:#3b82f6"><span>Dibawa ke periode berikutnya</span><strong>Rp 0</strong><small>1 settlement</small></div>
+    </div>
+    <div class="panel"><div class="head"><div><h2>Status settlement saat ini</h2><small>Periode Q2 2026</small></div></div>
+      <div class="flow">
+        <div class="stp done"><i>✓</i><b>Perhitungan selesai</b><span>Laporan telah diverifikasi</span></div>
+        <div class="stp now"><i>2</i><b>Menunggu transfer</b><span>Proses ke rekening kamu</span></div>
+        <div class="stp"><i>3</i><b>Selesai</b><span>Dana telah ditransfer</span></div>
+      </div></div>
+    <div class="info"><i>i</i>Nominal dapat berubah sesuai proses verifikasi, penyesuaian hak cipta, dan kebijakan platform distribusi.</div>
+    <div class="panel"><div class="head"><div><h2>Riwayat pembayaran</h2><small>Data berasal dari settlement royalti kamu.</small></div>
+        <div class="tools"><input type="search" placeholder="Cari periode atau nominal…"><select><option>Semua status</option><option>Ditransfer</option><option>Menunggu transfer</option><option>Dibawa ke periode berikutnya</option></select></div></div>
+      <div class="scroll"><table class="rtable"><thead><tr><th>Periode</th><th class="num">Total</th><th>Status</th><th>Dibuat</th><th>Tanggal transfer</th><th class="num">Detail</th></tr></thead><tbody>
+        <tr><td data-l="Periode"><span class="per">Q2 2026</span></td><td class="num" data-l="Total">Rp 0</td><td data-l="Status"><span class="pill carry">Dibawa ke periode berikutnya</span></td><td data-l="Dibuat">28 Agt 2026</td><td data-l="Tanggal transfer">—</td><td class="num" data-l="Detail"><a class="eye" href="#" data-go="b">Lihat</a></td></tr>
+        <tr><td data-l="Periode"><span class="per">Q2 2026</span></td><td class="num" data-l="Total">Rp 1.725.175</td><td data-l="Status"><span class="pill ok">Ditransfer</span></td><td data-l="Dibuat">20 Agt 2026</td><td data-l="Tanggal transfer">24 Agt 2026</td><td class="num" data-l="Detail"><a class="eye" href="#" data-go="b">Lihat</a></td></tr>
+        <tr><td data-l="Periode"><span class="per">Q1 2026</span></td><td class="num" data-l="Total">Rp 4.280.857</td><td data-l="Status"><span class="pill ok">Ditransfer</span></td><td data-l="Dibuat">18 Mei 2026</td><td data-l="Tanggal transfer">29 Mei 2026</td><td class="num" data-l="Detail"><a class="eye" href="#" data-go="b">Lihat</a></td></tr>
+        <tr><td data-l="Periode"><span class="per">Q4 2025</span></td><td class="num" data-l="Total">Rp 3.507.051</td><td data-l="Status"><span class="pill wait">Menunggu transfer</span></td><td data-l="Dibuat">17 Feb 2026</td><td data-l="Tanggal transfer">—</td><td class="num" data-l="Detail"><a class="eye" href="#" data-go="b">Lihat</a></td></tr>
+      </tbody></table></div>
+      <div class="foot"><span>Menampilkan 4 settlement</span></div></div>
+  </section>
+
+  <!-- B. Detail Transaksi -->
+  <section data-page="b">
+    <div><a class="back" href="#" data-go="a">← Transaksi Saya</a></div>
+    <div class="panel hero wait"><div><h2>Settlement Q2 2026</h2><p class="muted">Rincian pembayaran royalti kamu.</p><p style="margin-top:10px"><span class="pill wait">Diproses</span></p></div><div class="big"><small>Total diterima</small><strong>Rp 1.725.175</strong><small>Setelah pajak</small></div></div>
+    <div class="panel"><div class="flow">
+        <div class="stp done"><i>✓</i><b>Perhitungan selesai</b><span>Laporan telah diverifikasi</span></div>
+        <div class="stp now"><i>2</i><b>Menunggu transfer</b><span>Proses ke rekening kamu</span></div>
+        <div class="stp"><i>3</i><b>Selesai</b><span>Dana telah ditransfer</span></div></div></div>
+    <div class="grid2">
+      <div class="panel"><div class="head"><div><h2>Rincian royalty</h2><small>Nilai royalty yang membentuk settlement ini.</small></div></div>
+        <div class="scroll"><table><thead><tr><th>Deskripsi</th><th class="num">Revenue bruto</th><th class="num">Share Soundfresh</th><th class="num">Total diterima</th></tr></thead><tbody>
+          <tr><td>Royalty April 2026</td><td class="num">Rp 780.000</td><td class="num">Rp 195.000</td><td class="num">Rp 585.000</td></tr>
+          <tr><td>Royalty Mei 2026</td><td class="num">Rp 905.000</td><td class="num">Rp 226.250</td><td class="num">Rp 678.750</td></tr>
+          <tr><td>Royalty Juni 2026</td><td class="num">Rp 683.000</td><td class="num">Rp 177.340</td><td class="num">Rp 505.660</td></tr>
+          <tr class="carried"><td>Saldo dibawa dari periode sebelumnya <small>(muncul bila ada)</small></td><td class="num">–</td><td class="num">–</td><td class="num">Rp 0</td></tr>
+        </tbody></table></div>
+        <dl class="sum"><div><dt>Total revenue bruto</dt><dd>Rp 2.368.000</dd></div><div><dt>Total share Soundfresh</dt><dd>− Rp 598.590</dd></div><div class="sub"><dt>Subtotal royalti kamu</dt><dd>Rp 1.769.410</dd></div><div class="tax"><dt>Pajak penghasilan (PPh 2,5%)</dt><dd>− Rp 44.235</dd></div><div class="final"><dt>Total diterima</dt><dd>Rp 1.725.175</dd></div></dl></div>
+      <div class="stack">
+        <div class="panel"><div class="head"><h2>Rekening dan NPWP tujuan</h2></div>
+          <dl class="kv"><div><dt>Bank</dt><dd>BCA</dd></div><div><dt>Nama pemilik rekening</dt><dd>Fachry Hidayat</dd></div><div><dt>Nomor rekening</dt><dd>••••••3786</dd></div><div><dt>Nomor NPWP</dt><dd>36.630.710.7-013.000</dd></div></dl></div>
+        <div class="panel"><div class="head"><h2>Bukti transfer dan faktur pajak</h2></div>
+          <p class="empty">Bukti transfer belum dilampirkan.</p>
+          <a class="dl" href="#"><span class="ic">▤</span><div><b>Unduh bukti transfer</b><small>slip-q1-2026.pdf</small></div><span class="go">⬇</span></a>
+          <a class="dl" href="#"><span class="ic">▤</span><div><b>Unduh faktur pajak</b><small>faktur-q1-2026.pdf</small></div><span class="go">⬇</span></a></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="panel note">Mockup, bukan data nyata. Isi halaman tetap sama (data settlement milikmu): hanya tata letak dan tampilan yang dirapikan. Rencana: (1) Transaksi Saya: kartu angka dengan aksen warna, alur status bergaris sambung dengan langkah aktif jelas, riwayat berupa tabel bersih dengan label status berwarna, di HP berubah menjadi kartu. (2) Detail: ringkasan di atas dengan total besar dan status, alur status, rincian royalty dengan kotak total yang jelas (bruto, potongan Soundfresh, subtotal, pajak penghasilan sesuai tarif di data settlement: 2,5% perorangan / 2% perusahaan, lalu total diterima; baris pajak kedua dan saldo bawaan hanya muncul bila nilainya ada), rekening/NPWP dan dokumen di samping. Kode lama (gaya gelap tertanam, skrip yang mengubah teks, warna latar hitam) diganti dengan gaya tema yang sama seperti halaman lain, sehingga terang dan gelap sama-sama terbaca. Belum ada kode atau database yang diubah.</div>
+</main>
+<script>
+function go(p){document.querySelectorAll('[data-page]').forEach(s=>s.classList.toggle('on',s.dataset.page===p));document.querySelectorAll('.switch [data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===p));window.scrollTo(0,0);}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();go(b.dataset.go);}));
+document.getElementById('theme').onclick=function(){const h=document.documentElement,l=h.dataset.theme==='dark';h.dataset.theme=l?'light':'dark';this.textContent='Tema: '+(l?'terang':'gelap');};
+</script>
+</body>
+</html>
