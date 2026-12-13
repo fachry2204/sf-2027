@@ -48,6 +48,7 @@
                 @if ($key === 'featured')
                     <label class="field">{{ __('Rilis yang tampil besar di halaman depan') }}
                         <input type="search" id="featured-q" placeholder="{{ __('Cari judul rilis atau nama artis') }}" autocomplete="off" aria-controls="featured-list">
+                        <span class="picked"><span>{{ __('Dipilih:') }} <b id="featured-picked"></b></span><button type="button" id="featured-clear" hidden>{{ __('Hapus pilihan') }}</button></span>
                         <select name="featured" id="featured-list" size="8">
                             <option value="">{{ __('Tidak ada (tampilkan sampul contoh)') }}</option>
                             @foreach ($options as $r)<option value="{{ $r->id }}" @selected((int) old('featured', $featured?->id) === $r->id)>{{ $r->title }} - {{ \App\Services\LandingSettings::artists($r) }}</option>@endforeach
@@ -87,6 +88,14 @@
         // Featured release search: every typed word must appear in the title or artist, in any order.
         const q = document.getElementById('featured-q'), list = document.getElementById('featured-list'), count = document.getElementById('featured-count');
         const all = [...list.options];
+        // The long list only appears while searching; the current choice is always named above it.
+        const picked = document.getElementById('featured-picked'), clear = document.getElementById('featured-clear');
+        function name() {
+            picked.textContent = all.find(o => o.value === list.value)?.text ?? '';
+            clear.hidden = ! list.value;
+        }
+        list.addEventListener('input', name);
+        clear.addEventListener('click', () => { list.replaceChildren(...all); list.value = ''; q.value = ''; filter(); name(); list.dispatchEvent(new Event('input', { bubbles: true })); });
         function filter() {
             const words = q.value.toLowerCase().split(/\s+/).filter(Boolean), chosen = list.value;
             let found = 0;
@@ -98,6 +107,7 @@
             });
             list.replaceChildren(...shown);
             list.value = chosen;
+            list.hidden = ! words.length;
             count.textContent = words.length ? (found ? found + ' ' + count.dataset.found : count.dataset.none) : '';
         }
         q.addEventListener('input', e => { e.stopPropagation(); filter(); });
@@ -107,6 +117,8 @@
             const first = [...list.options].find(o => o.value && q.value.toLowerCase().split(/\s+/).every(w => o.text.toLowerCase().includes(w)));
             if (first) { list.value = first.value; list.dispatchEvent(new Event('input', { bubbles: true })); }
         });
+        filter();
+        name();
         const tabs = document.querySelectorAll('[data-tab]'), form = document.querySelector('form');
         let dirty = false;
         function show(key) {

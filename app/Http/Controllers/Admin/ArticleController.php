@@ -63,8 +63,44 @@ class ArticleController extends Controller
             return back()->withInput()->withErrors(['topic' => $e->getMessage()]);
         }
         $article = Article::create($draft + ['slug' => Article::uniqueSlug($draft['title'])]);
+        $article->saveKeywords($draft['keywords']);
 
-        return redirect()->route('admin.articles.edit', $article)->with('status', __('Draf dibuat. Periksa isinya sebelum diterbitkan.'));
+        $status = __('Draf dibuat. Periksa isinya sebelum diterbitkan.');
+        // A failed picture never loses the draft: the article keeps its automatic illustration.
+        if ($problem = $this->makeImage($article, $gemini)) {
+            $status .= ' '.__('Gambar belum dibuat: :reason', ['reason' => $problem]);
+        }
+
+        return redirect()->route('admin.articles.edit', $article)->with('status', $status);
+    }
+
+    public function image(Article $article, GeminiService $gemini)
+    {
+        $problem = $this->makeImage($article, $gemini);
+
+        return $problem ? back()->withErrors(['image' => $problem]) : back()->with('status', __('Gambar baru sudah dibuat.'));
+    }
+
+    /** Returns why it failed, or null. */
+    private function makeImage(Article $article, GeminiService $gemini): ?string
+    {
+        set_time_limit(300);
+        $file = tempnam(sys_get_temp_dir(), 'art');
+        try {
+            file_put_contents($file, $gemini->image($article->title));
+            $article->saveImage($file);
+
+            return null;
+        } catch (RuntimeException $e) {
+            return $e->getMessage();
+        } finally {
+            unlink($file);
+        }
+    }
+
+    public function topics(GeminiService $gemini)
+    {
+        return response()->json($gemini->topics());
     }
 
     /** An empty draft for writing by hand. */
@@ -86,6 +122,7 @@ class ArticleController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'max:150'],
             'excerpt' => ['nullable', 'string', 'max:300'],
+            'keywords' => ['nullable', 'string', 'max:300'],
             'body' => ['required', 'string', 'max:60000'],
             'publish' => ['required', 'in:0,1'],
             'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:4096', 'dimensions:max_width=6000,max_height=6000'],
@@ -98,6 +135,9 @@ class ArticleController extends Controller
         $article->fill(['excerpt' => (string) ($data['excerpt'] ?? '')] + $data);
         $article->published_at = $data['publish'] === '1' ? ($article->published_at ?? now()) : null;
         $article->save();
+        if ($request->has('keywords')) {
+            $article->saveKeywords($data['keywords'] ?? null);
+        }
 
         if ($request->hasFile('image')) {
             try {
@@ -117,6 +157,7 @@ class ArticleController extends Controller
         if (is_file($article->uploadPath())) {
             unlink($article->uploadPath());
         }
+        $article->saveKeywords(null);
         $article->delete();
 
         return redirect()->route('admin.articles.index')->with('status', __('Artikel dihapus.'));

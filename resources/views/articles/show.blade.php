@@ -14,6 +14,7 @@
     @include('articles._head')
     @include('partials.landing-seo', ['title' => $article->title.' | SoundFresh', 'description' => $article->excerpt,
         'canonical' => $url, 'noindex' => ! $live, 'image' => $image, 'type' => 'article'])
+    <meta name="keywords" content="{{ $article->keywords() }}">
     @if ($live)
         <meta property="article:published_time" content="{{ $article->published_at->toIso8601String() }}">
         <meta property="article:modified_time" content="{{ $article->updated_at->toIso8601String() }}">
@@ -39,6 +40,15 @@
         <p class="crumb">
             <a href="{{ url('/') }}">{{ __('Beranda') }}</a> / <a href="{{ route('articles.index') }}">{{ __('Artikel') }}</a>@unless ($live) / {{ __('Draf, belum terbit') }}@endunless
         </p>
+        @can('manage-settings')
+            <div class="post-tools">
+                <a class="btn" href="{{ route('admin.articles.edit', $article) }}">{{ __('Edit artikel') }}</a>
+                <form method="POST" action="{{ route('admin.articles.destroy', $article) }}" onsubmit="return confirm(@js(__('Hapus artikel ini? Tidak bisa dikembalikan.')))">
+                    @csrf @method('DELETE')
+                    <button class="btn">{{ __('Hapus artikel') }}</button>
+                </form>
+            </div>
+        @endcan
         <h1>{{ $article->title }}</h1>
         <p class="lead">{{ $article->excerpt }}</p>
         <div class="byline">

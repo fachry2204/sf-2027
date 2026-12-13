@@ -48,6 +48,35 @@ class Article extends Model
         });
     }
 
+    private const COMMON_WORDS = 'yang dan untuk dari dengan atau pada agar bisa akan juga karena kamu anda saya kami kita ini itu ada adalah dalam lebih saat cara apa bagaimana tidak bukan sudah belum sebagai oleh para jika kalau maka serta setiap semua banyak orang di ke se nya lain the and for with';
+
+    /** Saved search keywords, else picked from the title and the most repeated words. */
+    public function keywords(): string
+    {
+        return $this->savedKeywords() ?: $this->suggestedKeywords();
+    }
+
+    public function savedKeywords(): string
+    {
+        return $this->id ? (string) Setting::read("article_keywords.{$this->id}", '') : '';
+    }
+
+    public function saveKeywords(?string $keywords): void
+    {
+        Setting::write("article_keywords.{$this->id}", trim((string) $keywords) ?: null);
+    }
+
+    public function suggestedKeywords(): string
+    {
+        $words = fn (string $text) => array_values(array_filter(
+            preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($text), -1, PREG_SPLIT_NO_EMPTY),
+            fn ($w) => mb_strlen($w) > 2 && ! in_array($w, explode(' ', self::COMMON_WORDS), true)));
+        $counts = array_count_values($words($this->text()));
+        arsort($counts);
+
+        return implode(', ', array_slice(array_unique([...$words((string) $this->title), ...array_keys($counts)]), 0, 8));
+    }
+
     /** The body as plain text. */
     public function text(): string
     {

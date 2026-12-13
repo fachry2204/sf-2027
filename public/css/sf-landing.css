@@ -386,3 +386,5 @@ section.wrap[id]::before{content:"";position:absolute;z-index:-1;left:50%;top:40
 /* Release covers on the sleeves of the releases page. */
 .deck [class^=card] img{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;border-radius:inherit;transition:opacity .45s}
 .deck [class^=card] img.is-loading{opacity:0}
+.post-tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.post-tools .btn{min-height:44px;cursor:pointer}

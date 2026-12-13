@@ -59,3 +59,27 @@ input[type=file]{min-height:44px;font:inherit;font-weight:400;color:var(--muted)
 select[size]{padding:6px;max-height:320px}
 select[size] option{padding:8px 10px;border-radius:8px}
 select[size] option:checked{background:linear-gradient(90deg,#ED3024,#FF9629);color:#fff}
+select[size][hidden],.picked button[hidden]{display:none}
+.picked{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.picked button{min-height:36px;padding:0 14px;border:1px solid currentColor;border-radius:10px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.row-item{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row-item .row-link{flex:1 1 260px}
+.row-item .btn.del{color:var(--bad)}
+.drop{position:relative;display:grid;justify-items:center;gap:4px;padding:22px;text-align:center;border:2px dashed var(--line);border-radius:16px;background:var(--field);cursor:pointer}
+.drop:hover,.drop:focus-within{border-color:#FF9629}
+.drop input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.drop svg{width:36px;height:36px;fill:none;stroke:#FF9629;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.drop b{font-size:16px}
+.drop small{color:var(--muted)}
+.drop #drop-status:not(:empty){color:var(--text);font-weight:600}
+textarea[hidden]{display:none}
+.toastui-editor-defaultUI,.toastui-editor-dark .toastui-editor-defaultUI{font-weight:400}
+.toastui-editor-contents{font-size:15px}
+.copy-prompt{display:grid;gap:6px;justify-items:start}
+.copy-prompt textarea{width:100%}
+.copy-prompt textarea[hidden]{display:none}
+.topics{display:grid;gap:8px}
+.topics[hidden]{display:none}
+.topics ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.topics li button{width:100%;min-height:44px;padding:8px 14px;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--text);font:inherit;font-weight:500;cursor:pointer}
+.topics li button:hover{border-color:#FF9629}

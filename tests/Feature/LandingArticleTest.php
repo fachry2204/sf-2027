@@ -18,7 +18,7 @@ class LandingArticleTest extends TestCase
     public function test_only_admins_generate_and_drafts_stay_private_until_published(): void
     {
         Http::fake(['generativelanguage.googleapis.com/*' => Http::response(['candidates' => [['content' => ['parts' => [['text' => json_encode([
-            'title' => 'Cara Rilis Lagu Uji', 'excerpt' => 'Ringkasan uji', 'body' => "## Langkah\n\n<script>alert(1)</script>\n\n[x](javascript:alert(1))",
+            'title' => 'Cara Rilis Lagu Uji', 'excerpt' => 'Ringkasan uji', 'keywords' => ['rilis lagu uji', 'distribusi musik uji'], 'body' => "## Langkah\n\n<script>alert(1)</script>\n\n[x](javascript:alert(1))",
         ])]]]]]])]);
 
         $this->actingAs(User::factory()->create())->post(route('admin.articles.generate'), ['topic' => 'x'])->assertForbidden();
@@ -33,6 +33,7 @@ class LandingArticleTest extends TestCase
         $this->actingAs($admin)->post(route('admin.articles.generate'), ['topic' => 'cara rilis'])->assertSessionHasNoErrors();
         $article = Article::where('slug', 'cara-rilis-lagu-uji')->firstOrFail();
         $this->assertNull($article->published_at);
+        $this->assertSame('rilis lagu uji, distribusi musik uji', $article->keywords());
         Http::assertSent(fn ($r) => $r->hasHeader('x-goog-api-key', 'kunci-uji-1234567890abcdef'));
 
         $this->app['auth']->forgetGuards();
@@ -120,5 +121,72 @@ class LandingArticleTest extends TestCase
 
         $this->get('/artikel/rahasia-uji')->assertNotFound();
         $this->get('/artikel')->assertOk()->assertDontSee('Rahasia');
+    }
+
+    public function test_keywords_are_picked_from_the_article_when_none_are_saved(): void
+    {
+        $article = Article::create(['title' => 'Promosi Lagu Baru', 'slug' => 'promosi-lagu-baru-uji', 'excerpt' => '',
+            'body' => 'Playlist playlist playlist untuk pendengar yang baru.', 'published_at' => now()->subMinute()]);
+
+        $this->assertStringStartsWith('promosi, lagu, baru, playlist', $article->keywords());
+        $this->get('/artikel/promosi-lagu-baru-uji')->assertOk()->assertSee('<meta name="keywords" content="promosi, lagu, baru, playlist', false);
+        // Edit and delete appear on the article only for those who may manage it.
+        $this->get('/artikel/promosi-lagu-baru-uji')->assertDontSee('post-tools', false);
+        Gate::before(fn () => true);
+        $this->actingAs(User::factory()->create())->get('/artikel/promosi-lagu-baru-uji')->assertSee(route('admin.articles.edit', $article), false);
+        $this->get(route('admin.articles.index'))->assertSee('row-item', false);
+        $this->get(route('admin.articles.edit', $article))->assertSee('toastui-editor-all.min.js', false)
+            ->assertSee('gemini.google.com/app', false)->assertSee('judul artikel ini: &quot;__TITLE__&quot;', false);
+        $this->get(route('admin.articles.index'))->assertSee('Topik: __TOPIC__', false);
+        $article->saveKeywords('kata saya');
+        $this->assertSame('kata saya', $article->keywords());
+    }
+
+    public function test_gemini_draws_the_article_picture_and_a_refusal_keeps_the_old_one(): void
+    {
+        $png = imagecreatetruecolor(32, 18);
+        ob_start();
+        imagepng($png);
+        $png = base64_encode(ob_get_clean());
+        Http::fake([
+            '*v1beta/models?*' => Http::response(['models' => [['name' => 'models/gemini-2.5-flash-image', 'supportedGenerationMethods' => ['generateContent']]]]),
+            '*gemini-2.5-flash-image:generateContent' => Http::sequence()
+                ->push(['candidates' => [['content' => ['parts' => [['inlineData' => ['data' => $png]]]]]]])
+                ->push([], 429),
+        ]);
+        Gate::before(fn () => true);
+        $admin = User::factory()->create();
+        $this->actingAs($admin)->post(route('admin.articles.key'), ['gemini_key' => 'kunci-uji-1234567890abcdef', 'gemini_model' => 'gemini-2.5-flash']);
+        // A high id so the test can never overwrite a real upload in public/.
+        $article = (new Article)->forceFill(['id' => 990000001, 'title' => 'Foto Uji', 'slug' => 'foto-uji', 'excerpt' => 'x', 'body' => 'x']);
+        $article->save();
+
+        try {
+            $this->actingAs($admin)->post(route('admin.articles.image', $article))->assertSessionHasNoErrors();
+            $this->assertSame([1200, 630], array_slice(getimagesize($article->uploadPath()), 0, 2));
+            Http::assertSent(fn ($r) => str_contains(json_encode($r->data()), 'Foto Uji'));
+
+            $this->actingAs($admin)->post(route('admin.articles.image', $article))->assertSessionHasErrors('image');
+            $this->assertFileExists($article->uploadPath());
+        } finally {
+            @unlink($article->uploadPath());
+        }
+    }
+
+    public function test_topic_ideas_come_from_gemini_or_the_built_in_list(): void
+    {
+        $this->actingAs(User::factory()->create())->postJson(route('admin.articles.topics'))->assertForbidden();
+        Gate::before(fn () => true);
+        $admin = User::factory()->create();
+        Setting::write('gemini_key', null);
+        $this->actingAs($admin)->postJson(route('admin.articles.topics'))->assertOk()->assertJsonPath('source', 'list')->assertJsonCount(8, 'topics');
+
+        Http::fake(['*generateContent' => Http::sequence()->push([], 429)
+            ->push(['candidates' => [['content' => ['parts' => [['text' => "Berikut topiknya:\n1. Aturan baru royalti streaming\n- Publishing untuk pencipta lagu"]]]]]])]);
+        Setting::write('gemini_key', \Illuminate\Support\Facades\Crypt::encryptString('kunci-uji-1234567890abcdef'));
+        Setting::write('gemini_model', 'gemini-2.5-flash');
+        // Search is refused, so the plain request answers.
+        $this->actingAs($admin)->postJson(route('admin.articles.topics'))->assertOk()
+            ->assertExactJson(['source' => 'model', 'topics' => ['Aturan baru royalti streaming', 'Publishing untuk pencipta lagu']]);
     }
 }

@@ -71,6 +71,57 @@ class GeminiService
         return $best;
     }
 
+    /**
+     * A realistic photo for an article, as image bytes. Image models are looked up like the text ones.
+     *
+     * @throws RuntimeException with a message safe to show
+     */
+    public function image(string $title): string
+    {
+        if (! $this->key()) {
+            throw new RuntimeException(__('Isi API key Gemini terlebih dahulu.'));
+        }
+        $counter = 'gemini.images.'.today()->toDateString();
+        if ((int) Cache::get($counter, 0) >= self::DAILY_LIMIT) {
+            throw new RuntimeException(__('Batas :n gambar per hari sudah tercapai.', ['n' => self::DAILY_LIMIT]));
+        }
+        $list = $this->send(fn ($http) => $http->get(self::API.'models', ['pageSize' => 1000]));
+        if ($list->failed()) {
+            throw $this->refused($list->status());
+        }
+        $models = collect($list->json('models', []))
+            ->filter(fn ($m) => in_array('generateContent', $m['supportedGenerationMethods'] ?? [], true))
+            ->map(fn ($m) => preg_replace('~^models/~', '', $m['name'] ?? ''))
+            ->filter(fn ($name) => preg_match('~^gemini-.*image~', $name))
+            // Flash before pro (cheaper), stable before preview, newest first.
+            ->sortByDesc(fn ($name) => [str_contains($name, 'flash'), ! str_contains($name, 'preview'), (float) preg_replace('~^gemini-([\d.]+).*~', '$1', $name)])
+            ->values();
+        if ($models->isEmpty()) {
+            throw new RuntimeException(__('API key ini tidak memiliki model pembuat gambar.'));
+        }
+        Cache::put($counter, (int) Cache::get($counter, 0) + 1, now()->endOfDay());
+        $payload = [
+            'contents' => [['role' => 'user', 'parts' => [['text' => self::imagePrompt($title)]]]],
+            'generationConfig' => ['responseModalities' => ['TEXT', 'IMAGE'], 'imageConfig' => ['aspectRatio' => '16:9']],
+        ];
+        foreach ($models->take(3) as $model) {
+            $response = $this->send(fn ($http) => $http->post(self::API.'models/'.rawurlencode($model).':generateContent', $payload));
+            if ($response->status() !== 404) {
+                break;
+            }
+        }
+        if ($response->status() === 429) {
+            throw new RuntimeException(__('Kuota gambar Gemini habis. Pembuatan gambar biasanya perlu API key dengan penagihan aktif.'));
+        }
+        if ($response->failed()) {
+            throw $this->refused($response->status());
+        }
+        $data = collect($response->json('candidates.0.content.parts', []))->pluck('inlineData.data')->filter()->first();
+
+        return (is_string($data) ? base64_decode($data, true) : false)
+            ?: throw new RuntimeException(__('Gemini tidak mengirim gambar. Coba lagi.'));
+    }
+
     private function send(\Closure $request): \Illuminate\Http\Client\Response
     {
         try {
@@ -90,8 +141,78 @@ class GeminiService
         });
     }
 
+    /** The writing rules, shared by the API call and the prompt copied by hand. */
+    private const ARTICLE_RULES = 'Kamu penulis konten SEO berbahasa Indonesia untuk SoundFresh, aggregator dan publishing musik. '
+        .'Tulis artikel yang berguna bagi musisi, 600 sampai 900 kata, bahasa yang jelas. '
+        .'Jangan mengarang angka, harga, statistik, kutipan, nama orang, atau fitur SoundFresh. '
+        .'Jika kata kunci kosong, pilih sendiri 5 sampai 8 frasa yang dicari musisi untuk topik itu, dan pakai secara wajar di judul, ringkasan, dan isi. ';
+
+    /** For pasting into the Gemini app when the API cannot be used. */
+    public static function articlePrompt(string $topic, string $keywords): string
+    {
+        return self::ARTICLE_RULES."\n\nTopik: {$topic}\nKata kunci: {$keywords}\n\n"
+            .'Susun jawabannya: Judul (maksimal 70 karakter), Ringkasan (maksimal 155 karakter), Kata kunci (dipisah koma), '
+            .'lalu Isi artikel dengan beberapa subjudul, tanpa mengulang judul.';
+    }
+
+    public static function topicsPrompt(): string
+    {
+        return 'Hari ini '.now()->locale('id')->translatedFormat('j F Y').'. Rekomendasikan 8 topik artikel yang sedang banyak dicari musisi Indonesia '
+            .'seputar aggregator musik, publishing musik, streaming, dan peraturan terbaru platform (Spotify, Apple Music, YouTube, TikTok). '
+            .'Jawab hanya daftar judul topik dalam bahasa Indonesia, satu per baris, tanpa nomor dan tanpa penjelasan.';
+    }
+
+    /** Used when Gemini cannot be asked. General subjects, not this week's news. */
+    private const EVERGREEN_TOPICS = [
+        'Cara memilih aggregator musik untuk merilis lagu pertama',
+        'Apa itu publishing musik dan kenapa pencipta lagu membutuhkannya',
+        'Dari mana royalti streaming berasal dan kapan cair',
+        'Cara menambah stream lagu tanpa melanggar aturan platform',
+        'Stream palsu: risiko lagu diturunkan dan royalti ditahan',
+        'Menyiapkan jadwal rilis agar lagu bisa masuk playlist',
+        'Aturan cover lagu dan sampel sebelum merilis di platform',
+        'Split sheet: membagi hak cipta lagu yang dibuat bersama',
+    ];
+
     /**
-     * @return array{title: string, excerpt: string, body: string}
+     * Topic ideas, from the best source that answers: Gemini with Google Search, Gemini alone, then the built-in list.
+     *
+     * @return array{source: string, topics: list<string>}
+     */
+    public function topics(): array
+    {
+        if ($this->key()) {
+            try {
+                $url = self::API.'models/'.rawurlencode($this->model() ?: $this->detect()).':generateContent';
+                $ask = ['contents' => [['role' => 'user', 'parts' => [['text' => self::topicsPrompt()]]]]];
+                foreach (['search' => $ask + ['tools' => [['google_search' => (object) []]]], 'model' => $ask] as $source => $payload) {
+                    $response = $this->send(fn ($http) => $http->post($url, $payload));
+                    $text = collect($response->successful() ? $response->json('candidates.0.content.parts', []) : [])->pluck('text')->implode('');
+                    $topics = collect(preg_split('/\R/u', $text))
+                        ->map(fn ($line) => trim(preg_replace('/^\s*(?:\d+[.)]|[-*•])\s*/u', '', $line), " \t\"*#"))
+                        ->filter(fn ($line) => mb_strlen($line) >= 15 && mb_strlen($line) <= 150 && ! str_ends_with($line, ':'))
+                        ->take(8)->values()->all();
+                    if ($topics) {
+                        return compact('source', 'topics');
+                    }
+                }
+            } catch (RuntimeException) {
+                // fall through to the built-in list
+            }
+        }
+
+        return ['source' => 'list', 'topics' => self::EVERGREEN_TOPICS];
+    }
+
+    public static function imagePrompt(string $title): string
+    {
+        return "Buatkan gambar yang realistis sesuai dengan judul artikel ini: \"{$title}\". "
+            .'Gaya foto asli dengan pencahayaan alami, suasana musik di Indonesia, format lanskap 16:9. '
+            .'Tanpa tulisan, huruf, logo, atau watermark. Jangan menampilkan tokoh terkenal.';
+    }
+
+    /**
+     * @return array{title: string, excerpt: string, body: string, keywords: string}
      *
      * @throws RuntimeException with a message safe to show
      */
@@ -106,10 +227,8 @@ class GeminiService
             throw new RuntimeException(__('Batas :n artikel per hari sudah tercapai.', ['n' => self::DAILY_LIMIT]));
         }
 
-        $system = 'Kamu penulis konten SEO berbahasa Indonesia untuk SoundFresh, aggregator dan publishing musik. '
-            .'Tulis artikel yang berguna bagi musisi, 600 sampai 900 kata, bahasa yang jelas. '
-            .'Jangan mengarang angka, harga, statistik, kutipan, nama orang, atau fitur SoundFresh. '
-            .'Jawab hanya JSON: {"title": maksimal 70 karakter, "excerpt": maksimal 155 karakter, "body": Markdown dengan beberapa subjudul "##", tanpa judul utama}.';
+        $system = self::ARTICLE_RULES
+            .'Jawab hanya JSON: {"title": maksimal 70 karakter, "excerpt": maksimal 155 karakter, "keywords": kata kunci yang dipakai, dipisah koma, "body": Markdown dengan beberapa subjudul "##", tanpa judul utama}.';
         Cache::put($counter, (int) Cache::get($counter, 0) + 1, now()->endOfDay());
 
         $payload = [
@@ -148,6 +267,8 @@ class GeminiService
             'title' => mb_substr(trim($data['title']), 0, 150),
             'excerpt' => mb_substr(trim($data['excerpt']), 0, 300),
             'body' => trim($data['body']),
+            // Optional in the answer: the article derives its own when this is empty.
+            'keywords' => mb_substr(trim(implode(', ', (array) ($data['keywords'] ?? '')) ?: $keywords), 0, 300),
         ];
     }
 }

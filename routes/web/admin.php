@@ -71,8 +71,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::post('/', 'store')->name('admin.articles.store');
                 Route::post('gemini', 'key')->name('admin.articles.key');
                 Route::post('generate', 'generate')->middleware('throttle:10,1')->name('admin.articles.generate');
+                Route::post('topik', 'topics')->middleware('throttle:10,1')->name('admin.articles.topics');
                 Route::get('{article}', 'edit')->whereNumber('article')->name('admin.articles.edit');
                 Route::post('{article}', 'update')->whereNumber('article')->name('admin.articles.update');
+                Route::post('{article}/gambar', 'image')->whereNumber('article')->middleware('throttle:10,1')->name('admin.articles.image');
                 Route::delete('{article}', 'destroy')->whereNumber('article')->name('admin.articles.destroy');
             });
             Route::post('/', [LandingPageController::class, 'update'])->name('admin.landing.update');
