@@ -110,7 +110,7 @@ class OverviewExport
                 [['Period', ($r['from'] ?? 'all').' to '.$r['to']], ['Platform', $ov['platform'] ?? 'All'], ['Data through', $ov['freshness']['through']], []],
                 [['Metric', 'Value', 'Change vs previous period (%)']],
                 array_map(fn ($k) => [$k['label'], $k['value'] ?? 'Data not provided by source', $k['change']], $ov['kpis']),
-                [[], ['Royalty reported (Rp)', $ov['royalty']['reported']], ['Royalty paid, all time (Rp)', $ov['royalty']['paid']], ['Outstanding, all time (Rp)', $ov['royalty']['outstanding']]],
+                [[], ['Royalty reported (Rp)', $ov['royalty']['reported']], ['Transferred to artists, all time (Rp)', $ov['royalty']['paid']], ['Not yet transferred, current (Rp)', $ov['royalty']['outstanding']]],
             ),
             'Trend' => array_merge([['Month', 'Streams', $rev, 'Previous streams', 'Previous '.lcfirst($rev)]],
                 $ov['trend']->map(fn ($t) => [$t['label'], $t['streams'], $t['revenue'], $t['prevStreams'], $t['prevRevenue']])->all()),

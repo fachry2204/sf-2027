@@ -75,8 +75,8 @@
     {{-- Revenue --}}
     <section class="an-pane" data-pane="revenue">
         <p class="an-intro">{{ __('How much money came in, and how it is split between artists and SoundFresh.') }}</p>
-        @include('analytics._royalty', ['ov' => $ov])
-        @include('admin.analytics._money', compact('r', 'rp', 'delta'))
+        @include('admin.analytics._money', compact('r', 'rp', 'delta', 'periodLabel'))
+        @include('analytics._royalty', ['ov' => $ov, 'isAdmin' => true])
         <div class="an-g3">
             <div class="an-sec an-kpi" style="--a:#d97706"><span>{{ __('Per 1,000 streams') }}</span><strong>{{ $rp($r['per1000']) }}</strong>{!! $delta($r['change']['per1000']) !!}<small>{{ __('Average earning per 1,000 plays.') }}</small></div>
             <div class="an-sec an-kpi" style="--a:#2563eb"><span>{{ __('SoundFresh share') }}</span><strong>{{ $dec($r['systemShare']) }}%</strong><small>{{ __('Of total revenue.') }}</small></div>

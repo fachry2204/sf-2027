@@ -117,7 +117,7 @@
     {{-- Earnings --}}
     <section class="an-pane" data-pane="revenue">
         <p class="an-intro">{{ __('What you earned from your streams. Payouts are shown in My Transactions.') }}</p>
-        @include('analytics._royalty', ['ov' => $ov])
+        @include('analytics._royalty', ['ov' => $ov, 'isAdmin' => false])
         <div class="an-g3">
             <div class="an-sec an-kpi" style="--a:#16a34a"><span>{{ __('Earnings this period') }}</span><strong>{{ $rp($r['revenue']) }}</strong>{!! $delta($r['change']['revenue']) !!}</div>
             <div class="an-sec an-kpi" style="--a:#2563eb"><span>{{ __('Earnings all time') }}</span><strong>{{ $rp($r['allTime']) }}</strong></div>

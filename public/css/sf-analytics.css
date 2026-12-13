@@ -440,3 +440,5 @@ html[data-bs-theme] body.sf-app .an-in.an-kpi.is-bad { border-left-color:var(--a
 html[data-bs-theme] body.sf-app .an-in.an-kpi:not(.is-good):not(.is-warn):not(.is-bad) { border-left-color:var(--ds-line-strong); }
 html[data-bs-theme] body.sf-app .an-in>ul { margin:0; padding-left:18px; color:var(--ds-text-2); }
 html[data-bs-theme] body.sf-app .an-in>ul li { margin-bottom:4px; }
+html[data-bs-theme] body.sf-app .ov-roy-head { font-size:1.05rem; font-weight:700; margin:4px 0 0; }
+@media (min-width:768px) { html[data-bs-theme] body.sf-app .ov-roy.is-two { grid-template-columns:repeat(2,minmax(0,1fr)); } }

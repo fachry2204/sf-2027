@@ -135,7 +135,9 @@ class OverviewAnalytics
         })->values();
 
         // Payouts are per quarterly settlement, not per month, so paid / outstanding are all-time (after tax), not tied to the period.
-        $settled = fn (array $statuses) => (float) $owned(DB::table('settlements'))->whereIn('status', $statuses)->sum('total');
+        // A carried-over row marked skip_carryover_check is already inside a later settlement, so it is not counted again.
+        $settled = fn (array $statuses) => (float) $owned(DB::table('settlements'))->whereIn('status', $statuses)
+            ->where(fn ($q) => $q->where('status', '!=', 'carried_over')->orWhere('skip_carryover_check', false))->sum('total');
         $royalty = ['reported' => (float) $now->revenue, 'paid' => $settled(['transferred']), 'outstanding' => $settled(['pending', 'carried_over'])];
 
         [$topNow, $topPrev] = [$this->topTracks($profileId, $window, $useRows ? $rows : null, $rev), $prev ? $this->topTracks($profileId, $prev, $useRows ? $rows : null, $rev, false) : collect()];

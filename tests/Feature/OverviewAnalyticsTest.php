@@ -98,6 +98,9 @@ class OverviewAnalyticsTest extends TestCase
         $set = fn (int $p, string $status, int $total) => DB::table('settlements')->insert(['profileid' => $p, 'type' => 'aggregator', 'recipient_type' => 'x', 'recipient_id' => $p,
             'gross' => $total, 'aggregator' => 0, 'subtotal' => $total, 'tax' => 0, 'tax2' => 0, 'total' => $total, 'taxrate' => 0, 'taxrate2' => 0, 'status' => $status, 'skip_carryover_check' => 0, 'created_at' => now(), 'updated_at' => now()]);
         $set($a, 'transferred', 500); $set($a, 'pending', 200); $set($a, 'carried_over', 50); $set($a, 'cancelled', 999); $set($b, 'transferred', 7000);
+        // already absorbed into a later settlement: must not be counted twice
+        $set($a, 'carried_over', 4000);
+        DB::table('settlements')->where('total', 4000)->update(['skip_carryover_check' => 1]);
 
         $mine = app(OverviewAnalytics::class)->build($a, '6')['royalty'];
         $this->assertSame(500.0, $mine['paid']);
