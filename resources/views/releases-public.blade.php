@@ -86,6 +86,32 @@
             const az = box.querySelector('.az'), on = az && az.querySelector('[aria-current]');
             if (on) az.scrollLeft = on.offsetLeft - az.offsetLeft - az.clientWidth / 2;
         };
+        // The sleeves at the top show the covers of the releases listed below, and keep changing.
+        const deck = document.querySelector('.deck'), sleeves = [...deck.querySelectorAll('.card0, .card1, .card2')]
+            .sort((a, b) => a.className.localeCompare(b.className)); // front first
+        let covers = [], at = 0;
+        const show = () => sleeves.forEach((sleeve, i) => {
+            const src = covers.length > i ? covers[(at + i) % covers.length] : null;
+            let img = sleeve.querySelector('img');
+            if (! src) return img?.remove();
+            if (! img) { img = sleeve.appendChild(new Image()); img.alt = ''; }
+            if (img.getAttribute('src') === src) return;
+            img.classList.add('is-loading');
+            img.onload = () => img.classList.remove('is-loading');
+            img.src = src;
+        });
+        const gather = first => {
+            covers = [...box.querySelectorAll('.cover img')].map(img => img.getAttribute('src'));
+            // A search starts on its best match; the plain list starts somewhere new on every visit.
+            at = first || ! covers.length ? 0 : Math.floor(Math.random() * covers.length);
+            show();
+        };
+        setInterval(() => {
+            if (covers.length < 2 || document.hidden || deck.matches(':hover')) return;
+            at = (at + 1) % covers.length;
+            show();
+        }, 3500);
+        gather(input.value.trim() !== '');
         let timer, request;
         async function search() {
             const q = input.value.trim(), url = new URL(form.action || location.pathname, location.origin);
@@ -100,6 +126,7 @@
                 box.innerHTML = page.getElementById('hasil').innerHTML;
                 history.replaceState(null, '', url);
                 box.setAttribute('aria-busy', 'false');
+                gather(q !== '');
                 centre();
             } catch (e) {
                 if (e.name !== 'AbortError') location.assign(url); // fall back to a normal page load

@@ -382,4 +382,7 @@ section.wrap[id]::before{content:"";position:absolute;z-index:-1;left:50%;top:40
 .sleeve .play:hover{transform:rotate(7deg) scale(1.08)}
 .sleeve .play:focus-visible{outline:3px solid #fff;outline-offset:6px}
 /* The record keeps turning, slowly, even when the device turns animations off (asked for by the owner). */
-@media (prefers-reduced-motion:reduce){.stage .vinyl{animation:spin 14s linear infinite!important}}
+@media (prefers-reduced-motion:reduce){.stage .vinyl,.deck .vinyl{animation:spin 14s linear infinite!important}}
+/* Release covers on the sleeves of the releases page. */
+.deck [class^=card] img{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;border-radius:inherit;transition:opacity .45s}
+.deck [class^=card] img.is-loading{opacity:0}
