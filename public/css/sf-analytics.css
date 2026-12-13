@@ -415,3 +415,8 @@ html[data-bs-theme] body.sf-app .ov3-cols .ov3-col:is(:hover,:focus) .ov3-tip { 
     html[data-bs-theme] body.sf-app :is(.ov-ic,.ov-pi,.ov-av,.ov-cc) { animation:ov-pop .45s cubic-bezier(.3,1.5,.5,1) .25s backwards; }
     html[data-bs-theme] body.sf-app .ov-map { animation:ov-fade 1.2s ease-out .2s backwards; }
 }
+/* Insight tab shows one service at a time. */
+html[data-bs-theme] body.sf-app .an-tabs.an-views button[aria-pressed="true"] { color:#fff; background:var(--ds-gradient); box-shadow:0 6px 14px rgba(237,48,36,.25); }
+html[data-bs-theme] body.sf-app .an-views { justify-self:start; }
+html[data-bs-theme] body.sf-app [data-view="aggregator"] [data-svc="publishing"], html[data-bs-theme] body.sf-app [data-view="publishing"] [data-svc="aggregator"] { display:none; }
+html[data-bs-theme] body.sf-app .an-places .an-row { grid-template-columns:minmax(0,1.3fr) minmax(70px,1fr) auto; }

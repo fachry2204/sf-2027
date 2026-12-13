@@ -6,6 +6,7 @@ use App\Models\Release;
 use App\Models\Track;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Platform-wide figures for the admin Analytics page. Read-only; every number comes
@@ -68,6 +69,7 @@ class AnalyticsService
             'publishing' => (clone $profiles)->where('feature_publishing', 1)->count(),
             'mcn' => (clone $profiles)->where('feature_mcn', 1)->count(),
         ];
+        $company = (clone $profiles)->where('is_company', 1)->count();
         $cut = now()->subDays(90);
         $releasedEver = (int) DB::table('releases')->where('status', 'released')->distinct()->count('profileid');
         $active90 = (int) DB::table('releases')->where('created_at', '>=', $cut)->distinct()->count('profileid');
@@ -96,8 +98,8 @@ class AnalyticsService
             'monthly' => $monthly,
             'platforms' => $platforms, 'countries' => $countries, 'artists' => $artists, 'topTracks' => $topTracks,
             'catalog' => ['status' => $catalog, 'tracks' => Track::count(), 'albums' => Release::where('type', 'album')->count(), 'stuck' => $stuck],
-            'users' => ['registered' => $registered, 'verified' => $verified, 'pending' => max(0, $registered - $verified), 'features' => $features,
-                'inactive90' => $inactive, 'newPerMonth' => $newUsers],
+            'users' => ['registered' => $registered, 'verified' => $verified, 'pending' => max(0, $registered - $verified), 'personal' => $registered - $company, 'company' => $company, 'features' => $features,
+                'inactive90' => $inactive, 'newPerMonth' => $newUsers, 'locations' => $this->locations()],
             'publishing' => ['total' => $pubTotal, 'completed' => $pubDone, 'status' => $pubStatus,
                 'completion' => $pubTotal ? round($pubDone / $pubTotal * 100, 1) : 0,
                 'penetration' => $features['aggregator'] ? round($features['publishing'] / $features['aggregator'] * 100, 1) : 0,
@@ -112,6 +114,43 @@ class AnalyticsService
     }
 
     /** Counts per month for the last six months, oldest first. */
+    /**
+     * Where users live, top 10 per level. Newer profiles store region codes, older ones free text.
+     *
+     * @return array<string, array{top: array<string, int>, blank: int}>
+     */
+    private function locations(): array
+    {
+        $rows = DB::table('user_profiles')->selectRaw('country, provinceid, state, cityid, city, COUNT(*) n')
+            ->groupBy('country', 'provinceid', 'state', 'cityid', 'city')->get();
+        // The region table is imported from database/sql, not created by a migration.
+        $names = Schema::hasTable('wilayah')
+            ? DB::table('wilayah')->whereIn('kode', $rows->pluck('provinceid')->merge($rows->pluck('cityid'))->filter()->unique())->pluck('nama', 'kode')
+            : collect();
+        $levels = [
+            'country' => fn ($r) => $r->country ? (\Locale::getDisplayRegion('-'.$r->country, app()->getLocale()) ?: $r->country) : '',
+            'province' => fn ($r) => $names->get($r->provinceid) ?? $r->state,
+            'city' => fn ($r) => $names->get($r->cityid) ?? $r->city,
+        ];
+
+        return array_map(function ($name) use ($rows) {
+            $counts = [];
+            $blank = 0;
+            foreach ($rows as $row) {
+                $label = trim((string) $name($row));
+                if ($label === '' || $label === '-') {
+                    $blank += $row->n;
+
+                    continue;
+                }
+                $counts[$label] = ($counts[$label] ?? 0) + $row->n;
+            }
+            arsort($counts);
+
+            return ['top' => array_slice($counts, 0, 10, true), 'blank' => $blank];
+        }, $levels);
+    }
+
     private function lastMonths($query): array
     {
         $rows = $query->where('created_at', '>=', now()->startOfMonth()->subMonths(5))

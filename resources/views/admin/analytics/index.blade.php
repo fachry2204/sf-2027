@@ -100,8 +100,10 @@
     {{-- Users --}}
     <section class="an-pane" data-pane="users">
         <p class="an-intro">{{ __('Who is on the platform, how fast it grows, and how many actually use the services.') }}</p>
-        <div class="an-g4">
+        <div class="an-g3">
             <div class="an-sec an-kpi" style="--a:#2563eb"><span>{{ __('Registered users') }}</span><strong>{{ $n($d['users']['registered']) }}</strong></div>
+            <div class="an-sec an-kpi" style="--a:#7c3aed"><span>{{ __('Personal users') }}</span><strong>{{ $n($d['users']['personal']) }}</strong></div>
+            <div class="an-sec an-kpi" style="--a:#0891b2"><span>{{ __('Company users') }}</span><strong>{{ $n($d['users']['company']) }}</strong></div>
             <div class="an-sec an-kpi" style="--a:#16a34a"><span>{{ __('Verified') }}</span><strong>{{ $n($d['users']['verified']) }}</strong></div>
             <div class="an-sec an-kpi" style="--a:#d97706"><span>{{ __('Not verified yet') }}</span><strong>{{ $n($d['users']['pending']) }}</strong></div>
             <div class="an-sec an-kpi" style="--a:#ed3024"><span>{{ __('Artists without a release in 90 days') }}</span><strong>{{ $n($d['users']['inactive90']) }}</strong><small>{{ __('Verified aggregator artists to re-engage.') }}</small></div>
@@ -109,6 +111,13 @@
         <div class="an-g2">
             <div class="an-sec"><div class="an-bar"><div><h2>{{ __('New users per month') }}</h2><small>{{ __('Last 6 months') }}</small></div></div><div class="an-chart" role="img" aria-label="{{ __('New users per month') }}">@php $um = max(1, collect($d['users']['newPerMonth'])->max('n')); @endphp @foreach ($d['users']['newPerMonth'] as $m)<div class="an-col"><div class="an-bw"><span>{{ $n($m['n']) }}</span><i style="height:{{ max(1, round($m['n'] / $um * 85)) }}%"></i></div><b>{{ $m['label'] }}</b></div>@endforeach</div></div>
             <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Feature usage') }}</h2><small>{{ __('Users with each feature on') }}</small></div></div><div class="an-rows">@php $fm = max(1, max($d['users']['features'])); @endphp @foreach (['aggregator' => 'Aggregator', 'publishing' => 'Publishing', 'mcn' => 'MCN'] as $k => $label)<div class="an-row"><span>{{ $label }}</span><span class="t"><i style="width:{{ round($d['users']['features'][$k] / $fm * 100) }}%"></i></span><span>{{ $n($d['users']['features'][$k]) }}</span></div>@endforeach</div></div>
+        </div>
+        <div class="an-g3">
+            @foreach (['country' => __('Users by country'), 'province' => __('Users by province'), 'city' => __('Users by city')] as $k => $heading)
+                @php $loc = $d['users']['locations'][$k]; $lm = max(1, ...array_values($loc['top']) ?: [1]); @endphp
+                <div class="an-sec"><div class="an-bar"><div><h2>{{ $heading }}</h2><small>{{ __('Top 10, all time. :n profiles not filled in.', ['n' => $n($loc['blank'])]) }}</small></div></div>
+                    <div class="an-rows an-places">@forelse ($loc['top'] as $place => $count)<div class="an-row"><span>{{ $place }}</span><span class="t"><i style="width:{{ round($count / $lm * 100) }}%"></i></span><span>{{ $n($count) }}</span></div>@empty<p class="muted">{{ __('No data yet') }}</p>@endforelse</div></div>
+            @endforeach
         </div>
         <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Growth funnel') }}</h2><small>{{ __('from sign-up to using the services') }}</small></div></div><div class="an-rows">@php $fmax = max(1, max($d['funnel'])); @endphp @foreach (['registered' => __('Registered'), 'verified' => __('Verified'), 'released' => __('Has a published release'), 'publishing' => __('Uses Publishing'), 'active90' => __('Released in the last 90 days')] as $k => $label)<div class="an-row"><span>{{ $label }}</span><span class="t"><i style="width:{{ round($d['funnel'][$k] / $fmax * 100) }}%"></i></span><span>{{ $n($d['funnel'][$k]) }}</span></div>@endforeach</div></div>
     </section>
@@ -131,33 +140,38 @@
     </section>
 
     {{-- Insights --}}
-    <section class="an-pane" data-pane="insight">
+    <section class="an-pane" data-pane="insight" data-view="aggregator">
         <p class="an-intro">{{ __('What the numbers mean for SoundFresh as an aggregator and as a publisher, and what to do next.') }}</p>
-        <div class="an-g2e">
-            <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Aggregator insights') }}</h2><small>{{ __('calculated from the data') }}</small></div></div><div class="an-ins">@include('admin.analytics._insights', ['items' => collect($d['insights'])->where('service', 'aggregator')])</div></div>
-            <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Publishing insights') }}</h2><small>{{ __('calculated from the data') }}</small></div></div><div class="an-ins">@include('admin.analytics._insights', ['items' => collect($d['insights'])->where('service', 'publishing')])</div></div>
+        <div class="an-tabs an-views" role="group" aria-label="{{ __('Service') }}">
+            @foreach (['aggregator', 'publishing'] as $k)
+                <button type="button" data-show="{{ $k }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">{{ $svc[$k] }}</button>
+            @endforeach
         </div>
+
+        @foreach (['aggregator' => __('Aggregator insights'), 'publishing' => __('Publishing insights')] as $k => $heading)
+            <div class="an-sec" data-svc="{{ $k }}"><div class="an-bar"><div><h2>{{ $heading }}</h2><small>{{ __('calculated from the data') }}</small></div></div><div class="an-ins an-ins-2">@include('admin.analytics._insights', ['items' => collect($d['insights'])->where('service', $k)])</div></div>
+        @endforeach
 
         <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Suggested targets') }}</h2><small>{{ __('A starting point from a simple rule (+10% on averages, half the held-up releases, +10 points on publishing). Adjust to your plan.') }}</small></div></div>
             <div class="an-scroll"><table class="an-grid"><thead><tr><th>{{ __('Indicator') }}</th><th>{{ __('Service') }}</th><th class="num">{{ __('Now') }}</th><th class="num">{{ __('Target') }}</th></tr></thead><tbody>
-                @foreach ($d['targets'] as $t)<tr><td>{{ $t[0] }}</td><td><span class="an-chip is-{{ $t[1] }}">{{ $svc[$t[1]] }}</span></td><td class="num">{{ $t[2] }}</td><td class="num"><b>{{ $t[3] }}</b></td></tr>@endforeach
+                @foreach ($d['targets'] as $t)<tr data-svc="{{ $t[1] }}"><td>{{ $t[0] }}</td><td><span class="an-chip is-{{ $t[1] }}">{{ $svc[$t[1]] }}</span></td><td class="num">{{ $t[2] }}</td><td class="num"><b>{{ $t[3] }}</b></td></tr>@endforeach
             </tbody></table></div></div>
 
         <div class="an-sec"><div class="an-bar"><div><h2>{{ __('What sets SoundFresh apart') }}</h2></div></div><div class="an-ins an-ins-2">@foreach ($strategy['differentiators'] as [$t, $x])<div class="an-in is-good"><strong>{{ __($t) }}</strong><p>{{ __($x) }}</p></div>@endforeach</div></div>
 
-        <div class="an-g2e">
-            @foreach (['aggregator', 'publishing'] as $k)
-                <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Marketing strategy: :s', ['s' => $svc[$k]]) }}</h2><small>{{ __('Promotion, target audience and how to measure it') }}</small></div></div>
-                    <div class="an-ins">@foreach ($strategy[$k] as [$step, $title, $text, $kpi])<div class="an-in"><div class="an-in-top"><span class="an-chip is-{{ $k }}">{{ __($step) }}</span></div><strong>{{ __($title) }}</strong><p>{{ __($text) }}</p><span class="an-kpi-line">KPI: {{ __($kpi) }}</span></div>@endforeach</div></div>
-            @endforeach
-        </div>
+        @foreach (['aggregator', 'publishing'] as $k)
+            <div class="an-sec" data-svc="{{ $k }}"><div class="an-bar"><div><h2>{{ __('Marketing strategy: :s', ['s' => $svc[$k]]) }}</h2><small>{{ __('Promotion, target audience and how to measure it') }}</small></div></div>
+                <div class="an-ins an-ins-2">@foreach ($strategy[$k] as [$step, $title, $text, $kpi])<div class="an-in"><div class="an-in-top"><span class="an-chip is-{{ $k }}">{{ __($step) }}</span></div><strong>{{ __($title) }}</strong><p>{{ __($text) }}</p><span class="an-kpi-line">KPI: {{ __($kpi) }}</span></div>@endforeach</div></div>
+        @endforeach
 
         <div class="an-sec"><div class="an-bar"><div><h2>{{ __('Competitors in Indonesia') }}</h2><small>{{ __('research notes: verify before acting') }}</small></div></div>
             @foreach (['aggregator' => __('Aggregators & distribution'), 'publishing' => __('Publishing & royalty bodies')] as $k => $label)
+                <div data-svc="{{ $k }}">
                 <h3 class="an-sub">{{ $label }}</h3>
                 <div class="an-scroll"><table class="an-grid"><thead><tr><th>{{ __('Company') }}</th><th>{{ __('Type') }}</th><th>{{ __('Position / strength') }}</th><th>{{ __('Gap for SoundFresh') }}</th></tr></thead><tbody>
                     @foreach ($competitors[$k] as $c)<tr><td><b>{{ $c['name'] }}</b></td><td>{{ __($c['type']) }}</td><td>{{ __($c['strength']) }}</td><td>{{ __($c['gap']) }}</td></tr>@endforeach
                 </tbody></table></div>
+                </div>
             @endforeach
         </div>
     </section>
@@ -178,6 +192,11 @@
                 history.replaceState(null, '', '#' + key);
             }
             tabs.forEach(t => t.addEventListener('click', () => show(t.dataset.tab)));
+            const insight = document.querySelector('[data-pane="insight"]');
+            insight.querySelectorAll('[data-show]').forEach(b => b.addEventListener('click', () => {
+                insight.dataset.view = b.dataset.show;
+                insight.querySelectorAll('[data-show]').forEach(x => x.setAttribute('aria-pressed', x === b));
+            }));
             const start = location.hash.slice(1);
             if (document.querySelector('[data-pane="' + start + '"]')) show(start);
         })();
