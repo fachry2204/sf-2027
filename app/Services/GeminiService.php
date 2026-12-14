@@ -122,6 +122,52 @@ class GeminiService
             ?: throw new RuntimeException(__('Gemini tidak mengirim gambar. Coba lagi.'));
     }
 
+    /**
+     * A plain text answer to a chat.
+     *
+     * @param  list<array{role: string, parts: list<array{text: string}>}>  $contents
+     *
+     * @throws RuntimeException with a message safe to show
+     */
+    public function chat(string $system, array $contents): string
+    {
+        if (! $this->key()) {
+            throw new RuntimeException(__('Isi API key Gemini terlebih dahulu.'));
+        }
+        $response = $this->generate([
+            'systemInstruction' => ['parts' => [['text' => $system]]],
+            'contents' => $contents,
+            'generationConfig' => ['temperature' => 0.2],
+        ]);
+
+        return trim((string) collect($response->json('candidates.0.content.parts', []))->pluck('text')->implode(''));
+    }
+
+    private function generate(array $payload): \Illuminate\Http\Client\Response
+    {
+        $ask = fn (string $model) => $this->send(fn ($http) => $http->post(self::API.'models/'.rawurlencode($model).':generateContent', $payload));
+
+        $model = $this->model() ?: $this->detect();
+        $response = $ask($model);
+        // 404: the saved name is gone for this key. Some listed names are gone too, so try the next few.
+        if ($response->status() === 404) {
+            foreach (array_slice(array_values(array_diff($this->available(), [$model])), 0, 3) as $next) {
+                $response = $ask($next);
+                if ($response->successful()) {
+                    Setting::write('gemini_model', $next);
+                }
+                if ($response->status() !== 404) {
+                    break;
+                }
+            }
+        }
+        if ($response->failed()) {
+            throw $this->refused($response->status());
+        }
+
+        return $response;
+    }
+
     private function send(\Closure $request): \Illuminate\Http\Client\Response
     {
         try {
@@ -236,25 +282,7 @@ class GeminiService
             'contents' => [['role' => 'user', 'parts' => [['text' => "Topik: {$topic}\nKata kunci: {$keywords}"]]]],
             'generationConfig' => ['responseMimeType' => 'application/json', 'temperature' => 0.7],
         ];
-        $ask = fn (string $model) => $this->send(fn ($http) => $http->post(self::API.'models/'.rawurlencode($model).':generateContent', $payload));
-
-        $model = $this->model() ?: $this->detect();
-        $response = $ask($model);
-        // 404: the saved name is gone for this key. Some listed names are gone too, so try the next few.
-        if ($response->status() === 404) {
-            foreach (array_slice(array_values(array_diff($this->available(), [$model])), 0, 3) as $next) {
-                $response = $ask($next);
-                if ($response->successful()) {
-                    Setting::write('gemini_model', $next);
-                }
-                if ($response->status() !== 404) {
-                    break;
-                }
-            }
-        }
-        if ($response->failed()) {
-            throw $this->refused($response->status());
-        }
+        $response = $this->generate($payload);
 
         $data = json_decode((string) $response->json('candidates.0.content.parts.0.text'), true);
         foreach (['title', 'excerpt', 'body'] as $field) {

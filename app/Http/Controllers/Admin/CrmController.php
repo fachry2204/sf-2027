@@ -9,6 +9,7 @@ use App\Models\Cs\Template;
 use App\Models\Cs\Ticket;
 use App\Models\User\User;
 use App\Services\CsSettings;
+use App\Services\GeminiService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -198,7 +199,24 @@ class CrmController extends Controller
 
     public function templates(): View
     {
-        return view('crm.templates', ['templates' => Template::orderBy('label')->get(), 'settings' => CsSettings::all()]);
+        return view('crm.templates', [
+            'templates' => Template::orderBy('label')->get(),
+            'settings' => CsSettings::all(),
+            'aiArticles' => Article::where('ai_allowed', true)->orderBy('title')->pluck('title'),
+            'hasKey' => (bool) app(GeminiService::class)->key(),
+        ]);
+    }
+
+    public function saveAi(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'ai_mode' => ['required', Rule::in(['off', 'draft', 'auto'])],
+            'ai_instructions' => ['required', 'string', 'max:2000'],
+            'ai_knowledge' => ['nullable', 'string', 'max:20000'],
+        ]);
+        CsSettings::save(['ai_knowledge' => (string) ($data['ai_knowledge'] ?? '')] + $data);
+
+        return redirect()->route('crm.templates.index')->with('status', __('Settings saved.'));
     }
 
     public function saveSettings(Request $request): RedirectResponse

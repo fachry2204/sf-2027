@@ -18,6 +18,9 @@ class CsSettings
             'open' => '09:00',
             'close' => '18:00',
             'away' => 'Halo kak, terima kasih sudah menghubungi SoundFresh. Tim kami akan membalas pada jam kerja berikutnya.',
+            'ai_mode' => 'off', // off | draft | auto
+            'ai_instructions' => 'Kamu asisten layanan SoundFresh. Jawab singkat, ramah, dan sapa dengan "kak". Pakai bahasa yang dipakai pengguna.',
+            'ai_knowledge' => '',
             'rating_on' => false,
             'rating' => 'Terima kasih kak. Boleh beri nilai layanan kami? Balas dengan angka 1 (kurang) sampai 5 (sangat baik).',
         ];
@@ -25,7 +28,8 @@ class CsSettings
 
     public static function save(array $data): void
     {
-        Setting::write(self::KEY, json_encode($data));
+        // Each settings form sends only its own fields.
+        Setting::write(self::KEY, json_encode($data + self::all()));
     }
 
     /** Hours are Jakarta time (WIB), whatever the server clock says. */

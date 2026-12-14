@@ -17,7 +17,21 @@
         <form class="cs-cmp" method="POST" action="{{ route('support.store') }}">
             @csrf
             <label class="visually-hidden" for="cs-body">{{ __('Message') }}</label>
-            <textarea id="cs-body" name="body" rows="2" maxlength="4000" required placeholder="{{ __('Write a message...') }}"></textarea>
+            <textarea id="cs-body" name="body" rows="5" maxlength="4000" required placeholder="{{ __('Write a message...') }}"></textarea>
+            <div class="cs-attach">
+                @foreach ($attach as $label => $items)
+                    <div class="dropup">
+                        <button type="button" class="cs-link" data-bs-toggle="dropdown" aria-expanded="false">{{ $label }}</button>
+                        <ul class="dropdown-menu">
+                            @forelse ($items ?? [] as $item)
+                                <li><button type="button" class="dropdown-item text-truncate" data-attach="{{ $item['text'] }}">{{ $item['title'] }}</button></li>
+                            @empty
+                                <li><span class="dropdown-item-text">{{ __('Nothing yet.') }}</span></li>
+                            @endforelse
+                        </ul>
+                    </div>
+                @endforeach
+            </div>
             <button type="submit" class="cs-send" aria-label="{{ __('Send') }}"><span class="material-icons-outlined">send</span></button>
         </form>
     </section>
@@ -33,6 +47,11 @@
 (function () {
     const box = document.getElementById('cs-msgs');
     box.scrollTop = box.scrollHeight;
+    const body = document.getElementById('cs-body');
+    document.querySelectorAll('[data-attach]').forEach((b) => b.addEventListener('click', () => {
+        body.value = (body.value.trim() ? body.value.trimEnd() + '\n\n' : '') + b.dataset.attach + '\n';
+        body.focus();
+    }));
     setInterval(async () => {
         if (document.visibilityState !== 'visible') return;
         try {

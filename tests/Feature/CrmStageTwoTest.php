@@ -7,11 +7,14 @@ use App\Models\Cs\Article;
 use App\Models\Cs\Conversation;
 use App\Models\Cs\Message;
 use App\Models\Cs\Ticket;
+use App\Models\Setting;
 use App\Models\User\User;
 use App\Services\CsInbox;
 use App\Services\CsSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -57,9 +60,55 @@ class CrmStageTwoTest extends TestCase
         $this->actingAs($other)->get('/support')->assertOk()->assertDontSee('Halo dari web');
 
         // Each channel has its own inbox; an old link lands on the right one.
-        $this->actingAs($staff)->get('/crm/webchat?c='.$chat->id)->assertOk()->assertSee('Halo dari web');
+        $this->actingAs($staff)->get('/crm/webchat?c='.$chat->id)->assertOk()->assertSee('Halo dari web')->assertDontSee('(WhatsApp)');
         $this->actingAs($staff)->get('/crm/inbox')->assertOk()->assertDontSee('Halo dari web');
         $this->actingAs($staff)->get('/crm/inbox?c='.$chat->id)->assertRedirect('/crm/webchat?c='.$chat->id);
+    }
+
+    public function test_web_chat_offers_only_your_own_releases_and_publishing(): void
+    {
+        $artist = $this->user('Nadia');
+        $other = $this->user('Orang');
+        foreach ([[$artist, 'LaguKu'], [$other, 'LaguOrang']] as [$user, $title]) {
+            $user->profile->releases()->create(['type' => 'single', 'title' => $title, 'upc' => '123', 'status' => 'released']);
+        }
+
+        $this->actingAs($artist)->get('/support')->assertOk()->assertSee('LaguKu')->assertSee('UPC: 123')->assertSee('Status: Published')->assertDontSee('LaguOrang');
+    }
+
+    public function test_ai_answers_from_its_knowledge_or_leaves_the_chat_to_staff(): void
+    {
+        Setting::write('gemini_key', Crypt::encryptString('test-key'));
+        Setting::write('gemini_model', 'gemini-test-flash');
+        Http::fakeSequence()
+            ->push(['candidates' => [['content' => ['parts' => [['text' => 'Tiga hari kerja, kak.']]]]]])
+            ->push(['candidates' => [['content' => ['parts' => [['text' => 'HANDOFF']]]]]])
+            ->push(['candidates' => [['content' => ['parts' => [['text' => 'Draf jawaban']]]]]]);
+        $artist = $this->user('Nadia');
+        $staff = $this->user('Staf', true);
+
+        $this->actingAs($staff)->put('/crm/ai', ['ai_mode' => 'auto', 'ai_instructions' => 'Ramah', 'ai_knowledge' => 'Review tiga hari.'])->assertRedirect();
+        $this->actingAs($staff)->put('/crm/hours', ['open' => '09:00', 'close' => '17:00', 'away' => 'a', 'rating' => 'b']);
+        $this->assertSame('auto', CsSettings::all()['ai_mode']); // the other form keeps it
+        $this->actingAs($staff)->get('/crm/settings')->assertOk()->assertSee('Review tiga hari.');
+
+        $inbox = app(CsInbox::class);
+        $chat = $inbox->receiveWeb($artist, 'Berapa lama review?')->conversation;
+        app(CsInbox::class)->note($chat, 'CATATAN-RAHASIA', $staff);
+        $inbox->answer($chat->fresh());
+        $this->assertStringStartsWith('Tiga hari kerja, kak.', Message::where('direction', 'out')->sole()->body);
+        $this->assertTrue($chat->fresh()->awaiting_reply); // staff still sees it
+        Http::assertSent(fn ($request) => ! str_contains($request->body(), 'CATATAN-RAHASIA') && ! str_contains($request->body(), $artist->email));
+
+        $inbox->answer($chat->fresh()); // HANDOFF: nothing is sent
+        $this->assertSame(1, Message::where('direction', 'out')->count());
+
+        $this->actingAs($staff)->postJson("/crm/inbox/{$chat->id}/draft")->assertOk()->assertJson(['text' => 'Draf jawaban']);
+        $this->actingAs($artist)->postJson("/crm/inbox/{$chat->id}/draft")->assertForbidden();
+
+        $inbox->send($chat->fresh(), 'Saya bantu ya', $staff);
+        $inbox->answer($chat->fresh()); // a person is on it
+        Http::assertSentCount(3);
     }
 
     public function test_outside_business_hours_one_automatic_reply_and_the_chat_stays_unanswered(): void

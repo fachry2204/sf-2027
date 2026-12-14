@@ -10,8 +10,8 @@
     $categories = \App\Models\Cs\Conversation::CATEGORIES;
     $pollFilters = ['q' => $filters['q'], 'tab' => $filters['tab'], 'page' => $list->currentPage(), 'channel' => $channel];
     $activityText = fn ($a) => match ($a->action) {
-        'created' => __('New conversation from WhatsApp'),
-        'received' => __('Message received (WhatsApp)'),
+        'created' => $channel === 'web' ? __('New conversation from web chat') : __('New conversation from WhatsApp'),
+        'received' => $channel === 'web' ? __('Message received (web chat)') : __('Message received (WhatsApp)'),
         'assigned' => $a->detail ? __('Assigned to :name', ['name' => $a->detail]) : __('Assignment removed'),
         'priority' => __('Priority set to :p', ['p' => $a->detail === 'high' ? __('High') : __('Normal')]),
         'status' => __('Status set to :s', ['s' => __($statuses[$a->detail][0] ?? (string) $a->detail)]),
@@ -102,6 +102,7 @@
                             </optgroup>
                         @endif
                     </select>
+                    @if ($aiOn)<button type="button" class="cs-link" id="cs-ai" data-url="{{ route('admin.cs.draft', $current) }}">{{ __('AI draft') }}</button>@endif
                     <button type="submit" class="cs-link" formaction="{{ route('admin.cs.note', $current) }}" title="{{ __('Only staff can see notes') }}">{{ __('Note') }}</button>
                     <button type="submit" class="cs-send" aria-label="{{ __('Send') }}"><span class="material-icons-outlined">send</span></button>
                 </form>
@@ -109,7 +110,7 @@
                 <div class="cs-empty">
                     <span class="material-icons-outlined" aria-hidden="true">forum</span>
                     <h2>{{ __('Choose a conversation') }}</h2>
-                    <p>{{ __('Pick a chat on the left to read and reply. New WhatsApp messages appear automatically.') }}</p>
+                    <p>{{ __('Pick a chat on the left to read and reply. New messages appear automatically.') }}</p>
                 </div>
             @endif
         </section>
@@ -217,6 +218,16 @@
         body.addEventListener('input', grow);
         body.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
         tpl.addEventListener('change', () => { if (tpl.value) { body.value = body.value ? body.value + '\n' + tpl.value : tpl.value; tpl.value = ''; grow(); body.focus(); } });
+        document.getElementById('cs-ai')?.addEventListener('click', async e => {
+            const ai = e.currentTarget;
+            ai.disabled = true;
+            try {
+                const res = await fetch(ai.dataset.url, { method: 'POST', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': form.querySelector('[name=_token]').value } });
+                const data = await res.json();
+                if (!res.ok) alert(data.message); else { body.value = data.text; grow(); body.focus(); }
+            } catch (err) { alert(@json(__('The message could not be saved. Check your connection and try again.'))); }
+            finally { ai.disabled = false; }
+        });
         form.addEventListener('submit', async e => {
             e.preventDefault();
             const url = e.submitter?.getAttribute('formaction') || form.action;

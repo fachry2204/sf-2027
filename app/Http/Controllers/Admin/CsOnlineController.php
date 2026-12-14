@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Cs\Article;
 use App\Models\Cs\Conversation;
 use App\Models\Cs\Message;
+use App\Services\CsAi;
+use App\Services\CsSettings;
 use App\Models\Cs\Template;
 use App\Models\User\User;
 use App\Services\CsInbox;
@@ -36,6 +38,7 @@ class CsOnlineController extends Controller
 
         return view('admin.cs-online.index', [
             'channel' => $channel,
+            'aiOn' => CsSettings::all()['ai_mode'] !== 'off',
             'inboxRoute' => $channel === 'web' ? 'admin.cs.web' : 'admin.cs.index',
             'articles' => Article::orderBy('title')->pluck('body', 'title'),
             'stats' => $this->stats($channel),
@@ -71,6 +74,20 @@ class CsOnlineController extends Controller
         $message = $this->inbox->send($conversation, trim($data['body']), current_user());
 
         return $this->messageResponse($request, $conversation, $message);
+    }
+
+    public function draft(Conversation $conversation, CsAi $ai): JsonResponse
+    {
+        abort_if(CsSettings::all()['ai_mode'] === 'off', 404);
+        try {
+            $text = $ai->reply($conversation);
+        } catch (\RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return $text === null
+            ? response()->json(['message' => __('The knowledge base has no answer for this. Please reply yourself.')], 422)
+            : response()->json(['text' => $text]);
     }
 
     public function note(Request $request, Conversation $conversation): JsonResponse|RedirectResponse

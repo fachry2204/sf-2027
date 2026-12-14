@@ -170,15 +170,39 @@ class CsInbox
         return true;
     }
 
-    /** Outside business hours, once per half day, and only after the response so the webhook stays fast. */
+    /** Runs only after the response, so the webhook and the artist's page stay fast. */
     private function autoReply(Conversation $conversation): void
     {
         $settings = CsSettings::all();
-        if (! $settings['hours_on'] || CsSettings::isOpen() || $conversation->status === 'done' || $conversation->auto_replied_at?->gt(now()->subHours(12))) {
+        if ($conversation->status === 'done' || ($settings['ai_mode'] !== 'auto' && ! $settings['hours_on'])) {
             return;
         }
-        $conversation->update(['auto_replied_at' => now()]);
-        dispatch(fn () => app(self::class)->system($conversation, $settings['away']))->afterResponse();
+        dispatch(fn () => app(self::class)->answer($conversation))->afterResponse();
+    }
+
+    /** The AI answers when it can; otherwise the once-per-half-day message outside business hours. */
+    public function answer(Conversation $conversation): void
+    {
+        $settings = CsSettings::all();
+        // Never talk over a person who is handling the chat, or one marked urgent.
+        if ($settings['ai_mode'] === 'auto' && $conversation->priority !== 'high'
+            && ! $conversation->messages()->where('direction', 'out')->whereNotNull('sent_by')->where('created_at', '>', now()->subHours(12))->exists()) {
+            try {
+                $reply = app(CsAi::class)->reply($conversation);
+            } catch (\RuntimeException $e) {
+                report($e);
+                $reply = null;
+            }
+            if ($reply !== null) {
+                $this->system($conversation, $reply."\n\n".__('(Automatic AI answer. Our team still reads this chat.)'));
+
+                return;
+            }
+        }
+        if ($settings['hours_on'] && ! CsSettings::isOpen() && ! $conversation->auto_replied_at?->gt(now()->subHours(12))) {
+            $conversation->update(['auto_replied_at' => now()]);
+            $this->system($conversation, $settings['away']);
+        }
     }
 
     /** An automatic message: sent like a reply, but the chat still counts as unanswered. */

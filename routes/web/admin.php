@@ -63,6 +63,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('articles/{article}', [CrmController::class, 'deleteArticle'])->name('crm.articles.destroy');
 
         Route::put('hours', [CrmController::class, 'saveSettings'])->name('crm.settings.hours');
+        Route::put('ai', [CrmController::class, 'saveAi'])->name('crm.settings.ai');
         Route::get('settings', [CrmController::class, 'templates'])->name('crm.templates.index');
         Route::post('settings', [CrmController::class, 'saveTemplate'])->name('crm.templates.store');
         Route::put('settings/{template}', [CrmController::class, 'saveTemplate'])->name('crm.templates.update');
@@ -76,6 +77,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('poll', [CsOnlineController::class, 'poll'])->middleware('throttle:60,1')->name('admin.cs.poll');
             Route::get('media/{message}', [CsOnlineController::class, 'media'])->name('admin.cs.media');
             Route::post('{conversation}/send', [CsOnlineController::class, 'send'])->middleware('throttle:30,1')->name('admin.cs.send');
+            Route::post('{conversation}/draft', [CsOnlineController::class, 'draft'])->middleware('throttle:10,1')->name('admin.cs.draft');
             Route::post('{conversation}/note', [CsOnlineController::class, 'note'])->middleware('throttle:30,1')->name('admin.cs.note');
             Route::post('{conversation}/retry/{message}', [CsOnlineController::class, 'retry'])->middleware('throttle:30,1')->name('admin.cs.retry');
             Route::post('{conversation}', [CsOnlineController::class, 'update'])->name('admin.cs.update');

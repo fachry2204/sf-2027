@@ -30,7 +30,7 @@
                     <input name="title" value="{{ $a?->title }}" maxlength="150" required aria-label="{{ __('Title') }}" placeholder="{{ __('Title') }}">
                     <select name="category" aria-label="{{ __('Category') }}"><option value="">{{ __('Not set') }}</option>@foreach (\App\Models\Cs\Conversation::CATEGORIES as $key => $label)<option value="{{ $key }}" @selected($a?->category === $key)>{{ __($label) }}</option>@endforeach</select>
                     <textarea name="body" rows="4" maxlength="4000" required aria-label="{{ __('Answer') }}" placeholder="{{ __('Answer') }}">{{ $a?->body }}</textarea>
-                    <label class="cs-opt"><input type="checkbox" class="form-check-input" name="ai_allowed" value="1" @checked($a?->ai_allowed)> {{ __('AI may use this') }}</label>
+                    <label class="cs-opt"><input type="checkbox" class="ds-switch" name="ai_allowed" value="1" @checked($a?->ai_allowed)> {{ __('AI may use this') }}</label>
                     <button type="submit" class="cs-link">{{ __('Save') }}</button>
                 </form>
                 @if ($a)
