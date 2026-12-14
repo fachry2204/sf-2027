@@ -434,6 +434,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/', [LogActivityController::class, 'index'])->name('admin.logactivity.index');
             Route::get('search', [LogActivityController::class, 'get_data'])->name('admin.logactivity.get_data');
             Route::get('{id}', [LogActivityController::class, 'show'])->name('admin.logactivity.show');
+            Route::delete('/', [LogActivityController::class, 'clear'])->middleware('can:delete-logs')->name('admin.logactivity.clear');
         });
 
         // Automation
