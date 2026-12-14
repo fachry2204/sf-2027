@@ -861,9 +861,13 @@ class ContractService
 
         });
 
+        // A response, not $dompdf->stream(): that sends the file behind Laravel's back ("headers already sent").
         if ($stream) {
-            $dompdf->stream($name . '.pdf', ['Attachment' => false]);
-            return null;
+            return response($dompdf->output(), 200, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'inline; filename="' . str_replace(['"', "\n", "\r"], '', (string) $name) . '.pdf"',
+                'Cache-Control' => 'private',
+            ]);
         }
 
         return $dompdf->output();

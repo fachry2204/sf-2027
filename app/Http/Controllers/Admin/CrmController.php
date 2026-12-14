@@ -12,6 +12,7 @@ use App\Models\Cs\Conversation;
 use App\Models\Cs\Template;
 use App\Models\Cs\Ticket;
 use App\Models\User\User;
+use App\Services\CrmDashboard;
 use App\Services\CsSettings;
 use App\Services\GeminiService;
 use Illuminate\Http\RedirectResponse;
@@ -25,31 +26,9 @@ use Illuminate\View\View;
 /** CRM pages around the chat inbox: dashboard, contacts, tickets, knowledge base and settings. */
 class CrmController extends Controller
 {
-    /** shortcut: a fixed one hour, clock time; make it a setting with business hours in stage 2. */
-    private const OVERDUE_HOURS = 1;
-
-    public function dashboard(): View
+    public function dashboard(Request $request, CrmDashboard $dashboard): View
     {
-        $open = Conversation::where('status', '!=', 'done');
-        $answered = Conversation::whereNotNull('first_response_at')->where('first_response_at', '>=', now()->subDays(7))->get(['created_at', 'first_response_at']);
-        $openBy = (clone $open)->selectRaw('assigned_to, count(*) as n')->groupBy('assigned_to')->pluck('n', 'assigned_to');
-        $doneBy = Conversation::where('resolved_at', '>=', today())->selectRaw('assigned_to, count(*) as n')->groupBy('assigned_to')->pluck('n', 'assigned_to');
-        $staff = User::whereKey($openBy->keys()->merge($doneBy->keys())->filter()->unique())->pluck('name', 'id');
-
-        return view('crm.dashboard', [
-            'waiting' => (clone $open)->where('awaiting_reply', true)->count(),
-            'overdue' => (clone $open)->where('awaiting_reply', true)->where('waiting_since', '<', now()->subHours(self::OVERDUE_HOURS))->count(),
-            'doneToday' => $doneBy->sum(),
-            'lateTickets' => Ticket::overdue()->count(),
-            'rating' => Conversation::where('rating', '>', 0)->where('last_message_at', '>=', now()->subDays(30))->avg('rating'),
-            'firstReply' => $answered->isEmpty() ? null : (int) round($answered->avg(fn ($c) => $c->created_at->diffInMinutes($c->first_response_at, true))),
-            'categories' => Conversation::where('last_message_at', '>=', now()->subDays(7))->whereNotNull('category')
-                ->selectRaw('category, count(*) as n')->groupBy('category')->orderByDesc('n')->pluck('n', 'category'),
-            // '' is the "nobody" group: a null assigned_to plucks to an empty key.
-            'load' => $openBy->keys()->merge($doneBy->keys())->unique()->map(fn ($id) => [
-                'name' => $staff[$id] ?? __('Nobody'), 'open' => $openBy[$id] ?? 0, 'done' => $doneBy[$id] ?? 0,
-            ])->sortByDesc('open'),
-        ]);
+        return view('crm.dashboard', $dashboard->data((int) $request->query('days', 7)));
     }
 
     public function contacts(Request $request): View

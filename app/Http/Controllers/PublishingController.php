@@ -272,7 +272,7 @@ class PublishingController extends Controller
                 $mime = $contract->file->mime_type;
             } else {
                 // Generate PDF and return
-                $file = ContractService::generatePublishingContractPdf($contract);
+                $file = ContractService::generatePublishingContractPdf($contract, false);
                 $mime = 'application/pdf';
             }
 

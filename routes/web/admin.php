@@ -442,6 +442,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/', [AutomationController::class, 'index'])->name('admin.automation.index');
             Route::post('{id}/retry', [AutomationController::class, 'retry'])->name('admin.automation.retry');
             Route::post('{id}/retry_batch', [AutomationController::class, 'retry_batch'])->name('admin.automation.retry_batch');
+            Route::delete('{type}/{id}', [AutomationController::class, 'destroy'])->whereIn('type', ['batch', 'job', 'failed'])->name('admin.automation.destroy');
         });
 
         // Admin Roles and Permissions

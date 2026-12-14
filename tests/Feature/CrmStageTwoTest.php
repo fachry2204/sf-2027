@@ -344,6 +344,29 @@ class CrmStageTwoTest extends TestCase
         $this->assertStringContainsString('Kak '.$chat->fresh()->greetingName(), $chat->messages()->latest('id')->value('body'));
     }
 
+    public function test_the_dashboard_counts_chats_tickets_and_team_work(): void
+    {
+        $artist = $this->user('Nadia');
+        $staff = $this->user('Staf', true);
+        $inbox = app(CsInbox::class);
+        $chat = $inbox->receiveWeb($artist, 'Halo')->conversation;
+        $inbox->send($chat, 'Siap kak', $staff);
+        $this->actingAs($staff)->post('/crm/inbox/'.$chat->id, ['assigned_to' => $staff->id, 'category' => 'royalty']);
+        \App\Models\Cs\Ticket::create(['conversation_id' => $chat->id, 'subject' => 'Cek royalti', 'status' => 'open', 'priority' => 'normal', 'due_on' => now()->subDays(2)]);
+
+        $data = app(\App\Services\CrmDashboard::class)->data(7);
+        $this->assertSame(['done' => 0, 'open' => 0, 'waiting' => 0, 'late' => 1], $data['tickets']);
+        $this->assertSame(1, (int) $data['sources']['web']);
+        $this->assertSame(100, $data['team']->first()['sla']);
+        $this->assertSame(1, $data['replies']['staff']);
+        $this->assertSame(1, array_sum($data['trend']['series']['in']));
+
+        foreach (['', '?days=90', '?days=5'] as $query) {
+            $this->actingAs($staff)->get('/crm'.$query)->assertOk()->assertSee('Cek royalti')->assertSee('SF-');
+        }
+        $this->actingAs($artist)->get('/crm')->assertForbidden();
+    }
+
     public function test_polling_does_not_use_up_the_send_limit(): void
     {
         $artist = $this->user('Nadia');

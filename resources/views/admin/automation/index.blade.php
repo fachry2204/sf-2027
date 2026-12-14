@@ -37,6 +37,7 @@ Automation Status
                         <thead>
                             <th>{{ __('Name') }}</th>
                             <th>{{ __('Queued At') }}</th>
+                            <th>{{ __('Action') }}</th>
                         </thead>
                     </table>
                 </div>
@@ -62,6 +63,7 @@ Automation Status
     </div>    
 @endsection
 @push('modals')
+    <form method="POST" id="remove-job-form" hidden>@csrf @method('DELETE')</form>
     <!-- retry job modal -->
     <div class="modal fade" id="retry-job-modal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="retryJobModalLabel" aria-hidden="true">
         <div class="modal-dialog">
@@ -122,6 +124,11 @@ Automation Status
     <script type="application/json" id="json-jobs">@json($jobs)</script>
     <script type="application/json" id="json-fails">@json($fails)</script>
     <script>
+        function removeButton(type, id) {
+            const link = '{{ route('admin.automation.destroy', [':type', ':id']) }}'.replace(':type', type).replace(':id', id);
+            return `<button type="button" data-link="${link}" class="btn btn-sm btn-outline-danger remove-job">{{ __('Delete') }}</button>`;
+        }
+
         $(document).ready(function() {
             $('#batches-table').DataTable({
                 data: JSON.parse(document.getElementById('json-batches').textContent),
@@ -170,7 +177,7 @@ Automation Status
                         render: {
                             display: function(data, type, row) {
                                 var link = '{{ route('admin.automation.retry_batch', ':id') }}'.replace(':id', row.id);
-                                return `<div class="actions"><button data-link="${link}" class="btn btn-sm btn-outline-primary retry-batch" data-bs-toggle="modal" data-bs-target="#retry-batch-modal">Retry</button></div>`;
+                                return `<div class="actions d-flex gap-2"><button data-link="${link}" class="btn btn-sm btn-outline-primary retry-batch" data-bs-toggle="modal" data-bs-target="#retry-batch-modal">Retry</button>${removeButton('batch', row.id)}</div>`;
                             },
                         }
                     },
@@ -201,6 +208,7 @@ Automation Status
                             }
                         }
                     },
+                    { data: 'id', orderable: false, render: (id) => removeButton('job', id) },
                 ]
             });
 
@@ -235,7 +243,7 @@ Automation Status
 
                                 if(row.failed_at) {
                                     var link = '{{ route('admin.automation.retry', ':id') }}'.replace(':id', row.id);
-                                    return `<div class="actions"><button data-link="${link}" class="btn btn-sm btn-outline-primary retry-job" data-bs-toggle="modal" data-bs-target="#retry-job-modal">Retry</button></div>`;
+                                    return `<div class="actions d-flex gap-2"><button data-link="${link}" class="btn btn-sm btn-outline-primary retry-job" data-bs-toggle="modal" data-bs-target="#retry-job-modal">Retry</button>${removeButton('failed', row.id)}</div>`;
                                 }
                             },
 
@@ -244,12 +252,19 @@ Automation Status
                 ]
             });
 
-            $('.retry-job').on('click', function() {
+            $(document).on('click', '.remove-job', function() {
+                if (confirm(@json(__('Delete this job? It will not be run and this cannot be undone.')))) {
+                    $('#remove-job-form').attr('action', $(this).data('link')).trigger('submit');
+                }
+            });
+
+            // Delegated: rows on other table pages are drawn later.
+            $(document).on('click', '.retry-job', function() {
                 var link = $(this).data('link');
                 $('#retry-job-form').attr('action', link);
             });
 
-            $('.retry-batch').on('click', function() {
+            $(document).on('click', '.retry-batch', function() {
                 var link = $(this).data('link');
                 $('#retry-batch-form').attr('action', link);
             });

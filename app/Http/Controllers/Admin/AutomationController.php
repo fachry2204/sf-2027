@@ -60,6 +60,24 @@ class AutomationController extends Controller
         return view('admin.automation.index', compact('jobs', 'batches', 'fails'));
     }
 
+    /** Removes one row. Deleting a batch also drops its queued and failed jobs, or they would still run. */
+    public function destroy(string $type, string $id)
+    {
+        if ($type === 'batch') {
+            abort_unless(DB::table('job_batches')->where('id', $id)->exists(), 404);
+            DB::transaction(function () use ($id) {
+                DB::table('jobs')->where('payload', 'like', '%' . $id . '%')->delete();
+                DB::table('failed_jobs')->where('payload', 'like', '%' . $id . '%')->delete();
+                DB::table('job_batches')->where('id', $id)->delete();
+            });
+        } else {
+            abort_unless(DB::table($type === 'job' ? 'jobs' : 'failed_jobs')->where('id', $id)->delete(), 404);
+        }
+
+        Log::info('Deleted ' . $type . ' ' . $id, ['user' => current_user()->id]);
+        return redirect()->route('admin.automation.index')->with('success', __('Deleted.'));
+    }
+
     public function retry($id)
     {
         Log::info('Retrying job ' . $id);
