@@ -60,7 +60,12 @@
             const res = await fetch(@json(route('crm.team.poll', $current->id)), { headers: { 'Accept': 'application/json' } });
             if (!res.ok) return;
             const stick = box.scrollHeight - box.scrollTop - box.clientHeight < 120, html = (await res.json()).html;
-            if (box.dataset.html !== html) { box.dataset.html = html; box.innerHTML = html; if (stick) box.scrollTop = box.scrollHeight; }
+            if (box.dataset.html !== html) {
+                const before = box.querySelectorAll('.cs-b.in').length;
+                box.dataset.html = html; box.innerHTML = html;
+                if (box.querySelectorAll('.cs-b.in').length > before) window.sfBell?.();
+                if (stick) box.scrollTop = box.scrollHeight;
+            }
         } catch (err) { /* offline: try again next tick */ }
     }, 7000);
 })();

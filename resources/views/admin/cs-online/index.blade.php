@@ -317,6 +317,7 @@
             if (box && data.messages) {
                 const fresh = document.createElement('div'); fresh.innerHTML = data.messages;
                 fresh.querySelectorAll('[data-id]').forEach(el => { if (box.querySelector('[data-id="' + el.dataset.id + '"]')) el.remove(); });
+                if (fresh.querySelector('.cs-b.in')) window.sfBell?.();
                 append(fresh.innerHTML);
                 if (stick) toBottom();
             }

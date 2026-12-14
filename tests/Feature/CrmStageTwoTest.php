@@ -110,8 +110,9 @@ class CrmStageTwoTest extends TestCase
         $this->assertTrue($chat->fresh()->awaiting_reply); // staff still sees it
         Http::assertSent(fn ($request) => ! str_contains($request->body(), 'CATATAN-RAHASIA') && ! str_contains($request->body(), $artist->email));
 
-        $inbox->answer($chat->fresh()); // HANDOFF: nothing is sent
-        $this->assertSame(1, Message::where('direction', 'out')->count());
+        $inbox->answer($chat->fresh()); // HANDOFF: the artist is told a person will answer, once
+        $this->assertSame(2, Message::where('direction', 'out')->count());
+        $this->assertStringContainsString('tim kami yang akan membantu', Message::where('direction', 'out')->latest('id')->value('body'));
         $this->actingAs($artist)->get('/support/'.$chat->id)->assertSee('Robot-SoundFresh');
 
         // Assigned: answers the waiting question at once, even though staff replied recently.

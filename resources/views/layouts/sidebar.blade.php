@@ -132,17 +132,6 @@
                             <div class="menu-title">Support Ticket</div>
                         </a>
                     </li> --}}
-                    @if(env('FAQS_URL'))
-                        <li class="menu-label">{{ __('Help & Support') }}</li>
-                        <li>
-                            <a href="{{ env('FAQS_URL') }}" target="_blank">
-                                <div class="parent-icon">
-                                    <x-sf-icon name="help" />
-                                </div>
-                                <div class="menu-title">{{ __('FAQs') }}</div>
-                            </a>
-                        </li>
-                    @endif
                 @endcan
             @endif
             @endcan

@@ -190,16 +190,28 @@
             });
         });
 
-        // New entries appear without reloading the page.
+        // The bell sound. Browsers only allow it after the person has clicked somewhere on the page.
+        const bell = new Audio(@json(asset('sounds/sf-bell.wav')));
+        let rang = 0;
+        window.sfBell = function () {
+            if (Date.now() - rang < 3000) return; // the bell and an open chat can notice the same message
+            rang = Date.now();
+            bell.currentTime = 0;
+            bell.play().catch(() => {});
+        };
+        const entries = () => $('.notify-list > a[data-id]').map((i, a) => String($(a).data('id'))).get();
+
+        // New entries appear without reloading the page, also while the tab is in the background.
         setInterval(async function () {
-            if (document.visibilityState !== 'visible') return;
             try {
                 const res = await fetch(@json(route('notifications.poll')), { headers: { 'Accept': 'application/json' } });
                 if (!res.ok) return;
                 const data = await res.json();
                 notifications = data.count;
+                const known = entries();
                 $('.notify-list > a[data-id]').remove();
                 $('#no-notification').before(data.html);
+                if (entries().some(id => !known.includes(id))) window.sfBell();
                 if (notifications > 0 && !$('.badge-notify').length) $('<span></span>').addClass('badge-notify').appendTo($('.notify-list').closest('.dropdown').children('a'));
                 if (notifications > 0) $('.badge-notify').show();
                 notifyListCheck();

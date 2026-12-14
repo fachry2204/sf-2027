@@ -203,10 +203,13 @@ class CsInbox
         dispatch(fn () => app(self::class)->answer($conversation))->afterResponse();
     }
 
-    /** The AI answers when it can; otherwise the once-per-half-day message outside business hours. */
+    private const HANDOFF_NOTICE = 'Baik kak, untuk pertanyaan ini tim kami yang akan membantu langsung ya. Mohon ditunggu.';
+
+    /** The AI answers when it can; otherwise a once-per-half-day note says who will. */
     public function answer(Conversation $conversation): void
     {
         $settings = CsSettings::all();
+        $unanswered = false;
         if ($conversation->aiActive($settings)) {
             try {
                 $reply = app(CsAi::class)->reply($conversation);
@@ -223,14 +226,16 @@ class CsInbox
 
                 return;
             }
+            $unanswered = true;
             if ($conversation->ai_assigned) {
                 $conversation->update(['ai_assigned' => false]);
                 $this->log($conversation, null, 'ai_handoff');
             }
         }
-        if ($settings['hours_on'] && ! CsSettings::isOpen() && ! $conversation->auto_replied_at?->gt(now()->subHours(12))) {
+        $away = $settings['hours_on'] && ! CsSettings::isOpen();
+        if (($away || $unanswered) && ! $conversation->auto_replied_at?->gt(now()->subHours(12))) {
             $conversation->update(['auto_replied_at' => now()]);
-            $this->system($conversation, $settings['away']);
+            $this->system($conversation, $away ? $settings['away'] : self::HANDOFF_NOTICE);
         }
     }
 
