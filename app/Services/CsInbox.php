@@ -200,6 +200,18 @@ class CsInbox
         if ($conversation->status === 'done' || ($settings['ai_mode'] === 'off' && ! $settings['hours_on'])) {
             return;
         }
+        // Closed office: give staff 2 minutes to answer first (needs the queue worker; with the sync driver it is immediate).
+        if ($settings['hours_on'] && ! CsSettings::isOpen() && ! $conversation->ai_assigned) {
+            $id = $conversation->id;
+            dispatch(function () use ($id) {
+                $c = Conversation::find($id);
+                if ($c && $c->messages()->whereIn('direction', ['in', 'out'])->latest('id')->value('direction') === 'in') {
+                    app(self::class)->answer($c);
+                }
+            })->delay(now()->addMinutes(2));
+
+            return;
+        }
         dispatch(fn () => app(self::class)->answer($conversation))->afterResponse();
     }
 

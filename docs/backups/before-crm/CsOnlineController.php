@@ -1,0 +1,167 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Cs\Conversation;
+use App\Models\Cs\Message;
+use App\Models\User\User;
+use App\Services\CsInbox;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+/** Admin > CS Online: WhatsApp inbox fed by the MPWA webhook. */
+class CsOnlineController extends Controller
+{
+    private const PER_PAGE = 10;
+
+    public function __construct(private CsInbox $inbox) {}
+
+    public function index(Request $request): View
+    {
+        $current = $this->current($request);
+
+        return view('admin.cs-online.index', [
+            'stats' => $this->stats(),
+            'list' => $this->list($request),
+            'current' => $current,
+            'messages' => $current ? $current->messages()->with('sender')->latest('id')->limit(200)->get()->reverse()->values() : collect(),
+            'activities' => $current ? $current->activities()->with('user')->latest('id')->limit(5)->get() : collect(),
+            'releases' => $current?->user?->profile ? $current->user->profile->releases()->latest('id')->limit(3)->get() : collect(),
+            'agents' => User::whereHas('roles')->orderBy('name')->get(['id', 'name']),
+            'templates' => config('cs-online.templates', []),
+            'filters' => $this->filters($request),
+        ]);
+    }
+
+    /** Called every few seconds by the page: fresh list and counters, plus messages newer than `after`. */
+    public function poll(Request $request): JsonResponse
+    {
+        $current = $this->current($request);
+        $after = (int) $request->query('after', 0);
+        $new = $current ? $current->messages()->with('sender')->where('id', '>', $after)->orderBy('id')->limit(100)->get() : collect();
+        $prevDate = $after ? Message::whereKey($after)->value('created_at') : null;
+
+        return response()->json([
+            'stats' => $this->stats(),
+            'list' => view('admin.cs-online._list', ['list' => $this->list($request), 'current' => $current, 'filters' => $this->filters($request)])->render(),
+            'messages' => $new->isEmpty() ? '' : view('admin.cs-online._messages', ['messages' => $new, 'prevDate' => $prevDate])->render(),
+            'last_id' => $new->last()?->id ?? $after,
+        ]);
+    }
+
+    public function send(Request $request, Conversation $conversation): JsonResponse|RedirectResponse
+    {
+        $data = $request->validate(['body' => ['required', 'string', 'max:4000']]);
+        $message = $this->inbox->send($conversation, trim($data['body']), current_user());
+
+        return $this->messageResponse($request, $conversation, $message);
+    }
+
+    public function retry(Request $request, Conversation $conversation, Message $message): JsonResponse|RedirectResponse
+    {
+        abort_unless($message->conversation_id === $conversation->id && $message->direction === 'out' && $message->status === 'failed', 404);
+        $this->inbox->deliver($message);
+
+        return $this->messageResponse($request, $conversation, $message);
+    }
+
+    public function update(Request $request, Conversation $conversation): RedirectResponse
+    {
+        $data = $request->validate([
+            'assigned_to' => ['nullable', 'integer', Rule::exists('users', 'id')],
+            'priority' => ['nullable', Rule::in(['normal', 'high'])],
+        ]);
+        $user = current_user();
+
+        if ($request->has('assigned_to') && (int) $data['assigned_to'] !== (int) $conversation->assigned_to) {
+            $conversation->assigned_to = $data['assigned_to'] ?: null;
+            $this->inbox->log($conversation, $user, 'assigned', $conversation->assigned_to ? User::find($conversation->assigned_to)?->name : null);
+        }
+        if (! empty($data['priority']) && $data['priority'] !== $conversation->priority) {
+            $conversation->priority = $data['priority'];
+            $this->inbox->log($conversation, $user, 'priority', $data['priority']);
+        }
+        $conversation->save();
+
+        return redirect()->route('admin.cs.index', ['c' => $conversation->id] + $request->only('q', 'tab'));
+    }
+
+    public function media(Message $message): StreamedResponse
+    {
+        abort_unless($message->media_path && Storage::disk('local')->exists($message->media_path), 404);
+
+        return Storage::disk('local')->response($message->media_path, null, ['Cache-Control' => 'private, max-age=86400', 'X-Content-Type-Options' => 'nosniff']);
+    }
+
+    private function messageResponse(Request $request, Conversation $conversation, Message $message): JsonResponse|RedirectResponse
+    {
+        if ($request->wantsJson()) {
+            return response()->json([
+                'id' => $message->id,
+                'status' => $message->status,
+                'html' => view('admin.cs-online._messages', ['messages' => collect([$message->load('sender')]), 'prevDate' => $conversation->messages()->where('id', '<', $message->id)->max('created_at')])->render(),
+            ]);
+        }
+
+        return redirect()->route('admin.cs.index', ['c' => $conversation->id])
+            ->with($message->status === 'failed' ? 'error' : 'status', $message->status === 'failed' ? __('Message not sent: :msg', ['msg' => $message->error]) : __('Message sent.'));
+    }
+
+    /** The open conversation; opening it marks its messages as read. */
+    private function current(Request $request): ?Conversation
+    {
+        $id = (int) $request->query('c');
+        $conversation = $id ? Conversation::with(['user.profile', 'assignee'])->find($id) : null;
+        if ($conversation && $conversation->unread_count > 0) {
+            $conversation->forceFill(['unread_count' => 0])->save();
+        }
+
+        return $conversation;
+    }
+
+    private function filters(Request $request): array
+    {
+        $tab = $request->query('tab');
+
+        return [
+            'q' => mb_substr(trim((string) $request->query('q', '')), 0, 100),
+            'tab' => in_array($tab, ['unread', 'assigned'], true) ? $tab : 'all',
+        ];
+    }
+
+    private function list(Request $request): LengthAwarePaginator
+    {
+        $f = $this->filters($request);
+
+        return Conversation::query()
+            ->with('user.profile')
+            ->when($f['q'] !== '', function ($q) use ($f) {
+                $like = '%'.addcslashes($f['q'], '%_\\').'%';
+                $q->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('phone', 'like', $like)->orWhere('last_preview', 'like', $like));
+            })
+            ->when($f['tab'] === 'unread', fn ($q) => $q->where('unread_count', '>', 0))
+            ->when($f['tab'] === 'assigned', fn ($q) => $q->where('assigned_to', current_user()->id))
+            ->orderByDesc('last_message_at')->orderByDesc('id')
+            ->paginate(self::PER_PAGE)
+            ->withPath(route('admin.cs.index'))
+            ->appends(array_filter(['q' => $f['q'], 'tab' => $f['tab'] === 'all' ? null : $f['tab']]));
+    }
+
+    private function stats(): array
+    {
+        return [
+            'unread' => Conversation::where('unread_count', '>', 0)->count(),
+            'waiting' => Conversation::where('awaiting_reply', true)->count(),
+            'high' => Conversation::where('priority', 'high')->count(),
+            'all' => Conversation::count(),
+            'mine' => Conversation::where('assigned_to', current_user()->id)->count(),
+        ];
+    }
+}

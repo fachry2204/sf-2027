@@ -139,10 +139,7 @@ class CrmStageTwoTest extends TestCase
         $this->actingAs($staff)->get('/crm/webchat?c='.$chat->id)->assertSee('value="take"', false);
         $this->actingAs($staff)->post("/crm/inbox/{$chat->id}/ai", ['do' => 'take']);
         $sent = Message::count();
-        $inbox->answer($chat->fresh()); // just taken over: not talked over, even after hours
-        $this->assertSame($sent, Message::count());
-        Carbon::setTestNow(now()->addMinutes(31));
-        $inbox->answer($chat->fresh());
+        $inbox->answer($chat->fresh()); // closed office: the AI answers an unanswered message (queued 2 minutes after it arrives)
         $this->assertSame($sent + 1, Message::count());
     }
 

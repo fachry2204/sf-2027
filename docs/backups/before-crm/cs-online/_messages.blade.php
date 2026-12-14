@@ -1,0 +1,31 @@
+{{-- Chat bubbles; $prevDate is the date of the message before the first one, to place day dividers. --}}
+@php $last = $prevDate ? \Illuminate\Support\Carbon::parse($prevDate)->toDateString() : null; @endphp
+@foreach ($messages as $m)
+    @php $day = $m->created_at->toDateString(); @endphp
+    @if ($day !== $last)
+        <div class="cs-day"><span>{{ $m->created_at->isToday() ? __('Today') : ($m->created_at->isYesterday() ? __('Yesterday') : $m->created_at->translatedFormat('j F Y')) }}</span></div>
+        @php $last = $day; @endphp
+    @endif
+    <div class="cs-b {{ $m->direction === 'out' ? 'out' : 'in' }} {{ $m->status === 'failed' ? 'is-bad' : '' }}" data-id="{{ $m->id }}">
+        @if ($m->media_path)
+            <a class="cs-img" href="{{ route('admin.cs.media', $m) }}" target="_blank" rel="noopener"><img src="{{ route('admin.cs.media', $m) }}" alt="{{ __('Image from the contact') }}" loading="lazy"></a>
+        @endif
+        @if ($m->body !== null)<p>{{ $m->body }}</p>@endif
+        <span class="cs-meta">
+            @if ($m->direction === 'out' && $m->sender)<span>{{ $m->sender->name }}</span>@endif
+            <time datetime="{{ $m->created_at->toIso8601String() }}">{{ $m->created_at->format('H:i') }}</time>
+            @if ($m->direction === 'out')
+                @if ($m->status === 'sent')<span class="material-icons-outlined" title="{{ __('Sent') }}" aria-label="{{ __('Sent') }}">done</span>
+                @elseif ($m->status === 'sending')<span class="material-icons-outlined" title="{{ __('Sending') }}" aria-label="{{ __('Sending') }}">schedule</span>
+                @else<span class="cs-fail">{{ __('Failed') }}</span>@endif
+            @endif
+        </span>
+        @if ($m->status === 'failed')
+            <form method="POST" action="{{ route('admin.cs.retry', [$m->conversation_id, $m]) }}" class="cs-retry">
+                @csrf
+                <small>{{ $m->error }}</small>
+                <button type="submit">{{ __('Retry') }}</button>
+            </form>
+        @endif
+    </div>
+@endforeach

@@ -18,12 +18,11 @@ class Conversation extends Model
     protected $casts = ['staff_held_at' => 'datetime', 'ai_assigned' => 'boolean', 'awaiting_reply' => 'boolean', 'last_message_at' => 'datetime', 'waiting_since' => 'datetime', 'first_response_at' => 'datetime', 'resolved_at' => 'datetime', 'rating_asked_at' => 'datetime', 'auto_replied_at' => 'datetime'];
 
     /**
-     * Staff have the chat: they replied or took it over. It goes back to the AI once the office is
-     * closed, except for half an hour after their last move, so someone working late is not talked over.
+     * Staff have the chat: they replied or took it over. It goes back to the AI once the office is closed.
      */
     public function staffHolds(): bool
     {
-        return $this->staff_held_at !== null && (\App\Services\CsSettings::isOpen() || $this->staff_held_at->gt(now()->subMinutes(30)));
+        return $this->staff_held_at !== null && \App\Services\CsSettings::isOpen();
     }
 
     /** Whether the AI answers the next message here. */
