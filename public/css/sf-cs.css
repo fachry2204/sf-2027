@@ -138,3 +138,28 @@ html[data-bs-theme] body.sf-app:not(#_) .cs :is(a,button,select,textarea,input):
     html[data-bs-theme] body.sf-app:not(#_) .cs-cmp select { width:96px; }
 }
 @media (prefers-reduced-motion:reduce) { html[data-bs-theme] body.sf-app:not(#_) .cs * { transition:none !important; } }
+
+/* CRM pages: dashboard, contacts, quick replies, internal notes */
+html[data-bs-theme] body.sf-app:not(#_) .cs-b.int { align-self:stretch; max-width:none; border:1px dashed #eab308; background:color-mix(in srgb,#eab308 10%,var(--ds-surface)); }
+html[data-bs-theme] body.sf-app:not(#_) .cs-done { margin-left:auto; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-kv { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:.85rem; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-stats .cs-kpi .sf-icon { width:34px; height:34px; flex:none; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-two { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); gap:14px; align-items:start; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-tile { display:grid; gap:12px; align-content:start; min-width:0; padding:16px; background:var(--ds-surface); border:1px solid var(--ds-line); border-radius:var(--ds-r-lg); box-shadow:var(--ds-e2); }
+html[data-bs-theme] body.sf-app:not(#_) .cs-tile h2 { font-size:1rem; margin:0; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-scroll { overflow-x:auto; display:block; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-tbl { width:100%; min-width:520px; border-collapse:collapse; font-size:.86rem; color:var(--ds-text); }
+html[data-bs-theme] body.sf-app:not(#_) .cs-tbl :is(th,td) { padding:10px; text-align:left; background:transparent; color:var(--ds-text); border-bottom:1px solid var(--ds-line); }
+html[data-bs-theme] body.sf-app:not(#_) .cs-tbl th { background:var(--ds-muted-surface); font-family:var(--ds-font-title); }
+html[data-bs-theme] body.sf-app:not(#_) .cs-meter { display:grid; grid-template-columns:minmax(90px,150px) minmax(0,1fr) 40px; gap:10px; align-items:center; font-size:.85rem; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-meter i { height:12px; border-radius:99px; background:var(--ds-gradient); }
+html[data-bs-theme] body.sf-app:not(#_) .cs-tpl { display:grid; gap:10px; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-tpl :is(input,textarea) { width:100%; min-height:42px; padding:10px 12px; border-radius:var(--ds-r-md); border:1px solid var(--ds-line-strong) !important; background:var(--ds-muted-surface) !important; color:var(--ds-text) !important; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-del { min-height:36px; padding:0 12px; border-radius:var(--ds-r-md); border:1px solid rgba(239,68,68,.55); background:transparent; color:var(--ds-danger); font-weight:700; cursor:pointer; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-top .cs-find { margin:0; flex:1 1 260px; max-width:360px; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-cmp { flex-wrap:wrap; justify-content:flex-end; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-cmp textarea { flex-basis:100%; }
+html[data-bs-theme] body.sf-app:not(#_) .cs .cs-tbl.is-narrow { min-width:0; }
+html[data-bs-theme] body.sf-app:not(#_) .cs .cs-sec h3 { font-size:.88rem; margin:0; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-hist { flex:1; min-width:0; display:grid; overflow-wrap:anywhere; }

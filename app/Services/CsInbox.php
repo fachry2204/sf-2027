@@ -96,6 +96,13 @@ class CsInbox
             $conversation->user_id ??= $this->matchArtist($phone);
             $conversation->unread_count = ($conversation->unread_count ?? 0) + 1;
             $conversation->awaiting_reply = true;
+            $conversation->waiting_since = $wasWaiting ? ($conversation->waiting_since ?? now()) : now();
+            // A new message reopens a resolved chat; one we were waiting on is back with us.
+            $conversation->status = match ($conversation->status) {
+                'open', 'waiting' => 'open',
+                default => 'new',
+            };
+            $conversation->resolved_at = null;
             $conversation->last_preview = Str::limit($body !== '' ? $body : '['.__('Image').']', 180);
             $conversation->last_message_at = now();
             $conversation->save();
@@ -120,9 +127,15 @@ class CsInbox
     public function send(Conversation $conversation, string $body, User $by): Message
     {
         $message = $conversation->messages()->create(['direction' => 'out', 'body' => $body, 'status' => 'sending', 'sent_by' => $by->id]);
-        $conversation->update(['awaiting_reply' => false, 'unread_count' => 0, 'last_preview' => Str::limit($body, 180), 'last_message_at' => now()]);
+        $conversation->update(['awaiting_reply' => false, 'waiting_since' => null, 'unread_count' => 0, 'last_preview' => Str::limit($body, 180), 'last_message_at' => now()]);
 
         return $this->deliver($message);
+    }
+
+    /** Internal note: visible to staff only and never handed to the gateway. */
+    public function note(Conversation $conversation, string $body, User $by): Message
+    {
+        return $conversation->messages()->create(['direction' => 'int', 'body' => $body, 'status' => 'note', 'sent_by' => $by->id]);
     }
 
     public function deliver(Message $message): Message
@@ -133,6 +146,8 @@ class CsInbox
             }
             WhatsAppService::singleSend($message->conversation->phone, $message->body);
             $message->forceFill(['status' => 'sent', 'error' => null])->save();
+            $conversation = $message->conversation;
+            $conversation->update(['status' => 'waiting', 'resolved_at' => null, 'first_response_at' => $conversation->first_response_at ?? now()]);
         } catch (\Throwable $e) {
             // No message text in the log, only where it went and why it failed.
             Log::warning('CS Online reply failed', ['conversation' => $message->conversation_id, 'error' => $e->getMessage()]);

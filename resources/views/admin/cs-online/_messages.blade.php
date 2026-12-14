@@ -6,10 +6,11 @@
         <div class="cs-day"><span>{{ $m->created_at->isToday() ? __('Today') : ($m->created_at->isYesterday() ? __('Yesterday') : $m->created_at->translatedFormat('j F Y')) }}</span></div>
         @php $last = $day; @endphp
     @endif
-    <div class="cs-b {{ $m->direction === 'out' ? 'out' : 'in' }} {{ $m->status === 'failed' ? 'is-bad' : '' }}" data-id="{{ $m->id }}">
+    <div class="cs-b {{ ['out' => 'out', 'int' => 'int'][$m->direction] ?? 'in' }} {{ $m->status === 'failed' ? 'is-bad' : '' }}" data-id="{{ $m->id }}">
         @if ($m->media_path)
             <a class="cs-img" href="{{ route('admin.cs.media', $m) }}" target="_blank" rel="noopener"><img src="{{ route('admin.cs.media', $m) }}" alt="{{ __('Image from the contact') }}" loading="lazy"></a>
         @endif
+        @if ($m->direction === 'int')<small><b>{{ __('Internal note') }}</b> · {{ $m->sender?->name }}</small>@endif
         @if ($m->body !== null)<p>{{ $m->body }}</p>@endif
         <span class="cs-meta">
             @if ($m->direction === 'out' && $m->sender)<span>{{ $m->sender->name }}</span>@endif

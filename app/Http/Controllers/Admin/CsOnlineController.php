@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Cs\Conversation;
 use App\Models\Cs\Message;
+use App\Models\Cs\Template;
 use App\Models\User\User;
 use App\Services\CsInbox;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -16,7 +17,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-/** Admin > CS Online: WhatsApp inbox fed by the MPWA webhook. */
+/** CRM > WhatsApp inbox, fed by the MPWA webhook. */
 class CsOnlineController extends Controller
 {
     private const PER_PAGE = 10;
@@ -33,9 +34,8 @@ class CsOnlineController extends Controller
             'current' => $current,
             'messages' => $current ? $current->messages()->with('sender')->latest('id')->limit(200)->get()->reverse()->values() : collect(),
             'activities' => $current ? $current->activities()->with('user')->latest('id')->limit(5)->get() : collect(),
-            'releases' => $current?->user?->profile ? $current->user->profile->releases()->latest('id')->limit(3)->get() : collect(),
             'agents' => User::whereHas('roles')->orderBy('name')->get(['id', 'name']),
-            'templates' => config('cs-online.templates', []),
+            'templates' => Template::orderBy('label')->pluck('body', 'label'),
             'filters' => $this->filters($request),
         ]);
     }
@@ -64,6 +64,13 @@ class CsOnlineController extends Controller
         return $this->messageResponse($request, $conversation, $message);
     }
 
+    public function note(Request $request, Conversation $conversation): JsonResponse|RedirectResponse
+    {
+        $data = $request->validate(['body' => ['required', 'string', 'max:4000']]);
+
+        return $this->messageResponse($request, $conversation, $this->inbox->note($conversation, trim($data['body']), current_user()));
+    }
+
     public function retry(Request $request, Conversation $conversation, Message $message): JsonResponse|RedirectResponse
     {
         abort_unless($message->conversation_id === $conversation->id && $message->direction === 'out' && $message->status === 'failed', 404);
@@ -77,6 +84,8 @@ class CsOnlineController extends Controller
         $data = $request->validate([
             'assigned_to' => ['nullable', 'integer', Rule::exists('users', 'id')],
             'priority' => ['nullable', Rule::in(['normal', 'high'])],
+            'status' => ['nullable', Rule::in(array_keys(Conversation::STATUSES))],
+            'category' => ['nullable', Rule::in(array_keys(Conversation::CATEGORIES))],
         ]);
         $user = current_user();
 
@@ -87,6 +96,18 @@ class CsOnlineController extends Controller
         if (! empty($data['priority']) && $data['priority'] !== $conversation->priority) {
             $conversation->priority = $data['priority'];
             $this->inbox->log($conversation, $user, 'priority', $data['priority']);
+        }
+        if (! empty($data['status']) && $data['status'] !== $conversation->status) {
+            $conversation->status = $data['status'];
+            $conversation->resolved_at = $data['status'] === 'done' ? now() : null;
+            if ($data['status'] === 'done') {
+                $conversation->fill(['awaiting_reply' => false, 'unread_count' => 0, 'waiting_since' => null]);
+            }
+            $this->inbox->log($conversation, $user, 'status', $data['status']);
+        }
+        if ($request->has('category') && ($data['category'] ?? null) !== $conversation->category) {
+            $conversation->category = $data['category'] ?? null;
+            $this->inbox->log($conversation, $user, 'category', $conversation->category);
         }
         $conversation->save();
 
@@ -111,7 +132,11 @@ class CsOnlineController extends Controller
         }
 
         return redirect()->route('admin.cs.index', ['c' => $conversation->id])
-            ->with($message->status === 'failed' ? 'error' : 'status', $message->status === 'failed' ? __('Message not sent: :msg', ['msg' => $message->error]) : __('Message sent.'));
+            ->with($message->status === 'failed' ? 'error' : 'status', match ($message->status) {
+                'failed' => __('Message not sent: :msg', ['msg' => $message->error]),
+                'note' => __('Note saved.'),
+                default => __('Message sent.'),
+            });
     }
 
     /** The open conversation; opening it marks its messages as read. */
@@ -132,7 +157,7 @@ class CsOnlineController extends Controller
 
         return [
             'q' => mb_substr(trim((string) $request->query('q', '')), 0, 100),
-            'tab' => in_array($tab, ['unread', 'assigned'], true) ? $tab : 'all',
+            'tab' => in_array($tab, ['unread', 'assigned', 'done'], true) ? $tab : 'all',
         ];
     }
 
@@ -146,6 +171,9 @@ class CsOnlineController extends Controller
                 $like = '%'.addcslashes($f['q'], '%_\\').'%';
                 $q->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('phone', 'like', $like)->orWhere('last_preview', 'like', $like));
             })
+            // Resolved chats leave the queue; a search still finds them.
+            ->when($f['tab'] === 'done', fn ($q) => $q->where('status', 'done'))
+            ->when($f['tab'] !== 'done' && $f['q'] === '', fn ($q) => $q->where('status', '!=', 'done'))
             ->when($f['tab'] === 'unread', fn ($q) => $q->where('unread_count', '>', 0))
             ->when($f['tab'] === 'assigned', fn ($q) => $q->where('assigned_to', current_user()->id))
             ->orderByDesc('last_message_at')->orderByDesc('id')
@@ -159,9 +187,10 @@ class CsOnlineController extends Controller
         return [
             'unread' => Conversation::where('unread_count', '>', 0)->count(),
             'waiting' => Conversation::where('awaiting_reply', true)->count(),
-            'high' => Conversation::where('priority', 'high')->count(),
-            'all' => Conversation::count(),
-            'mine' => Conversation::where('assigned_to', current_user()->id)->count(),
+            'high' => Conversation::where('priority', 'high')->where('status', '!=', 'done')->count(),
+            'all' => Conversation::where('status', '!=', 'done')->count(),
+            'done' => Conversation::where('status', 'done')->count(),
+            'mine' => Conversation::where('assigned_to', current_user()->id)->where('status', '!=', 'done')->count(),
         ];
     }
 }

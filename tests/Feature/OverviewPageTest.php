@@ -136,9 +136,10 @@ class OverviewPageTest extends TestCase
         $this->get('/profile')->assertOk()->assertSee('Alat Administrasi')->assertDontSee('Transaksi Saya');
     }
 
-    public function test_the_switch_is_only_offered_to_staff_with_their_own_music(): void
+    public function test_staff_get_the_crm_switch_and_the_artist_side_only_with_their_own_music(): void
     {
-        $this->actingAs($this->user('PETUGAS', ['view-releases']))->get('/admin')->assertOk()->assertDontSee('class="sf-mode"', false);
+        $this->actingAs($this->user('PETUGAS', ['view-releases']))->get('/admin')->assertOk()->assertSee('class="sf-mode"', false)
+            ->assertSee(route('crm.home'))->assertDontSee('>Artist</a>', false);
 
         $artist = $this->user('ARTIS');
         $this->catalogue($artist, 'Lagu', 'released', 1);
@@ -160,7 +161,7 @@ class OverviewPageTest extends TestCase
         $admin->forceFill(['email_verified_at' => now()])->save();
         $admin->roles()->attach(Role::create(['name' => 'Staf', 'description' => 'x']));
 
-        $this->actingAs($admin)->get('/admin')->assertOk()->assertDontSee('class="sf-mode"', false);
+        $this->actingAs($admin)->get('/admin')->assertOk()->assertSee(route('crm.home'));
     }
 
     public function test_statuses_are_named_as_on_the_release_list_and_filter_one_by_one(): void

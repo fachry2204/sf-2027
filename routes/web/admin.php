@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\AutomationController;
 use App\Http\Controllers\Admin\BroadcastController;
+use App\Http\Controllers\Admin\CrmController;
 use App\Http\Controllers\Admin\CsOnlineController;
 /**
  * Aggregator
@@ -41,6 +42,28 @@ use Illuminate\Support\Facades\Route;
 
 // Authenticated and email verified routes
 Route::middleware(['auth', 'verified'])->group(function () {
+
+    // CRM: customer service for artists and labels. Open to every staff member.
+    Route::prefix('crm')->middleware(['can:admin'])->group(function () {
+        Route::get('/', [CrmController::class, 'dashboard'])->name('crm.home');
+        Route::get('contacts', [CrmController::class, 'contacts'])->name('crm.contacts.index');
+        Route::get('contacts/{user}', [CrmController::class, 'contact'])->name('crm.contacts.show');
+        Route::get('settings', [CrmController::class, 'templates'])->name('crm.templates.index');
+        Route::post('settings', [CrmController::class, 'saveTemplate'])->name('crm.templates.store');
+        Route::put('settings/{template}', [CrmController::class, 'saveTemplate'])->name('crm.templates.update');
+        Route::delete('settings/{template}', [CrmController::class, 'deleteTemplate'])->name('crm.templates.destroy');
+
+        // WhatsApp inbox (messages arrive through the MPWA webhook).
+        Route::prefix('inbox')->group(function () {
+            Route::get('/', [CsOnlineController::class, 'index'])->name('admin.cs.index');
+            Route::get('poll', [CsOnlineController::class, 'poll'])->middleware('throttle:60,1')->name('admin.cs.poll');
+            Route::get('media/{message}', [CsOnlineController::class, 'media'])->name('admin.cs.media');
+            Route::post('{conversation}/send', [CsOnlineController::class, 'send'])->middleware('throttle:30,1')->name('admin.cs.send');
+            Route::post('{conversation}/note', [CsOnlineController::class, 'note'])->middleware('throttle:30,1')->name('admin.cs.note');
+            Route::post('{conversation}/retry/{message}', [CsOnlineController::class, 'retry'])->middleware('throttle:30,1')->name('admin.cs.retry');
+            Route::post('{conversation}', [CsOnlineController::class, 'update'])->name('admin.cs.update');
+        });
+    });
 
     // User with admin privileges
     Route::prefix('admin')->middleware(['can:admin'])->group(function () {
@@ -84,15 +107,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/', [LandingPageController::class, 'update'])->name('admin.landing.update');
         });
 
-        // CS Online: WhatsApp inbox (messages arrive through the MPWA webhook).
-        Route::prefix('cs-online')->middleware(['can:manage-cs'])->group(function () {
-            Route::get('/', [CsOnlineController::class, 'index'])->name('admin.cs.index');
-            Route::get('poll', [CsOnlineController::class, 'poll'])->middleware('throttle:60,1')->name('admin.cs.poll');
-            Route::get('media/{message}', [CsOnlineController::class, 'media'])->name('admin.cs.media');
-            Route::post('{conversation}/send', [CsOnlineController::class, 'send'])->middleware('throttle:30,1')->name('admin.cs.send');
-            Route::post('{conversation}/retry/{message}', [CsOnlineController::class, 'retry'])->middleware('throttle:30,1')->name('admin.cs.retry');
-            Route::post('{conversation}', [CsOnlineController::class, 'update'])->name('admin.cs.update');
-        });
+        // CS Online moved to the CRM; old links keep working.
+        Route::get('cs-online', fn (\Illuminate\Http\Request $request) => redirect()->route('admin.cs.index', $request->query()));
+
         /**
          * Aggregator
          */

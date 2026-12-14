@@ -1,17 +1,20 @@
 @extends('layouts.app')
 @section('title')
-{{ __('CS Online') }}
+WhatsApp
 @endsection
 
 @php
     $keep = array_filter(['q' => $filters['q']]);
-    $tabs = ['all' => [__('All'), $stats['all']], 'unread' => [__('Unread'), $stats['unread']], 'assigned' => [__('Assigned to me'), $stats['mine']]];
-    $statusColors = config('release-status');
+    $tabs = ['all' => [__('All'), $stats['all']], 'unread' => [__('Unread'), $stats['unread']], 'assigned' => [__('Assigned to me'), $stats['mine']], 'done' => [__('Resolved'), $stats['done']]];
+    $statuses = \App\Models\Cs\Conversation::STATUSES;
+    $categories = \App\Models\Cs\Conversation::CATEGORIES;
     $activityText = fn ($a) => match ($a->action) {
         'created' => __('New conversation from WhatsApp'),
         'received' => __('Message received (WhatsApp)'),
         'assigned' => $a->detail ? __('Assigned to :name', ['name' => $a->detail]) : __('Assignment removed'),
         'priority' => __('Priority set to :p', ['p' => $a->detail === 'high' ? __('High') : __('Normal')]),
+        'status' => __('Status set to :s', ['s' => __($statuses[$a->detail][0] ?? (string) $a->detail)]),
+        'category' => $a->detail ? __('Category set to :c', ['c' => __($categories[$a->detail] ?? $a->detail)]) : __('Category removed'),
         default => $a->action,
     };
 @endphp
@@ -20,7 +23,7 @@
 <div class="cs {{ $current ? 'has-chat' : '' }}">
     <div class="cs-top">
         <div>
-            <h1>{{ __('CS Online') }}</h1>
+            <h1>WhatsApp</h1>
             <p>{{ __('All WhatsApp conversations with artists in one place.') }}</p>
         </div>
         <div class="cs-kpis">
@@ -67,11 +70,16 @@
                     <div class="cs-who">
                         <div><b>{{ $current->displayName() }}</b>
                             @if ($current->user)<span class="cs-pill is-art">{{ __('Artist') }}</span>@endif
-                            <span class="cs-pill is-wa">WhatsApp</span>
+                            <span class="cs-pill" style="--p:{{ $statuses[$current->status][1] ?? '#64748b' }}">{{ __($statuses[$current->status][0] ?? $current->status) }}</span>
                             @if ($current->priority === 'high')<span class="cs-pill is-hi">{{ __('High priority') }}</span>@endif
                         </div>
                         <small>+{{ $current->phone }}</small>
                     </div>
+                    <form class="cs-done" method="POST" action="{{ route('admin.cs.update', $current) }}">
+                        @csrf
+                        <input type="hidden" name="status" value="{{ $current->status === 'done' ? 'open' : 'done' }}">
+                        <button type="submit" class="cs-link">{{ $current->status === 'done' ? __('Reopen') : __('Mark resolved') }}</button>
+                    </form>
                 </div>
 
                 <div class="cs-msgs" id="cs-msgs" aria-live="polite">
@@ -87,6 +95,7 @@
                         <option value="">{{ __('Template') }}</option>
                         @foreach ($templates as $label => $text)<option value="{{ $text }}">{{ $label }}</option>@endforeach
                     </select>
+                    <button type="submit" class="cs-link" formaction="{{ route('admin.cs.note', $current) }}" title="{{ __('Only staff can see notes') }}">{{ __('Note') }}</button>
                     <button type="submit" class="cs-send" aria-label="{{ __('Send') }}"><span class="material-icons-outlined">send</span></button>
                 </form>
             @else
@@ -120,6 +129,17 @@
                 <form class="cs-sec" method="POST" action="{{ route('admin.cs.update', $current) }}">
                     @csrf
                     <input type="hidden" name="q" value="{{ $filters['q'] }}"><input type="hidden" name="tab" value="{{ $filters['tab'] }}">
+                    <label>{{ __('Status') }}
+                        <select name="status" data-autosubmit>
+                            @foreach ($statuses as $key => [$label])<option value="{{ $key }}" @selected($current->status === $key)>{{ __($label) }}</option>@endforeach
+                        </select>
+                    </label>
+                    <label>{{ __('Category') }}
+                        <select name="category" data-autosubmit>
+                            <option value="">{{ __('Not set') }}</option>
+                            @foreach ($categories as $key => $label)<option value="{{ $key }}" @selected($current->category === $key)>{{ __($label) }}</option>@endforeach
+                        </select>
+                    </label>
                     <label>{{ __('Assigned to') }}
                         <select name="assigned_to" data-autosubmit>
                             <option value="">{{ __('Nobody') }}</option>
@@ -138,7 +158,7 @@
                 @if ($current->user)
                     <div class="cs-sec">
                         <h3>{{ __('Quick actions') }}</h3>
-                        <a class="cs-link" href="{{ route('admin.users.show', $current->user->id) }}"><span class="material-icons-outlined" aria-hidden="true">open_in_new</span>{{ __('View in CMS') }}</a>
+                        <a class="cs-link" href="{{ route('crm.contacts.show', $current->user->id) }}"><span class="material-icons-outlined" aria-hidden="true">open_in_new</span>{{ __('Full profile') }}</a>
                     </div>
                 @endif
 
@@ -153,20 +173,8 @@
                     </ol>
                 </div>
 
-                @if ($current->user)
-                    <div class="cs-sec">
-                        <h3>{{ __('Related releases (:n)', ['n' => $releases->count()]) }}</h3>
-                        @forelse ($releases as $r)
-                            @php [$sLabel, $sColor] = $statusColors[$r->status] ?? [ucfirst((string) $r->status), '#4b5563']; @endphp
-                            <a class="cs-rel" href="{{ route('admin.releases.show', $r->id) }}">
-                                <span class="material-icons-outlined" aria-hidden="true">music_note</span>
-                                <span><b>{{ $r->title }}</b>@if ($r->upc)<small>UPC: {{ $r->upc }}</small>@endif</span>
-                                <span class="cs-pill" style="--p:{{ $sColor }}">{{ __($sLabel) }}</span>
-                            </a>
-                        @empty
-                            <p class="cs-none">{{ __('No releases yet.') }}</p>
-                        @endforelse
-                    </div>
+                @if ($profile)
+                    @include('crm._account', ['profile' => $profile, 'limit' => 3])
                 @endif
             </aside>
         @endif
@@ -199,10 +207,11 @@
         tpl.addEventListener('change', () => { if (tpl.value) { body.value = body.value ? body.value + '\n' + tpl.value : tpl.value; tpl.value = ''; grow(); body.focus(); } });
         form.addEventListener('submit', async e => {
             e.preventDefault();
+            const url = e.submitter?.getAttribute('formaction') || form.action;
             if (!body.value.trim() || btn.disabled) return;
             btn.disabled = true;
             try {
-                const res = await fetch(form.action, { method: 'POST', headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, body: new FormData(form) });
+                const res = await fetch(url, { method: 'POST', headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, body: new FormData(form) });
                 if (!res.ok) throw new Error(res.status);
                 const data = await res.json();
                 append(data.html); lastId = Math.max(lastId, data.id); body.value = ''; grow(); toBottom();

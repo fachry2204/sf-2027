@@ -15,16 +15,23 @@ class Workspace
 
     private const ARTIST = ['overview', 'analytics*', 'earnings*', 'settlements*', 'releases*', 'publishing*', 'mcn*', 'v2/releases*', 'v2/publishing*', 'profile/contract*'];
 
-    /** @return array{mode: string, switch: bool, home: string} */
+    private const CRM = ['crm', 'crm/*'];
+
+    /** @return array{mode: string, switch: bool, artist: bool, home: string} */
     public static function current(): array
     {
         if (!Gate::check('admin')) {
-            return ['mode' => 'artist', 'switch' => false, 'home' => route('home')];
+            return ['mode' => 'artist', 'switch' => false, 'artist' => true, 'home' => route('home')];
         }
 
         $request = request();
         // The address decides; pages both sides share (profile, notifications) keep the last one.
-        $mode = $request->is(...self::ADMIN) ? 'admin' : ($request->is(...self::ARTIST) ? 'artist' : null);
+        $mode = match (true) {
+            $request->is(...self::ADMIN) => 'admin',
+            $request->is(...self::CRM) => 'crm',
+            $request->is(...self::ARTIST) => 'artist',
+            default => null,
+        };
         if ($mode) {
             $request->session()->put('workspace', $mode);
         }
@@ -32,8 +39,9 @@ class Workspace
 
         return [
             'mode' => $mode,
-            'switch' => $mode === 'artist' || self::hasOwnMusic(),
-            'home' => route($mode === 'admin' ? 'admin.home' : 'home'),
+            'switch' => true,
+            'artist' => $mode === 'artist' || self::hasOwnMusic(),
+            'home' => route(['admin' => 'admin.home', 'crm' => 'crm.home'][$mode] ?? 'home'),
         ];
     }
 
