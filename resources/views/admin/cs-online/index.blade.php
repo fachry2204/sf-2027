@@ -16,6 +16,10 @@
         'priority' => __('Priority set to :p', ['p' => $a->detail === 'high' ? __('High') : __('Normal')]),
         'status' => __('Status set to :s', ['s' => __($statuses[$a->detail][0] ?? (string) $a->detail)]),
         'rated' => __('Rating :n of 5', ['n' => $a->detail]),
+        'reopened' => __('Artist continued the chat'),
+        'ai_assigned' => __('Assigned to AI'),
+        'ai_stopped' => __('AI stopped'),
+        'ai_handoff' => __('AI could not answer, back to staff'),
         'category' => $a->detail ? __('Category set to :c', ['c' => __($categories[$a->detail] ?? $a->detail)]) : __('Category removed'),
         default => $a->action,
     };
@@ -68,12 +72,13 @@
             @if ($current)
                 <div class="cs-bar">
                     <a class="cs-back" href="{{ route($inboxRoute, $keep + ($filters['tab'] === 'all' ? [] : ['tab' => $filters['tab']])) }}" aria-label="{{ __('Back to conversations') }}"><span class="material-icons-outlined">arrow_back</span></a>
-                    <span class="cs-av" aria-hidden="true">{{ $current->initials() }}</span>
+                    <button type="button" class="cs-av" data-bs-toggle="modal" data-bs-target="#cs-profile" title="{{ __('Contact profile') }}" aria-label="{{ __('Contact profile') }}">{{ $current->initials() }}</button>
                     <div class="cs-who">
                         <div><b>{{ $current->displayName() }}</b>
                             @if ($current->user)<span class="cs-pill is-art">{{ __('Artist') }}</span>@endif
                             <span class="cs-pill" style="--p:{{ $statuses[$current->status][1] ?? '#64748b' }}">{{ __($statuses[$current->status][0] ?? $current->status) }}</span>
                             @if ($current->priority === 'high')<span class="cs-pill is-hi">{{ __('High priority') }}</span>@endif
+                            @if ($current->ai_assigned)<span class="cs-pill" style="--p:#7C3AED">{{ __('Handled by AI') }}</span>@endif
                         </div>
                         <small>{{ $current->contactLabel() }}</small>
                     </div>
@@ -91,6 +96,8 @@
 
                 <form class="cs-cmp" id="cs-cmp" method="POST" action="{{ route('admin.cs.send', $current) }}">
                     @csrf
+                    @include('crm._quoting')
+                    <div class="cs-sug" id="cs-sug" hidden aria-label="{{ __('Earlier answers') }}"></div>
                     <label class="visually-hidden" for="cs-body">{{ __('Message') }}</label>
                     <textarea id="cs-body" name="body" rows="1" maxlength="4000" required placeholder="{{ __('Write a message...') }}"></textarea>
                     <select id="cs-tpl" aria-label="{{ __('Reply template') }}">
@@ -102,10 +109,11 @@
                             </optgroup>
                         @endif
                     </select>
-                    @if ($aiOn)<button type="button" class="cs-link" id="cs-ai" data-url="{{ route('admin.cs.draft', $current) }}">{{ __('AI draft') }}</button>@endif
+                    @if ($aiOn)<button type="submit" class="cs-link" form="cs-ai-form">{{ $current->ai_assigned ? __('Stop AI') : __('Assign to AI') }}</button>@endif
                     <button type="submit" class="cs-link" formaction="{{ route('admin.cs.note', $current) }}" title="{{ __('Only staff can see notes') }}">{{ __('Note') }}</button>
                     <button type="submit" class="cs-send" aria-label="{{ __('Send') }}"><span class="material-icons-outlined">send</span></button>
                 </form>
+                <form id="cs-ai-form" method="POST" action="{{ route('admin.cs.ai', $current) }}" hidden>@csrf</form>
             @else
                 <div class="cs-empty">
                     <span class="material-icons-outlined" aria-hidden="true">forum</span>
@@ -118,8 +126,10 @@
         {{-- Contact profile --}}
         @if ($current)
             @php $profile = $current->user?->profile; @endphp
-            <aside class="cs-col cs-prof" aria-label="{{ __('Contact profile') }}">
-                <h2>{{ __('Contact profile') }}</h2>
+            <div class="modal fade" id="cs-profile" tabindex="-1" aria-labelledby="cs-profile-title" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content cs-col cs-prof">
+                <div class="cs-acts"><h2 id="cs-profile-title">{{ __('Contact profile') }}</h2><button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button></div>
                 <div class="cs-who-big">
                     <span class="cs-av" aria-hidden="true">{{ $current->initials() }}</span>
                     <div>
@@ -189,10 +199,31 @@
                 @if ($profile)
                     @include('crm._account', ['profile' => $profile, 'limit' => 3])
                 @endif
-            </aside>
+            </div>
+            </div>
+            </div>
         @endif
     </div>
 </div>
+    <div class="modal fade" id="cs-forward" tabindex="-1" aria-labelledby="cs-forward-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content cs-tile">
+                <form class="cs-tpl" method="POST">
+                    @csrf
+                    <h2 id="cs-forward-title">{{ __('Forward to staff') }}</h2>
+                    <select name="to" required aria-label="{{ __('Staff') }}">
+                        <option value="">{{ __('Choose a colleague') }}</option>
+                        @foreach ($agents as $agent)@if ($agent->id !== current_user()->id)<option value="{{ $agent->id }}">{{ $agent->name }}</option>@endif @endforeach
+                    </select>
+                    <textarea name="note" rows="3" maxlength="1000" aria-label="{{ __('Note') }}" placeholder="{{ __('Note') }}"></textarea>
+                    <div class="cs-acts">
+                        <button type="submit" class="cs-link">{{ __('Forward') }}</button>
+                        <button type="button" class="cs-link" data-bs-dismiss="modal">{{ __('Close') }}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 @endsection
 
 @push('css')
@@ -202,6 +233,7 @@
 @push('script')
 <script>
 (function () {
+    const past = @json($pastAnswers ?? []);
     const pollUrl = @json(route('admin.cs.poll')), current = @json($current?->id), filters = @json($pollFilters);
     const box = document.getElementById('cs-msgs'), list = document.getElementById('cs-list'), form = document.getElementById('cs-cmp');
     let lastId = box ? Math.max(0, ...[...box.querySelectorAll('[data-id]')].map(e => +e.dataset.id)) : 0;
@@ -209,6 +241,7 @@
     const toBottom = () => { if (box) box.scrollTop = box.scrollHeight; };
     const append = html => { if (!html) return; box.querySelector('.cs-none')?.remove(); box.insertAdjacentHTML('beforeend', html); };
     toBottom();
+    document.getElementById('cs-forward')?.addEventListener('show.bs.modal', e => { e.target.querySelector('form').action = e.relatedTarget.dataset.url; });
 
     document.querySelectorAll('[data-autosubmit]').forEach(s => s.addEventListener('change', () => s.form.submit()));
 
@@ -216,18 +249,25 @@
         const body = form.querySelector('textarea'), tpl = document.getElementById('cs-tpl'), btn = form.querySelector('.cs-send');
         const grow = () => { body.style.height = 'auto'; body.style.height = Math.min(body.scrollHeight, 160) + 'px'; };
         body.addEventListener('input', grow);
+        // What staff answered before, while typing. textContent only: these are other people's words.
+        const sug = document.getElementById('cs-sug');
+        const suggest = () => {
+            const words = body.value.toLowerCase().split(/\s+/).filter(w => w.length > 2);
+            const hits = !words.length || words.length > 12 ? [] : past.filter(p => words.every(w => (p.q + ' ' + p.a).toLowerCase().includes(w)) && p.a !== body.value).slice(0, 3);
+            sug.replaceChildren(...hits.map(p => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.textContent = p.a;
+                b.title = p.q;
+                b.addEventListener('click', () => { body.value = p.a; sug.hidden = true; grow(); body.focus(); });
+                return b;
+            }));
+            sug.hidden = !hits.length;
+        };
+        body.addEventListener('input', suggest);
+        form.addEventListener('cs:sent', () => { sug.hidden = true; });
         body.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
         tpl.addEventListener('change', () => { if (tpl.value) { body.value = body.value ? body.value + '\n' + tpl.value : tpl.value; tpl.value = ''; grow(); body.focus(); } });
-        document.getElementById('cs-ai')?.addEventListener('click', async e => {
-            const ai = e.currentTarget;
-            ai.disabled = true;
-            try {
-                const res = await fetch(ai.dataset.url, { method: 'POST', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': form.querySelector('[name=_token]').value } });
-                const data = await res.json();
-                if (!res.ok) alert(data.message); else { body.value = data.text; grow(); body.focus(); }
-            } catch (err) { alert(@json(__('The message could not be saved. Check your connection and try again.'))); }
-            finally { ai.disabled = false; }
-        });
         form.addEventListener('submit', async e => {
             e.preventDefault();
             const url = e.submitter?.getAttribute('formaction') || form.action;
@@ -237,7 +277,7 @@
                 const res = await fetch(url, { method: 'POST', headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, body: new FormData(form) });
                 if (!res.ok) throw new Error(res.status);
                 const data = await res.json();
-                append(data.html); lastId = Math.max(lastId, data.id); body.value = ''; grow(); toBottom();
+                append(data.html); lastId = Math.max(lastId, data.id); body.value = ''; form.dispatchEvent(new Event('cs:sent')); grow(); toBottom();
             } catch (err) { alert(@json(__('The message could not be saved. Check your connection and try again.'))); }
             finally { btn.disabled = false; body.focus(); }
         });

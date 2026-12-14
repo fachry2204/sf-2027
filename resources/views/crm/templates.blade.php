@@ -37,9 +37,9 @@
         <form class="cs-tpl" method="POST" action="{{ route('crm.settings.ai') }}">
             @csrf @method('PUT')
             <h2>{{ __('AI replies') }}</h2>
-            @unless ($hasKey)<p class="cs-msg err">{{ __('No Gemini API key yet. An admin adds it under Admin, Articles.') }}</p>@endunless
+            @unless ($hasKey)<p class="cs-msg err">{{ __('No Gemini API key yet. An admin fills it in below.') }}</p>@endunless
             <label>{{ __('Mode') }}<select name="ai_mode">
-                @foreach (['off' => __('Off'), 'draft' => __('Draft: staff checks, then sends'), 'auto' => __('Automatic: AI answers, unsure chats go to staff')] as $key => $label)
+                @foreach (['off' => __('Off'), 'draft' => __('Only when staff assign a chat to AI'), 'auto' => __('Automatic: AI answers, unsure chats go to staff')] as $key => $label)
                     <option value="{{ $key }}" @selected(old('ai_mode', $settings['ai_mode']) === $key)>{{ $label }}</option>
                 @endforeach
             </select></label>
@@ -50,6 +50,16 @@
             <p>{{ __('Chat messages are sent to Google Gemini. Do not put secrets in the knowledge text.') }}</p>
             <button type="submit" class="cs-link">{{ __('Save') }}</button>
         </form>
+        @can('manage-settings')
+            {{-- Same key as the article writer: only people who may change platform settings see it. --}}
+            <form class="cs-tpl" method="POST" action="{{ route('admin.articles.key') }}">
+                @csrf
+                <h2>{{ __('Gemini API key') }}</h2>
+                <label>{{ __('API key') }}<input type="password" name="gemini_key" autocomplete="new-password" placeholder="{{ $hasKey ? __('Tersimpan. Kosongkan bila tidak diganti.') : __('Tempel API key dari Google AI Studio') }}"></label>
+                <label>{{ __('Model (kosongkan agar dideteksi otomatis)') }}<input type="text" name="gemini_model" value="{{ app(\App\Services\GeminiService::class)->model() }}" placeholder="{{ __('Otomatis') }}"></label>
+                <button type="submit" class="cs-link">{{ __('Save') }}</button>
+            </form>
+        @endcan
     </section>
     <div class="cs-top">
         <h2 class="cs-h2">{{ __('Quick replies') }}</h2>

@@ -6,10 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Cs\Article;
 use App\Models\Cs\Conversation;
 use App\Models\Cs\Message;
-use App\Services\CsAi;
+use App\Notifications\CsReply;
 use App\Services\CsSettings;
 use App\Models\Cs\Template;
 use App\Models\User\User;
+use App\Services\CsMemory;
 use App\Services\CsInbox;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
@@ -35,6 +36,9 @@ class CsOnlineController extends Controller
             return redirect()->route($current->channel === 'web' ? 'admin.cs.web' : 'admin.cs.index', $request->query());
         }
         $channel = $this->channel($request);
+        if ($current) {
+            CsReply::seen(current_user(), $current->id);
+        }
 
         return view('admin.cs-online.index', [
             'channel' => $channel,
@@ -46,6 +50,7 @@ class CsOnlineController extends Controller
             'current' => $current,
             'messages' => $current ? $current->messages()->with('sender')->latest('id')->limit(200)->get()->reverse()->values() : collect(),
             'activities' => $current ? $current->activities()->with('user')->latest('id')->limit(5)->get() : collect(),
+            'pastAnswers' => $current ? CsMemory::pairs() : collect(),
             'agents' => User::whereHas('roles')->orderBy('name')->get(['id', 'name']),
             'templates' => Template::orderBy('label')->pluck('body', 'label'),
             'filters' => $this->filters($request),
@@ -70,24 +75,25 @@ class CsOnlineController extends Controller
 
     public function send(Request $request, Conversation $conversation): JsonResponse|RedirectResponse
     {
-        $data = $request->validate(['body' => ['required', 'string', 'max:4000']]);
-        $message = $this->inbox->send($conversation, trim($data['body']), current_user());
+        $data = $request->validate(['body' => ['required', 'string', 'max:4000'], 'reply_to' => ['nullable', 'integer']]);
+        $message = $this->inbox->send($conversation, trim($data['body']), current_user(), isset($data['reply_to']) ? (int) $data['reply_to'] : null);
 
         return $this->messageResponse($request, $conversation, $message);
     }
 
-    public function draft(Conversation $conversation, CsAi $ai): JsonResponse
+    /** Hands the chat to the AI, or takes it back. */
+    public function assignAi(Conversation $conversation): RedirectResponse
     {
         abort_if(CsSettings::all()['ai_mode'] === 'off', 404);
-        try {
-            $text = $ai->reply($conversation);
-        } catch (\RuntimeException $e) {
-            return response()->json(['message' => $e->getMessage()], 422);
-        }
+        if ($conversation->ai_assigned) {
+            $conversation->update(['ai_assigned' => false]);
+            $this->inbox->log($conversation, current_user(), 'ai_stopped');
 
-        return $text === null
-            ? response()->json(['message' => __('The knowledge base has no answer for this. Please reply yourself.')], 422)
-            : response()->json(['text' => $text]);
+            return back()->with('status', __('The AI no longer answers this chat.'));
+        }
+        $error = $this->inbox->assignAi($conversation, current_user());
+
+        return $error === null ? back()->with('status', __('The AI now answers this chat.')) : back()->with('error', $error);
     }
 
     public function note(Request $request, Conversation $conversation): JsonResponse|RedirectResponse
@@ -137,7 +143,14 @@ class CsOnlineController extends Controller
             $conversation->category = $data['category'] ?? null;
             $this->inbox->log($conversation, $user, 'category', $conversation->category);
         }
+        $handedTo = $conversation->isDirty('assigned_to') && $conversation->assigned_to !== current_user()->id ? $conversation->assigned_to : null;
+        if ($conversation->status === 'done') {
+            $conversation->ai_assigned = false;
+        }
         $conversation->save();
+        if ($handedTo && ($staff = User::whereHas('roles')->find($handedTo))) {
+            CsReply::ring($staff, $conversation->id, 'Chat diteruskan ke Anda: '.$conversation->displayName(), 'Dari '.current_user()->name, ['name' => $conversation->channel === 'web' ? 'admin.cs.web' : 'admin.cs.index', 'id' => ['c' => $conversation->id]]);
+        }
         if ($resolved) {
             $this->inbox->askRating($conversation);
         }

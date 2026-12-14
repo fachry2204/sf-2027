@@ -71,6 +71,7 @@ Route::middleware(['auth','verified'])->group(function () {
         Route::get('/', [NotificationController::class, 'index'])->name('notifications.index');
 
         Route::prefix('_ajax')->group(function () {
+            Route::get('poll', [NotificationController::class, 'poll'])->middleware('throttle:20,1,notifications.poll')->name('notifications.poll');
             Route::get('{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.mark_read');
         });
     });

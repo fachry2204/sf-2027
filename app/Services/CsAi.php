@@ -29,6 +29,13 @@ class CsAi
         $settings = CsSettings::all();
         $knowledge = trim($settings['ai_knowledge']."\n\n".Article::where('ai_allowed', true)->orderBy('title')->get()
             ->map(fn ($a) => "## {$a->title}\n{$a->body}")->implode("\n\n"));
+        $asked = (string) $conversation->messages()->where('direction', 'in')->latest('id')->value('body');
+        $past = CsMemory::similar($asked)->map(fn ($p) => 'Tanya: '.mb_substr($p['q'], 0, 300)."\nJawaban staff: ".mb_substr($p['a'], 0, 500))->implode("\n\n");
+        if ($past !== '') {
+            $knowledge = trim($knowledge."\n\n## Pertanyaan serupa yang pernah dijawab staff\n".$past);
+        }
+        // shortcut: everything is sent each time, cut at 40k characters; pick by relevance if it outgrows that.
+        $knowledge = mb_substr($knowledge, 0, 40000);
         if ($knowledge === '') {
             return null;
         }

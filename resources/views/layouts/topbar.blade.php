@@ -27,9 +27,7 @@
             <li class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle dropdown-toggle-nocaret position-relative" data-bs-auto-close="outside" data-bs-toggle="dropdown" href="javascript:;">
                     <i class="material-icons-outlined">notifications</i>
-                    @if(current_user()->unreadNotifications->count() > 0)
-                        <span class="badge-notify">{{ current_user()->unreadNotifications->count() }}</span>
-                    @endif
+                    @if (current_user()->unreadNotifications->count())<span class="badge-notify">{{ current_user()->unreadNotifications->count() }}</span>@endif
                 </a>
                 <div class="dropdown-menu dropdown-notify dropdown-menu-end shadow">
                     <div class="px-3 py-1 d-flex align-items-center border-bottom">
@@ -39,38 +37,7 @@
                         </button>
                     </div>
                     <div class="notify-list" style="height: fit-content; max-height: 390px;">
-                        @if(current_user()->unreadNotifications->count() > 0)
-                            @foreach(current_user()->unreadNotifications->take(10) as $notification)
-
-                            @php
-                                $link   = isset($notification->data['route']) ? route($notification->data['route']['name'], $notification->data['route']['id'] ?? []) : '#';
-                                if (isset($notification->data['route']) &&  isset($notification->data['route']['image'])) {
-                                    $image  = isset($notification->data['route']) ? route('file.access', $notification->data['route']['image']) : '';
-                                }
-                                else {
-                                    $image = "";
-                                }
-                            @endphp
-
-                                <a class="dropdown-item border-bottom py-2" href="{{ $link }}" data-id="{{ $notification->id }}">
-                                    <div class="d-flex align-items-start gap-3">
-                                        @if($image)
-                                            <div class="">
-                                                <img src="{{ $image }}" class="rounded-circle" style="object-fit: cover;" width="50" height="50" alt="{{ __('Notification') }}" onerror="this.onerror=null;this.src='{{ URL::asset('build/images/album-placeholder.webp') }}';">
-                                            </div>
-                                        @endif
-                                        <div class="">
-                                            <h5 class="notify-title fw-bold" style="white-space: normal;">{{ $notification->data['subject'] }}</h5>
-                                            <p class="mb-0 notify-desc text-wrap">{{ $notification->data['message'] }}</p>
-                                            <p class="mb-0 notify-time">{{ $notification->created_at->diffForHumans() }}</p>
-                                        </div>
-                                        <div class="notify-close position-absolute end-0 me-3">
-                                            <i class="material-icons-outlined fs-6" data-id="{{ $notification->id }}">close</i>
-                                        </div>
-                                    </div>
-                                </a>
-                            @endforeach
-                        @endif
+                        @include('layouts._notify-items')
                         <div id="no-notification">
                             <a class="dropdown-item border-bottom py-2" href="javascript:;">
                                 <h5 class="notify-title text-center">{{ __('No new notifications') }}</h5>
@@ -191,7 +158,7 @@
         var notifications = {{ current_user()->unreadNotifications->count() }};
         $(document).ready(function() {
             notifyListCheck();
-            $('.notify-close').click(async function(event) {
+            $('.notify-list').on('click', '.notify-close', async function(event) {
                 var id = $(event.target).data('id');
                 var url = "{{ route('notifications.mark_read', ':id') }}";
                 url = url.replace(':id', id);
@@ -222,6 +189,22 @@
                 notifyListCheck();
             });
         });
+
+        // New entries appear without reloading the page.
+        setInterval(async function () {
+            if (document.visibilityState !== 'visible') return;
+            try {
+                const res = await fetch(@json(route('notifications.poll')), { headers: { 'Accept': 'application/json' } });
+                if (!res.ok) return;
+                const data = await res.json();
+                notifications = data.count;
+                $('.notify-list > a[data-id]').remove();
+                $('#no-notification').before(data.html);
+                if (notifications > 0 && !$('.badge-notify').length) $('<span></span>').addClass('badge-notify').appendTo($('.notify-list').closest('.dropdown').children('a'));
+                if (notifications > 0) $('.badge-notify').show();
+                notifyListCheck();
+            } catch (err) { /* offline: try again next tick */ }
+        }, 15000);
 
         function notifyListCheck() {
             $('.badge-notify').text(notifications);

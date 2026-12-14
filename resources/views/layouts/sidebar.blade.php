@@ -166,12 +166,14 @@
                     ['crm.home', 'crm', 'analytics', 'Dashboard'],
                     ['admin.cs.index', 'crm/inbox*', 'chat', 'WhatsApp'],
                     ['admin.cs.web', 'crm/webchat*', 'globe', 'Web Chat'],
+                    ['crm.team', 'crm/team*', 'chat', __('Team chat')],
                     ['crm.contacts.index', 'crm/contacts*', 'group', __('Contacts')],
                     ['crm.tickets.index', 'crm/tickets*', 'ticket', __('Tickets')],
                     ['crm.articles.index', 'crm/articles*', 'bulb', __('Knowledge base')],
                     ['crm.templates.index', 'crm/settings*', 'settings', __('CRM settings')],
                 ] as [$route, $pattern, $icon, $label])
                     @php($unread = $csUnread[['admin.cs.index' => 'wa', 'admin.cs.web' => 'web'][$route] ?? ''] ?? 0)
+                    @php($unread = $route === 'crm.team' && \Illuminate\Support\Facades\Schema::hasTable('cs_staff_messages') ? \App\Models\Cs\StaffMessage::where('to_id', current_user()->id)->whereNull('read_at')->count() : $unread)
                     <li class="{{ request()->is($pattern) ? 'mm-active' : '' }}">
                         <a href="{{ route($route) }}">
                             <div class="parent-icon"><x-sf-icon :name="$icon" /></div>

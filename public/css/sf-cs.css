@@ -19,7 +19,7 @@ html[data-bs-theme] body.sf-app:not(#_) .cs-msg.err { background:rgba(239,68,68,
 html[data-bs-theme] body.sf-app:not(#_) .cs-msg a { color:inherit !important; text-decoration:underline; margin-left:6px; }
 
 /* Three columns */
-html[data-bs-theme] body.sf-app:not(#_) .cs-grid { display:grid; grid-template-columns:minmax(260px,310px) minmax(0,1fr) minmax(250px,290px); gap:14px; align-items:stretch; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-grid { display:grid; grid-template-columns:minmax(260px,310px) minmax(0,1fr); gap:14px; align-items:stretch; }
 html[data-bs-theme] body.sf-app:not(#_) .cs:not(.has-chat) .cs-grid { grid-template-columns:minmax(260px,310px) minmax(0,1fr); }
 html[data-bs-theme] body.sf-app:not(#_) .cs-col { background:var(--ds-surface); border:1px solid var(--ds-line); border-radius:var(--ds-r-lg); box-shadow:var(--ds-e2); min-width:0; display:flex; flex-direction:column; height:max(var(--cs-h),540px); overflow:hidden; }
 
@@ -119,9 +119,6 @@ html[data-bs-theme] body.sf-app:not(#_) .cs :is(a,button,select,textarea,input):
 /* Tablet: profile moves under the chat */
 @media (max-width:1279.98px) {
     html[data-bs-theme] body.sf-app:not(#_) .cs.has-chat .cs-grid { grid-template-columns:minmax(260px,320px) minmax(0,1fr); }
-    html[data-bs-theme] body.sf-app:not(#_) .cs-prof { grid-column:1 / -1; height:auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); align-items:start; }
-    html[data-bs-theme] body.sf-app:not(#_) .cs-prof>h2 { grid-column:1 / -1; }
-    html[data-bs-theme] body.sf-app:not(#_) .cs-prof .cs-sec { border-top:0; padding-top:0; }
     html[data-bs-theme] body.sf-app:not(#_) .cs-kpis { grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
 }
 /* Phone: list and chat are separate screens */
@@ -184,7 +181,7 @@ html[data-bs-theme] body.sf-app:not(#_) .cs-acts [hidden] { display:none; }
 /* Chat pages use the whole screen; every other page keeps the shared reading width. */
 html[data-bs-theme] body.sf-app:not(#_) .main-content:has(.cs-grid) { max-width:none; margin-left:0; margin-right:0; }
 @media (min-width:1400px) {
-    html[data-bs-theme] body.sf-app:not(#_) .cs .cs-grid { grid-template-columns:minmax(300px,360px) minmax(0,1fr) minmax(320px,380px); }
+    html[data-bs-theme] body.sf-app:not(#_) .cs .cs-grid { grid-template-columns:minmax(300px,360px) minmax(0,1fr); }
     html[data-bs-theme] body.sf-app:not(#_) .cs:not(.has-chat) .cs-grid { grid-template-columns:minmax(300px,360px) minmax(0,1fr); }
 }
 html[data-bs-theme] body.sf-app:not(#_) .cs-tbl .cs-acts { flex-wrap:nowrap; }
@@ -195,3 +192,34 @@ html[data-bs-theme] body.sf-app:not(#_) .cs :is(input.ds-switch,#_):checked { ba
 html[data-bs-theme] body.sf-app:not(#_) .cs { grid-template-columns:minmax(0,1fr); }
 html[data-bs-theme] body.sf-app:not(#_) .cs .cs-tile, html[data-bs-theme] body.sf-app:not(#_) .cs .cs-tpl { grid-template-columns:minmax(0,1fr); }
 html[data-bs-theme] body.sf-app:not(#_) .cs :is(.cs-tpl select, .cs-tpl textarea, .cs-tpl input:not([type=checkbox])) { width:100%; min-width:0; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-closed { display:grid; justify-items:center; gap:10px; padding:16px; border-top:1px solid var(--ds-line); text-align:center; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-closed p { margin:0; }
+/* Quoting, per-message actions and team chat */
+html[data-bs-theme] body.sf-app:not(#_) .cs-quote { margin:0 0 6px; padding:6px 8px; border-left:3px solid var(--ds-orange); border-radius:8px; background:rgba(127,127,127,.18); font-size:.8rem; white-space:pre-wrap; overflow-wrap:anywhere; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-b .cs-rep { border:0; background:none; padding:0 4px; color:inherit; font:inherit; text-decoration:underline; cursor:pointer; min-height:24px; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-b a.cs-open { color:inherit !important; text-decoration:underline; font-size:.82rem; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-quoting { flex:1 1 100%; display:flex; align-items:center; gap:8px; padding:8px 10px; border-left:3px solid var(--ds-orange); border-radius:8px; background:var(--ds-muted-surface); }
+html[data-bs-theme] body.sf-app:not(#_) .cs-quoting[hidden] { display:none; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-quoting span { flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:.82rem; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-quoting button { border:0; background:none; color:var(--ds-text); font-size:1.2rem; cursor:pointer; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-team.cs-grid { grid-template-columns:minmax(220px,300px) minmax(0,1fr); }
+html[data-bs-theme] body.sf-app:not(#_) .cs-team .cs-rel.is-on { border-color:var(--ds-orange); }
+@media (max-width:767.98px) {
+    html[data-bs-theme] body.sf-app:not(#_) .cs .cs-team.cs-grid { grid-template-columns:minmax(0,1fr); }
+}
+/* Contact profile: opened from the avatar */
+html[data-bs-theme] body.sf-app:not(#_) button.cs-av { border:0; padding:0; cursor:pointer; }
+html[data-bs-theme] body.sf-app:not(#_) button.cs-av:hover, html[data-bs-theme] body.sf-app:not(#_) button.cs-av:focus-visible { box-shadow:0 0 0 3px var(--ds-orange); }
+html[data-bs-theme] body.sf-app:not(#_) .cs .modal .cs-prof.cs-col { display:flex; flex-direction:column; height:auto; max-height:100%; overflow-y:auto; }
+html[data-bs-theme] body.sf-app:not(#_) .cs .modal .cs-prof>* { flex:none; }
+/* Earlier answers offered while typing */
+html[data-bs-theme] body.sf-app:not(#_) .cs-sug { flex:1 1 100%; display:grid; gap:4px; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-sug[hidden] { display:none; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-sug button { min-height:36px; padding:6px 10px; border:1px solid var(--ds-line); border-radius:10px; background:var(--ds-muted-surface); color:var(--ds-text); text-align:left; font-size:.82rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-sug button:hover, html[data-bs-theme] body.sf-app:not(#_) .cs-sug button:focus-visible { border-color:var(--ds-orange); }
+/* Conversation history and team list */
+html[data-bs-theme] body.sf-app:not(#_) .cs .cs-rel>.cs-hist { flex:1; min-width:0; display:grid; font-size:.84rem; }
+html[data-bs-theme] body.sf-app:not(#_) .cs .cs-rel>.cs-pill { flex:none; margin-left:auto; }
+html[data-bs-theme] body.sf-app:not(#_) .cs .cs-tile>.cs-rel+.cs-rel { margin-top:8px; }
+/* Keep the floating WhatsApp button off the send button on phones */
+@media (max-width:767.98px) { html[data-bs-theme] body.sf-app:not(#_) .cs:has(.cs-cmp) { padding-bottom:76px; } }

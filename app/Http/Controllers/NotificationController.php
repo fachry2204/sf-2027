@@ -21,6 +21,14 @@ class NotificationController extends Controller
         return view('notification');
     }
 
+    public function poll()
+    {
+        return response()->json([
+            'count' => current_user()->unreadNotifications()->count(),
+            'html' => view('layouts._notify-items')->render(),
+        ]);
+    }
+
     public function markAsRead($id)
     {
         try {

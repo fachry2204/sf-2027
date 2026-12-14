@@ -36,8 +36,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Web chat with the team. Open before verification: that is when account questions happen.
         Route::prefix('support')->group(function () {
             Route::get('/', [\App\Http\Controllers\SupportChatController::class, 'index'])->name('support.index');
-            Route::get('poll', [\App\Http\Controllers\SupportChatController::class, 'poll'])->middleware('throttle:30,1')->name('support.poll');
-            Route::post('/', [\App\Http\Controllers\SupportChatController::class, 'store'])->middleware('throttle:10,1')->name('support.store');
+            Route::post('/', [\App\Http\Controllers\SupportChatController::class, 'store'])->middleware('throttle:10,1,support.store')->name('support.store');
+            Route::get('new', [\App\Http\Controllers\SupportChatController::class, 'create'])->name('support.create');
+            Route::get('{chat}', [\App\Http\Controllers\SupportChatController::class, 'show'])->whereNumber('chat')->name('support.show');
+            Route::post('{chat}', [\App\Http\Controllers\SupportChatController::class, 'store'])->whereNumber('chat')->middleware('throttle:10,1,support.send')->name('support.send');
+            Route::get('{chat}/poll', [\App\Http\Controllers\SupportChatController::class, 'poll'])->whereNumber('chat')->middleware('throttle:30,1,support.poll')->name('support.poll');
+            Route::post('{chat}/reopen', [\App\Http\Controllers\SupportChatController::class, 'reopen'])->whereNumber('chat')->middleware('throttle:10,1,support.reopen')->name('support.reopen');
         });
 
         // Contract — verified customers only (a pending account must not read its

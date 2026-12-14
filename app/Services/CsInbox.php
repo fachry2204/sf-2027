@@ -8,6 +8,7 @@ use App\Models\Cs\Message;
 use App\Models\Setting;
 use App\Models\User\Profile;
 use App\Models\User\User;
+use App\Notifications\CsReply;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -102,17 +103,19 @@ class CsInbox
             return $this->incoming($conversation, $body, $image ? $this->storeImage($image) : null, $waId);
         });
         if ($message) {
+            $this->ringStaff($message);
             $this->autoReply($message->conversation);
         }
 
         return $message;
     }
 
-    /** A message an artist typed on the web chat page. */
-    public function receiveWeb(User $user, string $body): Message
+    /** A message an artist typed on the web chat page; without a conversation it starts a new one. */
+    public function receiveWeb(User $user, string $body, ?Conversation $chat = null, ?int $replyTo = null): Message
     {
-        $message = DB::transaction(function () use ($user, $body) {
-            $conversation = Conversation::lockForUpdate()->firstOrNew(['phone' => 'web:'.$user->id]);
+        $message = DB::transaction(function () use ($user, $body, $chat, $replyTo) {
+            // `phone` is unique, so each web chat gets its own key.
+            $conversation = $chat ? Conversation::lockForUpdate()->findOrFail($chat->id) : new Conversation(['phone' => 'web:'.$user->id.':'.Str::random(8)]);
             $conversation->channel = 'web';
             $conversation->user_id = $user->id;
             $conversation->name = $user->name;
@@ -120,11 +123,31 @@ class CsInbox
                 return $conversation->messages()->create(['direction' => 'in', 'body' => $body, 'status' => 'received']);
             }
 
-            return $this->incoming($conversation, $body);
+            $message = $this->incoming($conversation, $body);
+            if ($quoted = $this->quotable($conversation, $replyTo)) {
+                $message->update(['reply_to_id' => $quoted]);
+            }
+
+            return $message;
         });
+        $this->ringStaff($message);
         $this->autoReply($message->conversation);
 
         return $message;
+    }
+
+    /** The person handling the chat, or all staff while nobody is. */
+    private function ringStaff(Message $message): void
+    {
+        $chat = $message->conversation;
+        if ($chat->status === 'done') {
+            return; // only a rating
+        }
+        $staff = User::whereHas('roles')->when($chat->assigned_to, fn ($q, $id) => $q->whereKey($id))->get();
+        $route = ['name' => $chat->channel === 'web' ? 'admin.cs.web' : 'admin.cs.index', 'id' => ['c' => $chat->id]];
+        foreach ($staff as $user) {
+            CsReply::ring($user, $chat->id, 'Pesan baru: '.$chat->displayName(), $message->body ?? '[Gambar]', $route);
+        }
     }
 
     /** Puts a new incoming message into the queue. */
@@ -174,7 +197,8 @@ class CsInbox
     private function autoReply(Conversation $conversation): void
     {
         $settings = CsSettings::all();
-        if ($conversation->status === 'done' || ($settings['ai_mode'] !== 'auto' && ! $settings['hours_on'])) {
+        $ai = $settings['ai_mode'] === 'auto' || ($conversation->ai_assigned && $settings['ai_mode'] !== 'off');
+        if ($conversation->status === 'done' || (! $ai && ! $settings['hours_on'])) {
             return;
         }
         dispatch(fn () => app(self::class)->answer($conversation))->afterResponse();
@@ -184,9 +208,11 @@ class CsInbox
     public function answer(Conversation $conversation): void
     {
         $settings = CsSettings::all();
-        // Never talk over a person who is handling the chat, or one marked urgent.
-        if ($settings['ai_mode'] === 'auto' && $conversation->priority !== 'high'
-            && ! $conversation->messages()->where('direction', 'out')->whereNotNull('sent_by')->where('created_at', '>', now()->subHours(12))->exists()) {
+        // Handed to the AI by staff: it answers until it cannot. Otherwise never talk over a
+        // person who is handling the chat, or one marked urgent.
+        $assigned = $conversation->ai_assigned && $settings['ai_mode'] !== 'off';
+        if ($assigned || ($settings['ai_mode'] === 'auto' && $conversation->priority !== 'high'
+            && ! $conversation->messages()->where('direction', 'out')->whereNotNull('sent_by')->where('created_at', '>', now()->subHours(12))->exists())) {
             try {
                 $reply = app(CsAi::class)->reply($conversation);
             } catch (\RuntimeException $e) {
@@ -194,15 +220,53 @@ class CsInbox
                 $reply = null;
             }
             if ($reply !== null) {
-                $this->system($conversation, $reply."\n\n".__('(Automatic AI answer. Our team still reads this chat.)'));
+                $this->aiSays($conversation, $reply);
 
                 return;
+            }
+            if ($assigned) {
+                $conversation->update(['ai_assigned' => false]);
+                $this->log($conversation, null, 'ai_handoff');
             }
         }
         if ($settings['hours_on'] && ! CsSettings::isOpen() && ! $conversation->auto_replied_at?->gt(now()->subHours(12))) {
             $conversation->update(['auto_replied_at' => now()]);
             $this->system($conversation, $settings['away']);
         }
+    }
+
+    /**
+     * "Assign to AI": it answers the waiting question now and the next ones too.
+     * Returns why it could not, and then nothing changes.
+     */
+    public function assignAi(Conversation $conversation, User $by): ?string
+    {
+        if ($conversation->status === 'done') {
+            return __('Reopen the chat first.');
+        }
+        $reply = null;
+        if ($conversation->messages()->whereIn('direction', ['in', 'out'])->latest('id')->value('direction') === 'in') {
+            try {
+                $reply = app(CsAi::class)->reply($conversation);
+            } catch (\RuntimeException $e) {
+                return $e->getMessage();
+            }
+            if ($reply === null) {
+                return __('The knowledge base has no answer for this. Please reply yourself.');
+            }
+        }
+        $conversation->update(['ai_assigned' => true]);
+        $this->log($conversation, $by, 'ai_assigned');
+        if ($reply !== null) {
+            $this->aiSays($conversation, $reply);
+        }
+
+        return null;
+    }
+
+    private function aiSays(Conversation $conversation, string $reply): void
+    {
+        $this->system($conversation, $reply."\n\n".__('(Automatic AI answer. Our team still reads this chat.)'));
     }
 
     /** An automatic message: sent like a reply, but the chat still counts as unanswered. */
@@ -221,10 +285,16 @@ class CsInbox
     }
 
     /** Saves the reply first, then sends it; a gateway failure leaves a failed message that can be retried. */
-    public function send(Conversation $conversation, string $body, User $by): Message
+    /** A reply may only quote what both sides can see, in the same chat: never a staff note. */
+    private function quotable(Conversation $conversation, ?int $id): ?int
     {
-        $message = $conversation->messages()->create(['direction' => 'out', 'body' => $body, 'status' => 'sending', 'sent_by' => $by->id]);
-        $conversation->update(['awaiting_reply' => false, 'waiting_since' => null, 'unread_count' => 0, 'last_preview' => Str::limit($body, 180), 'last_message_at' => now()]);
+        return $id ? $conversation->messages()->whereIn('direction', ['in', 'out'])->whereKey($id)->value('id') : null;
+    }
+
+    public function send(Conversation $conversation, string $body, User $by, ?int $replyTo = null): Message
+    {
+        $message = $conversation->messages()->create(['direction' => 'out', 'body' => $body, 'status' => 'sending', 'sent_by' => $by->id, 'reply_to_id' => $this->quotable($conversation, $replyTo)]);
+        $conversation->update(['awaiting_reply' => false, 'waiting_since' => null, 'unread_count' => 0, 'ai_assigned' => false, 'last_preview' => Str::limit($body, 180), 'last_message_at' => now()]);
 
         return $this->deliver($message);
     }
@@ -244,9 +314,14 @@ class CsInbox
                 if (! config('services.whatsapp.url')) {
                     throw new \RuntimeException(__('WhatsApp gateway is not set up.'));
                 }
-                WhatsAppService::singleSend($conversation->phone, $message->body);
+                // WhatsApp shows a "> " line as a quote.
+                $quote = $message->quoted?->body;
+                WhatsAppService::singleSend($conversation->phone, ($quote ? '> '.Str::limit(Str::squish($quote), 80)."\n" : '').$message->body);
             }
             $message->forceFill(['status' => 'sent', 'error' => null])->save();
+            if ($conversation->channel === 'web' && $conversation->user) {
+                CsReply::ring($conversation->user, $conversation->id, 'Balasan dari SoundFresh', $message->body, ['name' => 'support.show', 'id' => $conversation->id]);
+            }
             if ($message->sent_by) {
                 $conversation->update(['status' => 'waiting', 'resolved_at' => null, 'first_response_at' => $conversation->first_response_at ?? now()]);
             }

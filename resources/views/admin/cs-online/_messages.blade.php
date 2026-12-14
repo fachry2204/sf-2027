@@ -11,6 +11,7 @@
             <a class="cs-img" href="{{ route('admin.cs.media', $m) }}" target="_blank" rel="noopener"><img src="{{ route('admin.cs.media', $m) }}" alt="{{ __('Image from the contact') }}" loading="lazy"></a>
         @endif
         @if ($m->direction === 'int')<small><b>{{ __('Internal note') }}</b> · {{ $m->sender?->name }}</small>@endif
+        @if ($m->quoted)<blockquote class="cs-quote">{{ Str::limit($m->quoted->body ?? __('Image'), 90) }}</blockquote>@endif
         @if ($m->body !== null)<p>{{ $m->body }}</p>@endif
         <span class="cs-meta">
             @if ($m->direction === 'out')<span>{{ $m->sender?->name ?? __('Automatic') }}</span>@endif
@@ -20,6 +21,8 @@
                 @elseif ($m->status === 'sending')<span class="material-icons-outlined" title="{{ __('Sending') }}" aria-label="{{ __('Sending') }}">schedule</span>
                 @else<span class="cs-fail">{{ __('Failed') }}</span>@endif
             @endif
+            @if ($m->direction !== 'int')<button type="button" class="cs-rep" data-reply="{{ $m->id }}" data-quote="{{ Str::limit($m->body ?? __('Image'), 90) }}">{{ __('Reply') }}</button>@endif
+            <button type="button" class="cs-rep" data-bs-toggle="modal" data-bs-target="#cs-forward" data-url="{{ route('crm.team.forward', $m->id) }}">{{ __('Forward') }}</button>
         </span>
         @if ($m->status === 'failed')
             <form method="POST" action="{{ route('admin.cs.retry', [$m->conversation_id, $m]) }}" class="cs-retry">

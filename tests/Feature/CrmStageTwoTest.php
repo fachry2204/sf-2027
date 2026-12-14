@@ -6,10 +6,12 @@ use App\Models\Access\Role;
 use App\Models\Cs\Article;
 use App\Models\Cs\Conversation;
 use App\Models\Cs\Message;
+use App\Models\Cs\StaffMessage;
 use App\Models\Cs\Ticket;
 use App\Models\Setting;
 use App\Models\User\User;
 use App\Services\CsInbox;
+use App\Services\CsMemory;
 use App\Services\CsSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -47,7 +49,7 @@ class CrmStageTwoTest extends TestCase
         $other = $this->user('Orang');
         $staff = $this->user('Staf', true);
 
-        $this->actingAs($artist)->post('/support', ['body' => 'Halo dari web'])->assertRedirect('/support');
+        $this->actingAs($artist)->post('/support', ['body' => 'Halo dari web'])->assertRedirect();
         $chat = Conversation::sole();
         $this->assertSame(['web', $artist->id, 'new'], [$chat->channel, $chat->user_id, $chat->status]);
 
@@ -55,9 +57,14 @@ class CrmStageTwoTest extends TestCase
         $this->actingAs($staff)->postJson("/crm/inbox/{$chat->id}/send", ['body' => 'Balasan tim'])->assertJson(['status' => 'sent']); // no gateway needed
         $this->assertSame('waiting', $chat->fresh()->status);
 
-        $this->actingAs($artist)->get('/support')->assertOk()->assertSee('Halo dari web')->assertSee('Balasan tim')->assertDontSee('CATATAN-RAHASIA');
-        $this->assertStringNotContainsString('CATATAN-RAHASIA', $this->getJson('/support/poll')->json('html'));
+        $this->actingAs($artist)->get('/support/'.$chat->id)->assertOk()->assertSee('Halo dari web')->assertSee('Balasan tim')->assertDontSee('CATATAN-RAHASIA');
+        $this->assertStringNotContainsString('CATATAN-RAHASIA', $this->getJson("/support/{$chat->id}/poll")->json('html'));
+        // Someone else's chat does not exist for them.
         $this->actingAs($other)->get('/support')->assertOk()->assertDontSee('Halo dari web');
+        $this->actingAs($other)->get('/support/'.$chat->id)->assertNotFound();
+        $this->actingAs($other)->getJson("/support/{$chat->id}/poll")->assertNotFound();
+        $this->actingAs($other)->post('/support/'.$chat->id, ['body' => 'susup'])->assertNotFound();
+        $this->actingAs($other)->post("/support/{$chat->id}/reopen")->assertNotFound();
 
         // Each channel has its own inbox; an old link lands on the right one.
         $this->actingAs($staff)->get('/crm/webchat?c='.$chat->id)->assertOk()->assertSee('Halo dari web')->assertDontSee('(WhatsApp)');
@@ -70,10 +77,10 @@ class CrmStageTwoTest extends TestCase
         $artist = $this->user('Nadia');
         $other = $this->user('Orang');
         foreach ([[$artist, 'LaguKu'], [$other, 'LaguOrang']] as [$user, $title]) {
-            $user->profile->releases()->create(['type' => 'single', 'title' => $title, 'upc' => '123', 'status' => 'released']);
+            $user->profile->releases()->create(['type' => 'single', 'title' => $title, 'upc' => '123', 'status' => 'released', 'primaryartists' => json_encode([['name' => 'Band '.$title]]), 'releaseddate' => '2026-01-05']);
         }
 
-        $this->actingAs($artist)->get('/support')->assertOk()->assertSee('LaguKu')->assertSee('UPC: 123')->assertSee('Status: Published')->assertDontSee('LaguOrang');
+        $this->actingAs($artist)->get('/support/new')->assertOk()->assertSee('LaguKu')->assertSee('Judul Rilisan : LaguKu')->assertSee('Nama Artis : Band LaguKu')->assertSee('UPC : 123')->assertSee('ISRC : -')->assertSee('Tanggal Release : 5 January 2026')->assertDontSee('LaguOrang');
     }
 
     public function test_ai_answers_from_its_knowledge_or_leaves_the_chat_to_staff(): void
@@ -83,14 +90,16 @@ class CrmStageTwoTest extends TestCase
         Http::fakeSequence()
             ->push(['candidates' => [['content' => ['parts' => [['text' => 'Tiga hari kerja, kak.']]]]]])
             ->push(['candidates' => [['content' => ['parts' => [['text' => 'HANDOFF']]]]]])
-            ->push(['candidates' => [['content' => ['parts' => [['text' => 'Draf jawaban']]]]]]);
+            ->push(['candidates' => [['content' => ['parts' => [['text' => 'Draf jawaban']]]]]])
+            // The test kernel replays earlier after-response jobs, so later calls must keep answering.
+            ->whenEmpty(Http::response(['candidates' => [['content' => ['parts' => [['text' => 'Draf jawaban']]]]]]));
         $artist = $this->user('Nadia');
         $staff = $this->user('Staf', true);
 
         $this->actingAs($staff)->put('/crm/ai', ['ai_mode' => 'auto', 'ai_instructions' => 'Ramah', 'ai_knowledge' => 'Review tiga hari.'])->assertRedirect();
         $this->actingAs($staff)->put('/crm/hours', ['open' => '09:00', 'close' => '17:00', 'away' => 'a', 'rating' => 'b']);
         $this->assertSame('auto', CsSettings::all()['ai_mode']); // the other form keeps it
-        $this->actingAs($staff)->get('/crm/settings')->assertOk()->assertSee('Review tiga hari.');
+        $this->actingAs($staff)->get('/crm/settings')->assertOk()->assertSee('Review tiga hari.')->assertDontSee('name="gemini_key"', false); // staff without manage-settings
 
         $inbox = app(CsInbox::class);
         $chat = $inbox->receiveWeb($artist, 'Berapa lama review?')->conversation;
@@ -103,12 +112,23 @@ class CrmStageTwoTest extends TestCase
         $inbox->answer($chat->fresh()); // HANDOFF: nothing is sent
         $this->assertSame(1, Message::where('direction', 'out')->count());
 
-        $this->actingAs($staff)->postJson("/crm/inbox/{$chat->id}/draft")->assertOk()->assertJson(['text' => 'Draf jawaban']);
-        $this->actingAs($artist)->postJson("/crm/inbox/{$chat->id}/draft")->assertForbidden();
+        // Assigned: answers the waiting question at once, even though staff replied recently.
+        // (Reply first: the test kernel replays earlier after-response jobs on the next request.)
+        $inbox = app(CsInbox::class);
+        $inbox->send($chat, 'Dibalas orang', $staff);
+        $chat->messages()->create(['direction' => 'in', 'body' => 'Pertanyaan lagi', 'status' => 'received']);
+        $this->actingAs($artist)->post("/crm/inbox/{$chat->id}/ai")->assertForbidden();
+        $this->actingAs($staff)->post("/crm/inbox/{$chat->id}/ai")->assertSessionHas('status');
+        $this->assertTrue($chat->fresh()->ai_assigned);
+        $this->assertStringContainsString('Draf jawaban', $chat->messages()->latest('id')->value('body'));
+        // A staff reply takes the chat back.
+        $inbox->send($chat->fresh(), 'Saya ambil alih', $staff);
+        $this->assertFalse($chat->fresh()->ai_assigned);
 
         $inbox->send($chat->fresh(), 'Saya bantu ya', $staff);
+        $sent = Message::count();
         $inbox->answer($chat->fresh()); // a person is on it
-        Http::assertSentCount(3);
+        $this->assertSame($sent, Message::count());
     }
 
     public function test_outside_business_hours_one_automatic_reply_and_the_chat_stays_unanswered(): void
@@ -118,8 +138,8 @@ class CrmStageTwoTest extends TestCase
         $artist = $this->user('Nadia');
 
         // Called directly: the test kernel would replay earlier after-response jobs on every request.
-        app(CsInbox::class)->receiveWeb($artist, 'satu');
-        app(CsInbox::class)->receiveWeb($artist, 'dua');
+        $first = app(CsInbox::class)->receiveWeb($artist, 'satu')->conversation;
+        app(CsInbox::class)->receiveWeb($artist, 'dua', $first);
         $this->app->terminate();
 
         $this->assertSame(1, Message::where('body', 'Kami sedang tutup')->count());
@@ -142,11 +162,113 @@ class CrmStageTwoTest extends TestCase
         $this->assertSame(1, Message::where('body', 'Nilai 1-5?')->count());
         $this->assertSame('done', $chat->fresh()->status);
 
-        $this->actingAs($artist)->post('/support', ['body' => '5']);
+        $this->actingAs($artist)->post('/support/'.$chat->id, ['body' => '5']);
         $this->assertSame([5, 'done', false], [$chat->fresh()->rating, $chat->fresh()->status, $chat->fresh()->awaiting_reply]);
 
-        $this->actingAs($artist)->post('/support', ['body' => '3']); // already answered: a normal message
-        $this->assertSame('new', $chat->fresh()->status);
+        // Closed: already rated, so nothing more is taken until the artist continues it.
+        $this->actingAs($artist)->post('/support/'.$chat->id, ['body' => '3'])->assertSessionHasErrors();
+        $this->assertSame('done', $chat->fresh()->status);
+        $this->actingAs($artist)->get('/support/'.$chat->id)->assertSee('This chat is finished.')->assertDontSee('id="cs-body"', false);
+        $this->actingAs($artist)->getJson("/support/{$chat->id}/poll")->assertJson(['closed' => true]);
+
+        $this->actingAs($artist)->post("/support/{$chat->id}/reopen")->assertRedirect('/support/'.$chat->id);
+        $this->actingAs($artist)->get('/support/'.$chat->id)->assertSee('Halo')->assertSee('id="cs-body"', false);
+
+        // A new conversation is a separate thread; the history lists both.
+        $this->actingAs($artist)->post('/support', ['body' => 'Topik baru']);
+        $this->assertSame(2, Conversation::count());
+        $this->actingAs($artist)->get('/support')->assertSee('Topik baru')->assertSee('New conversation')->assertSee('/support/'.$chat->id, false);
+        $this->actingAs($staff)->get('/crm/webchat')->assertSee('Topik baru');
+    }
+
+    public function test_the_bell_rings_for_the_other_side_and_clears_when_the_chat_is_opened(): void
+    {
+        $artist = $this->user('Nadia');
+        $staff = $this->user('Staf', true);
+
+        $this->actingAs($artist)->post('/support', ['body' => 'Halo']);
+        $this->actingAs($artist)->post('/support/'.Conversation::sole()->id, ['body' => 'Halo lagi']);
+        $chat = Conversation::sole();
+        $this->assertSame(1, $staff->unreadNotifications()->count()); // one entry per chat
+        $this->assertSame(0, $artist->unreadNotifications()->count());
+        $this->actingAs($staff)->getJson('/notification/_ajax/poll')->assertJson(['count' => 1])->assertSee('Halo lagi');
+
+        $this->actingAs($staff)->get('/crm/webchat?c='.$chat->id)->assertOk();
+        $this->assertSame(0, $staff->unreadNotifications()->count());
+
+        $this->actingAs($staff)->postJson("/crm/inbox/{$chat->id}/send", ['body' => 'Balasan tim']);
+        $this->assertSame(1, $artist->unreadNotifications()->count());
+        $this->actingAs($artist)->getJson('/notification/_ajax/poll')->assertJson(['count' => 1])->assertSee('Balasan tim');
+        $this->assertStringContainsString('/support/'.$chat->id, $this->getJson('/notification/_ajax/poll')->json('html'));
+        $this->actingAs($artist)->get('/support/'.$chat->id)->assertOk();
+        $this->assertSame(0, $artist->unreadNotifications()->count());
+    }
+
+    public function test_quoting_never_reaches_a_staff_note_and_team_chat_is_private(): void
+    {
+        $artist = $this->user('Nadia');
+        $staff = $this->user('Staf', true);
+        $other = $this->user('Rekan', true);
+        $third = $this->user('Ketiga', true);
+        $inbox = app(CsInbox::class);
+        $first = $inbox->receiveWeb($artist, 'Pertanyaan awal');
+        $chat = $first->conversation;
+        $note = $inbox->note($chat, 'RAHASIA', $staff);
+
+        $this->actingAs($staff)->postJson("/crm/inbox/{$chat->id}/send", ['body' => 'Jawaban', 'reply_to' => $first->id]);
+        $this->assertSame($first->id, Message::where('body', 'Jawaban')->sole()->reply_to_id);
+        $this->actingAs($artist)->post('/support/'.$chat->id, ['body' => 'Coba kutip', 'reply_to' => $note->id]);
+        $this->assertNull(Message::where('body', 'Coba kutip')->sole()->reply_to_id);
+        $this->actingAs($artist)->get('/support/'.$chat->id)->assertSee('cs-quote', false)->assertDontSee('RAHASIA');
+
+        $this->actingAs($staff)->post('/crm/team/forward/'.$first->id, ['to' => $other->id, 'note' => 'Tolong cek'])->assertRedirect('/crm/team?u='.$other->id);
+        $this->assertSame(1, $other->unreadNotifications()->where('data->thread', 'team:'.$staff->id)->count());
+        $this->actingAs($other)->get('/crm/team?u='.$staff->id)->assertOk()->assertSee('Tolong cek')->assertSee('Pertanyaan awal');
+        $this->assertSame(0, StaffMessage::whereNull('read_at')->count());
+        $this->actingAs($third)->get('/crm/team?u='.$staff->id)->assertOk()->assertDontSee('Tolong cek');
+        $this->actingAs($staff)->post('/crm/team/'.$artist->id, ['body' => 'x'])->assertNotFound(); // staff only
+        $this->actingAs($artist)->get('/crm/team')->assertForbidden();
+
+        $this->actingAs($staff)->post("/crm/inbox/{$chat->id}", ['assigned_to' => $third->id]);
+        $this->assertSame(1, $third->unreadNotifications()->where('data->thread', $chat->id)->count());
+    }
+
+    public function test_knowledge_from_ai_and_files_and_answers_learned_from_staff(): void
+    {
+        Setting::write('gemini_key', Crypt::encryptString('test-key'));
+        Setting::write('gemini_model', 'gemini-test-flash');
+        Http::fake(['*' => Http::response(['candidates' => [['content' => ['parts' => [['text' => "## Cara rilis lagu\nDaftar lalu unggah lagu."]]]]]])]);
+        $artist = $this->user('Nadia');
+        $staff = $this->user('Staf', true);
+
+        $this->actingAs($staff)->post('/crm/articles/generate')->assertSessionHas('status');
+        $this->assertFalse(Article::sole()->ai_allowed); // staff switch it on after reading
+
+        $path = tempnam(sys_get_temp_dir(), 'docx');
+        $zip = new \ZipArchive;
+        $zip->open($path, \ZipArchive::OVERWRITE);
+        $zip->addFromString('word/document.xml', '<w:document><w:p><w:t>Review tiga hari kerja &amp; gratis.</w:t></w:p></w:document>');
+        $zip->close();
+        $this->actingAs($staff)->post('/crm/articles/upload', ['file' => new \Illuminate\Http\UploadedFile($path, 'Aturan.docx', null, null, true)])->assertSessionHas('status');
+        $this->assertSame('Review tiga hari kerja & gratis.', Article::where('title', 'Aturan')->sole()->body);
+
+        $inbox = app(CsInbox::class);
+        $chat = $inbox->receiveWeb($artist, 'Berapa lama proses review rilisan?')->conversation;
+        $inbox->send($chat, 'Review rilisan biasanya tiga hari kerja ya kak.', $staff);
+        $inbox->send($chat->fresh(), 'Nomor rekening Anda 1234567890 sudah benar.', $staff);
+        $past = CsMemory::similar('lama review rilisan berapa')->pluck('a')->all();
+        $this->assertSame(['Review rilisan biasanya tiga hari kerja ya kak.'], $past); // personal details are never reused
+        $this->actingAs($staff)->get('/crm/webchat?c='.$chat->id)->assertOk()->assertSee('tiga hari kerja ya kak', false);
+    }
+
+    public function test_polling_does_not_use_up_the_send_limit(): void
+    {
+        $artist = $this->user('Nadia');
+        $chat = app(CsInbox::class)->receiveWeb($artist, 'Halo')->conversation;
+        for ($i = 0; $i < 12; $i++) {
+            $this->actingAs($artist)->getJson("/support/{$chat->id}/poll")->assertOk();
+        }
+        $this->actingAs($artist)->post('/support/'.$chat->id, ['body' => 'Halo lagi'])->assertRedirect('/support/'.$chat->id);
     }
 
     public function test_tickets_articles_tags_and_settings(): void

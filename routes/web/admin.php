@@ -59,6 +59,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::get('articles', [CrmController::class, 'articles'])->name('crm.articles.index');
         Route::post('articles', [CrmController::class, 'saveArticle'])->name('crm.articles.store');
+        Route::post('articles/generate', [CrmController::class, 'generateArticles'])->middleware('throttle:5,1,crm.articles.generate')->name('crm.articles.generate');
+        Route::post('articles/upload', [CrmController::class, 'uploadArticle'])->middleware('throttle:10,1,crm.articles.upload')->name('crm.articles.upload');
         Route::put('articles/{article}', [CrmController::class, 'saveArticle'])->name('crm.articles.update');
         Route::delete('articles/{article}', [CrmController::class, 'deleteArticle'])->name('crm.articles.destroy');
 
@@ -69,17 +71,24 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('settings/{template}', [CrmController::class, 'saveTemplate'])->name('crm.templates.update');
         Route::delete('settings/{template}', [CrmController::class, 'deleteTemplate'])->name('crm.templates.destroy');
 
+        Route::controller(\App\Http\Controllers\Admin\TeamChatController::class)->prefix('team')->group(function () {
+            Route::get('/', 'index')->name('crm.team');
+            Route::get('{user}/poll', 'poll')->whereNumber('user')->middleware('throttle:30,1,crm.team.poll')->name('crm.team.poll');
+            Route::post('{user}', 'store')->whereNumber('user')->middleware('throttle:30,1,crm.team.send')->name('crm.team.send');
+            Route::post('forward/{message}', 'forward')->middleware('throttle:30,1,crm.team.forward')->name('crm.team.forward');
+        });
+
         Route::get('webchat', [CsOnlineController::class, 'index'])->defaults('channel', 'web')->name('admin.cs.web');
 
         // Chat inbox (WhatsApp messages arrive through the MPWA webhook).
         Route::prefix('inbox')->group(function () {
             Route::get('/', [CsOnlineController::class, 'index'])->name('admin.cs.index');
-            Route::get('poll', [CsOnlineController::class, 'poll'])->middleware('throttle:60,1')->name('admin.cs.poll');
+            Route::get('poll', [CsOnlineController::class, 'poll'])->middleware('throttle:60,1,admin.cs.poll')->name('admin.cs.poll');
             Route::get('media/{message}', [CsOnlineController::class, 'media'])->name('admin.cs.media');
-            Route::post('{conversation}/send', [CsOnlineController::class, 'send'])->middleware('throttle:30,1')->name('admin.cs.send');
-            Route::post('{conversation}/draft', [CsOnlineController::class, 'draft'])->middleware('throttle:10,1')->name('admin.cs.draft');
-            Route::post('{conversation}/note', [CsOnlineController::class, 'note'])->middleware('throttle:30,1')->name('admin.cs.note');
-            Route::post('{conversation}/retry/{message}', [CsOnlineController::class, 'retry'])->middleware('throttle:30,1')->name('admin.cs.retry');
+            Route::post('{conversation}/send', [CsOnlineController::class, 'send'])->middleware('throttle:30,1,admin.cs.send')->name('admin.cs.send');
+            Route::post('{conversation}/ai', [CsOnlineController::class, 'assignAi'])->middleware('throttle:10,1,admin.cs.ai')->name('admin.cs.ai');
+            Route::post('{conversation}/note', [CsOnlineController::class, 'note'])->middleware('throttle:30,1,admin.cs.note')->name('admin.cs.note');
+            Route::post('{conversation}/retry/{message}', [CsOnlineController::class, 'retry'])->middleware('throttle:30,1,admin.cs.retry')->name('admin.cs.retry');
             Route::post('{conversation}', [CsOnlineController::class, 'update'])->name('admin.cs.update');
         });
     });

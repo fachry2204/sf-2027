@@ -8,7 +8,7 @@
     <div class="cs-top">
         <div>
             <h1>{{ __('Knowledge base') }}</h1>
-            <p>{{ __('Answers staff can drop into a chat. The AI stage will read the ones marked for it.') }}</p>
+            <p>{{ __('Answers staff can drop into a chat. The AI reads the ones switched on for it.') }}</p>
         </div>
         <form class="cs-find" method="GET" action="{{ route('crm.articles.index') }}" role="search">
             <span class="material-icons-outlined" aria-hidden="true">search</span>
@@ -18,6 +18,23 @@
     @if (session('status'))<p class="cs-msg ok" role="status">{{ session('status') }}</p>@endif
     @if ($errors->any())<p class="cs-msg err" role="alert">{{ $errors->first() }}</p>@endif
     <div class="cs-two">
+        <section class="cs-tile">
+            <form class="cs-tpl" method="POST" action="{{ route('crm.articles.generate') }}">
+                @csrf
+                <h2>{{ __('Generate with AI') }}</h2>
+                <p class="cs-none">{{ __('Drafts topics about SoundFresh from the public page. Check each one before the AI may use it.') }}</p>
+                <button type="submit" class="cs-link">{{ __('Generate knowledge') }}</button>
+            </form>
+        </section>
+        <section class="cs-tile">
+            <form class="cs-tpl" method="POST" action="{{ route('crm.articles.upload') }}" enctype="multipart/form-data">
+                @csrf
+                <h2>{{ __('Upload a file') }}</h2>
+                <p class="cs-none">{{ __('PDF or Word (.docx), up to 5 MB. A PDF is sent to Gemini to be read.') }}</p>
+                <input type="file" name="file" accept=".pdf,.docx" required aria-label="{{ __('Upload a file') }}">
+                <button type="submit" class="cs-link">{{ __('Upload') }}</button>
+            </form>
+        </section>
         @foreach ($articles->prepend(null) as $a)
             <section class="cs-tile">
                 <form class="cs-tpl" method="POST" action="{{ $a ? route('crm.articles.update', $a) : route('crm.articles.store') }}">

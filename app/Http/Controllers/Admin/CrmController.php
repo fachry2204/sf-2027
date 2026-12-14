@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use Illuminate\Support\Str;
+use RuntimeException;
+use App\Services\LandingSettings;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Controller;
 use App\Models\Cs\Article;
 use App\Models\Cs\Conversation;
@@ -188,6 +192,72 @@ class CrmController extends Controller
         ($article ?? new Article)->fill($data + ['ai_allowed' => $request->boolean('ai_allowed')])->save();
 
         return redirect()->route('crm.articles.index')->with('status', __('Article saved.'));
+    }
+
+    /** Drafts articles about SoundFresh from its public page and what is already known; staff switch them on. */
+    public function generateArticles(GeminiService $gemini, LandingSettings $landing): RedirectResponse
+    {
+        $page = app(LandingController::class)->preview($landing)->render();
+        $facts = Str::squish(strip_tags(preg_replace('#<(script|style|svg)\b.*?</\1>#is', ' ', $page)));
+        $facts = mb_substr($facts."\n".CsSettings::all()['ai_knowledge'], 0, 30000);
+        try {
+            $text = $gemini->chat('Susun basis pengetahuan layanan pelanggan SoundFresh dalam bahasa Indonesia, hanya dari SUMBER. '
+                .'Jangan menambah fakta, angka, harga, atau janji yang tidak tertulis. Tulis 4 sampai 10 topik tanya jawab. '
+                .'Setiap topik diawali baris "## Judul topik" lalu jawabannya.', [['role' => 'user', 'parts' => [['text' => "SUMBER:\n".$facts]]]]);
+        } catch (RuntimeException $e) {
+            return back()->withErrors($e->getMessage());
+        }
+        $made = 0;
+        foreach (preg_split('/^##\s+/m', "\n".$text) as $block) {
+            [$title, $body] = array_pad(explode("\n", trim($block), 2), 2, '');
+            $title = Str::limit(trim($title, " *#\r"), 140);
+            if ($title !== '' && trim($body) !== '' && ! Article::where('title', $title)->exists()) {
+                Article::create(['title' => $title, 'body' => mb_substr(trim($body), 0, 4000), 'ai_allowed' => false]);
+                $made++;
+            }
+        }
+
+        return redirect()->route('crm.articles.index')->with('status', __(':n articles drafted. Check them, then switch on "AI may use this".', ['n' => $made]));
+    }
+
+    /** A PDF or Word file becomes articles the AI may use. */
+    public function uploadArticle(Request $request, GeminiService $gemini): RedirectResponse
+    {
+        $file = $request->validate(['file' => ['required', 'file', 'max:5120', 'mimes:pdf,docx']])['file'];
+        try {
+            $text = strtolower($file->getClientOriginalExtension()) === 'pdf' ? $this->pdfText($gemini, $file->getRealPath()) : $this->docxText($file->getRealPath());
+        } catch (RuntimeException $e) {
+            return back()->withErrors($e->getMessage());
+        }
+        $text = trim($text);
+        if ($text === '') {
+            return back()->withErrors(__('No text could be read from that file.'));
+        }
+        $name = Str::limit(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME), 130, '');
+        $parts = mb_str_split(mb_substr($text, 0, 40000), 4000);
+        foreach ($parts as $i => $part) {
+            Article::create(['title' => $name.(count($parts) > 1 ? ' ('.($i + 1).'/'.count($parts).')' : ''), 'body' => $part, 'ai_allowed' => true]);
+        }
+
+        return redirect()->route('crm.articles.index')->with('status', __('File added as :n article(s).', ['n' => count($parts)]));
+    }
+
+    private function pdfText(GeminiService $gemini, string $path): string
+    {
+        return $gemini->chat('Salin seluruh teks dokumen ini apa adanya, tanpa komentar.', [['role' => 'user', 'parts' => [
+            ['inline_data' => ['mime_type' => 'application/pdf', 'data' => base64_encode(file_get_contents($path))]],
+        ]]]);
+    }
+
+    private function docxText(string $path): string
+    {
+        $zip = new \ZipArchive;
+        $xml = $zip->open($path) === true ? $zip->getFromName('word/document.xml') : false;
+        if ($xml === false || strlen($xml) > 20 * 1024 * 1024) {
+            throw new RuntimeException(__('That Word file could not be opened.'));
+        }
+
+        return html_entity_decode(strip_tags(str_replace(['</w:p>', '<w:tab/>', '<w:br/>'], ["\n", ' ', "\n"], $xml)), ENT_QUOTES | ENT_XML1, 'UTF-8');
     }
 
     public function deleteArticle(Article $article): RedirectResponse
