@@ -142,6 +142,7 @@
                     @if ($current->user)<li><span class="material-icons-outlined" aria-hidden="true">mail</span>{{ $current->user->email }}</li>@endif
                     @if ($channel === 'wa')<li><span class="material-icons-outlined" aria-hidden="true">call</span>+{{ $current->phone }}</li>@endif
                     @if ($current->rating)<li><span class="material-icons-outlined" aria-hidden="true">star</span>{{ __('Rating :n of 5', ['n' => $current->rating]) }}</li>@endif
+                    @if ($current->rating_note)<li><span class="material-icons-outlined" aria-hidden="true">chat</span>{{ $current->rating_note }}</li>@endif
                     @if ($channel === 'wa' && $current->name && $current->user)<li><span class="material-icons-outlined" aria-hidden="true">badge</span>{{ __('WhatsApp name: :name', ['name' => $current->name]) }}</li>@endif
                 </ul>
 

@@ -42,6 +42,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('{chat}', [\App\Http\Controllers\SupportChatController::class, 'store'])->whereNumber('chat')->middleware('throttle:10,1,support.send')->name('support.send');
             Route::get('{chat}/poll', [\App\Http\Controllers\SupportChatController::class, 'poll'])->whereNumber('chat')->middleware('throttle:30,1,support.poll')->name('support.poll');
             Route::post('{chat}/reopen', [\App\Http\Controllers\SupportChatController::class, 'reopen'])->whereNumber('chat')->middleware('throttle:10,1,support.reopen')->name('support.reopen');
+            Route::post('{chat}/rate', [\App\Http\Controllers\SupportChatController::class, 'rate'])->whereNumber('chat')->middleware('throttle:10,1,support.rate')->name('support.rate');
         });
 
         // Contract — verified customers only (a pending account must not read its

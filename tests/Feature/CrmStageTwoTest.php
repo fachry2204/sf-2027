@@ -275,6 +275,23 @@ class CrmStageTwoTest extends TestCase
         $this->actingAs($staff)->get('/crm/webchat?c='.$chat->id)->assertOk()->assertSee('tiga hari kerja ya kak', false);
     }
 
+    public function test_the_star_poll_stays_until_answered_even_after_staff_reopen(): void
+    {
+        CsSettings::save(['rating_on' => true]);
+        $artist = $this->user('Nadia');
+        $staff = $this->user('Staf', true);
+        $chat = app(CsInbox::class)->receiveWeb($artist, 'Halo')->conversation;
+
+        $this->actingAs($staff)->post("/crm/inbox/{$chat->id}", ['status' => 'done']);
+        $this->actingAs($staff)->post("/crm/inbox/{$chat->id}", ['status' => 'open']);
+        $this->actingAs($artist)->get('/support/'.$chat->id)->assertSee('cs-stars', false)->assertSee('1 bintang');
+        $this->actingAs($artist)->post("/support/{$chat->id}/rate", ['rating' => 9])->assertSessionHasErrors();
+        $this->actingAs($artist)->post("/support/{$chat->id}/rate", ['rating' => 4, 'note' => 'Cepat dan ramah'])->assertRedirect('/support/'.$chat->id);
+        $this->assertSame([4, 'Cepat dan ramah'], [$chat->fresh()->rating, $chat->fresh()->rating_note]);
+        $this->actingAs($staff)->get('/crm/webchat?c='.$chat->id)->assertSee('Cepat dan ramah');
+        $this->actingAs($artist)->get('/support/'.$chat->id)->assertDontSee('class="cs-stars"', false);
+    }
+
     public function test_polling_does_not_use_up_the_send_limit(): void
     {
         $artist = $this->user('Nadia');

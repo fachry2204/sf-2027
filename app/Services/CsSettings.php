@@ -10,9 +10,20 @@ class CsSettings
 {
     private const KEY = 'crm.settings';
 
+    private const RATING = "Halo kak, percakapan ini sudah kami tandai selesai. Kalau masih ada yang ingin ditanyakan soal rilisan, publishing, atau royalti, silakan chat kami lagi kapan saja.\n\n"
+                ."Boleh bantu kami dengan menilai layanan tadi? Pilih 1 bintang (kurang) sampai 5 bintang (sangat baik). Di web cukup ketuk bintangnya, di WhatsApp balas dengan angka 1 sampai 5. Terima kasih ya kak!";
+
+    /** Saved along with the other settings before it was reworded, so still "not chosen". */
+    private const OLD_RATING = 'Terima kasih kak. Boleh beri nilai layanan kami? Balas dengan angka 1 (kurang) sampai 5 (sangat baik).';
+
     public static function all(): array
     {
-        return (json_decode((string) Setting::read(self::KEY), true) ?: []) + [
+        $saved = json_decode((string) Setting::read(self::KEY), true) ?: [];
+        if (($saved['rating'] ?? null) === self::OLD_RATING) {
+            unset($saved['rating']);
+        }
+
+        return $saved + [
             'hours_on' => false,
             'days' => [1, 2, 3, 4, 5],
             'open' => '09:00',
@@ -22,7 +33,7 @@ class CsSettings
             'ai_instructions' => 'Kamu asisten layanan SoundFresh. Jawab singkat, ramah, dan sapa dengan "kak". Pakai bahasa yang dipakai pengguna.',
             'ai_knowledge' => '',
             'rating_on' => false,
-            'rating' => 'Terima kasih kak. Boleh beri nilai layanan kami? Balas dengan angka 1 (kurang) sampai 5 (sangat baik).',
+            'rating' => self::RATING,
         ];
     }
 

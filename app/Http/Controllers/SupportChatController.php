@@ -41,6 +41,7 @@ class SupportChatController extends Controller
         return response()->json([
             'html' => view('customer._support_messages', ['messages' => $this->messages($conversation)])->render(),
             'closed' => $conversation->status === 'done',
+            'rate' => $this->canRate($conversation),
         ]);
     }
 
@@ -67,6 +68,20 @@ class SupportChatController extends Controller
         }
 
         return redirect()->route('support.show', $conversation->id);
+    }
+
+    /** The star poll. Works while the question is open, also if staff reopened the chat since. */
+    public function rate(Request $request, CsInbox $inbox, int $chat): RedirectResponse
+    {
+        $data = $request->validate(['rating' => ['required', 'integer', 'between:1,5'], 'note' => ['nullable', 'string', 'max:500']]);
+        $stars = (int) $data['rating'];
+        $conversation = $this->find($chat);
+        if ($this->canRate($conversation)) {
+            $conversation->forceFill(['rating' => $stars, 'rating_note' => trim($data['note'] ?? '') ?: null, 'rating_asked_at' => null])->save();
+            $inbox->log($conversation, null, 'rated', (string) $stars);
+        }
+
+        return redirect()->route('support.show', $conversation->id)->with('status', __('Thank you for your rating.'));
     }
 
     private function seen(Conversation $conversation): void
@@ -128,11 +143,11 @@ class SupportChatController extends Controller
         ]));
 
         return [
-                __('My releases') => $profile?->releases()->with('tracks')->latest('id')->limit(30)->get()->map(fn ($r) => [
+                __('My releases') => $profile?->releases()->with('tracks')->latest('id')->get()->map(fn ($r) => [
                     'title' => $r->title,
                     'text' => $release($r),
                 ]),
-                __('My publishing') => $profile?->publishings()->latest('id')->limit(30)->get()->map(fn ($p) => [
+                __('My publishing') => $profile?->publishings()->latest('id')->get()->map(fn ($p) => [
                     'title' => $p->title,
                     'text' => $text('['.__('Publishing').' #'.$p->id.']', [__('Title') => $p->title, 'ISRC' => $p->isrc, 'ISWC' => $p->iswc, 'Status' => $status($p->status)]),
                 ]),
