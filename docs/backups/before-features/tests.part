@@ -1,0 +1,73 @@
+
+    private function staff(array $slugs): User
+    {
+        $role = \App\Models\Access\Role::create(['name' => 'R'.uniqid(), 'description' => 'Test']);
+        foreach ($slugs as $slug) {
+            $role->permissions()->attach(\App\Models\Access\Permission::firstOrCreate(['slug' => $slug], ['name' => $slug, 'description' => '', 'category' => 'test'])->id);
+        }
+        $user = User::factory()->create(['email_verified_at' => now()]);
+        $user->roles()->attach($role);
+
+        return $user;
+    }
+
+    public function test_a_changed_share_applies_only_from_the_chosen_month(): void
+    {
+        $this->row(100000, 'X1');
+        $profile = \App\Models\User\Profile::firstOrFail();
+        $profile->forceFill(['aggregator_rate' => 70])->saveQuietly();
+
+        $profile->rateEffectiveFrom = '2026-07-01';
+        $profile->update(['aggregator_rate' => 80]);
+
+        $fresh = \App\Models\User\Profile::find($profile->id);
+        $this->assertEquals(70, $fresh->aggregatorRateFor('2026-06-01'));
+        $this->assertEquals(80, $fresh->aggregatorRateFor('2026-07-01'));
+    }
+
+    public function test_the_chosen_currency_must_match_the_file(): void
+    {
+        ReportService::checkCurrency([['currency_code' => 'usd']], 'USD');
+        ReportService::checkCurrency([['quantity' => 1]], 'IDR');
+        $this->assertStringContainsString('EUR', $this->refused(fn () => ReportService::checkCurrency([['currency_code' => 'EUR']], 'USD')));
+    }
+
+    public function test_one_report_can_be_rechecked_and_lists_what_is_unowned(): void
+    {
+        $this->row(100000, 'X1');
+        $report = \App\Models\Reporting\ReportImport::firstOrFail();
+        DB::table('report_rows')->update(['status' => 'incomplete', 'profileid' => null, 'trackid' => null, 'isrc' => 'NOPE', 'track_title' => '=1+1']);
+        $admin = $this->staff(['view-releases', 'view-reporting', 'upload-reporting']);
+
+        $csv = $this->actingAs($admin)->get(route('admin.releases.reporting.unowned', $report->id))->assertOk()->streamedContent();
+        $this->assertStringContainsString('NOPE', $csv);
+        $this->assertStringContainsString("'=1+1", $csv);
+        $this->actingAs($admin)->get(route('admin.releases.reporting.show', $report->id))->assertOk()->assertSee('/recheck', false);
+        $this->actingAs($admin)->post(route('admin.releases.reporting.recheck_one', $report->id))->assertRedirect();
+    }
+
+    public function test_an_aggregator_added_in_settings_can_be_read(): void
+    {
+        $admin = $this->staff(['manage-settings']);
+        $headers = ['Period', 'Sold In', 'Store', 'Land', 'Singer', 'Song', 'Barcode', 'Code', 'Units', 'Money'];
+        $sheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+        $sheet->getActiveSheet()->fromArray([$headers, ['2026-06', '2026-05', 'Spotify', 'ID', 'A', 'B', '123', 'X1', 2, 5.5]]);
+        $path = tempnam(sys_get_temp_dir(), 'ag').'.xlsx';
+        (new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($sheet))->save($path);
+        $file = new \Illuminate\Http\UploadedFile($path, 'sample.xlsx', null, null, true);
+
+        $this->actingAs($admin)->post(route('admin.settings.aggregators.sample'), ['name' => 'Tune Co', 'sample' => $file])
+            ->assertSessionHas('aggregator_sample');
+        $this->actingAs($admin)->get(route('admin.settings.index'))->assertOk()->assertSee('Barcode');
+
+        $columns = array_combine(array_keys(array_filter(\App\Support\Aggregators::FIELDS)), $headers);
+        $this->actingAs($admin)->post(route('admin.settings.aggregators.store'), ['name' => 'Tune Co', 'columns' => $columns])->assertSessionHasNoErrors();
+        $this->assertSame('Tune Co', \App\Support\Aggregators::all()['tune-co']);
+
+        $read = fn (string $method, ...$args) => (new \ReflectionMethod(ReportService::class, $method))->invoke(null, ...$args);
+        $excel = $read('validateExcelFileLokamusik', $path, null, $columns);
+        $rows = $read('getExcelFileDataLokamusik', $excel['sheet'], $excel['highestRow'], $excel['highestColumn'], $excel['map']);
+        $this->assertSame(['2026-06-1', 'X1', 2, ''], [$rows[0]['reporting_month'], $rows[0]['isrc'], $rows[0]['quantity'], $rows[0]['label_name']]);
+        unlink($path);
+    }
+}
