@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Access\Permission;
 use App\Models\Access\Role;
 use App\Models\Cs\Article;
 use App\Models\Cs\Conversation;
@@ -247,6 +248,17 @@ class CrmStageTwoTest extends TestCase
         $this->assertSame(1, $third->unreadNotifications()->where('data->thread', $chat->id)->count());
     }
 
+    // On its own: the test kernel replays earlier after-response jobs on every later request.
+    public function test_generated_knowledge_can_be_switched_on_for_the_ai_at_once(): void
+    {
+        Setting::write('gemini_key', Crypt::encryptString('test-key'));
+        Setting::write('gemini_model', 'gemini-test-flash');
+        Http::fake(['*' => Http::response(['candidates' => [['content' => ['parts' => [['text' => "## Cara rilis lagu\nDaftar lalu unggah lagu."]]]]]])]);
+
+        $this->actingAs($this->user('Staf', true))->post('/crm/articles/generate', ['ai_allowed' => 1]);
+        $this->assertTrue(Article::sole()->ai_allowed);
+    }
+
     public function test_knowledge_from_ai_and_files_and_answers_learned_from_staff(): void
     {
         Setting::write('gemini_key', Crypt::encryptString('test-key'));
@@ -257,6 +269,9 @@ class CrmStageTwoTest extends TestCase
 
         $this->actingAs($staff)->post('/crm/articles/generate')->assertSessionHas('status');
         $this->assertFalse(Article::sole()->ai_allowed); // staff switch it on after reading
+        $this->actingAs($staff)->patchJson('/crm/articles/'.Article::sole()->id.'/ai', ['ai_allowed' => true])->assertNoContent();
+        $this->assertTrue(Article::sole()->ai_allowed);
+        $this->actingAs($artist)->patchJson('/crm/articles/'.Article::sole()->id.'/ai', ['ai_allowed' => false])->assertForbidden();
 
         $path = tempnam(sys_get_temp_dir(), 'docx');
         $zip = new \ZipArchive;
@@ -290,6 +305,25 @@ class CrmStageTwoTest extends TestCase
         $this->assertSame([4, 'Cepat dan ramah'], [$chat->fresh()->rating, $chat->fresh()->rating_note]);
         $this->actingAs($staff)->get('/crm/webchat?c='.$chat->id)->assertSee('Cepat dan ramah');
         $this->actingAs($artist)->get('/support/'.$chat->id)->assertDontSee('class="cs-stars"', false);
+    }
+
+    public function test_only_an_admin_with_the_permission_can_delete_a_chat(): void
+    {
+        $artist = $this->user('Nadia');
+        $staff = $this->user('Staf', true);
+        $admin = $this->user('Bos', true);
+        $role = Role::create(['name' => 'Super Admin Uji', 'description' => 'x']);
+        $role->permissions()->syncWithoutDetaching([Permission::where('slug', 'delete-cs-chats')->firstOrFail()->id]);
+        $admin->roles()->attach($role);
+        $chat = app(CsInbox::class)->receiveWeb($artist, 'Halo')->conversation;
+
+        $this->actingAs($staff)->get('/crm/webchat?c='.$chat->id)->assertOk()->assertDontSee('cs-del', false);
+        $this->actingAs($staff)->delete('/crm/inbox/'.$chat->id)->assertForbidden();
+        $this->actingAs($admin)->get('/crm/webchat?c='.$chat->id)->assertSee('cs-del', false);
+        $this->actingAs($admin)->delete('/crm/inbox/'.$chat->id)->assertRedirect('/crm/webchat');
+        $this->assertNull($chat->fresh());
+        $this->assertDatabaseMissing('cs_messages', ['conversation_id' => $chat->id]);
+        $this->actingAs($artist)->get('/support/'.$chat->id)->assertNotFound();
     }
 
     public function test_polling_does_not_use_up_the_send_limit(): void

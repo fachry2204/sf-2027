@@ -243,3 +243,4 @@ html[data-bs-theme] body.sf-app:not(#_) .cs-pick-none { margin:8px 12px; }
 html[data-bs-theme] body.sf-app:not(#_) .cs-pick-pages { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; }
 html[data-bs-theme] body.sf-app:not(#_) .cs-pick-pages button { min-width:36px; height:36px; margin-top:6px; border-radius:10px; border:1px solid var(--ds-line-strong); background:transparent; color:var(--ds-text); font-weight:700; }
 html[data-bs-theme] body.sf-app:not(#_) .cs-pick-pages button[aria-current] { border-color:transparent; background:linear-gradient(110deg,#ed3024 0%,#ed3024 45%,#ff9629 160%); color:#fff; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-del { display:inline-flex; align-items:center; gap:6px; color:#dc2626 !important; border-color:rgba(220,38,38,.4) !important; }

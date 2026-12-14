@@ -62,6 +62,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('articles/generate', [CrmController::class, 'generateArticles'])->middleware('throttle:5,1,crm.articles.generate')->name('crm.articles.generate');
         Route::post('articles/upload', [CrmController::class, 'uploadArticle'])->middleware('throttle:10,1,crm.articles.upload')->name('crm.articles.upload');
         Route::put('articles/{article}', [CrmController::class, 'saveArticle'])->name('crm.articles.update');
+        Route::patch('articles/{article}/ai', [CrmController::class, 'toggleArticleAi'])->name('crm.articles.ai');
         Route::delete('articles/{article}', [CrmController::class, 'deleteArticle'])->name('crm.articles.destroy');
 
         Route::put('hours', [CrmController::class, 'saveSettings'])->name('crm.settings.hours');
@@ -90,6 +91,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('{conversation}/note', [CsOnlineController::class, 'note'])->middleware('throttle:30,1,admin.cs.note')->name('admin.cs.note');
             Route::post('{conversation}/retry/{message}', [CsOnlineController::class, 'retry'])->middleware('throttle:30,1,admin.cs.retry')->name('admin.cs.retry');
             Route::post('{conversation}', [CsOnlineController::class, 'update'])->name('admin.cs.update');
+            Route::delete('{conversation}', [CsOnlineController::class, 'destroy'])->middleware('can:delete-cs-chats')->name('admin.cs.destroy');
         });
     });
 

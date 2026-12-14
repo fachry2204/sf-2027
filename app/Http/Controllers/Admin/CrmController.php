@@ -16,6 +16,7 @@ use App\Services\CsSettings;
 use App\Services\GeminiService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -195,13 +196,22 @@ class CrmController extends Controller
         return redirect()->route('crm.articles.index')->with('status', __('Article saved.'));
     }
 
-    /** Drafts articles about SoundFresh from its public page and what is already known; staff switch them on. */
-    public function generateArticles(GeminiService $gemini, LandingSettings $landing): RedirectResponse
+    /** The switch on an article card saves by itself. */
+    public function toggleArticleAi(Request $request, Article $article): Response
     {
+        $article->update($request->validate(['ai_allowed' => ['required', 'boolean']]));
+
+        return response()->noContent();
+    }
+
+    /** Drafts articles about SoundFresh from its public page and what is already known; staff switch them on. */
+    public function generateArticles(Request $request, GeminiService $gemini, LandingSettings $landing): RedirectResponse
+    {
+        $allowed = $request->boolean('ai_allowed');
         $page = app(LandingController::class)->preview($landing)->render();
         $facts = Str::squish(strip_tags(preg_replace('#<(script|style|svg)\b.*?</\1>#is', ' ', $page)));
         $facts = mb_substr($facts."\n".CsSettings::all()['ai_knowledge'], 0, 30000);
-        $this->later(function () use ($gemini, $facts) {
+        $this->later(function () use ($gemini, $facts, $allowed) {
             $text = $gemini->chat('Susun basis pengetahuan layanan pelanggan SoundFresh dalam bahasa Indonesia, hanya dari SUMBER. '
                 .'Jangan menambah fakta, angka, harga, atau janji yang tidak tertulis. Tulis 4 sampai 10 topik tanya jawab. '
                 .'Setiap topik diawali baris "## Judul topik" lalu jawabannya.', [['role' => 'user', 'parts' => [['text' => "SUMBER:\n".$facts]]]]);
@@ -210,12 +220,14 @@ class CrmController extends Controller
                 [$title, $body] = array_pad(explode("\n", trim($block), 2), 2, '');
                 $title = Str::limit(trim($title, " *#\r"), 140);
                 if ($title !== '' && trim($body) !== '' && ! Article::where('title', $title)->exists()) {
-                    Article::create(['title' => $title, 'body' => mb_substr(trim($body), 0, 4000), 'ai_allowed' => false]);
+                    Article::create(['title' => $title, 'body' => mb_substr(trim($body), 0, 4000), 'ai_allowed' => $allowed]);
                     $made++;
                 }
             }
 
-            return __(':n articles drafted. Check them, then switch on "AI may use this".', ['n' => $made]);
+            return $allowed
+                ? __(':n articles added. The AI may already use them, so check them soon.', ['n' => $made])
+                : __(':n articles drafted. Check them, then switch on "AI may use this".', ['n' => $made]);
         });
 
         return redirect()->route('crm.articles.index')->with('status', __('Gemini is working on it. Reload this page in a minute or two.'));

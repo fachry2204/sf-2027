@@ -16,6 +16,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -109,6 +110,25 @@ class CsOnlineController extends Controller
         $this->inbox->deliver($message);
 
         return $this->messageResponse($request, $conversation, $message);
+    }
+
+    /** For good: the messages, their pictures and history go too. Tickets and team chat copies stay. */
+    public function destroy(Conversation $conversation): RedirectResponse
+    {
+        $messages = DB::table('cs_messages')->where('conversation_id', $conversation->id);
+        $files = (clone $messages)->whereNotNull('media_path')->pluck('media_path')->all();
+
+        DB::transaction(function () use ($conversation, $messages) {
+            $messages->delete();
+            DB::table('cs_activities')->where('conversation_id', $conversation->id)->delete();
+            DB::table('cs_tickets')->where('conversation_id', $conversation->id)->update(['conversation_id' => null]);
+            DB::table('cs_staff_messages')->where('conversation_id', $conversation->id)->update(['conversation_id' => null]);
+            DB::table('notifications')->where('type', CsReply::class)->where('data->thread', $conversation->id)->delete();
+            $conversation->delete();
+        });
+        Storage::disk('local')->delete($files);
+
+        return redirect()->route($conversation->channel === 'web' ? 'admin.cs.web' : 'admin.cs.index')->with('status', __('Chat deleted.'));
     }
 
     public function update(Request $request, Conversation $conversation): RedirectResponse

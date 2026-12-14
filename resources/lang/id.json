@@ -2888,5 +2888,13 @@
     "Thank you for your rating.": "Terima kasih atas penilaiannya, kak!",
     "Message for SoundFresh (optional)": "Pesan untuk SoundFresh (opsional)",
     "Send rating": "Kirim penilaian",
-    "Search...": "Cari..."
+    "Search...": "Cari...",
+    "Delete chat": "Hapus chat",
+    "Chat deleted.": "Chat sudah dihapus.",
+    "Delete the chat with :name and all its messages? This cannot be undone.": "Hapus chat dengan :name beserta semua pesannya? Tidak bisa dikembalikan.",
+    "Drafts topics about SoundFresh from the public page.": "Membuat draf topik tentang SoundFresh dari halaman publik.",
+    "AI may use the results right away": "Hasilnya langsung boleh dipakai AI",
+    ":n articles added. The AI may already use them, so check them soon.": ":n artikel ditambahkan dan sudah boleh dipakai AI. Mohon segera diperiksa.",
+    "Saved": "Tersimpan",
+    "Not saved. Try again.": "Belum tersimpan. Coba lagi."
 }

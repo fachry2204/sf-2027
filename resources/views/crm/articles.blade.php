@@ -23,7 +23,8 @@
             <form class="cs-tpl" method="POST" action="{{ route('crm.articles.generate') }}">
                 @csrf
                 <h2>{{ __('Generate with AI') }}</h2>
-                <p class="cs-none">{{ __('Drafts topics about SoundFresh from the public page. Check each one before the AI may use it.') }}</p>
+                <p class="cs-none">{{ __('Drafts topics about SoundFresh from the public page.') }}</p>
+                <label class="cs-opt"><input type="checkbox" class="ds-switch" name="ai_allowed" value="1"> {{ __('AI may use the results right away') }}</label>
                 <button type="submit" class="cs-link">{{ __('Generate knowledge') }}</button>
             </form>
         </section>
@@ -48,7 +49,7 @@
                     <input name="title" value="{{ $a?->title }}" maxlength="150" required aria-label="{{ __('Title') }}" placeholder="{{ __('Title') }}">
                     <select name="category" aria-label="{{ __('Category') }}"><option value="">{{ __('Not set') }}</option>@foreach (\App\Models\Cs\Conversation::CATEGORIES as $key => $label)<option value="{{ $key }}" @selected($a?->category === $key)>{{ __($label) }}</option>@endforeach</select>
                     <textarea name="body" rows="4" maxlength="4000" required aria-label="{{ __('Answer') }}" placeholder="{{ __('Answer') }}">{{ $a?->body }}</textarea>
-                    <label class="cs-opt"><input type="checkbox" class="ds-switch" name="ai_allowed" value="1" @checked($a?->ai_allowed)> {{ __('AI may use this') }}</label>
+                    <label class="cs-opt"><input type="checkbox" class="ds-switch" name="ai_allowed" value="1" @checked($a?->ai_allowed) @if ($a) data-ai-url="{{ route('crm.articles.ai', $a) }}" @endif> {{ __('AI may use this') }} <small role="status"></small></label>
                     <button type="submit" class="cs-link">{{ __('Save') }}</button>
                 </form>
                 @if ($a)
@@ -65,4 +66,27 @@
 
 @push('css')
     <link href="{{ URL::asset('css/sf-cs.css') }}?v={{ filemtime(public_path('css/sf-cs.css')) }}" rel="stylesheet" />
+@endpush
+
+@push('script')
+<script>
+document.querySelectorAll('[data-ai-url]').forEach((box) => box.addEventListener('change', async () => {
+    const note = box.parentElement.querySelector('small');
+    note.textContent = '';
+    box.disabled = true;
+    try {
+        const res = await fetch(box.dataset.aiUrl, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+            body: JSON.stringify({ ai_allowed: box.checked }),
+        });
+        if (!res.ok) throw new Error(res.status);
+        note.textContent = @json(__('Saved'));
+    } catch (err) {
+        box.checked = !box.checked;
+        note.textContent = @json(__('Not saved. Try again.'));
+    }
+    box.disabled = false;
+}));
+</script>
 @endpush

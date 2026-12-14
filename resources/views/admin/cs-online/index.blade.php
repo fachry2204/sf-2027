@@ -87,6 +87,13 @@
                         <input type="hidden" name="status" value="{{ $current->status === 'done' ? 'open' : 'done' }}">
                         <button type="submit" class="cs-link">{{ $current->status === 'done' ? __('Reopen') : __('Mark resolved') }}</button>
                     </form>
+                    @can('delete-cs-chats')
+                        <form method="POST" action="{{ route('admin.cs.destroy', $current) }}" data-confirm="{{ __('Delete the chat with :name and all its messages? This cannot be undone.', ['name' => $current->displayName()]) }}" onsubmit="return confirm(this.dataset.confirm)">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="cs-link cs-del"><span class="material-icons-outlined" aria-hidden="true">delete</span>{{ __('Delete chat') }}</button>
+                        </form>
+                    @endcan
                 </div>
 
                 <div class="cs-msgs" id="cs-msgs" aria-live="polite">
