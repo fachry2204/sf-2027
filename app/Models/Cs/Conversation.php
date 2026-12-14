@@ -3,6 +3,7 @@
 namespace App\Models\Cs;
 
 use App\Models\User\User;
+use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -70,6 +71,15 @@ class Conversation extends Model
     public function displayName(): string
     {
         return $this->user?->profile?->full_name ?: ($this->name ?: '+'.$this->phone);
+    }
+
+    /** First name for "Kak ...": null when we only have a number or emoji. */
+    public function greetingName(): ?string
+    {
+        $name = $this->user?->profile?->firstname ?: strtok((string) ($this->user?->name ?: $this->name), ' ');
+        $name = trim(preg_replace('/[^\pL\pM .\'-]/u', '', (string) $name), " .'-");
+
+        return $name !== '' ? Str::title(Str::limit($name, 30, '')) : null;
     }
 
     public function initials(): string

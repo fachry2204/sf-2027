@@ -244,3 +244,17 @@ html[data-bs-theme] body.sf-app:not(#_) .cs-pick-pages { display:flex; flex-wrap
 html[data-bs-theme] body.sf-app:not(#_) .cs-pick-pages button { min-width:36px; height:36px; margin-top:6px; border-radius:10px; border:1px solid var(--ds-line-strong); background:transparent; color:var(--ds-text); font-weight:700; }
 html[data-bs-theme] body.sf-app:not(#_) .cs-pick-pages button[aria-current] { border-color:transparent; background:linear-gradient(110deg,#ed3024 0%,#ed3024 45%,#ff9629 160%); color:#fff; }
 html[data-bs-theme] body.sf-app:not(#_) .cs-del { display:inline-flex; align-items:center; gap:6px; color:#dc2626 !important; border-color:rgba(220,38,38,.4) !important; }
+/* Compact light-blue chat bubbles, the same in both themes. Notes and failed sends keep their colours. */
+html[data-bs-theme] body.sf-app:not(#_) .cs-msgs { gap:6px; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-msgs .cs-b { max-width:min(60%,440px); padding:6px 10px 4px; border-radius:14px; box-shadow:none; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-msgs .cs-b p { font-size:.84rem; line-height:1.4; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-msgs .cs-b .cs-meta, html[data-bs-theme] body.sf-app:not(#_) .cs-msgs .cs-b small { font-size:.68rem; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-msgs .cs-b:not(.int):not(.is-bad).in { background:#eaf4ff; border:1px solid #cfe5fd; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-msgs .cs-b:not(.int):not(.is-bad).out { background:#cfe6ff; border:1px solid #b5d8fc; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-msgs .cs-b:not(.int):not(.is-bad), html[data-bs-theme] body.sf-app:not(#_) .cs-msgs .cs-b:not(.int):not(.is-bad) p, html[data-bs-theme] body.sf-app:not(#_) .cs-msgs .cs-b:not(.int):not(.is-bad) .cs-quote, html[data-bs-theme] body.sf-app:not(#_) .cs-msgs .cs-b:not(.int):not(.is-bad) a { color:#0f2a47 !important; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-msgs .cs-b:not(.int):not(.is-bad) .cs-meta, html[data-bs-theme] body.sf-app:not(#_) .cs-msgs .cs-b:not(.int):not(.is-bad) .cs-meta *, html[data-bs-theme] body.sf-app:not(#_) .cs-msgs .cs-b:not(.int):not(.is-bad) small { color:#46607c !important; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-msgs .cs-b.int { max-width:none; }
+@media (max-width:767.98px) { html[data-bs-theme] body.sf-app:not(#_) .cs-msgs .cs-b { max-width:85%; } }
+html[data-bs-theme] body.sf-app:not(#_) .cs-list .cs-item b.cs-nm { font-size:.8rem; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-list .cs-item .cs-pv { font-size:.8rem; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-cmp select[form="cs-move-form"] { width:150px; }

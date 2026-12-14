@@ -164,6 +164,10 @@ class CsOnlineController extends Controller
             $this->inbox->log($conversation, $user, 'category', $conversation->category);
         }
         $handedTo = $conversation->isDirty('assigned_to') && $conversation->assigned_to !== current_user()->id ? $conversation->assigned_to : null;
+        if ($handedTo) { // a colleague has it now: the AI stays quiet
+            $conversation->ai_assigned = false;
+            $conversation->staff_held_at = now();
+        }
         if ($conversation->status === 'done') {
             $conversation->ai_assigned = false;
             $conversation->staff_held_at = null;
@@ -176,7 +180,15 @@ class CsOnlineController extends Controller
             $this->inbox->askRating($conversation);
         }
 
-        return redirect()->route('admin.cs.index', ['c' => $conversation->id] + $request->only('q', 'tab'));
+        $back = redirect()->route('admin.cs.index', ['c' => $conversation->id] + $request->only('q', 'tab'));
+
+        if (! $handedTo) {
+            return $back;
+        }
+
+        // Straight to the channel's own page: a second redirect would lose the notice.
+        return redirect()->route($conversation->channel === 'web' ? 'admin.cs.web' : 'admin.cs.index', ['c' => $conversation->id] + $request->only('q', 'tab'))
+            ->with('status', __('Chat transferred to :name.', ['name' => User::find($handedTo)?->name]));
     }
 
     public function media(Message $message): StreamedResponse

@@ -107,7 +107,7 @@ class CrmStageTwoTest extends TestCase
         $chat = $inbox->receiveWeb($artist, 'Berapa lama review?')->conversation;
         app(CsInbox::class)->note($chat, 'CATATAN-RAHASIA', $staff);
         $inbox->answer($chat->fresh());
-        $this->assertSame('Tiga hari kerja, kak.', Message::where('direction', 'out')->sole()->body); // no note added
+        $this->assertSame('Tiga hari kerja, Kak Nadia.', Message::where('direction', 'out')->sole()->body); // no note added
         $this->assertTrue($chat->fresh()->awaiting_reply); // staff still sees it
         Http::assertSent(fn ($request) => ! str_contains($request->body(), 'CATATAN-RAHASIA') && ! str_contains($request->body(), $artist->email));
 
@@ -157,7 +157,7 @@ class CrmStageTwoTest extends TestCase
         app(CsInbox::class)->receiveWeb($artist, 'dua', $first);
         $this->app->terminate();
 
-        $this->assertSame(1, Message::where('body', 'Kami sedang tutup')->count());
+        $this->assertSame(1, Message::where('body', 'like', '%Kami sedang tutup')->count());
         $chat = Conversation::sole();
         $this->assertTrue($chat->awaiting_reply);
         $this->assertNull($chat->first_response_at);
@@ -174,7 +174,7 @@ class CrmStageTwoTest extends TestCase
         $chat = Conversation::sole();
 
         $this->actingAs($staff)->post("/crm/inbox/{$chat->id}", ['status' => 'done']);
-        $this->assertSame(1, Message::where('body', 'Nilai 1-5?')->count());
+        $this->assertSame(1, Message::where('body', 'like', '%Nilai 1-5?')->count());
         $this->assertSame('done', $chat->fresh()->status);
 
         $this->actingAs($artist)->post('/support/'.$chat->id, ['body' => '5']);
@@ -324,6 +324,24 @@ class CrmStageTwoTest extends TestCase
         $this->assertNull($chat->fresh());
         $this->assertDatabaseMissing('cs_messages', ['conversation_id' => $chat->id]);
         $this->actingAs($artist)->get('/support/'.$chat->id)->assertNotFound();
+    }
+
+    public function test_category_and_transfer_from_the_reply_bar_and_the_robot_uses_the_name(): void
+    {
+        CsSettings::save(['rating_on' => true]);
+        $artist = $this->user('Nadia');
+        $staff = $this->user('Staf', true);
+        $other = $this->user('Rudi', true);
+        $chat = app(CsInbox::class)->receiveWeb($artist, 'Halo')->conversation;
+
+        $this->actingAs($staff)->get('/crm/webchat?c='.$chat->id)->assertSee('cs-cat-form', false)->assertSee('cs-move-form', false);
+        $this->actingAs($staff)->post('/crm/inbox/'.$chat->id, ['assigned_to' => $other->id])->assertRedirect('/crm/webchat?c='.$chat->id)->assertSessionHas('status');
+        $this->assertSame($other->id, $chat->fresh()->assigned_to);
+        $this->assertFalse($chat->fresh()->ai_assigned);
+        $this->assertNotNull($chat->fresh()->staff_held_at);
+
+        $this->actingAs($staff)->post('/crm/inbox/'.$chat->id, ['status' => 'done']);
+        $this->assertStringContainsString('Kak '.$chat->fresh()->greetingName(), $chat->messages()->latest('id')->value('body'));
     }
 
     public function test_polling_does_not_use_up_the_send_limit(): void

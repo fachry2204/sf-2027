@@ -47,8 +47,9 @@ class CsAi
             throw new RuntimeException(__('Batas :n balasan AI per hari sudah tercapai.', ['n' => self::DAILY_LIMIT]));
         }
 
+        $greeting = ($name = $conversation->greetingName()) ? 'Kak '.$name : null;
         $contents = $conversation->messages()->whereIn('direction', ['in', 'out'])->whereNotNull('body')->latest('id')->limit(10)->get()->reverse()
-            ->map(fn ($m) => ['role' => $m->direction === 'in' ? 'user' : 'model', 'parts' => [['text' => mb_substr($m->body, 0, 2000)]]])
+            ->map(fn ($m) => ['role' => $m->direction === 'in' ? 'user' : 'model', 'parts' => [['text' => mb_substr($greeting && $m->direction === 'out' ? str_ireplace($greeting, 'kak', $m->body) : $m->body, 0, 2000)]]])
             ->values()->all();
         if (! $contents) {
             return null;

@@ -116,11 +116,22 @@
                             </optgroup>
                         @endif
                     </select>
+                    <select name="category" form="cs-cat-form" data-autosubmit aria-label="{{ __('Category') }}">
+                        <option value="">{{ __('Category') }}</option>
+                        @foreach ($categories as $key => $label)<option value="{{ $key }}" @selected($current->category === $key)>{{ __($label) }}</option>@endforeach
+                    </select>
+                    <select name="assigned_to" form="cs-move-form" data-autosubmit aria-label="{{ __('Transfer chat') }}">
+                        <option value="" disabled selected>{{ __('Transfer chat') }}</option>
+                        @foreach ($agents->where('id', '!=', current_user()->id)->where('id', '!=', $current->assigned_to) as $agent)<option value="{{ $agent->id }}">{{ $agent->name }}</option>@endforeach
+                    </select>
                     @if ($aiOn)<button type="submit" class="cs-link" form="cs-ai-form" name="do" value="{{ $aiActive ? 'take' : 'assign' }}">{{ $aiActive ? __('Take over') : __('Assign to AI') }}</button>@endif
                     <button type="submit" class="cs-link" formaction="{{ route('admin.cs.note', $current) }}" title="{{ __('Only staff can see notes') }}">{{ __('Note') }}</button>
                     <button type="submit" class="cs-send" aria-label="{{ __('Send') }}"><span class="material-icons-outlined">send</span></button>
                 </form>
                 <form id="cs-ai-form" method="POST" action="{{ route('admin.cs.ai', $current) }}" hidden>@csrf</form>
+                @foreach (['cs-cat-form', 'cs-move-form'] as $formId)
+                    <form id="{{ $formId }}" method="POST" action="{{ route('admin.cs.update', $current) }}" hidden>@csrf<input type="hidden" name="q" value="{{ $filters['q'] }}"><input type="hidden" name="tab" value="{{ $filters['tab'] }}"></form>
+                @endforeach
             @else
                 <div class="cs-empty">
                     <span class="material-icons-outlined" aria-hidden="true">forum</span>

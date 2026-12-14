@@ -2896,5 +2896,7 @@
     "AI may use the results right away": "Hasilnya langsung boleh dipakai AI",
     ":n articles added. The AI may already use them, so check them soon.": ":n artikel ditambahkan dan sudah boleh dipakai AI. Mohon segera diperiksa.",
     "Saved": "Tersimpan",
-    "Not saved. Try again.": "Belum tersimpan. Coba lagi."
+    "Not saved. Try again.": "Belum tersimpan. Coba lagi.",
+    "Transfer chat": "Transfer chat",
+    "Chat transferred to :name.": "Chat dipindahkan ke :name."
 }

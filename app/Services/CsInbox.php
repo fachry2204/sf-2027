@@ -268,7 +268,19 @@ class CsInbox
     /** An automatic message: sent like a reply, but the chat still counts as unanswered. */
     public function system(Conversation $conversation, string $body): Message
     {
-        return $this->deliver($conversation->messages()->create(['direction' => 'out', 'body' => $body, 'status' => 'sending']));
+        return $this->deliver($conversation->messages()->create(['direction' => 'out', 'body' => $this->greet($conversation, $body), 'status' => 'sending']));
+    }
+
+    /** Every automatic message calls the person "Kak <name>". Done here, so the name never goes to Gemini. */
+    private function greet(Conversation $conversation, string $body): string
+    {
+        $name = $conversation->greetingName();
+        if (! $name || mb_stripos($body, 'kak '.$name) !== false) {
+            return $body;
+        }
+        $body = preg_replace_callback('/\bkak\b/iu', fn () => 'Kak '.$name, $body, 1, $found);
+
+        return $found ? $body : 'Kak '.$name.', '.$body;
     }
 
     public function askRating(Conversation $conversation): void

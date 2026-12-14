@@ -118,6 +118,11 @@
 
 @push('script')
 <script>
+// The popup lives directly under <body>, above Bootstrap's backdrop; .cs keeps its styles.
+const layer = document.createElement('div');
+layer.className = 'cs';
+layer.append(document.getElementById('cs-reply'));
+document.body.append(layer);
 document.getElementById('cs-reply').addEventListener('show.bs.modal', (e) => {
     const b = e.relatedTarget, form = e.target.querySelector('form'), title = form.querySelector('h2'), mode = b.dataset.mode;
     form.action = b.dataset.url || form.dataset.store;
