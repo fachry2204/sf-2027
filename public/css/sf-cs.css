@@ -223,3 +223,6 @@ html[data-bs-theme] body.sf-app:not(#_) .cs .cs-rel>.cs-pill { flex:none; margin
 html[data-bs-theme] body.sf-app:not(#_) .cs .cs-tile>.cs-rel+.cs-rel { margin-top:8px; }
 /* Keep the floating WhatsApp button off the send button on phones */
 @media (max-width:767.98px) { html[data-bs-theme] body.sf-app:not(#_) .cs:has(.cs-cmp) { padding-bottom:76px; } }
+/* Forward popup */
+html[data-bs-theme] body.sf-app:not(#_) #cs-forward .modal-content { padding:20px; }
+html[data-bs-theme] body.sf-app:not(#_) .cs .cs-link.cs-go { border:0; color:#fff !important; background:var(--ds-gradient); }

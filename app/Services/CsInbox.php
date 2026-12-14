@@ -197,8 +197,7 @@ class CsInbox
     private function autoReply(Conversation $conversation): void
     {
         $settings = CsSettings::all();
-        $ai = $settings['ai_mode'] === 'auto' || ($conversation->ai_assigned && $settings['ai_mode'] !== 'off');
-        if ($conversation->status === 'done' || (! $ai && ! $settings['hours_on'])) {
+        if ($conversation->status === 'done' || ($settings['ai_mode'] === 'off' && ! $settings['hours_on'])) {
             return;
         }
         dispatch(fn () => app(self::class)->answer($conversation))->afterResponse();
@@ -208,11 +207,7 @@ class CsInbox
     public function answer(Conversation $conversation): void
     {
         $settings = CsSettings::all();
-        // Handed to the AI by staff: it answers until it cannot. Otherwise never talk over a
-        // person who is handling the chat, or one marked urgent.
-        $assigned = $conversation->ai_assigned && $settings['ai_mode'] !== 'off';
-        if ($assigned || ($settings['ai_mode'] === 'auto' && $conversation->priority !== 'high'
-            && ! $conversation->messages()->where('direction', 'out')->whereNotNull('sent_by')->where('created_at', '>', now()->subHours(12))->exists())) {
+        if ($conversation->aiActive($settings)) {
             try {
                 $reply = app(CsAi::class)->reply($conversation);
             } catch (\RuntimeException $e) {
@@ -220,11 +215,15 @@ class CsInbox
                 $reply = null;
             }
             if ($reply !== null) {
-                $this->aiSays($conversation, $reply);
+                // Gemini takes a while: staff may have taken the chat in the meantime.
+                if (! $conversation->refresh()->aiActive($settings)) {
+                    return;
+                }
+                $this->system($conversation, $reply);
 
                 return;
             }
-            if ($assigned) {
+            if ($conversation->ai_assigned) {
                 $conversation->update(['ai_assigned' => false]);
                 $this->log($conversation, null, 'ai_handoff');
             }
@@ -236,7 +235,8 @@ class CsInbox
     }
 
     /**
-     * "Assign to AI": it answers the waiting question now and the next ones too.
+     * "Assign to AI": it answers the waiting question and the next ones too. Gemini can take longer
+     * than the web server waits, so the answer is written after the page has loaded.
      * Returns why it could not, and then nothing changes.
      */
     public function assignAi(Conversation $conversation, User $by): ?string
@@ -244,29 +244,20 @@ class CsInbox
         if ($conversation->status === 'done') {
             return __('Reopen the chat first.');
         }
-        $reply = null;
-        if ($conversation->messages()->whereIn('direction', ['in', 'out'])->latest('id')->value('direction') === 'in') {
-            try {
-                $reply = app(CsAi::class)->reply($conversation);
-            } catch (\RuntimeException $e) {
-                return $e->getMessage();
-            }
-            if ($reply === null) {
-                return __('The knowledge base has no answer for this. Please reply yourself.');
-            }
-        }
-        $conversation->update(['ai_assigned' => true]);
+        $conversation->update(['ai_assigned' => true, 'staff_held_at' => null]);
         $this->log($conversation, $by, 'ai_assigned');
-        if ($reply !== null) {
-            $this->aiSays($conversation, $reply);
+        if ($conversation->messages()->whereIn('direction', ['in', 'out'])->latest('id')->value('direction') === 'in') {
+            dispatch(fn () => app(self::class)->answer($conversation->fresh()))->afterResponse();
         }
 
         return null;
     }
 
-    private function aiSays(Conversation $conversation, string $reply): void
+    /** "Take over": the AI stops and the chat is the staff's again. */
+    public function takeOver(Conversation $conversation, User $by): void
     {
-        $this->system($conversation, $reply."\n\n".__('(Automatic AI answer. Our team still reads this chat.)'));
+        $conversation->update(['ai_assigned' => false, 'staff_held_at' => now()]);
+        $this->log($conversation, $by, 'ai_stopped');
     }
 
     /** An automatic message: sent like a reply, but the chat still counts as unanswered. */
@@ -294,7 +285,7 @@ class CsInbox
     public function send(Conversation $conversation, string $body, User $by, ?int $replyTo = null): Message
     {
         $message = $conversation->messages()->create(['direction' => 'out', 'body' => $body, 'status' => 'sending', 'sent_by' => $by->id, 'reply_to_id' => $this->quotable($conversation, $replyTo)]);
-        $conversation->update(['awaiting_reply' => false, 'waiting_since' => null, 'unread_count' => 0, 'ai_assigned' => false, 'last_preview' => Str::limit($body, 180), 'last_message_at' => now()]);
+        $conversation->update(['awaiting_reply' => false, 'waiting_since' => null, 'unread_count' => 0, 'ai_assigned' => false, 'staff_held_at' => now(), 'last_preview' => Str::limit($body, 180), 'last_message_at' => now()]);
 
         return $this->deliver($message);
     }

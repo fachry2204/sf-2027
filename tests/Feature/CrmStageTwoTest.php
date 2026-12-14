@@ -85,6 +85,7 @@ class CrmStageTwoTest extends TestCase
 
     public function test_ai_answers_from_its_knowledge_or_leaves_the_chat_to_staff(): void
     {
+        Carbon::setTestNow(Carbon::parse('2026-12-14 10:00', 'Asia/Jakarta')->utc()); // a Monday, office open
         Setting::write('gemini_key', Crypt::encryptString('test-key'));
         Setting::write('gemini_model', 'gemini-test-flash');
         Http::fakeSequence()
@@ -105,12 +106,13 @@ class CrmStageTwoTest extends TestCase
         $chat = $inbox->receiveWeb($artist, 'Berapa lama review?')->conversation;
         app(CsInbox::class)->note($chat, 'CATATAN-RAHASIA', $staff);
         $inbox->answer($chat->fresh());
-        $this->assertStringStartsWith('Tiga hari kerja, kak.', Message::where('direction', 'out')->sole()->body);
+        $this->assertSame('Tiga hari kerja, kak.', Message::where('direction', 'out')->sole()->body); // no note added
         $this->assertTrue($chat->fresh()->awaiting_reply); // staff still sees it
         Http::assertSent(fn ($request) => ! str_contains($request->body(), 'CATATAN-RAHASIA') && ! str_contains($request->body(), $artist->email));
 
         $inbox->answer($chat->fresh()); // HANDOFF: nothing is sent
         $this->assertSame(1, Message::where('direction', 'out')->count());
+        $this->actingAs($artist)->get('/support/'.$chat->id)->assertSee('Robot-SoundFresh');
 
         // Assigned: answers the waiting question at once, even though staff replied recently.
         // (Reply first: the test kernel replays earlier after-response jobs on the next request.)
@@ -127,8 +129,19 @@ class CrmStageTwoTest extends TestCase
 
         $inbox->send($chat->fresh(), 'Saya bantu ya', $staff);
         $sent = Message::count();
-        $inbox->answer($chat->fresh()); // a person is on it
+        $inbox->answer($chat->fresh()); // staff have it: the AI stays out
         $this->assertSame($sent, Message::count());
+        $this->actingAs($staff)->get('/crm/webchat?c='.$chat->id)->assertSee('value="assign"', false);
+
+        Carbon::setTestNow(Carbon::parse('2026-12-14 20:00', 'Asia/Jakarta')->utc()); // office closed
+        $this->actingAs($staff)->get('/crm/webchat?c='.$chat->id)->assertSee('value="take"', false);
+        $this->actingAs($staff)->post("/crm/inbox/{$chat->id}/ai", ['do' => 'take']);
+        $sent = Message::count();
+        $inbox->answer($chat->fresh()); // just taken over: not talked over, even after hours
+        $this->assertSame($sent, Message::count());
+        Carbon::setTestNow(now()->addMinutes(31));
+        $inbox->answer($chat->fresh());
+        $this->assertSame($sent + 1, Message::count());
     }
 
     public function test_outside_business_hours_one_automatic_reply_and_the_chat_stays_unanswered(): void

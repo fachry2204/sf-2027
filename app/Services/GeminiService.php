@@ -129,7 +129,7 @@ class GeminiService
      *
      * @throws RuntimeException with a message safe to show
      */
-    public function chat(string $system, array $contents): string
+    public function chat(string $system, array $contents, ?string $fast = null): string
     {
         if (! $this->key()) {
             throw new RuntimeException(__('Isi API key Gemini terlebih dahulu.'));
@@ -138,15 +138,19 @@ class GeminiService
             'systemInstruction' => ['parts' => [['text' => $system]]],
             'contents' => $contents,
             'generationConfig' => ['temperature' => 0.2],
-        ]);
+        ], $fast);
 
         return trim((string) collect($response->json('candidates.0.content.parts', []))->pluck('text')->implode(''));
     }
 
-    private function generate(array $payload): \Illuminate\Http\Client\Response
+    /** $fast is tried first; the configured model answers if Google refuses it. */
+    private function generate(array $payload, ?string $fast = null): \Illuminate\Http\Client\Response
     {
         $ask = fn (string $model) => $this->send(fn ($http) => $http->post(self::API.'models/'.rawurlencode($model).':generateContent', $payload));
 
+        if ($fast && ($response = $ask($fast))->successful()) {
+            return $response;
+        }
         $model = $this->model() ?: $this->detect();
         $response = $ask($model);
         // 404: the saved name is gone for this key. Some listed names are gone too, so try the next few.

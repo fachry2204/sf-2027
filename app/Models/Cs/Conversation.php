@@ -12,9 +12,28 @@ class Conversation extends Model
 {
     protected $table = 'cs_conversations';
 
-    protected $fillable = ['phone', 'name', 'user_id', 'assigned_to', 'priority', 'unread_count', 'awaiting_reply', 'last_preview', 'last_message_at', 'status', 'category', 'waiting_since', 'first_response_at', 'resolved_at', 'channel', 'rating', 'rating_asked_at', 'auto_replied_at', 'ai_assigned'];
+    protected $fillable = ['phone', 'name', 'user_id', 'assigned_to', 'priority', 'unread_count', 'awaiting_reply', 'last_preview', 'last_message_at', 'status', 'category', 'waiting_since', 'first_response_at', 'resolved_at', 'channel', 'rating', 'rating_asked_at', 'auto_replied_at', 'ai_assigned', 'staff_held_at'];
 
-    protected $casts = ['ai_assigned' => 'boolean', 'awaiting_reply' => 'boolean', 'last_message_at' => 'datetime', 'waiting_since' => 'datetime', 'first_response_at' => 'datetime', 'resolved_at' => 'datetime', 'rating_asked_at' => 'datetime', 'auto_replied_at' => 'datetime'];
+    protected $casts = ['staff_held_at' => 'datetime', 'ai_assigned' => 'boolean', 'awaiting_reply' => 'boolean', 'last_message_at' => 'datetime', 'waiting_since' => 'datetime', 'first_response_at' => 'datetime', 'resolved_at' => 'datetime', 'rating_asked_at' => 'datetime', 'auto_replied_at' => 'datetime'];
+
+    /**
+     * Staff have the chat: they replied or took it over. It goes back to the AI once the office is
+     * closed, except for half an hour after their last move, so someone working late is not talked over.
+     */
+    public function staffHolds(): bool
+    {
+        return $this->staff_held_at !== null && (\App\Services\CsSettings::isOpen() || $this->staff_held_at->gt(now()->subMinutes(30)));
+    }
+
+    /** Whether the AI answers the next message here. */
+    public function aiActive(array $settings): bool
+    {
+        if ($settings['ai_mode'] === 'off' || $this->status === 'done') {
+            return false;
+        }
+
+        return $this->ai_assigned || ($settings['ai_mode'] === 'auto' && $this->priority !== 'high' && ! $this->staffHolds());
+    }
 
     /** key => [label, pill colour] */
     public const STATUSES = ['new' => ['New', '#ef4444'], 'open' => ['In progress', '#3b82f6'], 'waiting' => ['Waiting for artist', '#eab308'], 'done' => ['Resolved', '#22c55e']];

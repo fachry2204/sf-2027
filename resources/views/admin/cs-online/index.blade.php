@@ -18,7 +18,7 @@
         'rated' => __('Rating :n of 5', ['n' => $a->detail]),
         'reopened' => __('Artist continued the chat'),
         'ai_assigned' => __('Assigned to AI'),
-        'ai_stopped' => __('AI stopped'),
+        'ai_stopped' => __('Staff took over from the AI'),
         'ai_handoff' => __('AI could not answer, back to staff'),
         'category' => $a->detail ? __('Category set to :c', ['c' => __($categories[$a->detail] ?? $a->detail)]) : __('Category removed'),
         default => $a->action,
@@ -78,7 +78,7 @@
                             @if ($current->user)<span class="cs-pill is-art">{{ __('Artist') }}</span>@endif
                             <span class="cs-pill" style="--p:{{ $statuses[$current->status][1] ?? '#64748b' }}">{{ __($statuses[$current->status][0] ?? $current->status) }}</span>
                             @if ($current->priority === 'high')<span class="cs-pill is-hi">{{ __('High priority') }}</span>@endif
-                            @if ($current->ai_assigned)<span class="cs-pill" style="--p:#7C3AED">{{ __('Handled by AI') }}</span>@endif
+                            @if ($aiActive)<span class="cs-pill" style="--p:#7C3AED">{{ __('Handled by AI') }}</span>@endif
                         </div>
                         <small>{{ $current->contactLabel() }}</small>
                     </div>
@@ -109,7 +109,7 @@
                             </optgroup>
                         @endif
                     </select>
-                    @if ($aiOn)<button type="submit" class="cs-link" form="cs-ai-form">{{ $current->ai_assigned ? __('Stop AI') : __('Assign to AI') }}</button>@endif
+                    @if ($aiOn)<button type="submit" class="cs-link" form="cs-ai-form" name="do" value="{{ $aiActive ? 'take' : 'assign' }}">{{ $aiActive ? __('Take over') : __('Assign to AI') }}</button>@endif
                     <button type="submit" class="cs-link" formaction="{{ route('admin.cs.note', $current) }}" title="{{ __('Only staff can see notes') }}">{{ __('Note') }}</button>
                     <button type="submit" class="cs-send" aria-label="{{ __('Send') }}"><span class="material-icons-outlined">send</span></button>
                 </form>
@@ -211,14 +211,18 @@
                 <form class="cs-tpl" method="POST">
                     @csrf
                     <h2 id="cs-forward-title">{{ __('Forward to staff') }}</h2>
-                    <select name="to" required aria-label="{{ __('Staff') }}">
+                    <label>{{ __('Staff') }}
+                    <select name="to" required>
                         <option value="">{{ __('Choose a colleague') }}</option>
                         @foreach ($agents as $agent)@if ($agent->id !== current_user()->id)<option value="{{ $agent->id }}">{{ $agent->name }}</option>@endif @endforeach
                     </select>
-                    <textarea name="note" rows="3" maxlength="1000" aria-label="{{ __('Note') }}" placeholder="{{ __('Note') }}"></textarea>
-                    <div class="cs-acts">
-                        <button type="submit" class="cs-link">{{ __('Forward') }}</button>
+                    </label>
+                    <label>{{ __('Note') }}
+                    <textarea name="note" rows="3" maxlength="1000" placeholder="{{ __('Optional') }}"></textarea>
+                    </label>
+                    <div class="cs-acts justify-content-end">
                         <button type="button" class="cs-link" data-bs-dismiss="modal">{{ __('Close') }}</button>
+                        <button type="submit" class="cs-link cs-go">{{ __('Forward') }}</button>
                     </div>
                 </form>
             </div>
@@ -241,6 +245,11 @@
     const toBottom = () => { if (box) box.scrollTop = box.scrollHeight; };
     const append = html => { if (!html) return; box.querySelector('.cs-none')?.remove(); box.insertAdjacentHTML('beforeend', html); };
     toBottom();
+    // Popups live directly under <body>, above Bootstrap's backdrop; .cs keeps their styles.
+    const layer = document.createElement('div');
+    layer.className = 'cs';
+    layer.append(...document.querySelectorAll('#cs-forward, #cs-profile'));
+    document.body.append(layer);
     document.getElementById('cs-forward')?.addEventListener('show.bs.modal', e => { e.target.querySelector('form').action = e.relatedTarget.dataset.url; });
 
     document.querySelectorAll('[data-autosubmit]').forEach(s => s.addEventListener('change', () => s.form.submit()));

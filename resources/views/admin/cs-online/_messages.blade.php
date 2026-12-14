@@ -14,7 +14,7 @@
         @if ($m->quoted)<blockquote class="cs-quote">{{ Str::limit($m->quoted->body ?? __('Image'), 90) }}</blockquote>@endif
         @if ($m->body !== null)<p>{{ $m->body }}</p>@endif
         <span class="cs-meta">
-            @if ($m->direction === 'out')<span>{{ $m->sender?->name ?? __('Automatic') }}</span>@endif
+            @if ($m->direction === 'out')<span>{{ $m->sender?->name ?? 'Robot-SoundFresh' }}</span>@endif
             <time datetime="{{ $m->created_at->toIso8601String() }}">{{ $m->created_at->format('H:i') }}</time>
             @if ($m->direction === 'out')
                 @if ($m->status === 'sent')<span class="material-icons-outlined" title="{{ __('Sent') }}" aria-label="{{ __('Sent') }}">done</span>

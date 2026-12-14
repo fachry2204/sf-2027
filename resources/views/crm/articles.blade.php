@@ -16,6 +16,7 @@
         </form>
     </div>
     @if (session('status'))<p class="cs-msg ok" role="status">{{ session('status') }}</p>@endif
+    @if ($note = \Illuminate\Support\Facades\Cache::pull('crm.knowledge.'.current_user()->id))<p class="cs-msg ok" role="status">{{ $note }}</p>@endif
     @if ($errors->any())<p class="cs-msg err" role="alert">{{ $errors->first() }}</p>@endif
     <div class="cs-two">
         <section class="cs-tile">

@@ -2819,7 +2819,6 @@
     "My releases": "Rilisan Saya",
     "My publishing": "Publishing Saya",
     "Nothing yet.": "Belum ada.",
-    "(Automatic AI answer. Our team still reads this chat.)": "(Dijawab otomatis oleh AI. Tim kami tetap membaca chat ini.)",
     "The knowledge base has no answer for this. Please reply yourself.": "Pengetahuan AI belum punya jawabannya. Silakan balas sendiri.",
     "AI draft": "Draf AI",
     "AI replies": "Balasan AI",
@@ -2880,5 +2879,10 @@
     "Generate knowledge": "Generate pengetahuan",
     "Upload a file": "Unggah file",
     "PDF or Word (.docx), up to 5 MB. A PDF is sent to Gemini to be read.": "PDF atau Word (.docx), maksimal 5 MB. PDF dikirim ke Gemini untuk dibaca.",
-    "Earlier answers": "Jawaban sebelumnya"
+    "Earlier answers": "Jawaban sebelumnya",
+    "The AI now answers this chat. Its reply appears in a moment.": "AI sekarang menjawab chat ini. Jawabannya muncul sebentar lagi.",
+    "Gemini is working on it. Reload this page in a minute or two.": "Gemini sedang mengerjakannya. Muat ulang halaman ini satu atau dua menit lagi.",
+    "Take over": "Ambil Alih",
+    "The chat is yours. The AI stops answering.": "Chat ini sekarang Anda pegang. AI berhenti menjawab.",
+    "Staff took over from the AI": "Diambil alih staff dari AI"
 }

@@ -43,6 +43,7 @@ class CsOnlineController extends Controller
         return view('admin.cs-online.index', [
             'channel' => $channel,
             'aiOn' => CsSettings::all()['ai_mode'] !== 'off',
+            'aiActive' => (bool) $current?->aiActive(CsSettings::all()),
             'inboxRoute' => $channel === 'web' ? 'admin.cs.web' : 'admin.cs.index',
             'articles' => Article::orderBy('title')->pluck('body', 'title'),
             'stats' => $this->stats($channel),
@@ -82,18 +83,17 @@ class CsOnlineController extends Controller
     }
 
     /** Hands the chat to the AI, or takes it back. */
-    public function assignAi(Conversation $conversation): RedirectResponse
+    public function assignAi(Request $request, Conversation $conversation): RedirectResponse
     {
         abort_if(CsSettings::all()['ai_mode'] === 'off', 404);
-        if ($conversation->ai_assigned) {
-            $conversation->update(['ai_assigned' => false]);
-            $this->inbox->log($conversation, current_user(), 'ai_stopped');
+        if ($request->input('do') === 'take') {
+            $this->inbox->takeOver($conversation, current_user());
 
-            return back()->with('status', __('The AI no longer answers this chat.'));
+            return back()->with('status', __('The chat is yours. The AI stops answering.'));
         }
         $error = $this->inbox->assignAi($conversation, current_user());
 
-        return $error === null ? back()->with('status', __('The AI now answers this chat.')) : back()->with('error', $error);
+        return $error === null ? back()->with('status', __('The AI now answers this chat. Its reply appears in a moment.')) : back()->with('error', $error);
     }
 
     public function note(Request $request, Conversation $conversation): JsonResponse|RedirectResponse
@@ -146,6 +146,7 @@ class CsOnlineController extends Controller
         $handedTo = $conversation->isDirty('assigned_to') && $conversation->assigned_to !== current_user()->id ? $conversation->assigned_to : null;
         if ($conversation->status === 'done') {
             $conversation->ai_assigned = false;
+            $conversation->staff_held_at = null;
         }
         $conversation->save();
         if ($handedTo && ($staff = User::whereHas('roles')->find($handedTo))) {

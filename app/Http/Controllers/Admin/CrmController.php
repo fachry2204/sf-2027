@@ -16,6 +16,7 @@ use App\Services\CsSettings;
 use App\Services\GeminiService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -200,52 +201,79 @@ class CrmController extends Controller
         $page = app(LandingController::class)->preview($landing)->render();
         $facts = Str::squish(strip_tags(preg_replace('#<(script|style|svg)\b.*?</\1>#is', ' ', $page)));
         $facts = mb_substr($facts."\n".CsSettings::all()['ai_knowledge'], 0, 30000);
-        try {
+        $this->later(function () use ($gemini, $facts) {
             $text = $gemini->chat('Susun basis pengetahuan layanan pelanggan SoundFresh dalam bahasa Indonesia, hanya dari SUMBER. '
                 .'Jangan menambah fakta, angka, harga, atau janji yang tidak tertulis. Tulis 4 sampai 10 topik tanya jawab. '
                 .'Setiap topik diawali baris "## Judul topik" lalu jawabannya.', [['role' => 'user', 'parts' => [['text' => "SUMBER:\n".$facts]]]]);
-        } catch (RuntimeException $e) {
-            return back()->withErrors($e->getMessage());
-        }
-        $made = 0;
-        foreach (preg_split('/^##\s+/m', "\n".$text) as $block) {
-            [$title, $body] = array_pad(explode("\n", trim($block), 2), 2, '');
-            $title = Str::limit(trim($title, " *#\r"), 140);
-            if ($title !== '' && trim($body) !== '' && ! Article::where('title', $title)->exists()) {
-                Article::create(['title' => $title, 'body' => mb_substr(trim($body), 0, 4000), 'ai_allowed' => false]);
-                $made++;
+            $made = 0;
+            foreach (preg_split('/^##\s+/m', "\n".$text) as $block) {
+                [$title, $body] = array_pad(explode("\n", trim($block), 2), 2, '');
+                $title = Str::limit(trim($title, " *#\r"), 140);
+                if ($title !== '' && trim($body) !== '' && ! Article::where('title', $title)->exists()) {
+                    Article::create(['title' => $title, 'body' => mb_substr(trim($body), 0, 4000), 'ai_allowed' => false]);
+                    $made++;
+                }
             }
-        }
 
-        return redirect()->route('crm.articles.index')->with('status', __(':n articles drafted. Check them, then switch on "AI may use this".', ['n' => $made]));
+            return __(':n articles drafted. Check them, then switch on "AI may use this".', ['n' => $made]);
+        });
+
+        return redirect()->route('crm.articles.index')->with('status', __('Gemini is working on it. Reload this page in a minute or two.'));
     }
 
     /** A PDF or Word file becomes articles the AI may use. */
     public function uploadArticle(Request $request, GeminiService $gemini): RedirectResponse
     {
         $file = $request->validate(['file' => ['required', 'file', 'max:5120', 'mimes:pdf,docx']])['file'];
-        try {
-            $text = strtolower($file->getClientOriginalExtension()) === 'pdf' ? $this->pdfText($gemini, $file->getRealPath()) : $this->docxText($file->getRealPath());
-        } catch (RuntimeException $e) {
-            return back()->withErrors($e->getMessage());
+        $pdf = strtolower($file->getClientOriginalExtension()) === 'pdf';
+        $name = Str::limit(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME), 130, '');
+        if (! $pdf) {
+            try {
+                $count = $this->addArticles($name, $this->docxText($file->getRealPath()));
+            } catch (RuntimeException $e) {
+                return back()->withErrors($e->getMessage());
+            }
+
+            return redirect()->route('crm.articles.index')->with('status', __('File added as :n article(s).', ['n' => $count]));
         }
+        // Read now: the upload is gone once the response is sent.
+        $bytes = file_get_contents($file->getRealPath());
+        $this->later(fn () => __('File added as :n article(s).', ['n' => $this->addArticles($name, $this->pdfText($gemini, $bytes))]));
+
+        return redirect()->route('crm.articles.index')->with('status', __('Gemini is working on it. Reload this page in a minute or two.'));
+    }
+
+    /** Slow Gemini work runs after the page has loaded; its outcome is shown on the next visit. */
+    private function later(\Closure $work): void
+    {
+        $key = 'crm.knowledge.'.current_user()->id;
+        dispatch(function () use ($work, $key) {
+            try {
+                Cache::put($key, $work(), 3600);
+            } catch (RuntimeException $e) {
+                Cache::put($key, $e->getMessage(), 3600);
+            }
+        })->afterResponse();
+    }
+
+    private function addArticles(string $name, string $text): int
+    {
         $text = trim($text);
         if ($text === '') {
-            return back()->withErrors(__('No text could be read from that file.'));
+            throw new RuntimeException(__('No text could be read from that file.'));
         }
-        $name = Str::limit(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME), 130, '');
         $parts = mb_str_split(mb_substr($text, 0, 40000), 4000);
         foreach ($parts as $i => $part) {
             Article::create(['title' => $name.(count($parts) > 1 ? ' ('.($i + 1).'/'.count($parts).')' : ''), 'body' => $part, 'ai_allowed' => true]);
         }
 
-        return redirect()->route('crm.articles.index')->with('status', __('File added as :n article(s).', ['n' => count($parts)]));
+        return count($parts);
     }
 
-    private function pdfText(GeminiService $gemini, string $path): string
+    private function pdfText(GeminiService $gemini, string $bytes): string
     {
         return $gemini->chat('Salin seluruh teks dokumen ini apa adanya, tanpa komentar.', [['role' => 'user', 'parts' => [
-            ['inline_data' => ['mime_type' => 'application/pdf', 'data' => base64_encode(file_get_contents($path))]],
+            ['inline_data' => ['mime_type' => 'application/pdf', 'data' => base64_encode($bytes)]],
         ]]]);
     }
 
