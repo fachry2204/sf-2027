@@ -29,6 +29,10 @@ class FileService
     public static function chunkStore($chunk, $index, $filename)
     {
         $filename = self::safeChunkName($filename);
+        // The index becomes part of the path: anything but a plain number could leave the temp folder.
+        if (! ctype_digit((string) $index)) {
+            throw new \InvalidArgumentException('Invalid upload chunk index.');
+        }
         // Define folder name
         $filedir = 'chunk_' . $filename;
 

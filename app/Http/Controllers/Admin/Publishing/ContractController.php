@@ -79,7 +79,7 @@ class ContractController extends Controller
             // Log error
             Log::error('Failed to create contract by admin.', $context);
 
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
 
@@ -93,7 +93,7 @@ class ContractController extends Controller
             return ContractService::generatePublishingContractPdf($contract);
         } catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            abort(500, $th->getMessage());
+            abort(500, error_message($th));
         }
     }
 
@@ -106,7 +106,7 @@ class ContractController extends Controller
             return $this->service->show($contract);
         } catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            abort(500, $th->getMessage());
+            abort(500, error_message($th));
         }
     }
 
@@ -143,7 +143,7 @@ class ContractController extends Controller
             // Log error
             Log::error('Failed to upload contract by admin.', $context);
 
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
 
@@ -175,7 +175,7 @@ class ContractController extends Controller
             // Log error
             Log::error('Failed to delete publishing contract PDF.', $context);
 
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
 
@@ -212,7 +212,7 @@ class ContractController extends Controller
             // Log error
             Log::error('Failed to delete contract by admin.', $context);
 
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
 
@@ -287,7 +287,7 @@ class ContractController extends Controller
 
             return response()->json([
                 'success' => false,
-                'errors' => $th->getMessage()
+                'errors' => error_message($th)
             ], 500);
         }
     }
@@ -373,7 +373,7 @@ class ContractController extends Controller
 
             return response()->json([
                 'success' => false,
-                'errors' => $th->getMessage()
+                'errors' => error_message($th)
             ], 500);
         }
     }

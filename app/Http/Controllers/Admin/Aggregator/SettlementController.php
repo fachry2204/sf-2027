@@ -101,7 +101,7 @@ class SettlementController extends Controller
             // Log error
             Log::error('Failed to create settlement.', $context);
             
-            return redirect()->route('admin.releases.settlement.index')->withInput()->withErrors($th->getMessage());
+            return redirect()->route('admin.releases.settlement.index')->withInput()->withErrors(error_message($th));
         }
     }
 
@@ -133,7 +133,7 @@ class SettlementController extends Controller
             // Log error
             Log::error('Failed to mark settlement as transferred.', $context);
             
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
 
@@ -173,7 +173,7 @@ class SettlementController extends Controller
             // Log error
             Log::error('Failed to upload file for settlement.', $context);
             
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
     
@@ -254,7 +254,7 @@ class SettlementController extends Controller
             'status'    => ['nullable', 'string', 'in:pending,transferred,carried_over'],
         ]);
         
-        $query = Settlement::with('profile');
+        $query = Settlement::with('profile')->withFollowUpCounts();
         if($request->userid) {
             $query->where('profileid', $request->input('userid'));
         }
@@ -289,6 +289,7 @@ class SettlementController extends Controller
                     'profile_name'  => $row->profile?->full_name ?? '-',
                     'year'          => $row->year,
                     'quarter'       => $row->quarter,
+                    'follow_up'     => $row->is_follow_up,
                     'status'        => $row->status,
                     'merged'        => $row->status === 'carried_over' && (bool) $row->skip_carryover_check, // already absorbed into a later settlement
                     'merged_into'   => $destinations[$row->id] ?? null,

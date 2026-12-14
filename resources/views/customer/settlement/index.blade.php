@@ -50,7 +50,7 @@
                     };
                 @endphp
                 <tr data-status="{{ $s->status }}">
-                    <td data-l="{{ __('Periode settlement') }}"><span class="st-per">Q{{ $s->quarter }} {{ $s->year }}</span></td>
+                    <td data-l="{{ __('Periode settlement') }}"><span class="st-per">Q{{ $s->quarter }} {{ $s->year }}</span>@if ($s->is_follow_up) <span class="st-pill is-carry">{{ __('Susulan') }}</span>@endif</td>
                     <td class="num" data-l="{{ __('Total') }}">{{ $money($s->total) }}</td>
                     <td data-l="{{ __('Status') }}"><span class="st-pill {{ $cls }}">{{ __($label) }}</span></td>
                     <td data-l="{{ __('Dibuat') }}">{{ $day($s->created_at) }}</td>

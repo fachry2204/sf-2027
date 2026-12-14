@@ -23,7 +23,7 @@ class ReviewReleaseRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'aggregator' => 'required|in:Believe,SoundOn,Lokamusik',
+            'aggregator' => ['required', \Illuminate\Validation\Rule::in(array_values(\App\Support\Aggregators::all()))],
         ];
     }
 }

@@ -77,6 +77,7 @@ export function useFormBootstrap<TForm extends PublishingFormResponse | ReleaseF
           songwriterRoles,
           requestedTrackIds: 'requestedTrackIds' in formResult ? formResult.requestedTrackIds : [],
           profiles: formResult.options?.profiles ?? [],
+          aggregators: (formResult.options as { aggregators?: string[] } | undefined)?.aggregators ?? [],
           loading: false,
           error: null,
         });

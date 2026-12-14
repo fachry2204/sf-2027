@@ -31,7 +31,7 @@ class ResponseBuilder
 
         return response()->json([
             'success' => false,
-            'message' => $e->getMessage() ?: __('Validation failed.'),
+            'message' => error_message($e) ?: __('Validation failed.'),
             'part' => $isTrack ? 'track' : $part,
             'position' => null,
             'errors' => $errors,

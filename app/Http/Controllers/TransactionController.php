@@ -27,7 +27,7 @@ class TransactionController extends Controller
         } 
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 }

@@ -107,7 +107,7 @@ class RegisterController extends Controller
                 // Return if validation fails
                 return response()->json([
                     'success' => false,
-                    'errors' => [$e->getMessage()]
+                    'errors' => [error_message($e)]
                 ], 422);
             }
 
@@ -202,7 +202,7 @@ class RegisterController extends Controller
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
             return response()->json([
                 'success' => false,
-                'errors' => $th->getMessage(),
+                'errors' => error_message($th),
             ], 500);
         }
     }

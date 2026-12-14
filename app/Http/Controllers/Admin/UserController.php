@@ -73,7 +73,7 @@ class UserController extends Controller
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 
@@ -134,7 +134,7 @@ class UserController extends Controller
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return response()->json(['error' => $th->getMessage()], 500);
+            return response()->json(['error' => error_message($th)], 500);
         }
     }
 
@@ -266,11 +266,11 @@ class UserController extends Controller
         }
         catch( \Illuminate\Database\Eloquent\ModelNotFoundException $e ) {
             Log::warning($e->getMessage(), ['stack' => $e->getTraceAsString()]);
-            return redirect()->route('admin.users.index')->withErrors($e->getMessage());
+            return redirect()->route('admin.users.index')->withErrors(error_message($e));
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 
@@ -297,11 +297,11 @@ class UserController extends Controller
         }
         catch( \Illuminate\Database\Eloquent\ModelNotFoundException $e ) {
             Log::warning($e->getMessage(), ['stack' => $e->getTraceAsString()]);
-            return redirect()->route('admin.users.index')->withErrors($e->getMessage());
+            return redirect()->route('admin.users.index')->withErrors(error_message($e));
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 
@@ -328,11 +328,11 @@ class UserController extends Controller
         }
         catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             Log::warning($e->getMessage(), ['stack' => $e->getTraceAsString()]);
-            return redirect()->back()->withInput()->withErrors($e->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($e));
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
 
@@ -348,6 +348,7 @@ class UserController extends Controller
             }
 
             DB::transaction(function () use ($user, $request) {
+                $user->profile->rateEffectiveFrom = $request->filled('effective_from') ? $request->effective_from.'-01' : null;
                 $user->profile->update([
                     'aggregator_rate'   => $request->aggregator_rate,
                     'publishing_rate'   => $request->publishing_rate,
@@ -363,11 +364,11 @@ class UserController extends Controller
         }
         catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             Log::warning($e->getMessage(), ['stack' => $e->getTraceAsString()]);
-            return redirect()->back()->withInput()->withErrors($e->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($e));
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
 
@@ -403,11 +404,11 @@ class UserController extends Controller
         }
         catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             Log::warning($e->getMessage(), ['stack' => $e->getTraceAsString()]);
-            return redirect()->back()->withInput()->withErrors($e->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($e));
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 
@@ -438,11 +439,11 @@ class UserController extends Controller
         }
         catch( \Illuminate\Database\Eloquent\ModelNotFoundException $e ) {
             Log::warning($e->getMessage(), ['stack' => $e->getTraceAsString()]);
-            return redirect()->route('admin.users.index')->withErrors($e->getMessage());
+            return redirect()->route('admin.users.index')->withErrors(error_message($e));
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 
@@ -467,11 +468,11 @@ class UserController extends Controller
         }
         catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             Log::warning($e->getMessage(), ['stack' => $e->getTraceAsString()]);
-            return redirect()->route('admin.users.index')->withErrors($e->getMessage());
+            return redirect()->route('admin.users.index')->withErrors(error_message($e));
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 

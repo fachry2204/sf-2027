@@ -45,6 +45,7 @@
         @foreach ($sections as $key => [$title])
             <button type="button" role="tab" data-tab="{{ $key }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}">{{ $title }}</button>
         @endforeach
+        <button type="button" role="tab" data-tab="aggregators" aria-selected="false">{{ __('Aggregators') }}</button>
     </nav>
 
     @foreach ($sections as $key => [$title, $help, $v, $fields])
@@ -120,6 +121,7 @@
             @endif
         </section>
     @endforeach
+    @include('admin.settings.aggregators')
 </div>
 @endsection
 

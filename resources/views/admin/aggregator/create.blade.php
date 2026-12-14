@@ -74,7 +74,7 @@
                     <p>{{ __('Please select an aggregator to review this release:') }}</p>
                     <select class="form-select" name="aggregator" id="aggregator">
                         <option value="">{{ __('-- Unassigned --') }}</option>
-                        @foreach (['Believe', 'SoundOn', 'Lokamusik'] as $name)
+                        @foreach (\App\Support\Aggregators::all() as $name)
                             <option value="{{ $name }}" @if(old('aggregator', $release->aggregator) == $name) selected @endif>
                                 {{ $name }}
                             </option>

@@ -13,6 +13,30 @@ class Settlement extends Model
 {
     protected $table = 'settlements';
 
+    /** Ends the description of items that arrived after their quarter was first generated. */
+    public const FOLLOW_UP = ' (Susulan)';
+
+    /** Can late revenue still be added? Not once it is paid, has a slip, or was merged into a later quarter. */
+    public function isOpen(): bool
+    {
+        return ($this->status === 'pending' && ! $this->slip)
+            || ($this->status === 'carried_over' && ! $this->skip_carryover_check);
+    }
+
+    /** Counts that tell a follow-up transaction (only late items) from a normal one. */
+    public function scopeWithFollowUpCounts($query)
+    {
+        return $query->withCount([
+            'items as late_items' => fn ($q) => $q->where('type', 'revenue')->where('description', 'like', '%'.self::FOLLOW_UP),
+            'items as first_items' => fn ($q) => $q->where('type', 'revenue')->where('description', 'not like', '%'.self::FOLLOW_UP),
+        ]);
+    }
+
+    public function getIsFollowUpAttribute(): bool
+    {
+        return $this->late_items > 0 && ! $this->first_items;
+    }
+
     protected $fillable = [
         'profileid',
         'type',

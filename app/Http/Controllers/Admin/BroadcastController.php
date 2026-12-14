@@ -32,7 +32,7 @@ class BroadcastController extends Controller
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 
@@ -101,7 +101,7 @@ class BroadcastController extends Controller
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
             return response()->json([
                 'success' => false,
-                'errors' => $th->getMessage()
+                'errors' => error_message($th)
             ], 500);
         }
     }
@@ -130,7 +130,7 @@ class BroadcastController extends Controller
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->route('admin.broadcast.index')->withErrors($th->getMessage());
+            return redirect()->route('admin.broadcast.index')->withErrors(error_message($th));
         }
     }
 
@@ -179,11 +179,11 @@ class BroadcastController extends Controller
         }
         catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             Log::warning($e->getMessage(), ['stack' => $e->getTraceAsString()]);
-            return redirect()->route('admin.broadcast.index')->withErrors($e->getMessage());
+            return redirect()->route('admin.broadcast.index')->withErrors(error_message($e));
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage())->withInput();
+            return redirect()->back()->withErrors(error_message($th))->withInput();
         }
     }
 
@@ -219,11 +219,11 @@ class BroadcastController extends Controller
         }
         catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             Log::warning($e->getMessage(), ['stack' => $e->getTraceAsString()]);
-            return redirect()->route('admin.broadcast.index')->withErrors($e->getMessage());
+            return redirect()->route('admin.broadcast.index')->withErrors(error_message($e));
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 
@@ -259,11 +259,11 @@ class BroadcastController extends Controller
         }
         catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             Log::warning($e->getMessage(), ['stack' => $e->getTraceAsString()]);
-            return redirect()->route('admin.broadcast.index')->withErrors($e->getMessage());
+            return redirect()->route('admin.broadcast.index')->withErrors(error_message($e));
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 
@@ -314,11 +314,11 @@ class BroadcastController extends Controller
         }
         catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             Log::warning($e->getMessage(), ['stack' => $e->getTraceAsString()]);
-            return redirect()->route('admin.broadcast.index')->withErrors($e->getMessage());
+            return redirect()->route('admin.broadcast.index')->withErrors(error_message($e));
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage())->withInput();
+            return redirect()->back()->withErrors(error_message($th))->withInput();
         }
     }
 
@@ -442,11 +442,11 @@ class BroadcastController extends Controller
         }
         catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             Log::warning($e->getMessage(), ['stack' => $e->getTraceAsString()]);
-            return redirect()->route('admin.broadcast.index')->withErrors($e->getMessage());
+            return redirect()->route('admin.broadcast.index')->withErrors(error_message($e));
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 
@@ -466,11 +466,11 @@ class BroadcastController extends Controller
         }
         catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             Log::warning($e->getMessage(), ['stack' => $e->getTraceAsString()]);
-            return redirect()->route('admin.broadcast.index')->withErrors($e->getMessage());
+            return redirect()->route('admin.broadcast.index')->withErrors(error_message($e));
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 }

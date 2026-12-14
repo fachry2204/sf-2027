@@ -34,7 +34,16 @@ class AdminReleaseRequest extends ReleaseRequest
 
     public function rules(): array
     {
-        return parent::rules() + [
+        // Only staff who may review releases pick the aggregator; from others it is ignored.
+        $aggregator = current_user()?->hasPermission('manage-releases-status')
+            ? ['aggregator' => ['sometimes', 'nullable', Rule::in(array_merge(
+                array_values(\App\Support\Aggregators::all()),
+                // a release may still carry a name that is no longer in the list
+                array_filter([\Illuminate\Support\Facades\DB::table('releases')->where('id', $this->route('id'))->value('aggregator')]),
+            ))]]
+            : [];
+
+        return parent::rules() + $aggregator + [
             'profileid' => [
                 $this->isMethod('POST') ? 'required' : 'sometimes',
                 'integer',

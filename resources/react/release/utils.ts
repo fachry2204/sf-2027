@@ -137,7 +137,8 @@ export function buildReleaseFormData(release: ReleaseData): FormData {
   for (const [key, value] of Object.entries(scalars)) form.append(key, value);
 
   if (release.profileid != null) form.append('profileid', String(release.profileid));
-  if (release.aggregator) form.append('aggregator', release.aggregator);
+  // Sent even when empty, so staff can clear it. Ignored for customers.
+  form.append('aggregator', release.aggregator ?? '');
   // Admin status override. Never sent by customers: the picker that sets it is
   // rendered only under capabilities.canSetStatus, and the server whitelists it.
   if (release.status) form.append('status', release.status);

@@ -52,6 +52,16 @@ class FileController extends Controller
             && ! ($user && $user->can('download-release-files'))) {
             abort(403, 'Unauthorized');
         }
+
+        // Identity and money documents are not for every staff role.
+        $needs = match (true) {
+            in_array($file->type, ['signature', 'ktp', 'npwppersonal', 'nibcompany', 'npwpcompany', 'deed', 'establishment'], true) => 'view-users',
+            in_array($file->type, ['slip', 'tax', 'tax_invoice'], true) => 'view-transactions',
+            default => null,
+        };
+        if (! $isOwner && $needs && ! ($user && $user->can($needs))) {
+            abort(403, 'Unauthorized');
+        }
     }
 
     protected function verifyHash(File $file, Request $request): void

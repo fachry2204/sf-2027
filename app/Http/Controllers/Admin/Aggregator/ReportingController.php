@@ -41,6 +41,12 @@ class ReportingController extends Controller
             'needs_attention' => $batches->whereNotIn('status', ['completed'])->count(),
         ];
 
+        // Which aggregator has delivered which month, newest first.
+        $periods = DB::table('report_rows')->join('report_imports', 'report_imports.id', '=', 'report_rows.report_import_id')
+            ->selectRaw('reporting_month, source, COUNT(DISTINCT report_import_id) as files, COUNT(*) as total_rows')
+            ->groupBy('reporting_month', 'source')->orderByDesc('reporting_month')->get()
+            ->groupBy('reporting_month')->take(12);
+
         // Rows whose ISRC did not match any track, so no account owns them yet.
         $orphans = ReportRow::where('status', 'incomplete')
             ->selectRaw('isrc, upc, MAX(track_title) as track_title, MAX(artist_name) as artist_name, COUNT(*) as total_rows')
@@ -49,7 +55,7 @@ class ReportingController extends Controller
             ->get();
 
         return view('admin.aggregator.reporting.index', compact(
-            'userprofiles', 'artists', 'years', 'platforms', 'regions', 'batches', 'reportingSummary', 'orphans'
+            'userprofiles', 'artists', 'years', 'platforms', 'regions', 'batches', 'reportingSummary', 'orphans', 'periods'
         ));
     }
 
@@ -60,14 +66,16 @@ class ReportingController extends Controller
             $sheet  = $request->input('sheet') ?? null;
             $source = $request->input('source');
     
-            ReportService::import($file, $source, $sheet);
+            $period = sprintf('%04d-%02d', $request->integer('year'), $request->integer('month'));
+
+            ReportService::import($file, $source, $sheet, $period, $request->input('existing'), $request->input('currency'));
 
             return redirect()->back()->with('success', 'Report imported successfully');
         }
         catch (\Throwable $th) {
 
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 
@@ -92,7 +100,9 @@ class ReportingController extends Controller
         }, ['total_revenue' => 0, 'total_views' => 0]);
         extract($totals);
 
-        return view('admin.aggregator.reporting.show', compact('report','reps','total_revenue','total_views'));
+        $unowned = self::unownedRows($report->id);
+
+        return view('admin.aggregator.reporting.show', compact('report','reps','total_revenue','total_views','unowned'));
     }
 
     public function update($id, Request $request)
@@ -109,19 +119,19 @@ class ReportingController extends Controller
 
         } catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
 
     public function rate($id, Request $request)
     {
         $request->validate([
-            'idr_rate' => 'nullable',
+            'idr_rate' => 'nullable|numeric|gt:0',
         ]);
 
         try {
             $report = ReportImport::findOrFail($id);
-            $rate   = $request->input('idr_rate');
+            $rate   = $report->currency === 'IDR' ? 1 : $request->input('idr_rate');
 
             $report->idr_rate = $rate;
             $report->save();
@@ -130,7 +140,7 @@ class ReportingController extends Controller
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
 
@@ -159,7 +169,7 @@ class ReportingController extends Controller
 
         } catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 
@@ -171,8 +181,51 @@ class ReportingController extends Controller
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
+    }
+
+    public function recheckReport($id)
+    {
+        try {
+            $report = ReportImport::findOrFail($id);
+            $count = ReportService::recheck($report->id);
+
+            return redirect()->back()->with('success', __(':count rows matched to an account.', ['count' => $count]));
+        }
+        catch (\Throwable $th) {
+            Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
+            return redirect()->back()->withErrors(error_message($th));
+        }
+    }
+
+    /** The tracks of one report that no account owns, as a CSV that Excel opens. */
+    public function unowned($id)
+    {
+        $report = ReportImport::findOrFail($id);
+
+        return response()->streamDownload(function () use ($report) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['UPC', 'ISRC', __('Title'), __('Artist'), __('Release'), __('# of Rows'), __('UPC registered')]);
+            foreach (self::unownedRows($report->id) as $r) {
+                // Titles come from the aggregator file: keep the spreadsheet from running them as formulas.
+                fputcsv($out, array_map(fn ($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'".$v : $v,
+                    [$r->upc, $r->isrc, $r->track_title, $r->artist_name, $r->release_title, $r->total_rows, $r->upc_known ? __('Yes') : __('No')]));
+            }
+            fclose($out);
+        }, 'unowned-'.$report->id.'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    private static function unownedRows(int $reportId)
+    {
+        $rows = ReportRow::where('report_import_id', $reportId)->where('status', 'incomplete')
+            ->selectRaw('upc, isrc, MAX(track_title) as track_title, MAX(artist_name) as artist_name, MAX(release_title) as release_title, COUNT(*) as total_rows')
+            ->groupBy('upc', 'isrc')->orderByDesc('total_rows')->get();
+        // A registered UPC with an unknown ISRC usually means a typo in the track, not a foreign release.
+        $known = DB::table('releases')->whereIn('upc', $rows->pluck('upc')->filter())->pluck('upc')->flip();
+
+        return $rows->each(fn ($r) => $r->upc_known = $known->has($r->upc));
     }
 
     public function get_data(Request $request)

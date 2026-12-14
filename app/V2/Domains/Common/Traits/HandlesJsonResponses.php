@@ -34,7 +34,7 @@ trait HandlesJsonResponses
     protected function jsonDomainError(\Throwable $th, string $key = 'status', string $part = 'release')
     {
         return $this->jsonValidationError(
-            ValidationException::withMessages([$key => [$th->getMessage()]]),
+            ValidationException::withMessages([$key => [error_message($th)]]),
             $part
         );
     }

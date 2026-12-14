@@ -73,7 +73,7 @@ class SignController extends Controller
             Log::info('Signee approved a v2 publishing request.', ['signee_id' => $signee->id]);
         } catch (\Throwable $th) {
             Log::error('Signee failed to approve a v2 publishing request.', ['signee_id' => $signee->id, 'message' => $th->getMessage()]);
-            return back()->withErrors($th->getMessage());
+            return back()->withErrors(error_message($th));
         }
 
         return back()->with('success', 'Request approved.');
@@ -89,7 +89,7 @@ class SignController extends Controller
             Log::info('Signee rejected a v2 publishing request.', ['signee_id' => $signee->id]);
         } catch (\Throwable $th) {
             Log::error('Signee failed to reject a v2 publishing request.', ['signee_id' => $signee->id, 'message' => $th->getMessage()]);
-            return back()->withErrors($th->getMessage());
+            return back()->withErrors(error_message($th));
         }
 
         return back()->with('success', 'Request rejected.');

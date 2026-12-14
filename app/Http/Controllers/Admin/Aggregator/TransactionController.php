@@ -117,7 +117,7 @@ class TransactionController extends Controller
             // Log error
             Log::error('Failed to create transaction.', $context);
             
-            return redirect()->route('admin.releases.settlement.index')->withInput()->withErrors($th->getMessage());
+            return redirect()->route('admin.releases.settlement.index')->withInput()->withErrors(error_message($th));
         }
     }
 
@@ -157,7 +157,7 @@ class TransactionController extends Controller
             // Log error
             Log::error('Failed to update transaction.', $context);
             
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
     

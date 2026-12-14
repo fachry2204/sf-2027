@@ -292,6 +292,8 @@ export const ReleaseWizard: React.FC<{ recordId?: number | null; apiScope?: Scop
                     status={formData.status}
                     statuses={RELEASE_STATUSES}
                     onStatusChange={(status) => updateFormData({ status })}
+                    aggregator={formData.aggregator}
+                    onAggregatorChange={(aggregator) => updateFormData({ aggregator })}
                     fieldError={errors.fieldError}
                   />
                 </>

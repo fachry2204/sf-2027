@@ -149,7 +149,7 @@ class MainController extends Controller
 
             return response()->json([
                 'success' => false,
-                'errors' => $th->getMessage()
+                'errors' => error_message($th)
             ], 500);
         }
     }
@@ -184,7 +184,7 @@ class MainController extends Controller
             // Log error
             Log::error('Failed to send notification.', $context);
 
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
 
@@ -237,7 +237,7 @@ class MainController extends Controller
             // Log error
             Log::error('Failed to approve publishing request.', $context);
 
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
 
@@ -273,7 +273,7 @@ class MainController extends Controller
             // Log error
             Log::error('Failed to reject publishing request.', $context);
 
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
 
@@ -313,7 +313,7 @@ class MainController extends Controller
             // Log error
             Log::error('Failed to upload publishing contract PDF.', $context);
 
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
 
@@ -330,7 +330,7 @@ class MainController extends Controller
             return $this->contractService->generatePublishingStatementPdf($publishing, $contract);
         } catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            abort(500, $th->getMessage());
+            abort(500, error_message($th));
         }
     }
 
@@ -343,7 +343,7 @@ class MainController extends Controller
             return $this->publishingService->show($publishing, 'statement');
         } catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            abort(500, $th->getMessage());
+            abort(500, error_message($th));
         }
     }
 
@@ -357,7 +357,7 @@ class MainController extends Controller
             return $this->contractService->generatePublishingNuonPdf($publishing);
         } catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            abort(500, $th->getMessage());
+            abort(500, error_message($th));
         }
     }
 
@@ -370,7 +370,7 @@ class MainController extends Controller
             return $this->publishingService->show($publishing, 'nuon');
         } catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            abort(500, $th->getMessage());
+            abort(500, error_message($th));
         }
     }
 
@@ -404,7 +404,7 @@ class MainController extends Controller
             // Log error
             Log::error('Failed to delete publishing PDF.', $context);
 
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
 }

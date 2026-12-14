@@ -35,6 +35,9 @@ interface Props {
    * hidden, and cannot be changed.
    */
   ownerLocked?: boolean;
+  /** Releases only: where the release is distributed. */
+  aggregator?: string;
+  onAggregatorChange?: (aggregator: string) => void;
 }
 
 const LABELS: Record<string, string> = {
@@ -66,8 +69,10 @@ export const AdminAssignmentFields = ({
   onStatusChange,
   fieldError,
   ownerLocked = false,
+  aggregator = '',
+  onAggregatorChange,
 }: Props) => {
-  const { capabilities, profiles: seed } = useBootstrap();
+  const { capabilities, profiles: seed, aggregators = [] } = useBootstrap();
   const { profiles, loading, search } = useProfileOptions(seed, profileId);
   const [pending, setPending] = useState<ProfileOption | null>(null);
 
@@ -163,6 +168,20 @@ export const AdminAssignmentFields = ({
                     <option key={s} value={s}>
                       {LABELS[s] ?? s}
                     </option>
+                  ))}
+                </Select>
+              </FormGroup>
+            </div>
+          )}
+
+          {onAggregatorChange && aggregators.length > 0 && (
+            <div className='col-md-6'>
+              <FormGroup label={t('Aggregator')} error={fieldError('aggregator')}>
+                <Select value={aggregator} onChange={(e) => onAggregatorChange(e.target.value)}>
+                  <option value="">{t('-- Unassigned --')}</option>
+                  {aggregator && !aggregators.includes(aggregator) && <option value={aggregator}>{aggregator}</option>}
+                  {aggregators.map((name) => (
+                    <option key={name} value={name}>{name}</option>
                   ))}
                 </Select>
               </FormGroup>

@@ -64,7 +64,7 @@ class ProfilePublishingContractTest extends TestCase
     public function test_admin_raises_a_publishing_contract_against_a_profile(): void
     {
         $profile = $this->customer();
-        $admin = $this->staff(['view-publishing', 'generate-contracts']);
+        $admin = $this->staff(['view-publishing', 'view-contracts', 'generate-contracts']);
 
         $this->actingAs($admin)
             ->post('/admin/publishing/contract/store', [
@@ -88,7 +88,7 @@ class ProfilePublishingContractTest extends TestCase
     public function test_the_admin_index_offers_the_create_form(): void
     {
         $profile = $this->customer();
-        $admin = $this->staff(['view-publishing', 'generate-contracts']);
+        $admin = $this->staff(['view-publishing', 'view-contracts', 'generate-contracts']);
 
         $this->actingAs($admin)
             ->get('/admin/publishing/contract')
@@ -157,7 +157,7 @@ class ProfilePublishingContractTest extends TestCase
     public function test_the_number_cannot_be_reused_within_a_year(): void
     {
         $profile = $this->customer();
-        $admin = $this->staff(['view-publishing', 'generate-contracts']);
+        $admin = $this->staff(['view-publishing', 'view-contracts', 'generate-contracts']);
 
         $payload = [
             'type' => 'publishing', 'profileid' => $profile->id,
@@ -183,7 +183,7 @@ class ProfilePublishingContractTest extends TestCase
             ['feature_publishing' => 0, 'feature_aggregator' => 1],
         );
 
-        $admin = $this->staff(['view-publishing', 'generate-contracts']);
+        $admin = $this->staff(['view-publishing', 'view-contracts', 'generate-contracts']);
 
         $this->actingAs($admin)->post('/admin/publishing/contract/store', [
             'type' => 'publishing', 'profileid' => $withContract->id,
@@ -208,7 +208,7 @@ class ProfilePublishingContractTest extends TestCase
     public function test_a_request_owned_contract_stays_out_of_the_per_user_tab(): void
     {
         $profile = $this->customer();
-        $admin = $this->staff(['view-publishing', 'generate-contracts']);
+        $admin = $this->staff(['view-publishing', 'view-contracts', 'generate-contracts']);
 
         $this->actingAs($admin)->post('/admin/publishing/contract/store', [
             'type' => 'publishing', 'profileid' => $profile->id,
@@ -234,7 +234,7 @@ class ProfilePublishingContractTest extends TestCase
     public function test_the_customer_reads_the_agreement_on_its_own_page(): void
     {
         $profile = $this->customer();
-        $admin = $this->staff(['view-publishing', 'generate-contracts']);
+        $admin = $this->staff(['view-publishing', 'view-contracts', 'generate-contracts']);
 
         $this->actingAs($admin)->post('/admin/publishing/contract/store', [
             'type' => 'publishing', 'profileid' => $profile->id,
@@ -251,7 +251,7 @@ class ProfilePublishingContractTest extends TestCase
     public function test_the_profile_page_no_longer_carries_the_contract_list(): void
     {
         $profile = $this->customer();
-        $admin = $this->staff(['view-publishing', 'generate-contracts']);
+        $admin = $this->staff(['view-publishing', 'view-contracts', 'generate-contracts']);
 
         $this->actingAs($admin)->post('/admin/publishing/contract/store', [
             'type' => 'publishing', 'profileid' => $profile->id,
@@ -274,7 +274,7 @@ class ProfilePublishingContractTest extends TestCase
     public function test_a_profile_publishing_contract_renders_from_the_publishing_template(): void
     {
         $profile = $this->customer();
-        $admin = $this->staff(['view-publishing', 'generate-contracts']);
+        $admin = $this->staff(['view-publishing', 'view-contracts', 'generate-contracts']);
 
         $this->actingAs($admin)->post('/admin/publishing/contract/store', [
             'type' => 'publishing', 'profileid' => $profile->id,

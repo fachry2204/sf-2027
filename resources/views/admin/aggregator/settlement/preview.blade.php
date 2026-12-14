@@ -64,7 +64,13 @@ Review Generated Transactions
         <tbody>
             @foreach($settlements as $settlement)
             <tr>
-                <td>{{ $settlement['recipient']->fullname }}</td>
+                <td>{{ $settlement['recipient']->fullname }}
+                    @if ($settlement['existing_id'])
+                        <div class="small text-info">{{ __('Added to transaction #:id, new total :total', ['id' => $settlement['existing_id'], 'total' => 'Rp'.number_format($settlement['merged_total'], 0, ',', '.')]) }}</div>
+                    @elseif ($settlement['follow_up'])
+                        <div class="small text-warning">{{ __('Follow-up: this quarter was already paid or closed') }}</div>
+                    @endif
+                </td>
                 <td>
                     <div>{{ $settlement['recipient']->bankname }}</div>
                     <div class="text-sm text-muted">{{ $settlement['recipient']->accountnumber }}</div>

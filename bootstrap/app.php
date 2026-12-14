@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->append(\App\Http\Middleware\NoIndexOffProduction::class);
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
 
         // Marks a request as served by the v2 admin surface. Admin behaviour is a
         // property of the page, not of the person — see AdminScope.

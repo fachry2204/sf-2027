@@ -51,7 +51,7 @@ class NotificationController extends Controller
 
             return response()->json([
                 'success' => false ,
-                'errors' => $th->getMessage()
+                'errors' => error_message($th)
             ], 500);
         }
     }

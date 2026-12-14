@@ -11,7 +11,7 @@ class SettlementController extends Controller
 {
     public function index()
     {
-        $settlements = Settlement::where('profileid', current_user()->profile->id)
+        $settlements = Settlement::withFollowUpCounts()->where('profileid', current_user()->profile->id)
             ->orderByDesc('year')->orderByDesc('quarter')->orderByDesc('id')->get();
         $transferredTotal = (float) $settlements->where('status', 'transferred')->sum('total');
         $pendingTotal = (float) $settlements->where('status', 'pending')->sum('total');
@@ -39,7 +39,7 @@ class SettlementController extends Controller
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 }

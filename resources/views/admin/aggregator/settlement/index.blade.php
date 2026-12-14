@@ -323,7 +323,7 @@ Aggregator Transactions
                         data: "quarter",
                         render: {
                             display: function(data, type, row) {
-                                return `Q${data}`;
+                                return `Q${data}` + (row.follow_up ? ' <span class="badge bg-warning text-dark">Susulan</span>' : '');
                             },
                             sort: function(data, type, row) {
                                 return data;

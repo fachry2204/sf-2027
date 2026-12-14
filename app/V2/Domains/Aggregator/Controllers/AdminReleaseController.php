@@ -104,7 +104,7 @@ class AdminReleaseController extends Controller
     {
         return response()->json([
             'success' => false,
-            'message' => $e->getMessage(),
+            'message' => error_message($e),
             'part' => null,
             'position' => null,
             'errors' => [],

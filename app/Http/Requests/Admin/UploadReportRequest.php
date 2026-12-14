@@ -25,6 +25,11 @@ class UploadReportRequest extends FormRequest
         return [
             'report'    => 'required|file|mimes:xlsx',
             'sheet'     => 'nullable|string|max:100',
+            'source'    => ['required', \Illuminate\Validation\Rule::in(array_keys(\App\Support\Aggregators::all()))],
+            'month'     => 'required|integer|between:1,12',
+            'year'      => 'required|integer|between:2000,2100',
+            'existing'  => 'nullable|in:append,replace',
+            'currency'  => 'required|in:IDR,USD,EUR',
         ];
     }
 }

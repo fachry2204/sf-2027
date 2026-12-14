@@ -56,6 +56,21 @@ Edit User
                         <div class="col-lg-12">
                             <div class="row">
                                 <div class="col-md-3">
+                                    <label class="form-label" for="effective_from">{{ __('New share applies from reporting month') }}</label>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="month" class="form-control" name="effective_from" id="effective_from" value="{{ old('effective_from', now()->format('Y-m')) }}">
+                                </div>
+                                <div class="col-md-6 small text-muted">
+                                    @foreach (\Illuminate\Support\Facades\DB::table('profile_rate_history')->where('profileid', $user->profile->id)->orderByDesc('effective_from')->get() as $h)
+                                        <div>{{ $h->aggregator_rate }}% — {{ $h->effective_from === '2000-01-01' ? __('before that') : \Carbon\Carbon::parse($h->effective_from)->translatedFormat('F Y') }}</div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-12">
+                            <div class="row">
+                                <div class="col-md-3">
                                     <label class="form-label">{{ __('Publishing Share Rate') }}</label>
                                 </div>
                                 <div class="col-md-2">

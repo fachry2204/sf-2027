@@ -157,7 +157,9 @@ class ReleaseService
             // Release metadata
             $release->profileid         = $profileid;
             $release->status            = $status;
-            $release->aggregator        = $data['aggregator'] ?? null;
+            if (array_key_exists('aggregator', $data)) {
+                $release->aggregator    = $data['aggregator'];
+            }
             $release->released          = ($data['released'] ?? '0') == '1' ? 1 : 0;
             $release->type              = ($data['type'] ?? 'album') === 'single' ? 'single' : 'album';
             $release->primaryartists    = SpotifyArtistService::withIds($data['primaryartists'] ?? []);

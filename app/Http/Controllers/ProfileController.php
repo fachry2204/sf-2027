@@ -60,7 +60,7 @@ class ProfileController extends Controller
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 
@@ -92,7 +92,7 @@ class ProfileController extends Controller
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
 
@@ -111,7 +111,7 @@ class ProfileController extends Controller
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->route('profile')->withErrors($th->getMessage());
+            return redirect()->route('profile')->withErrors(error_message($th));
         }
     }
 
@@ -132,6 +132,11 @@ class ProfileController extends Controller
             $newfile    = $request->type == 'signature' ? $request->signature : $request->file('file');
             $profile    = $user->profile;
 
+            // Verified identity is locked; staff can still change it from User Management.
+            if ($profile->status === 'verified' && $profile->identities()->where('type', $type)->exists()) {
+                return redirect()->back()->withErrors(__('Your account is verified, so this document is locked. Contact the administrator to change it.'));
+            }
+
             // Store file
             $file = FileService::store($newfile, $profile, $profile, $type, 'files');
 
@@ -142,7 +147,7 @@ class ProfileController extends Controller
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 
@@ -176,7 +181,7 @@ class ProfileController extends Controller
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 
@@ -214,11 +219,11 @@ class ProfileController extends Controller
         }
         catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             Log::warning($e->getMessage(), ['stack' => $e->getTraceAsString()]);
-            abort(404, $e->getMessage());
+            abort(404, error_message($e));
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            abort(500, $th->getMessage());
+            abort(500, error_message($th));
         }
     }
 }

@@ -24,6 +24,7 @@ class UpdateProfileRateRequest extends FormRequest
     {
         return [
             'aggregator_rate'   => 'required|integer|min:0|max:100',
+            'effective_from'    => 'nullable|date_format:Y-m',
             'publishing_rate'   => 'required|integer|min:0|max:100',
             'mcn_rate'          => 'required|integer|min:0|max:100',
         ];

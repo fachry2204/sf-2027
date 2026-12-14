@@ -18,6 +18,41 @@ use App\Models\Track;
 
 class Profile extends Model
 {
+    /** Month (Y-m-d) from which the next change of aggregator_rate applies; this month when not given. */
+    public ?string $rateEffectiveFrom = null;
+
+    /** Every change of the aggregator share is remembered with the month it starts from. */
+    protected static function booted(): void
+    {
+        static::updating(function (Profile $profile) {
+            $old = $profile->getOriginal('aggregator_rate');
+            if (! $profile->isDirty('aggregator_rate') || $old === null || $profile->aggregator_rate === null) {
+                return;
+            }
+
+            $history = fn () => DB::table('profile_rate_history')->where('profileid', $profile->id);
+            if (! $history()->exists()) {
+                $history()->insert(['profileid' => $profile->id, 'aggregator_rate' => $old, 'effective_from' => '2000-01-01', 'created_at' => now(), 'updated_at' => now()]);
+            }
+            $from = $profile->rateEffectiveFrom ?? now()->startOfMonth()->toDateString();
+            $history()->where('effective_from', '>=', $from)->delete();
+            $history()->insert(['profileid' => $profile->id, 'aggregator_rate' => $profile->aggregator_rate, 'effective_from' => $from, 'created_at' => now(), 'updated_at' => now()]);
+        });
+    }
+
+    /** The aggregator share that applied in a reporting month. */
+    public function aggregatorRateFor($month)
+    {
+        $this->rateHistory ??= DB::table('profile_rate_history')->where('profileid', $this->id)
+            ->orderByDesc('effective_from')->get(['aggregator_rate', 'effective_from']);
+        $month = substr((string) $month, 0, 10);
+        $row = $this->rateHistory->first(fn ($r) => substr($r->effective_from, 0, 10) <= $month);
+
+        return $row ? $row->aggregator_rate : $this->aggregator_rate;
+    }
+
+    private $rateHistory = null;
+
     protected $table = 'user_profiles';
 
     protected $fillable = [

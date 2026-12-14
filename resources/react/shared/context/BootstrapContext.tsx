@@ -31,6 +31,8 @@ export interface BootstrapValue {
    * customer table on every load.
    */
   profiles: ProfileOption[];
+  /** Aggregator names from Settings; empty unless the user may assign one. */
+  aggregators?: string[];
   /** True while the initial fetch is in flight. */
   loading: boolean;
   /** Set when bootstrap failed; the wizard still renders, with empty selects. */

@@ -24,6 +24,8 @@ class ImpersonateController extends Controller
                 'impersonate_name' => $user->profile->full_name
             ]);
 
+            Log::info('User ID ' . $user->id . ' is being impersonated by Admin ID ' . auth()->id());
+
             return redirect()->route('home');
         }
         catch ( \Illuminate\Database\Eloquent\ModelNotFoundException $e ) {
@@ -32,12 +34,13 @@ class ImpersonateController extends Controller
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 
     public function stop_impersonate()
     {
+        Log::info('Admin ID ' . auth()->id() . ' stopped impersonating User ID ' . session('impersonate'));
         session()->forget('impersonate');
         return redirect()->route('admin.home');
     }

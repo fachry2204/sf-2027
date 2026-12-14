@@ -86,7 +86,7 @@ class ReleaseFormService
     {
         return [
             'aggregators' => $user->hasPermission('manage-releases-status')
-                ? ['Believe', 'SoundOn', 'Lokamusik']
+                ? array_values(\App\Support\Aggregators::all())
                 : [],
             // A first page only; typing in the picker hits session.v2.admin.profiles.
             'profiles' => $this->canAssign($user) ? $this->profiles->firstPage($ownerId) : [],

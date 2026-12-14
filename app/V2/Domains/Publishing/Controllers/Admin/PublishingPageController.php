@@ -155,7 +155,7 @@ class PublishingPageController extends Controller
                 'message' => $th->getMessage(),
             ]);
 
-            return back()->withErrors($th->getMessage());
+            return back()->withErrors(error_message($th));
         }
 
         // Ids only. The songwriter's name and email are personal data and the
@@ -234,7 +234,7 @@ class PublishingPageController extends Controller
                 'message' => $th->getMessage(),
             ]);
 
-            return back()->withErrors($th->getMessage());
+            return back()->withErrors(error_message($th));
         }
 
         // Outside the block above, and deliberately not fatal: the acceptance is

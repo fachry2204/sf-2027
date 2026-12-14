@@ -56,25 +56,28 @@
                             @if ($report->status == 'completed')
                                 <h4 class="mb-0" style="height: 30px;">{{ number_format( $report->idr_rate , 0 , ',' , '.' ) }}</h4>
                                 <div class="d-flex flex-row align-items-center justify-content-between">
-                                    <p class="mb-0">{{ __('EUR to IDR') }}</p>
+                                    <p class="mb-0">{{ __(':currency to IDR', ['currency' => $report->currency ?? 'EUR/USD']) }}</p>
                                 </div>
                             @else
-                                @can('upload-reporting')
+                                @if ($report->currency === 'IDR')
+                                    <h4 class="mb-0" style="height: 30px;">Rupiah</h4>
+                                    <p class="mb-0">{{ __('No exchange rate needed') }}</p>
+                                @elseif (auth()->user()->can('upload-reporting'))
                                     <form action="{{ route('admin.releases.reporting.rate', $report->id) }}" method="POST">
                                         @csrf
                                         @method('PUT')
                                         <input class="form-control mb-2" value="{{ old('idr_rate', $report->idr_rate) }}" name="idr_rate" id="idr_rate" style="height: 30px; font-weight: bold; font-size: 1.2rem; width: 150px">
                                         <div class="d-flex flex-row align-items-center justify-content-between">
-                                            <p class="mb-0">{{ __('EUR to IDR') }}</p>
+                                            <p class="mb-0">{{ __(':currency to IDR', ['currency' => $report->currency ?? 'EUR/USD']) }}</p>
                                             <button type="submit" class="badge text-dark border-0">{{ __('Set Rate') }}</button>
                                         </div>
                                     </form>
                                 @else
                                     <h4 class="mb-0" style="height: 30px;">{{ number_format( $report->idr_rate , 0 , ',' , '.' ) }}</h4>
                                     <div class="d-flex flex-row align-items-center justify-content-between">
-                                        <p class="mb-0">{{ __('EUR to IDR') }}</p>
+                                        <p class="mb-0">{{ __(':currency to IDR', ['currency' => $report->currency ?? 'EUR/USD']) }}</p>
                                     </div>
-                                @endcan
+                                @endif
                             @endif
                         </div>
                     </div>
@@ -121,6 +124,26 @@
 
     @if ($report->status == 'pending_review')
         <p>{{ __('Make sure the ISRC in the report match the registered track\'s ISRC in this system to map the revenue to the respective artist.') }}</p>
+    @endif
+
+    @if ($unowned->isNotEmpty())
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <div>
+                {{ __(':count UPC/ISRC in this report have no account.', ['count' => $unowned->count()]) }}
+                @if ($wrong = $unowned->where('upc_known', true)->count())
+                    <span class="text-warning">{{ __(':count of them have a registered UPC: check the ISRC.', ['count' => $wrong]) }}</span>
+                @endif
+            </div>
+            <div class="d-flex gap-2">
+                <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.releases.reporting.unowned', $report->id) }}">{{ __('Download list (Excel)') }}</a>
+                @can('upload-reporting')
+                    <form action="{{ route('admin.releases.reporting.recheck_one', $report->id) }}" method="POST" class="m-0">
+                        @csrf
+                        <button type="submit" class="btn btn-primary btn-sm">{{ __('Check UPC/ISRC again') }}</button>
+                    </form>
+                @endcan
+            </div>
+        </div>
     @endif
 
     <div class="table-responsive">

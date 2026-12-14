@@ -91,7 +91,7 @@ class ReleasePageController extends Controller
         try {
             $this->service->adminReview($release, $request->validated('aggregator'));
         } catch (InvalidReleaseStatusTransitionException $e) {
-            return back()->withErrors(['error' => $e->getMessage()]);
+            return back()->withErrors(['error' => error_message($e)]);
         }
 
         return back()->with('success', __('Release moved to review.'));
@@ -106,7 +106,7 @@ class ReleasePageController extends Controller
         try {
             $this->service->adminUpload($release);
         } catch (InvalidReleaseStatusTransitionException $e) {
-            return back()->withErrors(['error' => $e->getMessage()]);
+            return back()->withErrors(['error' => error_message($e)]);
         }
 
         return back()->with('success', __('Release moved to uploading.'));
@@ -121,7 +121,7 @@ class ReleasePageController extends Controller
         try {
             $this->service->adminApprove($release, $request->validated());
         } catch (InvalidReleaseStatusTransitionException $e) {
-            return back()->withErrors(['error' => $e->getMessage()]);
+            return back()->withErrors(['error' => error_message($e)]);
         }
 
         return back()->with('success', __('Release published.'));
@@ -136,7 +136,7 @@ class ReleasePageController extends Controller
         try {
             $this->service->adminReject($release, $request->validated('reason'));
         } catch (InvalidReleaseStatusTransitionException $e) {
-            return back()->withErrors(['error' => $e->getMessage()]);
+            return back()->withErrors(['error' => error_message($e)]);
         }
 
         return back()->with('success', __('Release rejected.'));
@@ -151,7 +151,7 @@ class ReleasePageController extends Controller
         try {
             $this->service->adminAcceptRevision($release);
         } catch (InvalidReleaseStatusTransitionException $e) {
-            return back()->withErrors(['error' => $e->getMessage()]);
+            return back()->withErrors(['error' => error_message($e)]);
         }
 
         return back()->with('success', __('Revision accepted.'));

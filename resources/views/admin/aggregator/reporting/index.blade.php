@@ -42,6 +42,7 @@
     <div class="kt-tabs rp-tabs" role="tablist">
         <button type="button" role="tab" class="active" data-bs-toggle="tab" data-bs-target="#batches">{{ __('Report Batches') }}</button>
         <button type="button" role="tab" data-bs-toggle="tab" data-bs-target="#attention">{{ __('Needs Attention') }} <i>{{ $reportingSummary['needs_attention'] }}</i></button>
+        <button type="button" role="tab" data-bs-toggle="tab" data-bs-target="#periods">{{ __('Per Month') }}</button>
         <button type="button" role="tab" data-bs-toggle="tab" data-bs-target="#orphans">{{ __('Releases Without Account') }} <i>{{ $orphans->count() }}</i></button>
     </div>
 
@@ -63,6 +64,38 @@
                 </section>
             </div>
         @endforeach
+        <div class="tab-pane fade" id="periods" role="tabpanel">
+            <section class="kt-wrap">
+                <div class="table-responsive">
+                    <table class="table w-100">
+                        <thead><tr>
+                            <th>{{ __('Reporting Month') }}</th>
+                            @foreach (\App\Support\Aggregators::all() as $name)
+                                <th>{{ $name }}</th>
+                            @endforeach
+                        </tr></thead>
+                        <tbody>
+                            @foreach ($periods as $month => $rows)
+                                <tr>
+                                    <td>{{ \Carbon\Carbon::parse($month)->translatedFormat('F Y') }}</td>
+                                    @foreach (array_keys(\App\Support\Aggregators::all()) as $name)
+                                        @php $cell = $rows->firstWhere('source', $name); @endphp
+                                        <td>
+                                            @if ($cell)
+                                                {{ number_format($cell->total_rows, 0, ',', '.') }} {{ __('rows') }}
+                                                @if ($cell->files > 1)<span class="badge bg-warning text-dark">{{ $cell->files }} file</span>@endif
+                                            @else
+                                                <span class="text-muted">{{ __('Not uploaded') }}</span>
+                                            @endif
+                                        </td>
+                                    @endforeach
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
         <div class="tab-pane fade" id="orphans" role="tabpanel">
             <section class="kt-wrap">
                 <div class="rp-note">
@@ -232,9 +265,9 @@
                         <div class="mb-3">
                             <label for="source" class="form-label">{{ __('Report Source') }}</label>
                             <select name="source" id="source" class="form-select" required>
-                                <option value="believe">{{ __('Believe') }}</option>
-                                <option value="soundon">{{ __('SoundOn') }}</option>
-                                <option value="lokamusik">{{ __('Lokamusik') }}</option>
+                                @foreach (\App\Support\Aggregators::all() as $slug => $name)
+                                    <option value="{{ $slug }}" @selected(old('source') === $slug)>{{ $name }}</option>
+                                @endforeach
                             </select>
 
                         </div>
@@ -283,6 +316,11 @@
                                 </div>
                             </div>
                         </div>
+                        @foreach (array_filter(\App\Support\Aggregators::list(), fn ($a) => isset($a['columns'])) as $slug => $aggregator)
+                            <div id="alert-{{ $slug }}" class="source-alert alert alert-warning fade d-none">
+                                {{ __('Report must be in Excel format and has the following columns:') }} {{ implode(', ', $aggregator['columns']) }}
+                            </div>
+                        @endforeach
                         <div id="alert-lokamusik" class="source-alert alert alert-warning fade d-none">
                             <div class="d-flex align-items-center">
                                 <div class="ms-3">
@@ -315,6 +353,40 @@
                         <div class="mb-3">
                             <label for="sheet" class="form-label">{{ __('Sheet Name (optional)') }}</label>
                             <input type="text" class="form-control" id="sheet" name="sheet" placeholder="{{ __('Sheet1') }}">
+                        </div>
+                        <div class="mb-3">
+                            <label for="report-currency" class="form-label">{{ __('Currency') }}</label>
+                            <select name="currency" id="report-currency" class="form-select" required>
+                                <option value="">{{ __('Choose currency') }}</option>
+                                @foreach (['IDR' => 'Rupiah (IDR)', 'USD' => 'Dollar (USD)', 'EUR' => 'Euro (EUR)'] as $code => $name)
+                                    <option value="{{ $code }}" @selected(old('currency') === $code)>{{ $name }}</option>
+                                @endforeach
+                            </select>
+                            <div class="form-text">{{ __('Rupiah reports need no exchange rate.') }}</div>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-7">
+                                <label for="report-month" class="form-label">{{ __('Reporting Month') }}</label>
+                                <select name="month" id="report-month" class="form-select" required>
+                                    <option value="">{{ __('Choose month') }}</option>
+                                    @for ($m = 1; $m <= 12; $m++)
+                                        <option value="{{ $m }}" @selected(old('month') == $m)>{{ \Carbon\Carbon::create(2000, $m, 1)->translatedFormat('F') }}</option>
+                                    @endfor
+                                </select>
+                            </div>
+                            <div class="col-5">
+                                <label for="report-year" class="form-label">{{ __('Reporting Year') }}</label>
+                                <input type="number" name="year" id="report-year" class="form-control" min="2000" max="2100" value="{{ old('year', now()->year) }}" required>
+                            </div>
+                        </div>
+                        <div class="mb-0">
+                            <label for="report-existing" class="form-label">{{ __('If this month already has a report') }}</label>
+                            <select name="existing" id="report-existing" class="form-select">
+                                <option value="">{{ __('Stop and tell me') }}</option>
+                                <option value="append">{{ __('Follow-up report: add only new rows') }}</option>
+                                <option value="replace">{{ __('Replace old report (only if not yet in a transaction)') }}</option>
+                            </select>
+                            <div class="form-text">{{ __('If the aggregator corrected figures, choose Replace; a follow-up would count them twice.') }}</div>
                         </div>
                     </div>
                     <div class="modal-footer border-top-0">
@@ -407,6 +479,7 @@
             $('#delete-modal').modal('show');
         }
         $(document).ready(function () {
+            setTimeout(() => $('#source').trigger('change'));
             $('#source').change(function (e) {
                 $('.source-alert').removeClass('fade show');
                 $('.source-alert').addClass('d-none');

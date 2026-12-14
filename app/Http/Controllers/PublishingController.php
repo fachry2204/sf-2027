@@ -125,7 +125,7 @@ class PublishingController extends Controller
             // Log error
             Log::error('Failed to create publishing draft.', $context);
 
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
 
@@ -162,7 +162,7 @@ class PublishingController extends Controller
             // Log error
             Log::error('Failed to cancel publishing request.', $context);
 
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
 
@@ -209,7 +209,7 @@ class PublishingController extends Controller
             $context['message'] = $th->getMessage();
             Log::warning('Blocked publishing delete: invalid status at service guard.', $context);
 
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         } catch (\Throwable $th) {
 
             // Add error message and stack trace
@@ -219,7 +219,7 @@ class PublishingController extends Controller
             // Log error
             Log::error('Failed to delete publishing request.', $context);
 
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
 
@@ -253,7 +253,7 @@ class PublishingController extends Controller
             // Log error
             Log::error('Failed to send notification.', $context);
 
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
 
@@ -283,10 +283,10 @@ class PublishingController extends Controller
 
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             Log::warning($e->getMessage(), ['stack' => $e->getTraceAsString()]);
-            abort(404, $e->getMessage());
+            abort(404, error_message($e));
         } catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            abort(500, $th->getMessage());
+            abort(500, error_message($th));
         }
     }
 }

@@ -60,6 +60,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('{section}', [SettingsController::class, 'update'])->whereIn('section', ['wa', 'mail', 'ftp'])->name('admin.settings.update');
             Route::post('{section}/test', [SettingsController::class, 'test'])->whereIn('section', ['wa', 'mail', 'ftp'])->middleware('throttle:10,1')->name('admin.settings.test');
             Route::post('wa/webhook', [SettingsController::class, 'webhook'])->name('admin.settings.webhook');
+            Route::post('aggregators/sample', [\App\Http\Controllers\Admin\AggregatorSettingsController::class, 'sample'])->name('admin.settings.aggregators.sample');
+            Route::post('aggregators/add', [\App\Http\Controllers\Admin\AggregatorSettingsController::class, 'store'])->name('admin.settings.aggregators.store');
+            Route::put('aggregators/{slug}', [\App\Http\Controllers\Admin\AggregatorSettingsController::class, 'rename'])->name('admin.settings.aggregators.rename');
+            Route::delete('aggregators/{slug}', [\App\Http\Controllers\Admin\AggregatorSettingsController::class, 'destroy'])->name('admin.settings.aggregators.destroy');
         });
 
         // Public landing page: featured release and contacts.
@@ -98,17 +102,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
              * Contracts
              */
             Route::prefix('contract')->group(function () {
-                Route::get('/', [AggregatorContractController::class, 'index'])->name('admin.releases.contract.index');
+                Route::get('/', [AggregatorContractController::class, 'index'])->name('admin.releases.contract.index')->middleware('can:view-contracts');
                 Route::post('store', [AggregatorContractController::class, 'store'])->middleware(['can:generate-contracts'])->name('admin.releases.contract.store');
 
                 Route::prefix('_ajax')->group(function () {
-                    Route::get('search', [AggregatorContractController::class, 'get_data'])->name('admin.releases.contract.get_data');
-                    Route::get('search-per-user', [AggregatorContractController::class, 'get_data_per_user'])->name('admin.releases.contract.get_data_per_user');
+                    Route::get('search', [AggregatorContractController::class, 'get_data'])->name('admin.releases.contract.get_data')->middleware('can:view-contracts');
+                    Route::get('search-per-user', [AggregatorContractController::class, 'get_data_per_user'])->name('admin.releases.contract.get_data_per_user')->middleware('can:view-contracts');
                 });
 
                 Route::prefix('{id}')->group(function () {
-                    Route::get('view', [AggregatorContractController::class, 'view_raw'])->name('admin.releases.contract.view_raw');                                            // view raw contract PDF
-                    Route::get('view-pdf', [AggregatorContractController::class, 'view_uploaded'])->name('admin.releases.contract.view_uploaded');                                  // view uploaded contract PDF
+                    Route::get('view', [AggregatorContractController::class, 'view_raw'])->name('admin.releases.contract.view_raw')->middleware('can:view-contracts');                                            // view raw contract PDF
+                    Route::get('view-pdf', [AggregatorContractController::class, 'view_uploaded'])->name('admin.releases.contract.view_uploaded')->middleware('can:view-contracts');                                  // view uploaded contract PDF
                     Route::post('upload', [AggregatorContractController::class, 'pdf_upload'])->middleware(['can:upload-contracts'])->name('admin.releases.contract.pdf_upload');  // upload an existing contract
                     Route::delete('/', [AggregatorContractController::class, 'destroy'])->middleware(['can:delete-contracts'])->name('admin.releases.contract.destroy');        // delete a contract
                 });
@@ -121,6 +125,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::get('/', [AggregatorReportingController::class, 'index'])->name('admin.releases.reporting.index');
                 Route::post('export', [AggregatorReportingController::class, 'export'])->name('admin.releases.reporting.export');
                 Route::get('{id}', [AggregatorReportingController::class, 'show'])->name('admin.releases.reporting.show');
+                Route::get('{id}/unowned', [AggregatorReportingController::class, 'unowned'])->name('admin.releases.reporting.unowned');
 
                 Route::prefix('_ajax')->group(function () {
                     Route::get('data', [AggregatorReportingController::class, 'get_data'])->name('admin.releases.reporting.get_data');
@@ -134,6 +139,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
                     Route::post('recheck', [AggregatorReportingController::class, 'recheck'])->name('admin.releases.reporting.recheck');
                     Route::put('{id}/update', [AggregatorReportingController::class, 'update'])->name('admin.releases.reporting.update');
                     Route::put('{id}/rate', [AggregatorReportingController::class, 'rate'])->name('admin.releases.reporting.rate');
+                    Route::post('{id}/recheck', [AggregatorReportingController::class, 'recheckReport'])->name('admin.releases.reporting.recheck_one');
                 });
 
                 Route::delete('{id}', [AggregatorReportingController::class, 'destroy'])->middleware(['can:delete-reporting'])->name('admin.releases.reporting.destroy');
@@ -142,7 +148,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             /**
              * Settlements
              */
-            Route::prefix('transaction')->group(function () {
+            Route::prefix('transaction')->middleware(['can:view-transactions'])->group(function () {
                 Route::get('/', [AggregatorSettlementController::class, 'index'])->name('admin.releases.settlement.index');
                 Route::post('export', [AggregatorSettlementController::class, 'export'])->name('admin.releases.settlement.export');
                 Route::delete('bulk', [AggregatorSettlementController::class, 'destroyBulk'])->middleware(['can:delete-transactions'])->name('admin.releases.settlement.destroy_bulk');
@@ -223,17 +229,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
              * Contracts
              */
             Route::prefix('contract')->group(function () {
-                Route::get('/', [PublishingContractController::class, 'index'])->name('admin.publishing.contract.index');
+                Route::get('/', [PublishingContractController::class, 'index'])->name('admin.publishing.contract.index')->middleware('can:view-contracts');
                 Route::post('store', [PublishingContractController::class, 'store'])->middleware(['can:generate-contracts'])->name('admin.publishing.contract.store');
 
                 Route::prefix('_ajax')->group(function () {
-                    Route::get('search', [PublishingContractController::class, 'get_data'])->name('admin.publishing.contract.get_data');
-                    Route::get('search-per-user', [PublishingContractController::class, 'get_data_per_user'])->name('admin.publishing.contract.get_data_per_user');
+                    Route::get('search', [PublishingContractController::class, 'get_data'])->name('admin.publishing.contract.get_data')->middleware('can:view-contracts');
+                    Route::get('search-per-user', [PublishingContractController::class, 'get_data_per_user'])->name('admin.publishing.contract.get_data_per_user')->middleware('can:view-contracts');
                 });
 
                 Route::prefix('{id}')->group(function () {
-                    Route::get('view', [PublishingContractController::class, 'view'])->name('admin.publishing.contract.view');                                                     // view raw contract PDF
-                    Route::get('view-pdf', [PublishingContractController::class, 'view_uploaded'])->name('admin.publishing.contract.view_uploaded');                                  // view uploaded contract PDF
+                    Route::get('view', [PublishingContractController::class, 'view'])->name('admin.publishing.contract.view')->middleware('can:view-contracts');                                                     // view raw contract PDF
+                    Route::get('view-pdf', [PublishingContractController::class, 'view_uploaded'])->name('admin.publishing.contract.view_uploaded')->middleware('can:view-contracts');                                  // view uploaded contract PDF
                     Route::put('upload', [PublishingContractController::class, 'upload'])->middleware(['can:upload-contracts'])->name('admin.publishing.contract.upload');  // upload an existing contract
                     Route::delete('pdf', [PublishingContractController::class, 'delete_pdf'])->name('admin.publishing.contract.delete_pdf');
                     Route::delete('/', [PublishingContractController::class, 'destroy'])->middleware(['can:delete-contracts'])->name('admin.publishing.contract.destroy');        // delete a contract
@@ -250,7 +256,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             /**
              * Settlements
              */
-            Route::prefix('transaction')->group(function () {
+            Route::prefix('transaction')->middleware(['can:view-transactions'])->group(function () {
                 Route::get('/', [PublishingSettlementController::class, 'index'])->name('admin.publishing.settlement.index');
             });
 
@@ -302,7 +308,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         });
 
         // User Management
-        Route::prefix('users')->middleware(['can:view-users'])->group(function () {
+        Route::prefix('users')->middleware(['can:view-users', \App\Http\Middleware\EnsureNotOutranked::class])->group(function () {
             Route::get('/', [UserController::class, 'index'])->name('admin.users.index');
             Route::post('export', [UserController::class, 'exportUsers'])->name('admin.users.export');
             // Legacy URL: there is no staff-side customer creation form.

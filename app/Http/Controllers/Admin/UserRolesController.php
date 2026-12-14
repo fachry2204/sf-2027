@@ -59,11 +59,11 @@ class UserRolesController extends Controller
         }
         catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             Log::warning($e->getMessage(), ['stack' => $e->getTraceAsString()]);
-            return redirect()->route('admin.user-roles.index')->withErrors($e->getMessage());
+            return redirect()->route('admin.user-roles.index')->withErrors(error_message($e));
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 
@@ -76,11 +76,11 @@ class UserRolesController extends Controller
         }
         catch( \Illuminate\Database\Eloquent\ModelNotFoundException $e ) {
             Log::warning($e->getMessage(), ['stack' => $e->getTraceAsString()]);
-            return redirect()->route('admin.user-roles.index')->withErrors($e->getMessage());
+            return redirect()->route('admin.user-roles.index')->withErrors(error_message($e));
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 
@@ -103,11 +103,11 @@ class UserRolesController extends Controller
         }
         catch( \Illuminate\Database\Eloquent\ModelNotFoundException $e ) {
             Log::warning($e->getMessage(), ['stack' => $e->getTraceAsString()]);
-            return redirect()->route('admin.user-roles.index')->withErrors($e->getMessage());
+            return redirect()->route('admin.user-roles.index')->withErrors(error_message($e));
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 
@@ -123,11 +123,11 @@ class UserRolesController extends Controller
         }
         catch( \Illuminate\Database\Eloquent\ModelNotFoundException $e ) {
             Log::warning($e->getMessage(), ['stack' => $e->getTraceAsString()]);
-            return redirect()->route('admin.user-roles.index')->withErrors($e->getMessage());
+            return redirect()->route('admin.user-roles.index')->withErrors(error_message($e));
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 }

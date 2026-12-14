@@ -18,7 +18,7 @@ class OrphanSettlementTest extends TestCase
         $admin = User::create(['name' => 'Admin', 'email' => uniqid().'@example.test', 'password' => 'secret-pass']);
         $admin->forceFill(['email_verified_at' => now()])->save();
         $role = Role::create(['name' => 'R'.uniqid(), 'description' => 'Test']);
-        foreach (['admin', 'view-releases'] as $slug) {
+        foreach (['admin', 'view-releases', 'view-transactions'] as $slug) {
             $role->permissions()->attach(Permission::firstOrCreate(['slug' => $slug], ['name' => $slug, 'description' => '', 'category' => 'test'])->id);
         }
         $admin->roles()->attach($role);

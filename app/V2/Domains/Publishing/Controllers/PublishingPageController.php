@@ -75,7 +75,7 @@ class PublishingPageController extends Controller
         try {
             $this->service->cancel($publishing);
         } catch (\Throwable $th) {
-            return back()->withErrors($th->getMessage());
+            return back()->withErrors(error_message($th));
         }
 
         return redirect()->route('v2.publishing.show', $id)->with('success', __('Publishing request cancelled.'));
@@ -91,7 +91,7 @@ class PublishingPageController extends Controller
         try {
             $this->deletion->delete($publishing, current_user()->id, 'customer');
         } catch (\Throwable $th) {
-            return back()->withErrors($th->getMessage());
+            return back()->withErrors(error_message($th));
         }
 
         return redirect()->route('v2.publishing.index')->with('success', __('Publishing request deleted.'));
@@ -106,7 +106,7 @@ class PublishingPageController extends Controller
         try {
             $this->service->resend($signee);
         } catch (\Throwable $th) {
-            return back()->withErrors($th->getMessage());
+            return back()->withErrors(error_message($th));
         }
 
         return back()->with('success', __('Invitation sent again.'));

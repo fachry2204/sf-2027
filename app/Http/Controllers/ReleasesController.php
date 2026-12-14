@@ -121,7 +121,7 @@ class ReleasesController extends Controller
             // Log error
             Log::error("Failed to delete release '{$releaseTitle}'.", $context);
 
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
 
@@ -180,7 +180,7 @@ class ReleasesController extends Controller
             return response()->json([
                 'part' => 'release',
                 'errors' => [
-                    'cover' => $e->getMessage()
+                    'cover' => error_message($e)
                 ]
             ], 422);
         } catch (\Throwable $th) {
@@ -195,7 +195,7 @@ class ReleasesController extends Controller
 
             return response()->json([
                 'success' => false,
-                'errors' => $th->getMessage()
+                'errors' => error_message($th)
             ], 500);
         }
     }
@@ -255,7 +255,7 @@ class ReleasesController extends Controller
             return response()->json([
                 'part' => 'release',
                 'errors' => [
-                    'cover' => $e->getMessage()
+                    'cover' => error_message($e)
                 ]
             ], 422);
         } catch (\Throwable $th) {
@@ -270,7 +270,7 @@ class ReleasesController extends Controller
 
             return response()->json([
                 'success' => false,
-                'errors' => $th->getMessage()
+                'errors' => error_message($th)
             ], 500);
         }
     }
@@ -321,8 +321,7 @@ class ReleasesController extends Controller
 
             return response()->json([
                 'success' => false,
-                'errors' => $th->getMessage(),
-                'stack' => $th->getTraceAsString()
+                'errors' => error_message($th),
             ], 500);
         }
     }
@@ -355,7 +354,7 @@ class ReleasesController extends Controller
             ]);
             return response()->json([
                 'success' => false,
-                'errors' => $e->getMessage()
+                'errors' => error_message($e)
             ], 404);
         } catch (\Throwable $th) {
             Log::error('Failed to get subgenre.', [
@@ -365,7 +364,7 @@ class ReleasesController extends Controller
 
             return response()->json([
                 'success' => false,
-                'errors' => $th->getMessage()
+                'errors' => error_message($th)
             ], 500);
         }
     }
@@ -422,7 +421,7 @@ class ReleasesController extends Controller
             ]);
             return response()->json([
                 'success' => false,
-                'errors' => $e->getMessage()
+                'errors' => error_message($e)
             ], 404);
         } catch (\Throwable $th) {
             Log::error('Failed to get tracks for release.', [
@@ -432,7 +431,7 @@ class ReleasesController extends Controller
 
             return response()->json([
                 'success' => false,
-                'errors' => $th->getMessage()
+                'errors' => error_message($th)
             ], 500);
         }
     }
@@ -459,7 +458,7 @@ class ReleasesController extends Controller
 
             return response()->json([
                 'success' => false,
-                'errors' => $th->getMessage()
+                'errors' => error_message($th)
             ], 500);
         }
     }
@@ -489,7 +488,7 @@ class ReleasesController extends Controller
             ]);
             return response()->json([
                 'success' => false,
-                'errors' => $th->getMessage()
+                'errors' => error_message($th)
             ], 500);
         }
     }

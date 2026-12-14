@@ -32,9 +32,85 @@ class ReportService
     /**
      * Import report excel
      */
-    public static function import($file, $source, $sheetname = null)
+    /** A file that names its own currency must agree with the one chosen, and hold only one. */
+    public static function checkCurrency(array $content, string $currency): void
     {
-        DB::transaction(function () use ($file, $source, $sheetname) {
+        $named = array_values(array_unique(array_filter(array_map(fn ($r) => strtoupper(trim((string) ($r['currency_code'] ?? ''))), $content))));
+        if ($named && $named !== [$currency]) {
+            throw new \Exception(__('The file is in :found, not :chosen.', ['found' => implode(', ', $named), 'chosen' => $currency]));
+        }
+    }
+
+    /**
+     * The rows of an upload that may be stored for this aggregator and month (YYYY-MM).
+     * A month that already has a report needs a decision: 'append' keeps only the rows not stored yet,
+     * 'replace' removes the old report, which is allowed only while none of it has been paid out.
+     */
+    public static function resolvePeriod(array $content, string $source, string $period, ?string $existing = null): array
+    {
+        $found = array_unique(array_map(fn ($r) => substr($r['reporting_month'], 0, 7), $content));
+        if (array_values($found) !== [$period]) {
+            throw new \Exception(__('The file holds reporting month :found, not :chosen. Check the file or the period.', ['found' => implode(', ', $found), 'chosen' => $period]));
+        }
+
+        $month = $period.'-01';
+        $old = ReportImport::where('source', $source)
+            ->whereHas('rows', fn ($q) => $q->where('reporting_month', $month))->get();
+        if ($old->isEmpty()) {
+            return $content;
+        }
+
+        if ($existing === 'replace') {
+            foreach ($old as $report) {
+                if ($report->rows()->where('generated', true)->where('status', 'finalized')->exists()) {
+                    throw new \Exception(__(':file is already in a transaction, so it cannot be replaced. Upload as a follow-up report instead.', ['file' => $report->original_filename]));
+                }
+                if ($report->rows()->where('reporting_month', '!=', $month)->exists()) {
+                    throw new \Exception(__(':file also holds other months. Delete it by hand before replacing.', ['file' => $report->original_filename]));
+                }
+            }
+            $old->each->delete();
+
+            return $content;
+        }
+
+        if ($existing !== 'append') {
+            $list = $old->map(fn ($r) => $r->original_filename.' ('.$r->created_at?->format('d-m-Y').', '.number_format($r->total_rows, 0, ',', '.').' '.__('rows').')')->implode('; ');
+
+            throw new \Exception(__('This aggregator already has a report for :period: :list. Choose "Follow-up report" or "Replace old report" and upload again.', ['period' => $period, 'list' => $list]));
+        }
+
+        $key = fn (array $r) => implode('|', [$r['isrc'], $r['platform'], $r['region'], substr($r['sales_month'], 0, 10),
+            (int) $r['quantity'], number_format((float) $r['net_revenue'], 6, '.', ''), $r['sales_type'] ?? '']);
+
+        // Counted, not just listed: a file may legitimately hold the same line more than once.
+        $stored = [];
+        $rows = DB::table('report_rows')->whereIn('report_import_id', $old->pluck('id'))->where('reporting_month', $month)
+            ->select('isrc', 'platform', 'region', 'sales_month', 'quantity', 'net_revenue', 'sales_type');
+        foreach ($rows->cursor() as $row) {
+            $k = $key((array) $row);
+            $stored[$k] = ($stored[$k] ?? 0) + 1;
+        }
+
+        $new = [];
+        foreach ($content as $row) {
+            $k = $key($row);
+            if (($stored[$k] ?? 0) > 0) {
+                $stored[$k]--;
+            } else {
+                $new[] = $row;
+            }
+        }
+        if (! $new) {
+            throw new \Exception(__('Every row in this file is already uploaded. Nothing was added.'));
+        }
+
+        return $new;
+    }
+
+    public static function import($file, $source, $sheetname, string $period, ?string $existing = null, string $currency = 'EUR')
+    {
+        DB::transaction(function () use ($file, $source, $sheetname, $period, $existing, $currency) {
 
             if($source == 'believe') {
                 $excel = SELF::validateExcelFileBelieve($file, $sheetname);
@@ -44,6 +120,9 @@ class ReportService
             }
             else if ($source == 'lokamusik') {
                 $excel = SELF::validateExcelFileLokamusik($file, $sheetname);
+            }
+            else if ($custom = \App\Support\Aggregators::list()[$source] ?? null) {
+                $excel = SELF::validateExcelFileLokamusik($file, $sheetname, $custom['columns'] ?? throw new \Exception("Invalid source"));
             }
             else {
                 throw new \Exception("Invalid source");
@@ -62,13 +141,13 @@ class ReportService
             else if ($source == 'soundon') {
                 $content = SELF::getExcelFileDataSoundon($sheet, $highestRow, $highestColumn, $map);
             }
-            else if ($source == 'lokamusik') {
+            else {
                 $content = SELF::getExcelFileDataLokamusik($sheet, $highestRow, $highestColumn, $map);
             }
-            else {
-                throw new \Exception("Invalid source");
-            }
     
+            SELF::checkCurrency($content, $currency);
+            $content = SELF::resolvePeriod($content, $source, $period, $existing);
+
             // Create report import
             $timestamp      = Carbon::now()->format('Ymd-His_');
             $report_import  = ReportImport::create([
@@ -76,6 +155,9 @@ class ReportService
                 'source'            => $source,
                 'original_filename' => $timestamp . $file->getClientOriginalName(),
                 'sheet'             => $sheetname,
+                'currency'          => $currency,
+                // Rupiah needs no exchange rate.
+                'idr_rate'          => $currency === 'IDR' ? 1 : null,
                 'status'            => 'pending_import',
                 'total_rows'        => count($content),
             ]);
@@ -117,6 +199,10 @@ class ReportService
             // Save batch_id to the report for tracking
             $report_import->update(['batch_id' => $batch->id]);
         });
+
+        if ($existing === 'replace') {
+            ProcessAggregate::dispatch();
+        }
 
         return true;
     }
@@ -175,10 +261,11 @@ class ReportService
                 $row->save();
 
                 // Process calculation if profile, aggregator rate, and IDR rate is set
-                if($row->profile && $row->profile->aggregator_rate && $report->idr_rate) {
+                $rate = $row->profile?->aggregatorRateFor($row->reporting_month);
+                if($rate && $report->idr_rate) {
 
                     // Calculate aggregator and client share
-                    $row->rate                      = $row->profile->aggregator_rate;
+                    $row->rate                      = $rate;
                     $row->client_rupiah_exact       = $row->rupiah_exact * ($row->rate / 100);
                     $row->aggregator_rupiah_exact   = $row->rupiah_exact - $row->client_rupiah_exact;
                     $row->client_rupiah             = round($row->client_rupiah_exact);
@@ -253,13 +340,15 @@ class ReportService
     /**
      * Recheck incomplete report rows
      */
-    public static function recheck()
+    /** Matches rows without an account again, in one report or in all of them. */
+    public static function recheck(?int $reportId = null)
     {
-        $count = DB::transaction(function () {
+        $count = DB::transaction(function () use ($reportId) {
             $count = 0;
     
             // Get all incomplete rows
-            $rows = ReportRow::where('status', 'incomplete')->get();
+            $rows = ReportRow::where('status', 'incomplete')
+                ->when($reportId, fn ($q) => $q->where('report_import_id', $reportId))->get();
     
             foreach($rows as $row) {
                 // Get profile from ISRC
@@ -271,8 +360,9 @@ class ReportService
                     $row->profileid = $track->profile->id;
                     $row->status = 'finalized';
 
-                    if($row->batch->idr_rate && $track->profile->aggregator_rate) {
-                        $row->rate                      = $track->profile->aggregator_rate;
+                    $rate = $track->profile->aggregatorRateFor($row->reporting_month);
+                    if($row->batch->idr_rate && $rate) {
+                        $row->rate                      = $rate;
                         $row->client_rupiah_exact       = $row->rupiah_exact * ($row->rate / 100);
                         $row->aggregator_rupiah_exact   = $row->rupiah_exact - $row->client_rupiah_exact;
                         $row->client_rupiah             = round($row->client_rupiah_exact);
@@ -727,7 +817,8 @@ class ReportService
         return $content;
     }
 
-    private static function validateExcelFileLokamusik($file, $sheetname = null)
+    /** $columns (field => column name) replaces Lokamusik's names for an aggregator added in Settings. */
+    private static function validateExcelFileLokamusik($file, $sheetname = null, ?array $columns = null)
     {
         $spreadsheet    = IOFactory::load($file);
         $sheet          = $sheetname ? $spreadsheet->getSheetByName($sheetname) : $spreadsheet->getSheet(0);
@@ -756,13 +847,13 @@ class ReportService
             'client_net_share'  => 'net_revenue',
         ];
 
-        for ($col = 'A'; $col <= $highestColumn; ++$col) {
-            $cell   = $sheet->getCell($col . '1');
-            $value  = $cell->getFormattedValue();
+        if ($columns) {
+            $map_row = array_flip($columns);
+        }
 
-            if(is_null($value)) {
-                continue;
-            }
+        // rangeToArray also reaches the columns after Z
+        foreach ($sheet->rangeToArray('A1:' . $highestColumn . '1', null, false, true, true)[1] as $col => $value) {
+            $value = trim((string) $value);
 
             // Map row header
             if(isset($map_row[$value])) {
@@ -771,7 +862,9 @@ class ReportService
         }
 
         // Make sure required columns are present
-        $mustPresent = ['reporting_month','sales_month','platform','region','artist_name','track_title','upc','isrc','quantity','net_revenue','sales_type'];
+        $mustPresent = $columns
+            ? array_keys(array_filter(\App\Support\Aggregators::FIELDS))
+            : ['reporting_month','sales_month','platform','region','artist_name','track_title','upc','isrc','quantity','net_revenue','sales_type'];
         $missing = array_filter($mustPresent, fn($value) => !in_array($value, $map));
         if (!empty($missing)) {
             throw new \Exception('Missing column in excel: ' . implode(', ', array_map(function($value) use ($map_row) {
@@ -793,12 +886,7 @@ class ReportService
         $content = [];
         for ($row = 2; $row <= $highestRow; ++$row) {
             $rowData = [];
-            for ($col = 'A'; $col <= $highestColumn; ++$col) {
-
-                // Skip if column not mapped
-                if(!isset($map[$col])) {
-                    continue;
-                }
+            foreach (array_keys($map) as $col) {
 
                 $cell   = $sheet->getCell($col . $row);
                 $value  = $cell->getValue();
@@ -820,6 +908,9 @@ class ReportService
                     if(is_string($value)) {
                         if (preg_match('/^\d{4}-\d{2}$/', $value)) {
                             $value = Carbon::createFromFormat('Y-m', $value)->format('Y-m-1');
+                        }
+                        else if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+                            $value = Carbon::createFromFormat('Y-m-d', $value)->format('Y-m-1');
                         }
                         else if (preg_match('/^\d{4}-\d{2}-\d{2}~\d{4}-\d{2}-\d{2}$/', $value)) {
                             $value = Carbon::createFromFormat('Y-m-d', explode('~', $value)[0])->format('Y-m-1');
@@ -845,7 +936,7 @@ class ReportService
                 }
                 
                 // Check UPC column
-                elseif(in_array($map[$col],['platform','region','label_name','artist_name','release_title','track_title','upc','isrc'])) {
+                elseif(in_array($map[$col],['platform','region','label_name','artist_name','release_title','track_title','upc','isrc','sales_type','currency_code'])) {
                     $value = (string) $value;
                 }
 
@@ -867,7 +958,7 @@ class ReportService
                 // Remove leading and trailing spaces
                 $rowData[$map[$col]] = is_string($value) ? trim($value) : $value;
             }
-            $rowData['release_title'] = '';
+            $rowData += ['release_title' => '', 'label_name' => ''];
             $rowData['status'] = 'pending';
             $content[] = $rowData;
         }

@@ -42,7 +42,7 @@ class Controller extends BaseController
             // Log error
             Log::error($errorMessage, $context);
             
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
 }

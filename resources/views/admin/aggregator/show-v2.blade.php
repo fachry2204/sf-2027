@@ -96,9 +96,9 @@
                             <p>{{ __('Please select an aggregator to review this release:') }}</p>
                             <select class="form-select" name="aggregator" id="aggregator">
                                 <option value="">{{ __('-- Unassigned --') }}</option>
-                                <option value="Believe" @if($release->aggregator == 'Believe') selected @endif>{{ __('Believe') }}</option>
-                                <option value="SoundOn" @if($release->aggregator == 'SoundOn') selected @endif>{{ __('SoundOn') }}</option>
-                                <option value="Lokamusik" @if($release->aggregator == 'Lokamusik') selected @endif>{{ __('Lokamusik') }}</option>
+                                @foreach (\App\Support\Aggregators::all() as $name)
+                                    <option value="{{ $name }}" @selected($release->aggregator == $name)>{{ $name }}</option>
+                                @endforeach
                             </select>
                         </form>
                     </div>

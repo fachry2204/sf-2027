@@ -168,7 +168,7 @@ class AnalyticController extends Controller
             Log::warning($e->getMessage(), ['stack' => $e->getTraceAsString()]);
             return response()->json([
                 'success' => false ,
-                'errors' => $e->getMessage()
+                'errors' => error_message($e)
             ], 404);
         }
         catch (\Throwable $th) {
@@ -176,7 +176,7 @@ class AnalyticController extends Controller
 
             return response()->json([
                 'success' => false ,
-                'errors' => $th->getMessage()
+                'errors' => error_message($th)
             ], 500);
         }
     }
@@ -224,7 +224,7 @@ class AnalyticController extends Controller
             Log::warning($e->getMessage(), ['stack' => $e->getTraceAsString()]);
             return response()->json([
                 'success' => false ,
-                'errors' => $e->getMessage()
+                'errors' => error_message($e)
             ], 404);
         }
         catch (\Throwable $th) {
@@ -232,7 +232,7 @@ class AnalyticController extends Controller
 
             return response()->json([
                 'success' => false ,
-                'errors' => $th->getMessage()
+                'errors' => error_message($th)
             ], 500);
         }
         

@@ -62,7 +62,7 @@ class PublishingController extends Controller
 
             return response()->json([
                 'success' => false,
-                'error' => $th->getMessage()
+                'error' => error_message($th)
             ], 422);
         }
     }
@@ -117,7 +117,7 @@ class PublishingController extends Controller
             // Log error
             Log::error('Signee failed to approve publishing request.', $context);
 
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 
@@ -149,7 +149,7 @@ class PublishingController extends Controller
             // Log error
             Log::error('Signee failed to reject publishing request.', $context);
 
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 }

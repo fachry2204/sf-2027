@@ -355,7 +355,7 @@ class MainController extends Controller
             // Log error
             Log::error("Failed to create release '" . ($data['title'] ?? 'Unknown') . "'.", $context);
 
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
 
@@ -418,7 +418,7 @@ class MainController extends Controller
             // Log error
             Log::error("Failed to update release '{$release->title}'.", $context);
 
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
 
@@ -450,7 +450,7 @@ class MainController extends Controller
             // Log error
             Log::error("Failed to accept revision for '{$release->title}'.", $context);
 
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
 
@@ -483,7 +483,7 @@ class MainController extends Controller
             // Log error
             Log::error("Failed to change release '{$release->title}' status to in review.", $context);
 
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
 
@@ -515,7 +515,7 @@ class MainController extends Controller
             // Log error
             Log::error("Failed to change release '{$release->title}' status to uploading.", $context);
 
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
 
@@ -552,7 +552,7 @@ class MainController extends Controller
             // Log error
             Log::error("Failed to approve release '{$release->title}'.", $context);
 
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
 
@@ -585,7 +585,7 @@ class MainController extends Controller
             // Log error
             Log::error("Failed to reject release '{$release->title}'.", $context);
 
-            return redirect()->back()->withInput()->withErrors($th->getMessage());
+            return redirect()->back()->withInput()->withErrors(error_message($th));
         }
     }
 
@@ -620,7 +620,7 @@ class MainController extends Controller
             ]);
             return response()->json([
                 'success' => false,
-                'errors' => $th->getMessage()
+                'errors' => error_message($th)
             ], 500);
         }
     }
@@ -698,7 +698,7 @@ class MainController extends Controller
 
             return response()->json([
                 'success' => false,
-                'errors' => $th->getMessage()
+                'errors' => error_message($th)
             ], 500);
         }
     }
@@ -725,7 +725,7 @@ class MainController extends Controller
 
             return response()->json([
                 'success' => false,
-                'errors' => $th->getMessage()
+                'errors' => error_message($th)
             ], 500);
         }
     }
@@ -755,7 +755,7 @@ class MainController extends Controller
             ]);
             return response()->json([
                 'success' => false,
-                'errors' => $th->getMessage()
+                'errors' => error_message($th)
             ], 500);
         }
     }

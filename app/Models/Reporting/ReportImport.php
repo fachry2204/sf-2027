@@ -14,6 +14,7 @@ class ReportImport extends Model
     protected $fillable = [
         'userid',
         'source',
+        'currency',
         'original_filename',
         'sheet',
         'idr_rate',

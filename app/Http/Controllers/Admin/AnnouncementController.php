@@ -32,7 +32,7 @@ class AnnouncementController extends Controller
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 
@@ -46,7 +46,7 @@ class AnnouncementController extends Controller
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 
@@ -113,7 +113,7 @@ class AnnouncementController extends Controller
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
             return response()->json([
                 'success' => false,
-                'errors' => $th->getMessage()
+                'errors' => error_message($th)
             ], 500);
         }
     }
@@ -141,7 +141,7 @@ class AnnouncementController extends Controller
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage())->withInput();
+            return redirect()->back()->withErrors(error_message($th))->withInput();
         }
     }
 
@@ -156,11 +156,11 @@ class AnnouncementController extends Controller
         }
         catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             Log::warning($e->getMessage(), ['stack' => $e->getTraceAsString()]);
-            return redirect()->route('admin.announcement.index')->withErrors($e->getMessage());
+            return redirect()->route('admin.announcement.index')->withErrors(error_message($e));
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 
@@ -188,11 +188,11 @@ class AnnouncementController extends Controller
         }
         catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             Log::warning($e->getMessage(), ['stack' => $e->getTraceAsString()]);
-            return redirect()->route('admin.announcement.index')->withErrors($e->getMessage());
+            return redirect()->route('admin.announcement.index')->withErrors(error_message($e));
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage())->withInput();
+            return redirect()->back()->withErrors(error_message($th))->withInput();
         }
     }
 
@@ -212,11 +212,11 @@ class AnnouncementController extends Controller
         }
         catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             Log::warning($e->getMessage(), ['stack' => $e->getTraceAsString()]);
-            return redirect()->route('admin.announcement.index')->withErrors($e->getMessage());
+            return redirect()->route('admin.announcement.index')->withErrors(error_message($e));
         }
         catch (\Throwable $th) {
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
-            return redirect()->back()->withErrors($th->getMessage());
+            return redirect()->back()->withErrors(error_message($th));
         }
     }
 }

@@ -39,6 +39,14 @@ class SettlementService
                 ->where('generated', false)
                 ->get();
 
+            // Transactions this quarter already has: late rows are added to the unpaid one,
+            // or become a follow-up when the money is already on its way.
+            $existing = Settlement::with('slip')->where('profileid', $profile->id)->where('type', 'aggregator')
+                ->where('year', $year)->where('quarter', $quarter)->where('status', '!=', 'cancelled')
+                ->orderByDesc('id')->get();
+            $open = $existing->filter(fn ($s) => $s->isOpen())->sortByDesc(fn ($s) => $s->status === 'pending')->first();
+            $suffix = $existing->isNotEmpty() ? Settlement::FOLLOW_UP : '';
+
             // Define the months in this quarter
             $startMonth = ($quarter - 1) * 3 + 1;
             $months = collect(range($startMonth, $startMonth + 2))->map(function ($month) use ($year) {
@@ -51,7 +59,7 @@ class SettlementService
             });
 
             // Build settlement items (one for each month in the quarter)
-            $newItems = $months->map(function ($monthKey) use ($groupedData, $profile) {
+            $newItems = $months->map(function ($monthKey) use ($groupedData, $profile, $suffix) {
                 $rows = $groupedData->get($monthKey, collect());
 
                 return collect([
@@ -59,7 +67,7 @@ class SettlementService
                     'profileid'         => $profile->id,
                     'type'              => 'revenue',
                     'relid'             => null,
-                    'description'       => 'Royalty ' . date('F Y', strtotime($monthKey . '-01')),
+                    'description'       => 'Royalty ' . date('F Y', strtotime($monthKey . '-01')) . $suffix,
                     'gross'             => $rows->sum('rupiah_exact'),
                     'aggregator'        => $rows->sum('aggregator_rupiah_exact'),
                     'amount'            => $rows->sum('client_rupiah_exact'),
@@ -109,25 +117,42 @@ class SettlementService
                 }
             }
 
+            // A follow-up lists only the months that actually received something.
+            if ($existing->isNotEmpty()) {
+                $newItems = $newItems->filter(fn ($item) => $item['report_row_ids']->isNotEmpty())->values();
+            }
+
             $items = $oldItems->merge($newItems);
           
             // Calculate subtotal
             $subtotal = $items->sum('amount');
 
-            // Skip if unpaid revenue is zero
-            if(!$allow_empty && round($subtotal, 0) == 0) {
+            // Skip if unpaid revenue is zero. A quarter that has a transaction never gets an empty second one.
+            if((!$allow_empty || $existing->isNotEmpty()) && round($subtotal, 0) == 0) {
                 continue;
             }
 
             // Calculate tax
-            $taxrate    = $profile->is_company ? -2.000 : -2.500;
-            $taxrate2   = 0.000;
+            $taxrate    = $open ? (float) $open->taxrate : ($profile->is_company ? -2.000 : -2.500);
+            $taxrate2   = $open ? (float) $open->taxrate2 : 0.000;
             $tax        = $subtotal * $taxrate / 100;
             $tax2       = $subtotal * $taxrate2 / 100;
             $total      = $subtotal + $tax + $tax2;
             
+            // What the open transaction will amount to once these items join it.
+            $mergedTotal = null;
+            $status = $total < $minimum ? 'carried_over' : 'pending';
+            if ($open) {
+                $combined = $open->subtotal + $subtotal;
+                $mergedTotal = $combined + $combined * ($taxrate + $taxrate2) / 100;
+                $status = $open->status === 'pending' || $mergedTotal >= $minimum ? 'pending' : 'carried_over';
+            }
+
             // Build settlement
             $settlements[] = [
+                'existing_id'           => $open?->id,
+                'follow_up'             => ! $open && $existing->isNotEmpty(),
+                'merged_total'          => $mergedTotal,
                 'recipient'             => $profile,
                 'recipient_id'          => $profile->id,
                 'recipient_type'        => get_class($profile),
@@ -145,8 +170,8 @@ class SettlementService
                 'total'                 => $total,
                 'taxrate'               => $taxrate,
                 'taxrate2'              => $taxrate2,
-                'status'                => $total < $minimum ? 'carried_over' : 'pending',
-                'skip_carryover_check'  => $total < $minimum ? false : true,
+                'status'                => $status,
+                'skip_carryover_check'  => $status !== 'carried_over',
                 'items'                 => $items,
                 'carried_over_ids'      => $carried_over_ids
             ];
@@ -169,11 +194,41 @@ class SettlementService
 
         DB::transaction(function () use ($settlements) {
             
+            // A preview that is out of date must never pay the same rows again.
+            $ids = collect($settlements)->flatMap(fn ($s) => collect($s['items'])->flatMap(fn ($i) => collect($i['report_row_ids'] ?? [])));
+            foreach ($ids->chunk(1000) as $chunk) {
+                if (ReportRow::whereIn('id', $chunk->all())->where('generated', true)->lockForUpdate()->exists()) {
+                    throw new \RuntimeException(__('These transactions were already created. Generate them again.'));
+                }
+            }
+
             $rowIds = [];
             foreach($settlements as $settlement) {
 
-                // Create settlement
-                $stl = Settlement::create($settlement);
+                if ($settlement['existing_id'] ?? null) {
+                    $stl = Settlement::with('slip')->lockForUpdate()->find($settlement['existing_id']);
+                    if (! $stl || ! $stl->isOpen()) {
+                        throw new \RuntimeException(__('A transaction changed while you were reviewing. Generate them again.'));
+                    }
+
+                    $subtotal = $stl->subtotal + $settlement['subtotal'];
+                    $tax = $subtotal * $stl->taxrate / 100;
+                    $tax2 = $subtotal * $stl->taxrate2 / 100;
+                    $stl->update([
+                        'gross'                 => $stl->gross + $settlement['gross'],
+                        'aggregator'            => $stl->aggregator + $settlement['aggregator'],
+                        'subtotal'              => $subtotal,
+                        'tax'                   => $tax,
+                        'tax2'                  => $tax2,
+                        'total'                 => $subtotal + $tax + $tax2,
+                        'status'                => $settlement['status'],
+                        'skip_carryover_check'  => $settlement['skip_carryover_check'],
+                    ]);
+                }
+                else {
+                    // Create settlement
+                    $stl = Settlement::create($settlement);
+                }
 
                 if(count($settlement['items']) > 0) {
                     foreach($settlement['items'] as $item) {
