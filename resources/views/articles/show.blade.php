@@ -97,7 +97,7 @@
     @if ($latest->isNotEmpty())
         <section class="news-more">
             <h2>{{ __('Baca juga') }}</h2>
-            @include('articles._cards', ['articles' => $latest->count() > 5 ? $latest->slice(5) : $latest->take(3)])
+            @include('articles._cards', ['articles' => $latest->slice(5)->count() >= 2 ? $latest->slice(5) : $latest->take(2)])
         </section>
     @endif
 </main>
