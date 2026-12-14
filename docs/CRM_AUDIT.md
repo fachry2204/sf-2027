@@ -50,6 +50,8 @@ Alamat lama `admin/cs-online` dialihkan ke `crm/inbox`. Webhook MPWA tidak berub
 11. Penilaian kepuasan setelah percakapan ditutup (balas 1 sampai 5).
 12. Tag dan segmen artis (baru, aktif, tidak aktif, label).
 
+Status 14 Des: nomor 8 sampai 12 dan Web Chat di dashboard artis sudah dibuat. Belum: Web Chat untuk tamu di situs publik, Instagram DM dan Komentar IG (menunggu akun dan aplikasi Meta).
+
 ### Tahap 3: AI
 13. **Draf balasan** (staff membaca, mengubah, lalu kirim).
 14. Ringkasan percakapan dan saran kategori/prioritas.

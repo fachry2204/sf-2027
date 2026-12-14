@@ -147,20 +147,35 @@
             @endif
             @endcan
 
+            @can('customer')
+            @if($workspace['mode'] === 'artist')
+                <li class="{{ request()->is('support*') ? 'mm-active' : '' }}">
+                    <a href="{{ route('support.index') }}">
+                        <div class="parent-icon"><x-sf-icon name="chat" /></div>
+                        <div class="menu-title">{{ __('Help') }}</div>
+                    </a>
+                </li>
+            @endif
+            @endcan
+
             @can('admin')
             @if($workspace['mode'] === 'crm')
-                @php($csUnread = \Illuminate\Support\Facades\Schema::hasTable('cs_conversations') ? \App\Models\Cs\Conversation::where('unread_count', '>', 0)->count() : 0)
+                @php($csUnread = \Illuminate\Support\Facades\Schema::hasColumn('cs_conversations', 'channel') ? \App\Models\Cs\Conversation::where('unread_count', '>', 0)->selectRaw('channel, count(*) as n')->groupBy('channel')->pluck('n', 'channel') : collect())
                 <li class="menu-label">{{ __('Service') }}</li>
                 @foreach ([
                     ['crm.home', 'crm', 'analytics', 'Dashboard'],
                     ['admin.cs.index', 'crm/inbox*', 'chat', 'WhatsApp'],
+                    ['admin.cs.web', 'crm/webchat*', 'globe', 'Web Chat'],
                     ['crm.contacts.index', 'crm/contacts*', 'group', __('Contacts')],
-                    ['crm.templates.index', 'crm/settings*', 'settings', __('Quick replies')],
+                    ['crm.tickets.index', 'crm/tickets*', 'ticket', __('Tickets')],
+                    ['crm.articles.index', 'crm/articles*', 'bulb', __('Knowledge base')],
+                    ['crm.templates.index', 'crm/settings*', 'settings', __('CRM settings')],
                 ] as [$route, $pattern, $icon, $label])
+                    @php($unread = $csUnread[['admin.cs.index' => 'wa', 'admin.cs.web' => 'web'][$route] ?? ''] ?? 0)
                     <li class="{{ request()->is($pattern) ? 'mm-active' : '' }}">
                         <a href="{{ route($route) }}">
                             <div class="parent-icon"><x-sf-icon :name="$icon" /></div>
-                            <div class="menu-title">{{ $label }}@if ($route === 'admin.cs.index' && $csUnread)<span style="margin-left:8px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:inline-grid;place-items:center;font-size:.72rem;font-weight:800;color:#fff;background:#ED3024;vertical-align:middle;" aria-label="{{ __(':n unread', ['n' => $csUnread]) }}">{{ $csUnread }}</span>@endif</div>
+                            <div class="menu-title">{{ $label }}@if ($unread)<span style="margin-left:8px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:inline-grid;place-items:center;font-size:.72rem;font-weight:800;color:#fff;background:#ED3024;vertical-align:middle;" aria-label="{{ __(':n unread', ['n' => $unread]) }}">{{ $unread }}</span>@endif</div>
                         </a>
                     </li>
                 @endforeach

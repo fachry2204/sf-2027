@@ -13,7 +13,7 @@ class Workspace
 {
     private const ADMIN = ['admin', 'admin/*', 'v2/admin', 'v2/admin/*'];
 
-    private const ARTIST = ['overview', 'analytics*', 'earnings*', 'settlements*', 'releases*', 'publishing*', 'mcn*', 'v2/releases*', 'v2/publishing*', 'profile/contract*'];
+    private const ARTIST = ['overview', 'analytics*', 'earnings*', 'settlements*', 'releases*', 'publishing*', 'mcn*', 'v2/releases*', 'v2/publishing*', 'profile/contract*', 'support*'];
 
     private const CRM = ['crm', 'crm/*'];
 

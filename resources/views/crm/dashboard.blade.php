@@ -17,6 +17,8 @@
             ['#3b82f6', 'clock', __('Average first reply (7 days)'), $firstReply === null ? '-' : __(':n min', ['n' => number_format($firstReply, 0, ',', '.')])],
             ['#22c55e', 'check', __('Resolved today'), number_format($doneToday, 0, ',', '.')],
             ['#ED3024', 'warning', __('Waiting over 1 hour'), number_format($overdue, 0, ',', '.')],
+            ['#7C3AED', 'ticket', __('Overdue tickets'), number_format($lateTickets, 0, ',', '.')],
+            ['#FFC933', 'star', __('Average rating (30 days)'), $rating === null ? '-' : number_format($rating, 1, ',', '.')],
         ] as [$color, $icon, $label, $value])
             <div class="cs-kpi" style="--k:{{ $color }}"><x-sf-icon :name="$icon" /><div><small>{{ $label }}</small><strong>{{ $value }}</strong></div></div>
         @endforeach
@@ -38,7 +40,7 @@
                     @forelse ($load as $row)
                         <tr><td>{{ $row['name'] }}</td><td>{{ $row['open'] }}</td><td>{{ $row['done'] }}</td></tr>
                     @empty
-                        <tr><td colspan="3">{{ __('No conversations yet. Incoming WhatsApp messages appear here.') }}</td></tr>
+                        <tr><td colspan="3">{{ __('No conversations yet. Incoming messages appear here.') }}</td></tr>
                     @endforelse
                 </tbody>
             </table>

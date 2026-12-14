@@ -33,6 +33,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::put('{id}', [ProfileController::class, 'update'])->whereNumber('id')->name('profile.update');
         });
 
+        // Web chat with the team. Open before verification: that is when account questions happen.
+        Route::prefix('support')->group(function () {
+            Route::get('/', [\App\Http\Controllers\SupportChatController::class, 'index'])->name('support.index');
+            Route::get('poll', [\App\Http\Controllers\SupportChatController::class, 'poll'])->middleware('throttle:30,1')->name('support.poll');
+            Route::post('/', [\App\Http\Controllers\SupportChatController::class, 'store'])->middleware('throttle:10,1')->name('support.store');
+        });
+
         // Contract — verified customers only (a pending account must not read its
         // documents before identity is confirmed).
         Route::middleware([CustomerVerified::class])->group(function () {

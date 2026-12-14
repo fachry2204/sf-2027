@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title')
-WhatsApp
+{{ $channel === 'web' ? 'Web Chat' : 'WhatsApp' }}
 @endsection
 
 @php
@@ -8,12 +8,14 @@ WhatsApp
     $tabs = ['all' => [__('All'), $stats['all']], 'unread' => [__('Unread'), $stats['unread']], 'assigned' => [__('Assigned to me'), $stats['mine']], 'done' => [__('Resolved'), $stats['done']]];
     $statuses = \App\Models\Cs\Conversation::STATUSES;
     $categories = \App\Models\Cs\Conversation::CATEGORIES;
+    $pollFilters = ['q' => $filters['q'], 'tab' => $filters['tab'], 'page' => $list->currentPage(), 'channel' => $channel];
     $activityText = fn ($a) => match ($a->action) {
         'created' => __('New conversation from WhatsApp'),
         'received' => __('Message received (WhatsApp)'),
         'assigned' => $a->detail ? __('Assigned to :name', ['name' => $a->detail]) : __('Assignment removed'),
         'priority' => __('Priority set to :p', ['p' => $a->detail === 'high' ? __('High') : __('Normal')]),
         'status' => __('Status set to :s', ['s' => __($statuses[$a->detail][0] ?? (string) $a->detail)]),
+        'rated' => __('Rating :n of 5', ['n' => $a->detail]),
         'category' => $a->detail ? __('Category set to :c', ['c' => __($categories[$a->detail] ?? $a->detail)]) : __('Category removed'),
         default => $a->action,
     };
@@ -23,8 +25,8 @@ WhatsApp
 <div class="cs {{ $current ? 'has-chat' : '' }}">
     <div class="cs-top">
         <div>
-            <h1>WhatsApp</h1>
-            <p>{{ __('All WhatsApp conversations with artists in one place.') }}</p>
+            <h1>{{ $channel === 'web' ? 'Web Chat' : 'WhatsApp' }}</h1>
+            <p>{{ $channel === 'web' ? __('Messages artists send from their dashboard.') : __('All WhatsApp conversations with artists in one place.') }}</p>
         </div>
         <div class="cs-kpis">
             <div class="cs-kpi" style="--k:#FF9629"><span class="material-icons-outlined" aria-hidden="true">mark_email_unread</span><div><small>{{ __('Unread') }}</small><strong data-count="unread">{{ number_format($stats['unread'], 0, ',', '.') }}</strong></div></div>
@@ -36,7 +38,7 @@ WhatsApp
     @if (session('status'))<p class="cs-msg ok" role="status">{{ session('status') }}</p>@endif
     @if (session('error'))<p class="cs-msg err" role="alert">{{ session('error') }}</p>@endif
     @if ($errors->any())<p class="cs-msg err" role="alert">{{ $errors->first() }}</p>@endif
-    @if (! config('services.whatsapp.url'))
+    @if ($channel === 'wa' && ! config('services.whatsapp.url'))
         <p class="cs-msg err" role="alert">{{ __('The WhatsApp gateway is not set up, so replies cannot be sent.') }}
             @can('manage-settings')<a href="{{ route('admin.settings.index') }}#wa">{{ __('Open Settings') }}</a>@endcan</p>
     @endif
@@ -44,14 +46,14 @@ WhatsApp
     <div class="cs-grid">
         {{-- Conversation list --}}
         <aside class="cs-col cs-side" aria-label="{{ __('Conversations') }}">
-            <form class="cs-find" method="GET" action="{{ route('admin.cs.index') }}" role="search">
+            <form class="cs-find" method="GET" action="{{ route($inboxRoute) }}" role="search">
                 <span class="material-icons-outlined" aria-hidden="true">search</span>
                 <input type="search" name="q" value="{{ $filters['q'] }}" placeholder="{{ __('Search name, number or message...') }}" aria-label="{{ __('Search conversations') }}">
                 @if ($filters['tab'] !== 'all')<input type="hidden" name="tab" value="{{ $filters['tab'] }}">@endif
             </form>
             <nav class="cs-tabs" aria-label="{{ __('Filter') }}">
                 @foreach ($tabs as $key => [$label, $n])
-                    <a href="{{ route('admin.cs.index', $keep + ($key === 'all' ? [] : ['tab' => $key])) }}" class="{{ $filters['tab'] === $key ? 'is-on' : '' }}" @if ($filters['tab'] === $key) aria-current="page" @endif>
+                    <a href="{{ route($inboxRoute, $keep + ($key === 'all' ? [] : ['tab' => $key])) }}" class="{{ $filters['tab'] === $key ? 'is-on' : '' }}" @if ($filters['tab'] === $key) aria-current="page" @endif>
                         {{ $label }} (<span data-count="{{ $key === 'assigned' ? 'mine' : $key }}">{{ number_format($n, 0, ',', '.') }}</span>)
                     </a>
                 @endforeach
@@ -65,7 +67,7 @@ WhatsApp
         <section class="cs-col cs-chat" aria-label="{{ __('Chat') }}">
             @if ($current)
                 <div class="cs-bar">
-                    <a class="cs-back" href="{{ route('admin.cs.index', $keep + ($filters['tab'] === 'all' ? [] : ['tab' => $filters['tab']])) }}" aria-label="{{ __('Back to conversations') }}"><span class="material-icons-outlined">arrow_back</span></a>
+                    <a class="cs-back" href="{{ route($inboxRoute, $keep + ($filters['tab'] === 'all' ? [] : ['tab' => $filters['tab']])) }}" aria-label="{{ __('Back to conversations') }}"><span class="material-icons-outlined">arrow_back</span></a>
                     <span class="cs-av" aria-hidden="true">{{ $current->initials() }}</span>
                     <div class="cs-who">
                         <div><b>{{ $current->displayName() }}</b>
@@ -73,7 +75,7 @@ WhatsApp
                             <span class="cs-pill" style="--p:{{ $statuses[$current->status][1] ?? '#64748b' }}">{{ __($statuses[$current->status][0] ?? $current->status) }}</span>
                             @if ($current->priority === 'high')<span class="cs-pill is-hi">{{ __('High priority') }}</span>@endif
                         </div>
-                        <small>+{{ $current->phone }}</small>
+                        <small>{{ $current->contactLabel() }}</small>
                     </div>
                     <form class="cs-done" method="POST" action="{{ route('admin.cs.update', $current) }}">
                         @csrf
@@ -94,6 +96,11 @@ WhatsApp
                     <select id="cs-tpl" aria-label="{{ __('Reply template') }}">
                         <option value="">{{ __('Template') }}</option>
                         @foreach ($templates as $label => $text)<option value="{{ $text }}">{{ $label }}</option>@endforeach
+                        @if ($articles->isNotEmpty())
+                            <optgroup label="{{ __('Knowledge base') }}">
+                                @foreach ($articles as $title => $text)<option value="{{ $text }}">{{ $title }}</option>@endforeach
+                            </optgroup>
+                        @endif
                     </select>
                     <button type="submit" class="cs-link" formaction="{{ route('admin.cs.note', $current) }}" title="{{ __('Only staff can see notes') }}">{{ __('Note') }}</button>
                     <button type="submit" class="cs-send" aria-label="{{ __('Send') }}"><span class="material-icons-outlined">send</span></button>
@@ -122,8 +129,9 @@ WhatsApp
                 </div>
                 <ul class="cs-facts">
                     @if ($current->user)<li><span class="material-icons-outlined" aria-hidden="true">mail</span>{{ $current->user->email }}</li>@endif
-                    <li><span class="material-icons-outlined" aria-hidden="true">call</span>+{{ $current->phone }}</li>
-                    @if ($current->name && $current->user)<li><span class="material-icons-outlined" aria-hidden="true">badge</span>{{ __('WhatsApp name: :name', ['name' => $current->name]) }}</li>@endif
+                    @if ($channel === 'wa')<li><span class="material-icons-outlined" aria-hidden="true">call</span>+{{ $current->phone }}</li>@endif
+                    @if ($current->rating)<li><span class="material-icons-outlined" aria-hidden="true">star</span>{{ __('Rating :n of 5', ['n' => $current->rating]) }}</li>@endif
+                    @if ($channel === 'wa' && $current->name && $current->user)<li><span class="material-icons-outlined" aria-hidden="true">badge</span>{{ __('WhatsApp name: :name', ['name' => $current->name]) }}</li>@endif
                 </ul>
 
                 <form class="cs-sec" method="POST" action="{{ route('admin.cs.update', $current) }}">
@@ -154,6 +162,10 @@ WhatsApp
                     </label>
                     <noscript><button type="submit" class="cs-link">{{ __('Save') }}</button></noscript>
                 </form>
+
+                <div class="cs-sec">
+                    <a class="cs-link" href="{{ route('crm.tickets.create', ['c' => $current->id]) }}">{{ __('Create ticket') }}</a>
+                </div>
 
                 @if ($current->user)
                     <div class="cs-sec">
@@ -189,7 +201,7 @@ WhatsApp
 @push('script')
 <script>
 (function () {
-    const pollUrl = @json(route('admin.cs.poll')), current = @json($current?->id), filters = @json(['q' => $filters['q'], 'tab' => $filters['tab'], 'page' => $list->currentPage()]);
+    const pollUrl = @json(route('admin.cs.poll')), current = @json($current?->id), filters = @json($pollFilters);
     const box = document.getElementById('cs-msgs'), list = document.getElementById('cs-list'), form = document.getElementById('cs-cmp');
     let lastId = box ? Math.max(0, ...[...box.querySelectorAll('[data-id]')].map(e => +e.dataset.id)) : 0;
     const nearBottom = () => !box || box.scrollHeight - box.scrollTop - box.clientHeight < 120;

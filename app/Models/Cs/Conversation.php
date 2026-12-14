@@ -12,9 +12,9 @@ class Conversation extends Model
 {
     protected $table = 'cs_conversations';
 
-    protected $fillable = ['phone', 'name', 'user_id', 'assigned_to', 'priority', 'unread_count', 'awaiting_reply', 'last_preview', 'last_message_at', 'status', 'category', 'waiting_since', 'first_response_at', 'resolved_at'];
+    protected $fillable = ['phone', 'name', 'user_id', 'assigned_to', 'priority', 'unread_count', 'awaiting_reply', 'last_preview', 'last_message_at', 'status', 'category', 'waiting_since', 'first_response_at', 'resolved_at', 'channel', 'rating', 'rating_asked_at', 'auto_replied_at'];
 
-    protected $casts = ['awaiting_reply' => 'boolean', 'last_message_at' => 'datetime', 'waiting_since' => 'datetime', 'first_response_at' => 'datetime', 'resolved_at' => 'datetime'];
+    protected $casts = ['awaiting_reply' => 'boolean', 'last_message_at' => 'datetime', 'waiting_since' => 'datetime', 'first_response_at' => 'datetime', 'resolved_at' => 'datetime', 'rating_asked_at' => 'datetime', 'auto_replied_at' => 'datetime'];
 
     /** key => [label, pill colour] */
     public const STATUSES = ['new' => ['New', '#ef4444'], 'open' => ['In progress', '#3b82f6'], 'waiting' => ['Waiting for artist', '#eab308'], 'done' => ['Resolved', '#22c55e']];
@@ -40,6 +40,12 @@ class Conversation extends Model
     public function assignee(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_to');
+    }
+
+    /** Web chats have no phone number; their `phone` column only keys the account. */
+    public function contactLabel(): string
+    {
+        return $this->channel === 'web' ? ($this->user?->email ?? 'Web') : '+'.$this->phone;
     }
 
     public function displayName(): string

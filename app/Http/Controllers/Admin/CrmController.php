@@ -3,14 +3,19 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Cs\Article;
 use App\Models\Cs\Conversation;
 use App\Models\Cs\Template;
+use App\Models\Cs\Ticket;
 use App\Models\User\User;
+use App\Services\CsSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-/** CRM pages around the chat inbox: dashboard, contacts and quick replies. */
+/** CRM pages around the chat inbox: dashboard, contacts, tickets, knowledge base and settings. */
 class CrmController extends Controller
 {
     /** shortcut: a fixed one hour, clock time; make it a setting with business hours in stage 2. */
@@ -28,6 +33,8 @@ class CrmController extends Controller
             'waiting' => (clone $open)->where('awaiting_reply', true)->count(),
             'overdue' => (clone $open)->where('awaiting_reply', true)->where('waiting_since', '<', now()->subHours(self::OVERDUE_HOURS))->count(),
             'doneToday' => $doneBy->sum(),
+            'lateTickets' => Ticket::overdue()->count(),
+            'rating' => Conversation::where('rating', '>', 0)->where('last_message_at', '>=', now()->subDays(30))->avg('rating'),
             'firstReply' => $answered->isEmpty() ? null : (int) round($answered->avg(fn ($c) => $c->created_at->diffInMinutes($c->first_response_at, true))),
             'categories' => Conversation::where('last_message_at', '>=', now()->subDays(7))->whereNotNull('category')
                 ->selectRaw('category, count(*) as n')->groupBy('category')->orderByDesc('n')->pluck('n', 'category'),
@@ -42,7 +49,15 @@ class CrmController extends Controller
     {
         $search = mb_substr(trim((string) $request->query('q', '')), 0, 100);
         $like = '%'.addcslashes($search, '%_\\').'%';
+        $segment = in_array($request->query('segment'), ['new', 'active', 'inactive', 'label'], true) ? $request->query('segment') : '';
+        $tag = mb_substr((string) $request->query('tag', ''), 0, 30);
+        $recent = fn ($p) => $p->whereHas('releases', fn ($r) => $r->where('created_at', '>=', now()->subMonths(6)));
         $contacts = User::whereHas('profile')
+            ->when($segment === 'new', fn ($q) => $q->where('created_at', '>=', now()->subDays(30)))
+            ->when($segment === 'active', fn ($q) => $q->whereHas('profile', $recent))
+            ->when($segment === 'inactive', fn ($q) => $q->whereDoesntHave('profile', $recent))
+            ->when($segment === 'label', fn ($q) => $q->whereHas('profile', fn ($p) => $p->where('is_company', true)))
+            ->when($tag !== '', fn ($q) => $q->whereIn('id', DB::table('cs_tags')->where('name', $tag)->select('user_id')))
             ->with(['profile' => fn ($q) => $q->withCount('releases')])
             ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('email', 'like', $like)
                 ->orWhereHas('profile', fn ($p) => $p->where('phone', 'like', $like)->orWhere('firstname', 'like', $like)->orWhere('lastname', 'like', $like))))
@@ -51,6 +66,9 @@ class CrmController extends Controller
         return view('crm.contacts', [
             'contacts' => $contacts,
             'q' => $search,
+            'segment' => $segment,
+            'tag' => $tag,
+            'allTags' => DB::table('cs_tags')->distinct()->orderBy('name')->pluck('name'),
             'lastChat' => Conversation::whereIn('user_id', $contacts->pluck('id'))->selectRaw('user_id, max(last_message_at) as at')->groupBy('user_id')->pluck('at', 'user_id'),
         ]);
     }
@@ -63,12 +81,139 @@ class CrmController extends Controller
             'contact' => $user,
             'profile' => $user->profile,
             'chats' => Conversation::where('user_id', $user->id)->orderByDesc('last_message_at')->get(),
+            'tags' => DB::table('cs_tags')->where('user_id', $user->id)->orderBy('name')->get(),
+            'tickets' => Ticket::where('user_id', $user->id)->latest('id')->limit(10)->get(),
         ]);
+    }
+
+    public function addTag(Request $request, User $user): RedirectResponse
+    {
+        abort_unless($user->profile, 404);
+        $data = $request->validate(['name' => ['required', 'string', 'max:30']]);
+        DB::table('cs_tags')->insertOrIgnore(['user_id' => $user->id, 'name' => mb_strtolower(trim($data['name']))]);
+
+        return redirect()->route('crm.contacts.show', $user);
+    }
+
+    public function removeTag(User $user, int $tag): RedirectResponse
+    {
+        DB::table('cs_tags')->where('user_id', $user->id)->where('id', $tag)->delete();
+
+        return redirect()->route('crm.contacts.show', $user);
+    }
+
+    public function tickets(Request $request): View
+    {
+        $filter = in_array($request->query('f'), ['overdue', 'mine', 'done'], true) ? $request->query('f') : 'open';
+
+        return view('crm.tickets', [
+            'filter' => $filter,
+            'tickets' => Ticket::with(['user', 'assignee'])
+                ->when($filter === 'done', fn ($q) => $q->where('status', 'done'), fn ($q) => $q->where('status', '!=', 'done'))
+                ->when($filter === 'overdue', fn ($q) => $q->overdue())
+                ->when($filter === 'mine', fn ($q) => $q->where('assigned_to', current_user()->id))
+                ->orderBy('due_on')->orderBy('id')->paginate(20)->withQueryString(),
+        ]);
+    }
+
+    public function createTicket(Request $request): View
+    {
+        $chat = Conversation::find((int) $request->query('c'));
+
+        return $this->ticketForm(new Ticket([
+            'conversation_id' => $chat?->id,
+            'user_id' => $chat?->user_id ?? User::find((int) $request->query('u'))?->id,
+            'category' => $chat?->category,
+            'priority' => $chat?->priority ?? 'normal',
+            'status' => 'open',
+            'assigned_to' => current_user()->id,
+            'due_on' => now('Asia/Jakarta')->addWeekdays(3),
+        ]));
+    }
+
+    public function editTicket(Ticket $ticket): View
+    {
+        return $this->ticketForm($ticket);
+    }
+
+    public function saveTicket(Request $request, ?Ticket $ticket = null): RedirectResponse
+    {
+        $data = $request->validate([
+            'subject' => ['required', 'string', 'max:150'],
+            'description' => ['nullable', 'string', 'max:4000'],
+            'category' => ['nullable', Rule::in(array_keys(Conversation::CATEGORIES))],
+            'priority' => ['required', Rule::in(['normal', 'high'])],
+            'status' => ['required', Rule::in(array_keys(Ticket::STATUSES))],
+            'assigned_to' => ['nullable', 'integer', Rule::exists('users', 'id')],
+            'due_on' => ['nullable', 'date'],
+            'conversation_id' => ['nullable', 'integer', Rule::exists('cs_conversations', 'id')],
+            'user_id' => ['nullable', 'integer', Rule::exists('users', 'id')],
+        ]);
+        // Who the ticket is about is fixed when it is opened.
+        if ($ticket) {
+            unset($data['conversation_id'], $data['user_id']);
+        }
+        $ticket ??= new Ticket;
+        $ticket->fill($data);
+        $ticket->resolved_at = $ticket->status === 'done' ? ($ticket->resolved_at ?? now()) : null;
+        $ticket->save();
+
+        return redirect()->route('crm.tickets.index')->with('status', __('Ticket saved.'));
+    }
+
+    private function ticketForm(Ticket $ticket): View
+    {
+        return view('crm.ticket', ['ticket' => $ticket, 'agents' => User::whereHas('roles')->orderBy('name')->pluck('name', 'id')]);
+    }
+
+    public function articles(Request $request): View
+    {
+        $search = mb_substr(trim((string) $request->query('q', '')), 0, 100);
+        $like = '%'.addcslashes($search, '%_\\').'%';
+
+        return view('crm.articles', [
+            'q' => $search,
+            'articles' => Article::when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('body', 'like', $like)))->orderBy('title')->get(),
+        ]);
+    }
+
+    public function saveArticle(Request $request, ?Article $article = null): RedirectResponse
+    {
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:150'],
+            'category' => ['nullable', Rule::in(array_keys(Conversation::CATEGORIES))],
+            'body' => ['required', 'string', 'max:4000'],
+        ]);
+        ($article ?? new Article)->fill($data + ['ai_allowed' => $request->boolean('ai_allowed')])->save();
+
+        return redirect()->route('crm.articles.index')->with('status', __('Article saved.'));
+    }
+
+    public function deleteArticle(Article $article): RedirectResponse
+    {
+        $article->delete();
+
+        return redirect()->route('crm.articles.index')->with('status', __('Article deleted.'));
     }
 
     public function templates(): View
     {
-        return view('crm.templates', ['templates' => Template::orderBy('label')->get()]);
+        return view('crm.templates', ['templates' => Template::orderBy('label')->get(), 'settings' => CsSettings::all()]);
+    }
+
+    public function saveSettings(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'days' => ['required_if:hours_on,1', 'array'],
+            'days.*' => ['integer', 'between:1,7'],
+            'open' => ['required', 'date_format:H:i'],
+            'close' => ['required', 'date_format:H:i', 'after:open'],
+            'away' => ['required', 'string', 'max:1000'],
+            'rating' => ['required', 'string', 'max:1000'],
+        ]);
+        CsSettings::save(['hours_on' => $request->boolean('hours_on'), 'rating_on' => $request->boolean('rating_on'), 'days' => array_map('intval', $data['days'] ?? [])] + $data);
+
+        return redirect()->route('crm.templates.index')->with('status', __('Settings saved.'));
     }
 
     public function saveTemplate(Request $request, ?Template $template = null): RedirectResponse

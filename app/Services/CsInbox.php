@@ -15,7 +15,10 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-/** CS Online: stores WhatsApp messages from the MPWA webhook and sends replies through WhatsAppService. */
+/**
+ * CRM chats: WhatsApp (MPWA webhook in, WhatsAppService out) and web chat (stored only).
+ * An outgoing message with no sender is automatic and never changes the conversation's state.
+ */
 class CsInbox
 {
     public const SECRET_KEY = 'wa.webhook_secret';
@@ -84,43 +87,113 @@ class CsInbox
         $name = $p['pushName'] ?? $p['pushname'] ?? $p['name'] ?? null;
         $name = is_scalar($name) ? Str::limit(trim(strip_tags((string) $name)), 150, '') : null;
 
-        return DB::transaction(function () use ($phone, $name, $body, $image, $waId) {
+        $message = DB::transaction(function () use ($phone, $name, $body, $image, $waId) {
             $conversation = Conversation::lockForUpdate()->firstOrNew(['phone' => $phone]);
             if ($waId && $conversation->exists && $conversation->messages()->where('wa_id', $waId)->exists()) {
                 return null; // MPWA retried the same message
             }
 
-            $isNew = ! $conversation->exists;
-            $wasWaiting = $conversation->awaiting_reply;
             $conversation->name = $name ?: $conversation->name;
             $conversation->user_id ??= $this->matchArtist($phone);
-            $conversation->unread_count = ($conversation->unread_count ?? 0) + 1;
-            $conversation->awaiting_reply = true;
-            $conversation->waiting_since = $wasWaiting ? ($conversation->waiting_since ?? now()) : now();
-            // A new message reopens a resolved chat; one we were waiting on is back with us.
-            $conversation->status = match ($conversation->status) {
-                'open', 'waiting' => 'open',
-                default => 'new',
-            };
-            $conversation->resolved_at = null;
-            $conversation->last_preview = Str::limit($body !== '' ? $body : '['.__('Image').']', 180);
-            $conversation->last_message_at = now();
-            $conversation->save();
-
-            $message = $conversation->messages()->create([
-                'direction' => 'in',
-                'body' => $body !== '' ? $body : null,
-                'media_path' => $image ? $this->storeImage($image) : null,
-                'wa_id' => $waId,
-                'status' => 'received',
-            ]);
-
-            if ($isNew || ! $wasWaiting) {
-                $this->log($conversation, null, $isNew ? 'created' : 'received');
+            if ($this->takeRating($conversation, $body)) {
+                return $conversation->messages()->create(['direction' => 'in', 'body' => $body, 'wa_id' => $waId, 'status' => 'received']);
             }
 
-            return $message;
+            return $this->incoming($conversation, $body, $image ? $this->storeImage($image) : null, $waId);
         });
+        if ($message) {
+            $this->autoReply($message->conversation);
+        }
+
+        return $message;
+    }
+
+    /** A message an artist typed on the web chat page. */
+    public function receiveWeb(User $user, string $body): Message
+    {
+        $message = DB::transaction(function () use ($user, $body) {
+            $conversation = Conversation::lockForUpdate()->firstOrNew(['phone' => 'web:'.$user->id]);
+            $conversation->channel = 'web';
+            $conversation->user_id = $user->id;
+            $conversation->name = $user->name;
+            if ($this->takeRating($conversation, $body)) {
+                return $conversation->messages()->create(['direction' => 'in', 'body' => $body, 'status' => 'received']);
+            }
+
+            return $this->incoming($conversation, $body);
+        });
+        $this->autoReply($message->conversation);
+
+        return $message;
+    }
+
+    /** Puts a new incoming message into the queue. */
+    private function incoming(Conversation $conversation, string $body, ?string $media = null, ?string $waId = null): Message
+    {
+        $isNew = ! $conversation->exists;
+        $wasWaiting = $conversation->awaiting_reply;
+        $conversation->unread_count = ($conversation->unread_count ?? 0) + 1;
+        $conversation->awaiting_reply = true;
+        $conversation->waiting_since = $wasWaiting ? ($conversation->waiting_since ?? now()) : now();
+        // A new message reopens a resolved chat; one we were waiting on is back with us.
+        $conversation->status = in_array($conversation->status, ['open', 'waiting'], true) ? 'open' : 'new';
+        $conversation->resolved_at = null;
+        $conversation->rating_asked_at = null;
+        $conversation->last_preview = Str::limit($body !== '' ? $body : '['.__('Image').']', 180);
+        $conversation->last_message_at = now();
+        $conversation->save();
+
+        $message = $conversation->messages()->create([
+            'direction' => 'in',
+            'body' => $body !== '' ? $body : null,
+            'media_path' => $media,
+            'wa_id' => $waId,
+            'status' => 'received',
+        ]);
+
+        if ($isNew || ! $wasWaiting) {
+            $this->log($conversation, null, $isNew ? 'created' : 'received');
+        }
+
+        return $message;
+    }
+
+    /** A lone 1-5 within two days of our question is a rating, not a reason to reopen the chat. */
+    private function takeRating(Conversation $conversation, string $body): bool
+    {
+        if ($conversation->status !== 'done' || ! $conversation->rating_asked_at?->gt(now()->subDays(2)) || ! preg_match('/^[1-5]$/', $body)) {
+            return false;
+        }
+        $conversation->fill(['rating' => (int) $body, 'rating_asked_at' => null, 'last_message_at' => now()])->save();
+        $this->log($conversation, null, 'rated', $body);
+
+        return true;
+    }
+
+    /** Outside business hours, once per half day, and only after the response so the webhook stays fast. */
+    private function autoReply(Conversation $conversation): void
+    {
+        $settings = CsSettings::all();
+        if (! $settings['hours_on'] || CsSettings::isOpen() || $conversation->status === 'done' || $conversation->auto_replied_at?->gt(now()->subHours(12))) {
+            return;
+        }
+        $conversation->update(['auto_replied_at' => now()]);
+        dispatch(fn () => app(self::class)->system($conversation, $settings['away']))->afterResponse();
+    }
+
+    /** An automatic message: sent like a reply, but the chat still counts as unanswered. */
+    public function system(Conversation $conversation, string $body): Message
+    {
+        return $this->deliver($conversation->messages()->create(['direction' => 'out', 'body' => $body, 'status' => 'sending']));
+    }
+
+    public function askRating(Conversation $conversation): void
+    {
+        $settings = CsSettings::all();
+        if ($settings['rating_on']) {
+            $conversation->forceFill(['rating_asked_at' => now()])->save();
+            $this->system($conversation, $settings['rating']);
+        }
     }
 
     /** Saves the reply first, then sends it; a gateway failure leaves a failed message that can be retried. */
@@ -141,13 +214,18 @@ class CsInbox
     public function deliver(Message $message): Message
     {
         try {
-            if (! config('services.whatsapp.url')) {
-                throw new \RuntimeException(__('WhatsApp gateway is not set up.'));
-            }
-            WhatsAppService::singleSend($message->conversation->phone, $message->body);
-            $message->forceFill(['status' => 'sent', 'error' => null])->save();
             $conversation = $message->conversation;
-            $conversation->update(['status' => 'waiting', 'resolved_at' => null, 'first_response_at' => $conversation->first_response_at ?? now()]);
+            // A web chat reply is read from the database by the artist's page.
+            if ($conversation->channel !== 'web') {
+                if (! config('services.whatsapp.url')) {
+                    throw new \RuntimeException(__('WhatsApp gateway is not set up.'));
+                }
+                WhatsAppService::singleSend($conversation->phone, $message->body);
+            }
+            $message->forceFill(['status' => 'sent', 'error' => null])->save();
+            if ($message->sent_by) {
+                $conversation->update(['status' => 'waiting', 'resolved_at' => null, 'first_response_at' => $conversation->first_response_at ?? now()]);
+            }
         } catch (\Throwable $e) {
             // No message text in the log, only where it went and why it failed.
             Log::warning('CS Online reply failed', ['conversation' => $message->conversation_id, 'error' => $e->getMessage()]);

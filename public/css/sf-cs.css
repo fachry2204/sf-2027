@@ -163,3 +163,17 @@ html[data-bs-theme] body.sf-app:not(#_) .cs-cmp textarea { flex-basis:100%; }
 html[data-bs-theme] body.sf-app:not(#_) .cs .cs-tbl.is-narrow { min-width:0; }
 html[data-bs-theme] body.sf-app:not(#_) .cs .cs-sec h3 { font-size:.88rem; margin:0; }
 html[data-bs-theme] body.sf-app:not(#_) .cs-hist { flex:1; min-width:0; display:grid; overflow-wrap:anywhere; }
+
+/* CRM stage 2: tickets, knowledge base, settings, tags, artist web chat */
+html[data-bs-theme] body.sf-app:not(#_) .cs-filter { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:0; border:0; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-h2 { font-size:1.05rem; margin:0; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-opt { display:inline-flex; align-items:center; gap:8px; font-size:.86rem; font-weight:600; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-opt input.form-check-input { width:18px; height:18px; min-height:0; margin:0; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-tpl > label:not(.cs-opt), html[data-bs-theme] body.sf-app:not(#_) .cs-tpl .cs-two > label { display:grid; gap:6px; font-weight:700; font-size:.84rem; }
+html[data-bs-theme] body.sf-app:not(#_) .cs :is(.cs-tpl select, .cs-tpl input[type=date], .cs-opt input[type=time], .cs-addtag input) { min-height:42px; padding:0 10px; border-radius:var(--ds-r-md); border:1px solid var(--ds-line-strong) !important; background-color:var(--ds-muted-surface) !important; color:var(--ds-text) !important; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-addtag { display:flex; gap:8px; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-filter button.cs-pill { cursor:pointer; min-height:30px; }
+html[data-bs-theme] body.sf-app:not(#_) .cs-support { height:max(calc(100vh - 260px),440px); }
+html[data-bs-theme] body.sf-app:not(#_) .cs-tbl a { color:var(--ds-text) !important; }
+/* The light theme repaints every <p> and <span>: keep own bubbles readable. */
+html[data-bs-theme] body.sf-app:not(#_) .cs-b.out:not(.is-bad) p, html[data-bs-theme] body.sf-app:not(#_) .cs-b.out:not(.is-bad) .cs-meta, html[data-bs-theme] body.sf-app:not(#_) .cs-b.out:not(.is-bad) .cs-meta * { color:#fff !important; }

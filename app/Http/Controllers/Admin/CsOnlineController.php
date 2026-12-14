@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Cs\Article;
 use App\Models\Cs\Conversation;
 use App\Models\Cs\Message;
 use App\Models\Cs\Template;
@@ -24,12 +25,20 @@ class CsOnlineController extends Controller
 
     public function __construct(private CsInbox $inbox) {}
 
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $current = $this->current($request);
+        // A link to a chat of the other channel lands on that channel's page.
+        if ($current && $current->channel !== $this->channel($request)) {
+            return redirect()->route($current->channel === 'web' ? 'admin.cs.web' : 'admin.cs.index', $request->query());
+        }
+        $channel = $this->channel($request);
 
         return view('admin.cs-online.index', [
-            'stats' => $this->stats(),
+            'channel' => $channel,
+            'inboxRoute' => $channel === 'web' ? 'admin.cs.web' : 'admin.cs.index',
+            'articles' => Article::orderBy('title')->pluck('body', 'title'),
+            'stats' => $this->stats($channel),
             'list' => $this->list($request),
             'current' => $current,
             'messages' => $current ? $current->messages()->with('sender')->latest('id')->limit(200)->get()->reverse()->values() : collect(),
@@ -49,8 +58,8 @@ class CsOnlineController extends Controller
         $prevDate = $after ? Message::whereKey($after)->value('created_at') : null;
 
         return response()->json([
-            'stats' => $this->stats(),
-            'list' => view('admin.cs-online._list', ['list' => $this->list($request), 'current' => $current, 'filters' => $this->filters($request)])->render(),
+            'stats' => $this->stats($this->channel($request)),
+            'list' => view('admin.cs-online._list', ['list' => $this->list($request), 'current' => $current, 'filters' => $this->filters($request), 'inboxRoute' => $this->channel($request) === 'web' ? 'admin.cs.web' : 'admin.cs.index'])->render(),
             'messages' => $new->isEmpty() ? '' : view('admin.cs-online._messages', ['messages' => $new, 'prevDate' => $prevDate])->render(),
             'last_id' => $new->last()?->id ?? $after,
         ]);
@@ -97,7 +106,9 @@ class CsOnlineController extends Controller
             $conversation->priority = $data['priority'];
             $this->inbox->log($conversation, $user, 'priority', $data['priority']);
         }
+        $resolved = false;
         if (! empty($data['status']) && $data['status'] !== $conversation->status) {
+            $resolved = $data['status'] === 'done';
             $conversation->status = $data['status'];
             $conversation->resolved_at = $data['status'] === 'done' ? now() : null;
             if ($data['status'] === 'done') {
@@ -110,6 +121,9 @@ class CsOnlineController extends Controller
             $this->inbox->log($conversation, $user, 'category', $conversation->category);
         }
         $conversation->save();
+        if ($resolved) {
+            $this->inbox->askRating($conversation);
+        }
 
         return redirect()->route('admin.cs.index', ['c' => $conversation->id] + $request->only('q', 'tab'));
     }
@@ -161,11 +175,17 @@ class CsOnlineController extends Controller
         ];
     }
 
+    private function channel(Request $request): string
+    {
+        return $request->route('channel') === 'web' || $request->query('channel') === 'web' ? 'web' : 'wa';
+    }
+
     private function list(Request $request): LengthAwarePaginator
     {
         $f = $this->filters($request);
 
         return Conversation::query()
+            ->where('channel', $this->channel($request))
             ->with('user.profile')
             ->when($f['q'] !== '', function ($q) use ($f) {
                 $like = '%'.addcslashes($f['q'], '%_\\').'%';
@@ -178,19 +198,21 @@ class CsOnlineController extends Controller
             ->when($f['tab'] === 'assigned', fn ($q) => $q->where('assigned_to', current_user()->id))
             ->orderByDesc('last_message_at')->orderByDesc('id')
             ->paginate(self::PER_PAGE)
-            ->withPath(route('admin.cs.index'))
+            ->withPath(route($this->channel($request) === 'web' ? 'admin.cs.web' : 'admin.cs.index'))
             ->appends(array_filter(['q' => $f['q'], 'tab' => $f['tab'] === 'all' ? null : $f['tab']]));
     }
 
-    private function stats(): array
+    private function stats(string $channel): array
     {
+        $all = fn () => Conversation::where('channel', $channel);
+
         return [
-            'unread' => Conversation::where('unread_count', '>', 0)->count(),
-            'waiting' => Conversation::where('awaiting_reply', true)->count(),
-            'high' => Conversation::where('priority', 'high')->where('status', '!=', 'done')->count(),
-            'all' => Conversation::where('status', '!=', 'done')->count(),
-            'done' => Conversation::where('status', 'done')->count(),
-            'mine' => Conversation::where('assigned_to', current_user()->id)->where('status', '!=', 'done')->count(),
+            'unread' => $all()->where('unread_count', '>', 0)->count(),
+            'waiting' => $all()->where('awaiting_reply', true)->count(),
+            'high' => $all()->where('priority', 'high')->where('status', '!=', 'done')->count(),
+            'all' => $all()->where('status', '!=', 'done')->count(),
+            'done' => $all()->where('status', 'done')->count(),
+            'mine' => $all()->where('assigned_to', current_user()->id)->where('status', '!=', 'done')->count(),
         ];
     }
 }

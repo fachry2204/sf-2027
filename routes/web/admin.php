@@ -48,12 +48,29 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/', [CrmController::class, 'dashboard'])->name('crm.home');
         Route::get('contacts', [CrmController::class, 'contacts'])->name('crm.contacts.index');
         Route::get('contacts/{user}', [CrmController::class, 'contact'])->name('crm.contacts.show');
+        Route::post('contacts/{user}/tags', [CrmController::class, 'addTag'])->name('crm.contacts.tags.store');
+        Route::delete('contacts/{user}/tags/{tag}', [CrmController::class, 'removeTag'])->whereNumber('tag')->name('crm.contacts.tags.destroy');
+
+        Route::get('tickets', [CrmController::class, 'tickets'])->name('crm.tickets.index');
+        Route::get('tickets/create', [CrmController::class, 'createTicket'])->name('crm.tickets.create');
+        Route::post('tickets', [CrmController::class, 'saveTicket'])->name('crm.tickets.store');
+        Route::get('tickets/{ticket}', [CrmController::class, 'editTicket'])->name('crm.tickets.edit');
+        Route::put('tickets/{ticket}', [CrmController::class, 'saveTicket'])->name('crm.tickets.update');
+
+        Route::get('articles', [CrmController::class, 'articles'])->name('crm.articles.index');
+        Route::post('articles', [CrmController::class, 'saveArticle'])->name('crm.articles.store');
+        Route::put('articles/{article}', [CrmController::class, 'saveArticle'])->name('crm.articles.update');
+        Route::delete('articles/{article}', [CrmController::class, 'deleteArticle'])->name('crm.articles.destroy');
+
+        Route::put('hours', [CrmController::class, 'saveSettings'])->name('crm.settings.hours');
         Route::get('settings', [CrmController::class, 'templates'])->name('crm.templates.index');
         Route::post('settings', [CrmController::class, 'saveTemplate'])->name('crm.templates.store');
         Route::put('settings/{template}', [CrmController::class, 'saveTemplate'])->name('crm.templates.update');
         Route::delete('settings/{template}', [CrmController::class, 'deleteTemplate'])->name('crm.templates.destroy');
 
-        // WhatsApp inbox (messages arrive through the MPWA webhook).
+        Route::get('webchat', [CsOnlineController::class, 'index'])->defaults('channel', 'web')->name('admin.cs.web');
+
+        // Chat inbox (WhatsApp messages arrive through the MPWA webhook).
         Route::prefix('inbox')->group(function () {
             Route::get('/', [CsOnlineController::class, 'index'])->name('admin.cs.index');
             Route::get('poll', [CsOnlineController::class, 'poll'])->middleware('throttle:60,1')->name('admin.cs.poll');

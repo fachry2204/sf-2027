@@ -12,13 +12,34 @@
         </div>
         @can('view-users')<a class="cs-link" href="{{ route('admin.users.show', $contact->id) }}">{{ __('View in CMS') }}</a>@endcan
     </div>
+    <div class="cs-filter">
+        @foreach ($tags as $t)
+            <form method="POST" action="{{ route('crm.contacts.tags.destroy', [$contact, $t->id]) }}">
+                @csrf @method('DELETE')
+                <button type="submit" class="cs-pill is-art" aria-label="{{ __('Remove tag :t', ['t' => $t->name]) }}">#{{ $t->name }} ×</button>
+            </form>
+        @endforeach
+        <form class="cs-addtag" method="POST" action="{{ route('crm.contacts.tags.store', $contact) }}">
+            @csrf
+            <input name="name" maxlength="30" required placeholder="{{ __('New tag') }}" aria-label="{{ __('New tag') }}">
+            <button type="submit" class="cs-link">{{ __('Add') }}</button>
+        </form>
+    </div>
     <div class="cs-two">
         <section class="cs-tile">@include('crm._account', ['limit' => 10])</section>
         <section class="cs-tile">
+            <h2>{{ __('Tickets') }}</h2>
+            @foreach ($tickets as $t)
+                <a class="cs-rel" href="{{ route('crm.tickets.edit', $t) }}">
+                    <span class="cs-hist"><b>{{ $t->subject }}</b><small>#{{ $t->id }}</small></span>
+                    <span class="cs-pill" style="--p:{{ \App\Models\Cs\Ticket::STATUSES[$t->status][1] ?? '#64748b' }}">{{ __(\App\Models\Cs\Ticket::STATUSES[$t->status][0] ?? $t->status) }}</span>
+                </a>
+            @endforeach
+            <a class="cs-link" href="{{ route('crm.tickets.create', ['u' => $contact->id]) }}">{{ __('Create ticket') }}</a>
             <h2>{{ __('Chat history') }}</h2>
             @forelse ($chats as $c)
                 <a class="cs-rel" href="{{ route('admin.cs.index', ['c' => $c->id]) }}">
-                    <span class="cs-hist"><b>+{{ $c->phone }}</b><small>{{ $c->last_preview }}</small></span>
+                    <span class="cs-hist"><b>{{ $c->contactLabel() }}</b><small>{{ $c->last_preview }}</small></span>
                     <span class="cs-pill" style="--p:{{ \App\Models\Cs\Conversation::STATUSES[$c->status][1] ?? '#64748b' }}">{{ __(\App\Models\Cs\Conversation::STATUSES[$c->status][0] ?? $c->status) }}</span>
                 </a>
             @empty

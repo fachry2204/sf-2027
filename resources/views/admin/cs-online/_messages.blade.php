@@ -13,7 +13,7 @@
         @if ($m->direction === 'int')<small><b>{{ __('Internal note') }}</b> · {{ $m->sender?->name }}</small>@endif
         @if ($m->body !== null)<p>{{ $m->body }}</p>@endif
         <span class="cs-meta">
-            @if ($m->direction === 'out' && $m->sender)<span>{{ $m->sender->name }}</span>@endif
+            @if ($m->direction === 'out')<span>{{ $m->sender?->name ?? __('Automatic') }}</span>@endif
             <time datetime="{{ $m->created_at->toIso8601String() }}">{{ $m->created_at->format('H:i') }}</time>
             @if ($m->direction === 'out')
                 @if ($m->status === 'sent')<span class="material-icons-outlined" title="{{ __('Sent') }}" aria-label="{{ __('Sent') }}">done</span>

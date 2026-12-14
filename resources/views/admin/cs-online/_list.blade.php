@@ -5,8 +5,8 @@
         $when = ! $time ? '' : ($time->isToday() ? $time->format('H:i') : ($time->isYesterday() ? __('Yesterday') : $time->translatedFormat('j M')));
     @endphp
     <a class="cs-item {{ $current?->id === $c->id ? 'is-on' : '' }} {{ $c->unread_count ? 'is-new' : '' }}"
-       href="{{ route('admin.cs.index', ['c' => $c->id] + array_filter(['q' => $filters['q'], 'tab' => $filters['tab'] === 'all' ? null : $filters['tab'], 'page' => $list->currentPage() > 1 ? $list->currentPage() : null])) }}">
-        <span class="cs-av" aria-hidden="true">{{ $c->initials() }}<i class="cs-wa"></i></span>
+       href="{{ route($inboxRoute, ['c' => $c->id] + array_filter(['q' => $filters['q'], 'tab' => $filters['tab'] === 'all' ? null : $filters['tab'], 'page' => $list->currentPage() > 1 ? $list->currentPage() : null])) }}">
+        <span class="cs-av" aria-hidden="true">{{ $c->initials() }}@if ($c->channel === 'wa')<i class="cs-wa"></i>@endif</span>
         <span class="cs-txt">
             <span class="cs-row"><b class="cs-nm">{{ $c->displayName() }}</b><time>{{ $when }}</time></span>
             <span class="cs-row"><span class="cs-pv">{{ $c->last_preview }}</span>
@@ -16,7 +16,7 @@
         </span>
     </a>
 @empty
-    <p class="cs-none">{{ $filters['q'] !== '' ? __('No conversations match your search.') : __('No conversations yet. Incoming WhatsApp messages appear here.') }}</p>
+    <p class="cs-none">{{ $filters['q'] !== '' ? __('No conversations match your search.') : __('No conversations yet. Incoming messages appear here.') }}</p>
 @endforelse
 
 @if ($list->total() > 0)

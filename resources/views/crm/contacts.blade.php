@@ -15,6 +15,14 @@
             <input type="search" name="q" value="{{ $q }}" placeholder="{{ __('Search name, email or number...') }}" aria-label="{{ __('Search') }}">
         </form>
     </div>
+    <nav class="cs-tabs cs-filter" aria-label="{{ __('Filter') }}">
+        @foreach (['' => __('All'), 'new' => __('New artists'), 'active' => __('Active'), 'inactive' => __('Inactive'), 'label' => __('Label')] as $key => $label)
+            <a href="{{ route('crm.contacts.index', array_filter(['segment' => $key, 'q' => $q])) }}" class="{{ $segment === $key && $tag === '' ? 'is-on' : '' }}">{{ $label }}</a>
+        @endforeach
+        @foreach ($allTags as $name)
+            <a href="{{ route('crm.contacts.index', ['tag' => $name]) }}" class="{{ $tag === $name ? 'is-on' : '' }}">#{{ $name }}</a>
+        @endforeach
+    </nav>
     <section class="cs-tile cs-scroll">
         <table class="cs-tbl">
             <thead><tr><th>{{ __('Name') }}</th><th>{{ __('Type') }}</th><th>Status</th><th>{{ __('Releases') }}</th><th>{{ __('Last chat') }}</th><th></th></tr></thead>
