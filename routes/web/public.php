@@ -17,7 +17,7 @@ Route::get('/', [\App\Http\Controllers\LandingController::class, 'index'])->name
 Route::get('/rilis', [\App\Http\Controllers\LandingController::class, 'releases'])->name('landing.releases');
 Route::get('/favicon.ico', [\App\Http\Controllers\BrandingController::class, 'favicon'])->name('branding.favicon');
 Route::get('/branding/{kind}/{version}', [\App\Http\Controllers\BrandingController::class, 'show'])
-    ->where('kind', 'logo|favicon')->where('version', '[a-f0-9]{20}')->name('branding.show');
+    ->where('kind', 'logo|logo_dark|favicon')->where('version', '[a-f0-9]{20}')->name('branding.show');
 Route::get('/rilis/{release}/cover', [\App\Http\Controllers\LandingController::class, 'cover'])
     ->whereNumber('release')->name('landing.cover');
 

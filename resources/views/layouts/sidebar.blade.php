@@ -11,9 +11,9 @@
         </div>
         <div class="logo-name">
             <a href="{{ route($sidebarHome) }}">
-                <img src="{{ app_logo('build/images/logo-putih.webp') }}" alt="{{ app_name() }} Logo"
+                <img src="{{ app_logo('build/images/logo-putih.webp', 'dark') }}" alt="{{ app_name() }} Logo"
                     class="sidebar-theme-logo sidebar-theme-logo-dark py-3">
-                <img src="{{ app_logo('build/images/logo-oranges.webp') }}" alt="{{ app_name() }} Logo"
+                <img src="{{ app_logo('build/images/logo-oranges.webp', 'light') }}" alt="{{ app_name() }} Logo"
                     class="sidebar-theme-logo sidebar-theme-logo-light py-3">
             </a>
         </div>

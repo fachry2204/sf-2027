@@ -33,7 +33,7 @@ class SystemSettingsController extends Controller
             'importsReady' => $importsReady, 'importRuns' => $importRuns, 'selectedImport' => $selectedImport,
             'importMediaCounts' => $selectedImport ? $selectedImport->mediaResults()->selectRaw('status, COUNT(*) AS total')->groupBy('status')->pluck('total', 'status') : collect(),
             'importMediaIssues' => $selectedImport ? $selectedImport->mediaResults()->where('status', 'issue')->orderBy('id')->paginate(25, ['*'], 'issues_page')->withQueryString() : null,
-            'missingBranding' => collect(['logo'=>'Logo', 'favicon'=>'Favicon'])->filter(fn ($label, $key) => $settings->get($key) && !app(\App\Services\BrandingAssets::class)->path($settings->get($key)))->values()->all(),
+            'missingBranding' => collect(['logo'=>'Logo Mode Terang', 'logo_dark'=>'Logo Mode Gelap', 'favicon'=>'Favicon'])->filter(fn ($label, $key) => $settings->get($key) && !app(\App\Services\BrandingAssets::class)->path($settings->get($key)))->values()->all(),
             'settings' => $settings->publicValues(),
             'contractDrafts' => ['personal' => $templates->get(false), 'company' => $templates->get(true)],
             'hasCompanySignature' => app(\App\Services\CompanyIdentity::class)->signaturePath() !== null,
@@ -99,8 +99,10 @@ class SystemSettingsController extends Controller
             'branding' => [
                 'app_name' => ['required', 'string', 'max:100'],
                 'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048', 'dimensions:max_width=4096,max_height=4096'],
+                'logo_dark' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048', 'dimensions:max_width=4096,max_height=4096'],
                 'favicon' => ['nullable', 'file', 'mimes:png,ico', 'max:512'],
                 'remove_logo' => ['nullable', 'boolean'],
+                'remove_logo_dark' => ['nullable', 'boolean'],
                 'remove_favicon' => ['nullable', 'boolean'],
             ],
             'smtp' => [
@@ -172,7 +174,7 @@ class SystemSettingsController extends Controller
         }
         if ($section === 'branding') {
             try {
-                foreach (['logo', 'favicon'] as $key) {
+                foreach (['logo', 'logo_dark', 'favicon'] as $key) {
                     unset($values[$key], $values['remove_'.$key]);
                     if ($request->hasFile($key)) {
                         $values[$key] = app(\App\Services\BrandingAssets::class)->store($key, $request->file($key));

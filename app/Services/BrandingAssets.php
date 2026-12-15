@@ -10,7 +10,7 @@ class BrandingAssets
 {
     public function path(?string $stored): ?string
     {
-        if (!$stored || !preg_match('#^(uploads/)?branding/(logo|favicon)-[a-f0-9-]+\.(png|jpg|jpeg|webp|ico)$#D', $stored)) return null;
+        if (!$stored || !preg_match('#^(uploads/)?branding/(logo|logo_dark|favicon)-[a-f0-9-]+\.(png|jpg|jpeg|webp|ico)$#D', $stored)) return null;
         $directory = str_starts_with($stored, 'uploads/') ? public_path('uploads/branding') : config('system-settings.branding_path', storage_path('app/public/branding'));
         $root = realpath($directory);
         $path = realpath($directory.DIRECTORY_SEPARATOR.basename($stored));

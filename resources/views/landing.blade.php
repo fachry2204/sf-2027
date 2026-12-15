@@ -14,7 +14,7 @@
 <body>
 <a class="skip-link" href="#main">Langsung ke konten</a>
 <header class="site-header wrap">
-    <a class="brand" href="{{ route('landing') }}" aria-label="{{ app_name() }} — Beranda"><img src="{{ app_logo() }}" alt="{{ app_name() }}" width="236" height="68"></a>
+    <a class="brand" href="{{ route('landing') }}" aria-label="{{ app_name() }} — Beranda">@include('layouts.theme-logo', ['width' => 236, 'height' => 68])</a>
     <button class="menu-toggle" aria-label="Buka navigasi" aria-controls="navigation" aria-expanded="false"><span></span><span></span></button>
     <nav id="navigation" aria-label="Navigasi utama">
         <a class="nav-link active" href="#beranda">Beranda</a><a class="nav-link" href="#layanan">Layanan</a><a class="nav-link" href="#rilis">Rilis</a><a class="nav-link" href="#kontak">Kontak</a>
@@ -59,6 +59,6 @@
     @if($address)<a class="contact-card" href="https://www.google.com/maps/search/?api=1&query={{ rawurlencode($address) }}" target="_blank" rel="noopener noreferrer"><span class="icon-frame"><x-landing-icon name="pin"/></span><span><b>Lokasi</b><small>Bogor, Jawa Barat</small></span><x-landing-icon class="contact-arrow"/></a>@endif
 </div></section>
 </main>
-<footer class="site-footer"><div class="wrap"><div class="footer-main"><a href="#beranda" class="brand"><img src="{{ app_logo() }}" alt="{{ app_name() }}" width="220" height="64"></a><p>Platform distribusi musik dan publishing<br>untuk musisi independen Indonesia.</p><nav aria-label="Navigasi footer"><a href="#beranda">Beranda</a><a href="#layanan">Layanan</a><a href="#rilis">Rilis</a><a href="#kontak">Kontak</a></nav><a class="footer-top" href="#beranda">Kembali ke atas ↑</a></div><div class="footer-bottom"><span>© {{ date('Y') }} {{ app_name() }}. Semua hak dilindungi.</span><span class="footer-legal"><a href="{{ route('privacy.policy') }}">Kebijakan Privasi</a> · <a href="{{ route('terms.service') }}">Ketentuan Layanan</a> · <a href="{{ route('register.tnc') }}">Syarat & Ketentuan</a></span></div></div></footer>
+<footer class="site-footer"><div class="wrap"><div class="footer-main"><a href="#beranda" class="brand">@include('layouts.theme-logo', ['width' => 220, 'height' => 64])</a><p>Platform distribusi musik dan publishing<br>untuk musisi independen Indonesia.</p><nav aria-label="Navigasi footer"><a href="#beranda">Beranda</a><a href="#layanan">Layanan</a><a href="#rilis">Rilis</a><a href="#kontak">Kontak</a></nav><a class="footer-top" href="#beranda">Kembali ke atas ↑</a></div><div class="footer-bottom"><span>© {{ date('Y') }} {{ app_name() }}. Semua hak dilindungi.</span><span class="footer-legal"><a href="{{ route('privacy.policy') }}">Kebijakan Privasi</a> · <a href="{{ route('terms.service') }}">Ketentuan Layanan</a> · <a href="{{ route('register.tnc') }}">Syarat & Ketentuan</a></span></div></div></footer>
 @foreach($releases as $release)<x-landing-release-dialog :release="$release" :index="$loop->index"/>@endforeach
 </body></html>

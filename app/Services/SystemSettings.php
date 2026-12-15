@@ -25,6 +25,7 @@ class SystemSettings
             'drive_checked_at' => null,
             'app_name' => 'SoundFresh',
             'logo' => null,
+            'logo_dark' => null,
             'favicon' => null,
             'aggregator_names' => ['Believe', 'SoundOn', 'Lokamusik'],
             'aggregator_contract_prefix' => 'PKS-DMSV',
@@ -166,11 +167,12 @@ class SystemSettings
         $this->appliedHash = $hash;
     }
 
-    public function logoUrl(string $fallback = 'build/images/logo-soundfresh-full-white.webp'): string
+    public function logoUrl(string $fallback = 'build/images/logo-soundfresh-full-white.webp', string $variant = 'light'): string
     {
-        $stored = $this->get('logo');
+        $key = $variant === 'dark' ? 'logo_dark' : 'logo';
+        $stored = $this->get($key);
         $assets = app(BrandingAssets::class);
-        return $assets->path($stored) ? $assets->url('logo', $stored) : asset($fallback);
+        return $assets->path($stored) ? $assets->url($key, $stored) : asset($fallback);
     }
 
     public function faviconUrl(): string

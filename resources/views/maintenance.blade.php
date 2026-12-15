@@ -4,7 +4,7 @@
 @section('content')
 <main class="maintenance-screen">
     <section class="maintenance-card" aria-labelledby="maintenance-title">
-        <img src="{{ app_logo() }}" alt="{{ app_name() }}" class="maintenance-logo">
+        @include('layouts.theme-logo', ['class' => 'maintenance-logo'])
         <div class="maintenance-symbol" aria-hidden="true"><span class="material-icons-outlined">engineering</span></div>
         <p class="maintenance-eyebrow">PEMELIHARAAN SISTEM</p>
         <h1 id="maintenance-title">Kami sedang melakukan perbaikan</h1>

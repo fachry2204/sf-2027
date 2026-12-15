@@ -14,7 +14,7 @@
 <body>
 <a class="skip-link" href="#main">Langsung ke konten</a>
 <header class="site-header wrap">
-    <a class="brand" href="{{ route('landing') }}" aria-label="{{ app_name() }} — Beranda"><img src="{{ app_logo() }}" alt="{{ app_name() }}" width="236" height="68"></a>
+    <a class="brand" href="{{ route('landing') }}" aria-label="{{ app_name() }} — Beranda">@include('layouts.theme-logo', ['width' => 236, 'height' => 68])</a>
     <button class="menu-toggle" aria-label="Buka navigasi" aria-controls="navigation" aria-expanded="false"><span></span><span></span></button>
     <nav id="navigation" aria-label="Navigasi utama">
         <a class="nav-link" href="{{ route('landing') }}#beranda">Beranda</a><a class="nav-link" href="{{ route('landing') }}#layanan">Layanan</a><a class="nav-link active" href="{{ route('landing.releases') }}#rilis">Rilis</a><a class="nav-link" href="{{ route('landing') }}#kontak">Kontak</a>

@@ -43,14 +43,21 @@
                 <input id="app_name" name="app_name" class="form-control" value="{{ old('app_name', $settings['app_name']) }}" required maxlength="100">
             </div>
             <div class="row g-4">
-                <div class="col-md-6">
-                    <label for="logo" class="form-label">Logo Aplikasi</label>
-                    <div class="branding-preview border rounded p-3 mb-3 d-flex align-items-center justify-content-center" style="height:110px"><img id="logo-preview" src="{{ app_logo() }}" alt="Logo aplikasi" style="max-width:100%;max-height:80px;object-fit:contain"></div>
+                <div class="col-md-4">
+                    <label for="logo" class="form-label">Logo Mode Terang</label>
+                    <div class="branding-preview border rounded p-3 mb-3 d-flex align-items-center justify-content-center bg-white" style="height:110px"><img id="logo-preview" src="{{ app_logo() }}" alt="Logo mode terang" style="max-width:100%;max-height:80px;object-fit:contain"></div>
                     <input id="logo" name="logo" type="file" class="form-control" accept="image/png,image/jpeg,image/webp" data-preview="logo-preview">
-                    <div class="form-text">PNG, JPG, atau WebP. Maksimal 2 MB. Logo transparan disarankan.</div>
+                    <div class="form-text">Dipakai saat tampilan terang. PNG, JPG, atau WebP. Maksimal 2 MB.</div>
                     @if($settings['logo'])<div class="form-check mt-2"><input id="remove_logo" class="form-check-input" type="checkbox" name="remove_logo" value="1"><label class="form-check-label" for="remove_logo">Kembalikan logo bawaan</label></div>@endif
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-4">
+                    <label for="logo_dark" class="form-label">Logo Mode Gelap</label>
+                    <div class="branding-preview border rounded p-3 mb-3 d-flex align-items-center justify-content-center bg-dark" style="height:110px"><img id="logo-dark-preview" src="{{ app_logo('build/images/logo-soundfresh-full-white.webp', 'dark') }}" alt="Logo mode gelap" style="max-width:100%;max-height:80px;object-fit:contain"></div>
+                    <input id="logo_dark" name="logo_dark" type="file" class="form-control" accept="image/png,image/jpeg,image/webp" data-preview="logo-dark-preview">
+                    <div class="form-text">Dipakai saat tampilan gelap. PNG, JPG, atau WebP. Maksimal 2 MB.</div>
+                    @if($settings['logo_dark'])<div class="form-check mt-2"><input id="remove_logo_dark" class="form-check-input" type="checkbox" name="remove_logo_dark" value="1"><label class="form-check-label" for="remove_logo_dark">Kembalikan logo bawaan</label></div>@endif
+                </div>
+                <div class="col-md-4">
                     <label for="favicon" class="form-label">Favicon Website</label>
                     <div class="border rounded p-3 mb-3 d-flex align-items-center justify-content-center" style="height:110px"><img id="favicon-preview" src="{{ app_favicon() }}" alt="Favicon aplikasi" width="48" height="48" style="object-fit:contain"></div>
                     <input id="favicon" name="favicon" type="file" class="form-control" accept="image/png,image/x-icon,image/vnd.microsoft.icon,.ico" data-preview="favicon-preview">
