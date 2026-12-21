@@ -280,10 +280,10 @@ class ReleaseService
                     foreach (['contributors', 'productions', 'songwriters'] as $key) {
                         $arr = [];
                         if (isset($input_track[$key]) && is_array($input_track[$key]) && count($input_track[$key]) > 0) {
-                            foreach ($input_track[$key] as $i => $value) {
+                            foreach ($input_track[$key] as $value) {
                                 if ($value['name'] ?? null) {
-                                    $arr[$i]['name'] = $value['name'] ?? null;
-                                    $arr[$i]['role'] = $value['role'] ?? null;
+                                    // list, not keyed by form index: gaps would encode as a JSON object
+                                    $arr[] = ['name' => $value['name'], 'role' => $value['role'] ?? null];
                                 }
                             }
                         }
@@ -428,10 +428,11 @@ class ReleaseService
 
             // Convert all nested object arrays to associative arrays for validation
             foreach (['primaryartists', 'featuredartists', 'contributors', 'productions', 'songwriters'] as $key) {
-                if (isset($trackData[$key]) && is_array($trackData[$key])) {
-                    $trackData[$key] = array_map(function ($item) {
+                // objects too: drafts saved with index gaps decode as stdClass
+                if (isset($trackData[$key]) && (is_array($trackData[$key]) || is_object($trackData[$key]))) {
+                    $trackData[$key] = array_values(array_map(function ($item) {
                         return (array) $item;
-                    }, $trackData[$key]);
+                    }, (array) $trackData[$key]));
                 }
             }
 
