@@ -743,7 +743,7 @@ class ContractService
         $hasPrintLayout=$layout->decorated($html);
         $footerHeight=$layout->footerHeight($html);
         $pageData=$hasPrintLayout ? $layout->pageData($html) : [];
-        $headerLogo = resource_path('images/logo-soundfresh-vertical.png');
+        $headerLogo = null; // no bundled fallback: only the uploaded logo is ever drawn
         $brandingLogo = app(BrandingAssets::class)->path(app(SystemSettings::class)->get('logo'));
         if ($header && !$hasPrintLayout && $brandingLogo) {
             $manager = new \Intervention\Image\ImageManager(new \Intervention\Image\Drivers\Gd\Driver());
@@ -751,7 +751,7 @@ class ContractService
         }
         $logoWidth = 70;
         $logoHeight = 70;
-        if ($header && !$hasPrintLayout) {
+        if ($header && !$hasPrintLayout && $headerLogo) {
             $dimensions = getimagesize($headerLogo);
             if ($dimensions && $dimensions[0] > 0 && $dimensions[1] > 0) {
                 $scale = min(100 / $dimensions[0], 70 / $dimensions[1]);
@@ -793,7 +793,7 @@ class ContractService
                     $canvas->text($x,$y,$text,$font_bold,$size,[.28,.33,.41]);
                 }
 
-                if ($header && !$hasPrintLayout) {
+                if ($header && !$hasPrintLayout && $headerLogo) {
                     $layout->drawImage($canvas, $headerLogo, 525 - $logoWidth, 15 + (70 - $logoHeight) / 2, $logoWidth, $logoHeight);
                 }
 
