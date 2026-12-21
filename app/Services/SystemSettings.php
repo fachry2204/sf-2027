@@ -41,7 +41,7 @@ class SystemSettings
             'company_contact_name' => 'Yunita Afianti',
             'company_contact_address' => 'Jl. Ciledug Raya No. 4D, RT 010/RW 002, Kelurahan Petukangan Utara, Kecamatan Pesanggrahan, Kota Jakarta Selatan, DKI Jakarta',
             'company_phone' => '087735629645',
-            'company_email' => 'yunitasoundfresh@gmail.com',
+            'company_email' => '',
             'smtp_enabled' => config('mail.default') === 'smtp',
             'smtp_host' => config('mail.mailers.smtp.host') ?: 'smtp.gmail.com',
             'smtp_port' => config('mail.mailers.smtp.port') ?: 587,
