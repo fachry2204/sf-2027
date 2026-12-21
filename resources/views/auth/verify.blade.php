@@ -27,7 +27,7 @@ html[data-bs-theme] body.email-verification-page .verification-card form>button.
 @section('content')
 <main class="verification-shell">
     <section class="verification-card" aria-labelledby="verification-title">
-        <a class="verification-brand" href="{{ route('landing') }}"><img class="verification-logo-dark" src="{{ app_logo() }}" alt="{{ app_name() }}"><img class="verification-logo-light" src="{{ app_logo('build/images/logo-soundfresh-full.webp') }}" alt="{{ app_name() }}"></a>
+        <a class="verification-brand" href="{{ route('landing') }}"><img class="verification-logo-dark" src="{{ app_logo('dark') }}" alt="{{ app_name() }}"><img class="verification-logo-light" src="{{ app_logo('dark') }}" alt="{{ app_name() }}"></a>
         <div class="verification-icon" aria-hidden="true"><span class="material-icons-outlined">mark_email_unread</span></div>
         <h1 id="verification-title">Verifikasi email Anda</h1>
         <p class="verification-intro">Klik tautan verifikasi pada email Anda untuk melanjutkan ke akun {{ app_name() }}.</p>

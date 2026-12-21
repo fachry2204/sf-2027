@@ -50,7 +50,7 @@
       'passwordError' => $errors->first('password'),
       'forgotUrl' => Route::has('password.request') ? route('password.request') : null,
       'registerUrl' => Route::has('register') ? route('register') : null,
-      'homeUrl' => url('/'), 'appName' => app_name(), 'logoUrl' => app_logo('build/images/logo-soundfresh-full-white.webp'),
+      'homeUrl' => url('/'), 'appName' => app_name(), 'logoUrl' => app_logo('dark'),
   ], JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_HEX_TAG) }}"></div>
  </section>
 </main>

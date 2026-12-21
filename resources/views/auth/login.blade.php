@@ -8,7 +8,7 @@
     <section class="login-hero" aria-label="Tentang {{ app_name() }}">
         <div class="login-hero-overlay"></div>
         <div class="login-hero-content">
-            <a class="login-hero-logo" href="{{ url('/') }}"><img src="{{ app_logo('build/images/logo-soundfresh-full-white.webp') }}" alt="{{ app_name() }}"></a>
+            <a class="login-hero-logo" href="{{ url('/') }}"><img src="{{ app_logo('dark') }}" alt="{{ app_name() }}"></a>
             <p class="login-kicker">Musik lebih jauh</p>
             <h1>Karyamu layak<br>didengar <em>lebih jauh.</em></h1>
             <p class="login-hero-copy">Kelola rilis, pantau performa, dan terima penghasilanmu dalam satu ruang kerja.</p>
@@ -27,7 +27,7 @@
 
     <section class="login-panel" aria-labelledby="login-title">
         <div class="login-form-wrap">
-            <a class="login-brand" href="{{ url('/') }}"><img src="{{ app_logo('build/images/logo-soundfresh-full.webp') }}" alt="{{ app_name() }}"></a>
+            <a class="login-brand" href="{{ url('/') }}"><img src="{{ app_logo() }}" alt="{{ app_name() }}"></a>
             <div class="login-heading"><h2 id="login-title">Selamat datang kembali</h2><p>Masuk untuk melanjutkan perjalanan musikmu.</p></div>
             <form method="POST" action="{{ route('login') }}" class="login-form">
                 @csrf

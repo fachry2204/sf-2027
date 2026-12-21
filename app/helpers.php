@@ -8,9 +8,9 @@ function app_name(): string
     return app(\App\Services\SystemSettings::class)->get('app_name');
 }
 
-function app_logo(string $fallback = 'build/images/logo-soundfresh-full-white.webp', string $variant = 'light'): string
+function app_logo(string $variant = 'light'): string
 {
-    return app(\App\Services\SystemSettings::class)->logoUrl($fallback, $variant);
+    return app(\App\Services\SystemSettings::class)->logoUrl($variant);
 }
 
 function app_favicon(): string

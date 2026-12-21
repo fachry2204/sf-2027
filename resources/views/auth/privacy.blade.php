@@ -7,7 +7,7 @@ Kebijakan Privasi
     <main class="card my-5 col-xl-9 col-xxl-8 mx-auto rounded-4 overflow-hidden border-3 p-4">
         <div class="card-body">
             <a href="{{ url('/') }}" class="d-block text-center mb-4">
-                <img src="{{ app_logo('build/images/logo-soundfresh-full-white.webp') }}" width="145" alt="{{ app_name() }}">
+                <img src="{{ app_logo('dark') }}" width="145" alt="{{ app_name() }}">
             </a>
 
             <h1 class="text-center mb-4">Kebijakan Privasi {{ app_name() }}</h1>

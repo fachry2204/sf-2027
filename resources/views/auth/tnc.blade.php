@@ -9,7 +9,7 @@ Terms and Conditions
             <div class="col-12">
                 <div class="card-body text-center">
                     <a href="{{ url('/') }}">
-                        <img src="{{ app_logo('build/images/logo-soundfresh-full-white.webp') }}" class="mb-4" width="145" alt="{{ app_name() }} Logo">
+                        <img src="{{ app_logo('dark') }}" class="mb-4" width="145" alt="{{ app_name() }} Logo">
                     </a>
                     <div class="text-justify">
                         <h1 class="text-center mb-5">SYARAT DAN KETENTUAN PENGGUNAAN LAYANAN PENERBIT MUSIK (MUSIC PUBLISHER) {{ company_name() }} ({{ app_name() }})</h1>

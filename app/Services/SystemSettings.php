@@ -23,7 +23,7 @@ class SystemSettings
             'drive_config' => '',
             'drive_connection_status' => null,
             'drive_checked_at' => null,
-            'app_name' => 'SoundFresh',
+            'app_name' => 'Dimensi Suara',
             'logo' => null,
             'logo_dark' => null,
             'favicon' => null,
@@ -167,12 +167,15 @@ class SystemSettings
         $this->appliedHash = $hash;
     }
 
-    public function logoUrl(string $fallback = 'build/images/logo-soundfresh-full-white.webp', string $variant = 'light'): string
+    public function logoUrl(string $variant = 'light'): string
     {
-        $key = $variant === 'dark' ? 'logo_dark' : 'logo';
-        $stored = $this->get($key);
         $assets = app(BrandingAssets::class);
-        return $assets->path($stored) ? $assets->url($key, $stored) : asset($fallback);
+        // Own variant first, then the other uploaded one; never a bundled third-party logo.
+        foreach ($variant === 'dark' ? ['logo_dark', 'logo'] : ['logo', 'logo_dark'] as $key) {
+            $stored = $this->get($key);
+            if ($assets->path($stored)) return $assets->url($key, $stored);
+        }
+        return 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
     }
 
     public function faviconUrl(): string

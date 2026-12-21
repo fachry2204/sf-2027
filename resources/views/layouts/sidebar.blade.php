@@ -5,15 +5,15 @@
     <div class="sidebar-header">
         <div class="logo-icon">
             <a href="{{ route($sidebarHome) }}">
-                <img src="{{ app_logo('build/images/logo-soundfresh-150.webp') }}" alt="{{ app_name() }} Logo" class="py-3"
+                <img src="{{ app_logo() }}" alt="{{ app_name() }} Logo" class="py-3"
                     style="max-width: 100%;">
             </a>
         </div>
         <div class="logo-name">
             <a href="{{ route($sidebarHome) }}">
-                <img src="{{ app_logo('build/images/logo-putih.webp', 'dark') }}" alt="{{ app_name() }} Logo"
+                <img src="{{ app_logo('dark') }}" alt="{{ app_name() }} Logo"
                     class="sidebar-theme-logo sidebar-theme-logo-dark py-3">
-                <img src="{{ app_logo('build/images/logo-oranges.webp', 'light') }}" alt="{{ app_name() }} Logo"
+                <img src="{{ app_logo('light') }}" alt="{{ app_name() }} Logo"
                     class="sidebar-theme-logo sidebar-theme-logo-light py-3">
             </a>
         </div>
