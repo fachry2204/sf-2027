@@ -54,7 +54,7 @@
         @endif
         <div>
             {{-- The label sits inside the h1 so the main heading names what SoundFresh is. --}}
-            <h1><span class="chip"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>{{ $c['hero_chip'] }}</span><span class="sr">: </span>{{ $c['hero_title1'] }} <br><em>{{ $c['hero_title2'] }}</em> <br><span class="hl">{{ $c['hero_title3'] }}<svg viewBox="0 0 200 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13C40 2 60 16 100 9s70-8 97-2"/></svg></span></h1>
+            <h1>{{ $c['hero_title1'] }} <br><em>{{ $c['hero_title2'] }}</em> <br><span class="hl">{{ $c['hero_title3'] }}<svg viewBox="0 0 200 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13C40 2 60 16 100 9s70-8 97-2"/></svg></span></h1>
             <p>{{ $c['hero_lead'] }}</p>
             <div class="row">
                 <a class="btn main" href="{{ route('register') }}">{{ $c['hero_primary'] }}</a>
