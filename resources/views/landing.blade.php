@@ -81,7 +81,7 @@
                 @unless ($hasCover($featured) && $c['show_cards'])
                 <b>{{ $featured->title ?? $c['sleeve_title'] }}</b>
                 @endunless
-                @if ($featured)
+                @if ($featured && ! $c['show_cards'])
                 <a class="play" href="{{ route('landing.spotify', $featured) }}" target="_blank" rel="noopener nofollow" aria-label="{{ __('Dengarkan di Spotify') }}: {{ $featured->title }}"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l10 6-10 6z"/></svg></a>
                 @endif
             </div>
@@ -90,7 +90,10 @@
             {{-- No example figures next to a real artist: they would read as that artist's earnings. --}}
             <div class="float f1">{{ $c['featured_label'] }}<b>{{ \App\Services\LandingSettings::artists($featured) }}</b></div>
             <div class="float f2">{{ $featured->type === 'album' ? 'Album' : 'Single' }}<b>{{ $featured->title }}</b>
-                <div class="wave" aria-hidden="true">@foreach ([30, 55, 40, 75, 60, 35, 80, 100, 65, 45, 70, 90, 55, 38, 62, 85] as $h)<i style="height:{{ $h }}%"></i>@endforeach</div>
+                <div class="mini">
+                    <a class="play" href="{{ route('landing.spotify', $featured) }}" target="_blank" rel="noopener nofollow" aria-label="{{ __('Dengarkan di Spotify') }}: {{ $featured->title }}"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l10 6-10 6z"/></svg></a>
+                    <div class="wave" aria-hidden="true">@foreach ([30, 55, 40, 75, 60, 35, 80, 100, 65, 45, 70, 90, 55, 38, 62, 85] as $h)<i style="height:{{ $h }}%"></i>@endforeach</div>
+                </div>
             </div>
             <div class="float f3"><span class="dot" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3 1l10 6-10 6z"/></svg></span><span>{{ __('Status rilis') }}<b>{{ config('release-status.released.0') }}</b></span></div>
             @else

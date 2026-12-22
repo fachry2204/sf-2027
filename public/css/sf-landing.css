@@ -68,6 +68,11 @@ h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;back
 .dot svg{width:14px;height:14px;fill:#fff}
 .wave{display:flex;align-items:center;gap:3px;height:34px;margin-top:8px}
 .wave i{flex:1;border-radius:3px;background:var(--grad)}
+.mini{display:flex;align-items:center;gap:10px;margin-top:8px}
+.mini .wave{flex:1;margin-top:0}
+.f2 .play{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#ED3024,#FF9629);box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.f2 .play svg{width:12px;height:12px;margin-left:2px;fill:#fff}
+.f2 .play:focus-visible{outline:2px solid #fff;outline-offset:3px}
 
 .tapes{position:relative;height:150px}
 .tape{position:absolute;left:-5%;width:110%;overflow:hidden;white-space:nowrap;padding:18px 0;font-size:24px;font-weight:800}
