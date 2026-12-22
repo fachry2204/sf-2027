@@ -19,6 +19,12 @@
             @if ($hasContact)<a href="{{ $base }}#kontak">{{ $c['nav_contact'] }}</a>@endif
         </nav>
         <div class="row">
+            <form class="lang" method="POST" action="{{ route('locale.update') }}" aria-label="{{ __('Language') }}">
+                @csrf
+                @foreach (['id' => 'Bahasa Indonesia', 'en' => 'English'] as $code => $name)
+                    <button type="submit" name="locale" value="{{ $code }}" lang="{{ $code }}" title="{{ $name }}" @if (app()->getLocale() === $code) aria-current="true" @endif>{{ strtoupper($code) }}</button>
+                @endforeach
+            </form>
             @auth
                 {{-- The login route sends a signed-in user on to their home. --}}
                 <a class="btn main" href="{{ route('login') }}">Dashboard</a>
