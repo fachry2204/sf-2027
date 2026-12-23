@@ -254,12 +254,12 @@ class SystemSettingsTest extends TestCase
         $this->assertFileDoesNotExist(config('system-settings.path'));
     }
 
-    public function test_missing_branding_displays_a_fallback_and_reupload_message(): void
+    public function test_missing_branding_shows_a_blank_placeholder_and_reupload_message(): void
     {
         $this->signIn();
         $settings = app(SystemSettings::class);
         $settings->save(['logo'=>'uploads/branding/logo-11111111-1111-1111-1111-111111111111.png']);
-        $this->assertSame(asset('build/images/logo-soundfresh-full-white.webp'), app_logo());
+        $this->assertStringStartsWith('data:image/gif', app_logo()); // no bundled fallback logo
         $this->get(route('admin.system-settings.index'))->assertOk()->assertSee('tidak ditemukan di server ini');
     }
 

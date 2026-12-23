@@ -15,7 +15,7 @@
         "laravel/ui": "^4.5",
         "league/flysystem-ftp": "3.25.1",
         "monarobase/country-list": "^3.5",
-        "phpoffice/phpspreadsheet": "^4.1",
+        "phpoffice/phpspreadsheet": "^5.13",
         "symfony/intl": "^7.2",
         "tecnickcom/tcpdf": "^6.9"
     },

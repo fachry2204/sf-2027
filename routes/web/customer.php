@@ -8,7 +8,6 @@ use App\Http\Controllers\MultichannelController;
 use App\Http\Controllers\ReleasesController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublishingController;
-use App\Http\Controllers\PublishingSongwriterController;
 use App\Http\Controllers\SettlementController;
 
 use App\Http\Middleware\CustomerVerified;
@@ -103,14 +102,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
                 Route::get('contract/{id}', [PublishingController::class, 'retrieve_contract'])->name('publishing.contract.retrieve');
 
-                Route::prefix('songwriters')->group(function () {
-                    Route::get('/', [PublishingSongwriterController::class, 'index'])->name('publishing.songwriters.index');
-                    Route::get('create', [PublishingSongwriterController::class, 'create'])->name('publishing.songwriters.create');
-                    Route::post('store', [PublishingSongwriterController::class, 'store'])->name('publishing.songwriters.store');
-                    Route::get('{id}/edit', [PublishingSongwriterController::class, 'edit'])->name('publishing.songwriters.edit');
-                    Route::put('{id}', [PublishingSongwriterController::class, 'update'])->name('publishing.songwriters.update');
-                    Route::delete('{id}', [PublishingSongwriterController::class, 'destroy'])->name('publishing.songwriters.destroy');
-                });
 
                 Route::prefix('signee')->group(function () {
                     Route::get('{id}/resend', [PublishingController::class, 'resend'])->name('publishing.signee.resend');

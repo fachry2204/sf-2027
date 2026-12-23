@@ -129,11 +129,6 @@ class Profile extends Model
         return $this->hasMany(Publishing::class, 'profileid', 'id');
     }
     
-    public function songwriters(): HasMany
-    {
-        return $this->hasMany(Songwriter::class, 'profileid', 'id');
-    }
-
     public function getFullNameAttribute(): string
     {
         if($this->lastname) {

@@ -511,11 +511,6 @@ class ContractService
         // Inject images
         $html = self::injectImages($images, $html);
 
-        if (isset($_REQUEST['html'])) {
-            print_r($html);
-            die();
-        }
-
         // Generate pdf
         return self::prepareDomPdf($publishing->id, $html, $header, $footer, $stream);
     }
@@ -626,11 +621,6 @@ class ContractService
 
         // Inject images
         $html = self::injectImages($images, $html);
-
-        if (isset($_REQUEST['html'])) {
-            print_r($html);
-            die();
-        }
 
         // Generate pdf
         return self::prepareDomPdf($publishing->id, $html, $header, $footer, $stream);
