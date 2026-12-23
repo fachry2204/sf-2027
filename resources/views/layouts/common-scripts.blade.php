@@ -18,4 +18,16 @@
 @endunless
 
 @stack('script')
+<script>
+  // Expired session on an ajax call (DataTables etc.): go to login, no error popup.
+  (function ($) {
+    var loginUrl = @json(route('login'));
+    if ($.fn.dataTable) {
+      $.fn.dataTable.ext.errMode = function (settings, tn, msg) { console.error(msg); };
+    }
+    $(document).ajaxError(function (e, xhr) {
+      if (xhr.status === 401 || xhr.status === 419) window.location.assign(loginUrl);
+    });
+  })(jQuery);
+</script>
 <script src="{{ asset('build/js/theme-charts.js') }}?v={{ file_exists(public_path('build/js/theme-charts.js')) ? filemtime(public_path('build/js/theme-charts.js')) : '1' }}"></script>

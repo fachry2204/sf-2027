@@ -21,6 +21,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToPriorityList(\Illuminate\Session\Middleware\StartSession::class, \App\Http\Middleware\UseAccountGuard::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
+        // Expired session/CSRF token on a normal page: go to login instead of a 419 page.
+        $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, \Illuminate\Http\Request $request) {
+            return $request->expectsJson() ? null : redirect()->guest(route('login'))->with('status', 'Sesi berakhir, silakan masuk kembali.');
+        });
         // $exceptions->render(function (HttpException $exception, Request $request) {
         //     if($exception->getStatusCode() == 404) {
         //         return response()->view('errors.404', [], 404);
