@@ -43,7 +43,8 @@ class HomeController extends Controller
         $releases   = Release::where('profileid', current_user()->profile->id)->where('status', 'released')->count();
 
         // Stats
-        $views      = DB::table('report_aggregate_monthly')
+        // Streams only: CREATION, VIDEO VIEW and ad categories live in the same table and must not be added in.
+        $views      = \App\Services\ReportUsage::customerRows()
             ->select(
                 DB::raw('YEAR(sales_month) as year'),
                 DB::raw('MONTH(sales_month) as month'),
@@ -88,7 +89,8 @@ class HomeController extends Controller
             });
 
         
-        $mostplayed = DB::table('report_aggregate_tracks')->where('profileid', current_user()->profile->id)
+        $mostplayed = \App\Services\ReportUsage::customerRows()->where('profileid', current_user()->profile->id)
+            ->whereNotNull('trackid')
             ->selectRaw('trackid, SUM(quantity) as quantity, SUM(client_rupiah_exact) as client_revenue')
             ->groupBy('trackid')
             ->orderBy('quantity', 'desc')
