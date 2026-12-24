@@ -114,11 +114,6 @@
                         <div class="flex-grow-1">
                             <h4 class="mb-0" style="height: 30px;" id="sum-earnings">{{ number_format( $total_views , 0 , ',' , '.' ) }}</h4>
                             <p class="mb-0">Total Stream</p>
-                            <dl class="small mb-0 mt-2">
-                                @foreach(\App\Services\ReportUsage::LABELS as $metric => $label)
-                                    @if($metric !== 'streams')<div class="d-flex justify-content-between gap-3"><dt class="fw-normal text-muted text-break">{{ $label }}</dt><dd class="mb-0 text-end">{{ number_format($usageBreakdown[$metric] ?? 0, 0, ',', '.') }}</dd></div>@endif
-                                @endforeach
-                            </dl>
                         </div>
                     </div>
                 </div>
