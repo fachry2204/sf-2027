@@ -284,6 +284,10 @@
                             </select>
 
                         </div>
+                        <button type="button" class="btn btn-link btn-sm p-0 mb-2" data-bs-toggle="collapse" data-bs-target="#format-info" aria-expanded="false" aria-controls="format-info">
+                            <span class="material-icons-outlined align-middle" style="font-size:1rem">info</span> Lihat format kolom
+                        </button>
+                        <div id="format-info" class="collapse">
                         <div id="alert-believe" class="source-alert alert alert-warning fade show">
                             <div class="d-flex align-items-center">
                                 <div class="ms-3">
@@ -351,6 +355,7 @@
                                     </div>
                                 </div>
                             </div>
+                        </div>
                         </div>
                         <div class="mb-3">
                             <label for="report" class="form-label">Upload Excel File</label>
