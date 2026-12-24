@@ -16,10 +16,6 @@
                 <div class="login-feature"><span class="material-icons-outlined feature-purple">bar_chart</span><div><strong>Pantau performa</strong><small>Lihat statistik dan perkembangan real-time</small></div></div>
                 <div class="login-feature"><span class="material-icons-outlined feature-green">account_balance_wallet</span><div><strong>Kelola penghasilan</strong><small>Terima royalti dengan mudah dan transparan</small></div></div>
             </div>
-            <div class="login-social-proof">
-                <div class="login-avatars"><span></span><span></span><span></span><span></span><span></span></div>
-                <div><strong>Dipercaya oleh kreator<br>musik Indonesia</strong><small>Ribuan musisi telah berkembang bersama {{ app_name() }}.</small></div>
-            </div>
             <p class="login-tagline">Musik, lebih banyak cerita.</p>
         </div>
     </section>
