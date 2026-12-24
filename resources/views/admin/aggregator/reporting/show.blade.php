@@ -126,7 +126,16 @@
         </div>
     </div>
 
-    <x-report-subtypes :rows="$salesSubtypes" revenue-label="Pendapatan total" :calculated="$report->status === 'completed'" />
+    <ul class="nav nav-tabs mb-3" id="report-tabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="tab-tracks" data-bs-toggle="tab" data-bs-target="#pane-tracks" type="button" role="tab" aria-controls="pane-tracks" aria-selected="true">Daftar Lagu</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-subtypes" data-bs-toggle="tab" data-bs-target="#pane-subtypes" type="button" role="tab" aria-controls="pane-subtypes" aria-selected="false">Sales Sub Type</button>
+        </li>
+    </ul>
+    <div class="tab-content">
+    <div class="tab-pane fade show active" id="pane-tracks" role="tabpanel" aria-labelledby="tab-tracks" tabindex="0">
 
     @if ($report->status == 'pending_review')
         <p>Make sure the ISRC in the report match the registered track's ISRC in this system to map the revenue to the respective artist.</p>
@@ -190,7 +199,12 @@
             @endif
         </table>
     </div>
-    
+    </div>
+    <div class="tab-pane fade" id="pane-subtypes" role="tabpanel" aria-labelledby="tab-subtypes" tabindex="0">
+        <x-report-subtypes :rows="$salesSubtypes" revenue-label="Pendapatan total" :calculated="$report->status === 'completed'" />
+    </div>
+    </div>
+
     @can('upload-reporting')
         @if (in_array($report->status, ['pending_review', 'pending_rate']))
             <form id="mapping-form" action="{{route('admin.releases.reporting.update', $report->id)}}" method="POST">
