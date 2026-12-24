@@ -15,6 +15,12 @@ use App\Http\Middleware\Publishing\SigneeToken as PublishingSigneeToken;
 
 Route::get('/', [\App\Http\Controllers\LandingController::class, 'index'])->name('landing');
 Route::get('/rilis', [\App\Http\Controllers\LandingController::class, 'releases'])->name('landing.releases');
+Route::get('/sitemap.xml', function () {
+    $urls = array_map('route', ['landing', 'landing.releases', 'login', 'register', 'privacy.policy', 'terms.service', 'register.tnc']);
+    $xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+    foreach ($urls as $url) $xml .= '<url><loc>'.e($url).'</loc></url>';
+    return response($xml.'</urlset>', 200, ['Content-Type' => 'application/xml']);
+})->name('sitemap');
 Route::get('/favicon.ico', [\App\Http\Controllers\BrandingController::class, 'favicon'])->name('branding.favicon');
 Route::get('/branding/{kind}/{version}', [\App\Http\Controllers\BrandingController::class, 'show'])
     ->where('kind', 'logo|logo_dark|favicon')->where('version', '[a-f0-9]{20}')->name('branding.show');
