@@ -8,8 +8,7 @@
             <div class="card-body">
                 <div class="mb-4">
                     <a href="{{ url('/') }}">
-                        <img src="{{ app_logo('dark') }}" class="mb-4" width="145"
-                            alt="{{ app_name() }} Logo">
+                        @include('layouts.theme-logo', ['class' => 'mb-4', 'width' => 145, 'height' => 33])
                     </a>
                     <h4 class="fw-bold">Review Publishing Contract</h4>
                     <div>Requested by {{ $signee->publishing->requestor->full_name }} on {{

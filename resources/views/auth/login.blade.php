@@ -27,7 +27,7 @@
 
     <section class="login-panel" aria-labelledby="login-title">
         <div class="login-form-wrap">
-            <a class="login-brand" href="{{ url('/') }}"><img src="{{ app_logo() }}" alt="{{ app_name() }}"></a>
+            <a class="login-brand" href="{{ url('/') }}">@include('layouts.theme-logo')</a>
             <div class="login-heading"><h2 id="login-title">Selamat datang kembali</h2><p>Masuk untuk melanjutkan perjalanan musikmu.</p></div>
             <form method="POST" action="{{ route('login') }}" class="login-form">
                 @csrf
@@ -48,6 +48,14 @@ body.soundfresh-login{margin:0;background:#111827;font-family:'Noto Sans',sans-s
 @media (min-width:821px){body.soundfresh-login{overflow:hidden}.soundfresh-login .login-page{height:100vh;min-height:0;overflow:hidden}.login-hero-content{padding:clamp(2rem,3.4vw,3.75rem)}.login-kicker{margin:2.5rem 0 .7rem}.login-hero h1{font-size:clamp(2.5rem,3.8vw,4.35rem)}.login-hero-copy{margin:1rem 0 1.25rem;font-size:1.02rem}.login-feature{min-height:94px;padding:.7rem}.login-feature>span{width:32px;height:32px;margin-bottom:.4rem;font-size:19px}.login-feature strong{font-size:.78rem}.login-feature small{font-size:.63rem}.login-social-proof{margin-top:1.15rem;padding-top:1rem}.login-tagline{margin-top:1rem}.login-form-wrap{padding:2rem 3rem}.login-brand img{width:220px}.login-heading{margin:2.15rem 0 1.65rem}.login-heading h2{font-size:clamp(1.85rem,2.6vw,2.7rem)}.login-heading p{margin-top:.45rem;font-size:.93rem}.login-field{margin-bottom:1rem}.login-field label{margin-bottom:.38rem}.login-input-wrap input{height:52px}.login-options{margin:.05rem 0 1.15rem}.login-submit{height:56px}.login-signup{margin:1.55rem 0 1.05rem}.login-help{font-size:.72rem}}
 .login-signup p{font-size:1rem}.login-signup a{font-size:1.1rem;font-weight:800}
 .soundfresh-login .login-input-wrap{justify-content:flex-start!important}.soundfresh-login .login-input-wrap input{flex:1 1 0!important;min-width:0!important;margin:0!important;padding:0!important;text-indent:0!important;text-align:left!important;direction:ltr!important;appearance:none;-webkit-appearance:none;background:var(--sf-input,#101c2d)!important;color:var(--sf-text,#eaf0f8)!important;-webkit-text-fill-color:var(--sf-text,#eaf0f8)!important;caret-color:var(--sf-text,#eaf0f8);opacity:1}.soundfresh-login #show_hide_password{display:grid!important;grid-template-columns:24px minmax(0,1fr) 24px!important;column-gap:.7rem!important}.soundfresh-login #show_hide_password>span{grid-column:1}.soundfresh-login #show_hide_password input{grid-column:2;width:100%!important;justify-self:stretch!important;text-align:start!important}.soundfresh-login #show_hide_password button{grid-column:3}.soundfresh-login .login-input-wrap input:-webkit-autofill,.soundfresh-login .login-input-wrap input:-webkit-autofill:hover,.soundfresh-login .login-input-wrap input:-webkit-autofill:focus{-webkit-text-fill-color:var(--sf-text,#eaf0f8)!important;box-shadow:0 0 0 1000px var(--sf-input,#101c2d) inset!important}.soundfresh-login .login-input-wrap input::selection{background:var(--sf-text,#eaf0f8);color:var(--sf-input,#101c2d);-webkit-text-fill-color:var(--sf-input,#101c2d)}
+/* Desktop: the photo runs behind both columns and fades into the form side, so there is no card edge. */
+@media (min-width:821px){
+body.soundfresh-login .login-page .login-panel{box-shadow:none}
+html[data-bs-theme="dark"] body.soundfresh-login .login-page{background:#0d121b url('{{ URL::asset('build/images/auth/login-studio.png') }}') center/cover no-repeat}
+html[data-bs-theme="dark"] body.soundfresh-login .login-page .login-hero{background:transparent}
+html[data-bs-theme="dark"] body.soundfresh-login .login-page .login-panel{background:linear-gradient(90deg,rgba(15,7,22,.35) 0%,color-mix(in srgb,var(--sf-canvas) 90%,transparent) 11%,color-mix(in srgb,var(--sf-canvas) 97%,transparent) 28%,var(--sf-canvas) 46%)!important;border-radius:0}
+html[data-bs-theme="dark"] body.soundfresh-login .login-page .login-form-wrap{background:transparent!important}
+}
 </style>
 @endpush
 
