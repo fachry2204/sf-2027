@@ -126,7 +126,7 @@
         @else
             <div class="table-responsive">
                 <table class="analytics-performance-table analytics-release-table">
-                    <thead><tr><th>#</th><th>Rilis</th><th>Artis</th><th>Format</th>@foreach(\App\Services\ReportUsage::LABELS as $label)<th>{{ $label }}</th>@endforeach<th>Estimasi penghasilan</th><th class="analytics-action-heading">Aksi</th></tr></thead>
+                    <thead><tr><th>#</th><th>Rilis</th><th>Artis</th><th>Format</th>@foreach(\Illuminate\Support\Arr::except(\App\Services\ReportUsage::LABELS, ['promotion_advertising', 'nonpromotion_advertising']) as $label)<th>{{ $label }}</th>@endforeach<th>Estimasi penghasilan</th><th class="analytics-action-heading">Aksi</th></tr></thead>
                     <tbody>
                     @foreach($releases as $index => $release)
                         @php($artistNames = collect($release->primaryartists ?? [])->map(fn ($artist) => data_get($artist, 'name'))->filter()->implode(', '))
@@ -134,7 +134,7 @@
                             <td>{{ $releases->firstItem() + $index }}</td>
                             <td><a class="analytics-release-link" href="{{ route('analytics.release.statistics', $release->id) }}" aria-label="Lihat statistik rilis untuk {{ $release->title }}"><span class="material-icons-outlined">album</span><strong>{{ $release->title }}</strong><i class="material-icons-outlined">arrow_forward</i></a></td>
                             <td>{{ $artistNames ?: '—' }}</td><td>{{ ucfirst($release->type ?: 'Rilis') }}</td>
-                            @foreach(\App\Services\ReportUsage::LABELS as $metric => $label)<td>{{ $formatStreams(data_get($release, $metric, 0)) }}</td>@endforeach
+                            @foreach(\Illuminate\Support\Arr::except(\App\Services\ReportUsage::LABELS, ['promotion_advertising', 'nonpromotion_advertising']) as $metric => $label)<td>{{ $formatStreams(data_get($release, $metric, 0)) }}</td>@endforeach
                             <td>{{ $formatMoney($release->revenue) }}</td>
                             <td class="analytics-action-cell"><a class="analytics-view-button" href="{{ route('analytics.release.statistics', $release->id) }}" aria-label="Lihat detail analitik {{ $release->title }}"><span class="material-icons-outlined">visibility</span><span>View</span></a></td>
                         </tr>
