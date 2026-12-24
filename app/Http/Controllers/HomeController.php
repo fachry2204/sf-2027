@@ -66,15 +66,16 @@ class HomeController extends Controller
                 ];
             });
 
+        // Same month basis as $views (sales month), so both bars of a month describe the same sales.
         $revenue    = DB::table('report_aggregate_monthly')
             ->select(
-                DB::raw('YEAR(reporting_month) as year'),
-                DB::raw('MONTH(reporting_month) as month'),
+                DB::raw('YEAR(sales_month) as year'),
+                DB::raw('MONTH(sales_month) as month'),
                 DB::raw('SUM(client_rupiah_exact) as client_rupiah_exact'),
             )
             ->where('profileid', current_user()->profile->id)
-            ->groupBy('reporting_month')
-            ->orderBy('reporting_month', 'desc')
+            ->groupBy('sales_month')
+            ->orderBy('sales_month', 'desc')
             ->limit(12)
             ->get()
             ->sortBy(function ($row) {
