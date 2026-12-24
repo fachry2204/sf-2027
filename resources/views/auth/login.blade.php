@@ -8,7 +8,6 @@
     <section class="login-hero" aria-label="Tentang {{ app_name() }}">
         <div class="login-hero-overlay"></div>
         <div class="login-hero-content">
-            <a class="login-hero-logo" href="{{ url('/') }}"><img src="{{ app_logo('dark') }}" alt="{{ app_name() }}"></a>
             <p class="login-kicker">Musik lebih jauh</p>
             <h1>Karyamu layak<br>didengar <em>lebih jauh.</em></h1>
             <p class="login-hero-copy">Kelola rilis, pantau performa, dan terima penghasilanmu dalam satu ruang kerja.</p>
