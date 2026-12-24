@@ -60,7 +60,6 @@
                 <table id="batches-table" class="table table-stripped table-sm" style="width: 100%">
                     <thead>
                         <th>File Name</th>
-                        <th>Sheet</th>
                         <th># of Rows</th>
                         <th>Uploaded By</th>
                         <th>Uploaded At</th>
@@ -526,10 +525,9 @@
 
             const batchTable = $('#batches-table').DataTable({
                 data: JSON.parse(document.getElementById('json-batches').textContent),
-                order: [[4, 'desc']],
+                order: [[3, 'desc']],
                 columns: [
                     { data: 'original_filename', render: $.fn.dataTable.render.text() },
-                    { data: 'sheet', defaultContent:'—', render: $.fn.dataTable.render.text() },
                     { data: 'total_rows' },
                     { data: 'uploader', render: $.fn.dataTable.render.text() },
                     {
@@ -576,7 +574,7 @@
             });
 
             $('#report-batch-status').on('change',function(){
-                batchTable.column(5).search(this.value ? '^'+this.value+'$' : '',true,false).draw();
+                batchTable.column(4).search(this.value ? '^'+this.value+'$' : '',true,false).draw();
                 $('.finance-stage').removeClass('active').filter(`[data-report-status="${this.value}"]`).addClass('active');
             });
             $('[data-report-status]').on('click',function(){
