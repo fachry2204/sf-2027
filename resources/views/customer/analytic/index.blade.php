@@ -88,7 +88,7 @@
 
     <div class="analytics-primary-grid">
         <article class="analytics-card analytics-chart-card">
-            <header><div><h2>Tren stream & penghasilan</h2><p>{{ \Carbon\Carbon::parse($startDate)->locale('id')->isoFormat('D MMM YYYY') }} – {{ \Carbon\Carbon::parse($endDate)->locale('id')->isoFormat('D MMM YYYY') }}</p></div><div class="analytics-legend"><span><i class="green"></i>Stream</span><span><i class="red"></i>Penghasilan</span></div></header>
+            <header><div><h2>Tren stream & penghasilan</h2><p>{{ \Carbon\Carbon::parse($startDate)->locale('id')->isoFormat('D MMM YYYY') }} – {{ \Carbon\Carbon::parse($endDate)->locale('id')->isoFormat('D MMM YYYY') }} · per bulan penjualan</p></div><div class="analytics-legend"><span><i class="green"></i>Stream</span><span><i class="red"></i>Penghasilan</span></div></header>
             @if($monthsFormatted->isNotEmpty())<div id="analytics-bars" class="analytics-bars"></div>@else<div class="analytics-no-data"><span class="material-icons-outlined">bar_chart</span>Belum ada laporan pada periode ini.</div>@endif
         </article>
         <article class="analytics-card">

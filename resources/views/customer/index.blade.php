@@ -31,7 +31,7 @@
 </section>
 
 <section class="row g-3">
-    <div class="col-xl-8"><article class="dashboard-panel h-100"><div class="dashboard-panel-heading"><div><h5>Streams & earnings</h5><p>Monthly performance across your catalogue</p></div><div class="dashboard-legend"><span><i class="legend-stream"></i>Streams</span><span><i class="legend-revenue"></i>Earnings</span></div></div><div id="performance-graph"></div></article></div>
+    <div class="col-xl-8"><article class="dashboard-panel h-100"><div class="dashboard-panel-heading"><div><h5>Streams & earnings</h5><p>Monthly performance across your catalogue · by sales month</p></div><div class="dashboard-legend"><span><i class="legend-stream"></i>Streams</span><span><i class="legend-revenue"></i>Earnings</span></div></div><div id="performance-graph"></div></article></div>
     <div class="col-xl-4"><article class="dashboard-panel h-100"><div class="dashboard-panel-heading"><div><h5>Release health</h5><p>Status of your latest releases</p></div>@if(current_user()->profile->feature_aggregator)<a href="{{ route('releases.index') }}" class="dashboard-panel-link">View all releases <span class="material-icons-outlined">arrow_forward</span></a>@endif</div><div class="release-health-list release-health-releases">
         @forelse($recentReleases as $recentRelease)
             @php
