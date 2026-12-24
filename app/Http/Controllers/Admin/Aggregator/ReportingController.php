@@ -56,11 +56,19 @@ class ReportingController extends Controller
     
             ReportService::import($file, $source, $sheet);
 
+            if ($request->expectsJson()) {
+                session()->flash('success', 'Report imported successfully');
+                return response()->json(['message' => 'Report imported successfully']);
+            }
+
             return redirect()->back()->with('success', 'Report imported successfully');
         }
         catch (\Throwable $th) {
 
             Log::error($th->getMessage(), ['stack' => $th->getTraceAsString()]);
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $th->getMessage()], 422);
+            }
             return redirect()->back()->withErrors($th->getMessage());
         }
     }

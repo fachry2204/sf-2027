@@ -364,6 +364,11 @@
                         </div>
                     </div>
                     <div class="modal-footer border-top-0">
+                        <div id="upload-progress" class="w-100 d-none" aria-live="polite">
+                            <div class="d-flex justify-content-between small mb-1"><span id="upload-progress-text">Mengunggah...</span><span id="upload-progress-pct">0%</span></div>
+                            <div class="progress" style="height:10px"><div id="upload-progress-bar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width:0%" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
+                            <div id="upload-progress-error" class="text-danger small mt-2 d-none"></div>
+                        </div>
                         <button type="submit" class="btn btn-primary">Upload</button>
                     </div>
                 </div>
@@ -622,6 +627,39 @@
                         // },
                     }
                 ],
+            });
+
+            // Upload with a real percentage; the server import step has no percentage, so it shows as "Memproses".
+            $('#upload-report').on('submit', function (e) {
+                e.preventDefault();
+                var form = this, $btn = $(form).find('button[type=submit]'), $box = $('#upload-progress'),
+                    $bar = $('#upload-progress-bar'), $err = $('#upload-progress-error'), xhr = new XMLHttpRequest();
+                var set = function (pct, text) {
+                    $bar.css('width', pct + '%').attr('aria-valuenow', pct);
+                    $('#upload-progress-pct').text(pct + '%');
+                    if (text) $('#upload-progress-text').text(text);
+                };
+                $err.addClass('d-none'); $box.removeClass('d-none'); $btn.prop('disabled', true); set(0, 'Mengunggah...');
+                var fail = function (msg) {
+                    $bar.removeClass('progress-bar-animated').addClass('bg-danger');
+                    $err.text(msg).removeClass('d-none'); $btn.prop('disabled', false);
+                };
+                xhr.open('POST', form.action);
+                xhr.setRequestHeader('Accept', 'application/json');
+                xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+                xhr.upload.onprogress = function (ev) {
+                    if (ev.lengthComputable) set(Math.min(99, Math.round(ev.loaded / ev.total * 100)), 'Mengunggah...');
+                };
+                xhr.upload.onload = function () { set(100, 'Memproses file di server, jangan tutup halaman ini...'); };
+                xhr.onload = function () {
+                    if (xhr.status >= 200 && xhr.status < 300) { set(100, 'Selesai'); window.location.reload(); return; }
+                    if (xhr.status === 401 || xhr.status === 419) { window.location.href = @json(route('login')); return; }
+                    var msg = 'Upload gagal (' + xhr.status + ').';
+                    try { var j = JSON.parse(xhr.responseText); msg = j.message || (j.errors ? Object.values(j.errors)[0][0] : msg); } catch (e) {}
+                    fail(msg);
+                };
+                xhr.onerror = function () { fail('Koneksi terputus. Coba upload lagi.'); };
+                xhr.send(new FormData(form));
             });
 
             $('#filter-report').on('submit', function (e) {
