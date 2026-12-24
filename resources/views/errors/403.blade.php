@@ -1,30 +1,11 @@
-@extends(auth()->check() && auth()->user()->hasVerifiedEmail() ? 'layouts.app' : 'layouts.guest')
-
-@section('title')
-403 Unauthorized
-@endsection
-
-@section('content')
-<div class="pt-5">
-    <div class="container pt-5">
-        <div class="row pt-5">
-            <div class="col-lg-12">
-                <div class="error-page">
-                    <h2 class="headline text-warning"> 403</h2>
-                
-                    <div class="error-content">
-                        <h3><i class="fas fa-exclamation-triangle text-warning"></i> Oops! Unauthorized.</h3>
-                
-                        <p>
-                            You are not authorized to access this page.
-                            Meanwhile, you may return to <a href="{{ route('login') }}">main page</a>.
-                        </p>
-                        
-                    </div>
-                
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-@endsection
+@include('errors.page', [
+    'code' => '403',
+    'title' => 'Akses ditolak',
+    'lead' => 'Akun Anda sudah masuk, tapi tidak punya izin untuk membuka halaman ini.',
+    'steps' => [
+        ['Pastikan akunnya benar.', 'Akun admin dan akun pengguna terpisah, halaman admin tidak bisa dibuka dari akun pengguna.'],
+        ['Minta izin.', 'Admin bisa menambahkan izin lewat menu Manajemen Pengguna, bagian peran.'],
+        ['Sebutkan kode referensi', 'di samping saat meminta, supaya admin tahu halaman mana yang dimaksud.'],
+    ],
+    'actions' => ['home', 'login'],
+])

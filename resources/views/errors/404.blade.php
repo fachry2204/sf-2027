@@ -1,39 +1,11 @@
-@extends(auth()->check() && auth()->user()->hasVerifiedEmail() ? 'layouts.app' : 'layouts.guest')
-
-@section('title')
-404 Page Not Found
-@endsection
-
-@section('content')
-<div class="pt-5">
-    <div class="container pt-5">
-        <div class="row pt-5">
-            <div class="col-lg-12">
-                <div class="error-page">
-                    <h2 class="headline text-warning"> 404</h2>
-                
-                    <div class="error-content">
-                        <h3><i class="fas fa-exclamation-triangle text-warning"></i> Oops! Page Not Found.</h3>
-                
-                        <p>
-                            The page you requested was not found.
-                            Meanwhile, you may return to <a href="{{ route('login') }}">main page</a>.
-                        </p>
-
-                        @can('view-logging')
-                            @if($exception->getMessage())
-                                <p>
-                                    <strong>Details:</strong><br>
-                                    <code>{{ $exception->getMessage() }}</code>
-                                </p>
-                            @endif
-                        @endcan
-                        
-                    </div>
-                
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-@endsection
+@include('errors.page', [
+    'code' => '404',
+    'title' => 'Halaman tidak ditemukan',
+    'lead' => 'Alamat yang Anda buka tidak ada, atau halamannya sudah dipindahkan.',
+    'steps' => [
+        ['Cek alamatnya.', 'Salah satu huruf saja sudah cukup membuat alamat tidak dikenali.'],
+        ['Buka lewat menu.', 'Kembali ke halaman sebelumnya, lalu pilih halaman yang Anda cari dari menu.'],
+        ['Tautan dari email atau pesan?', 'Minta pengirim mengirim ulang, tautan lama bisa sudah tidak berlaku.'],
+    ],
+    'actions' => ['home', 'back'],
+])

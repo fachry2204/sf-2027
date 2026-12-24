@@ -1,39 +1,15 @@
-@extends(auth()->check() && auth()->user()->hasVerifiedEmail() ? 'layouts.app' : 'layouts.guest')
-
-@section('title')
-419 Page Expired
-@endsection
-
-@section('content')
-<div class="pt-5">
-    <div class="container pt-5">
-        <div class="row pt-5">
-            <div class="col-lg-12">
-                <div class="error-page">
-                    <h2 class="headline text-warning"> 419</h2>
-                
-                    <div class="error-content">
-                        <h3><i class="fas fa-exclamation-triangle text-warning"></i> Oops! Page Expired.</h3>
-                
-                        <p>
-                            The page you requested was expired.
-                            Meanwhile, you may return to <a href="{{ route('login') }}">main page</a>.
-                        </p>
-
-                        @can('view-logging')
-                            @if($exception->getMessage())
-                                <p>
-                                    <strong>Details:</strong><br>
-                                    <code>{{ $exception->getMessage() }}</code>
-                                </p>
-                            @endif
-                        @endcan
-                        
-                    </div>
-                
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-@endsection
+@php
+    $minutes = (int) config('session.lifetime');
+    $duration = $minutes >= 60 && $minutes % 60 === 0 ? ($minutes / 60).' jam' : $minutes.' menit';
+@endphp
+@include('errors.page', [
+    'code' => '419',
+    'title' => 'Sesi berakhir',
+    'lead' => 'Anda terlalu lama tidak aktif, jadi sesi ditutup demi keamanan. Isian yang baru saja dikirim tidak diproses.',
+    'steps' => [
+        ['Masuk lagi.', 'Sesi tetap aktif sampai '.$duration.' tanpa aktivitas.'],
+        ['Ulangi isian tadi.', 'Data dari formulir yang belum terkirim tidak tersimpan.'],
+        ['Sering terjadi?', 'Pastikan browser tidak menghapus cookie saat ditutup.'],
+    ],
+    'actions' => ['login', 'back'],
+])
