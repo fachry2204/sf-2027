@@ -5,7 +5,7 @@
     'steps' => [
         ['Pastikan akunnya benar.', 'Akun admin dan akun pengguna terpisah, halaman admin tidak bisa dibuka dari akun pengguna.'],
         ['Minta izin.', 'Admin bisa menambahkan izin lewat menu Manajemen Pengguna, bagian peran.'],
-        ['Sebutkan kode referensi', 'di samping saat meminta, supaya admin tahu halaman mana yang dimaksud.'],
+        ['Sebutkan halaman dan waktunya', 'saat meminta, supaya admin tahu halaman mana yang dimaksud.'],
     ],
     'actions' => ['home', 'login'],
 ])

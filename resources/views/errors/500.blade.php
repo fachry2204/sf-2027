@@ -5,8 +5,7 @@
     'steps' => [
         ['Muat ulang sekali.', 'Gangguan sesaat sering hilang dengan sendirinya.'],
         ['Sedang mengunggah rilis?', 'Cek daftar Draft dulu sebelum mengulang, supaya rilis tidak ganda.'],
-        ['Masih muncul?', 'Kirim kode referensi dan waktu kejadian ke admin.'],
+        ['Masih muncul?', 'Hubungi admin dan sebutkan halaman serta waktu kejadian.'],
     ],
     'actions' => ['reload', 'home'],
-    'hint' => ' Kode yang sama tercatat di log server bersama kesalahannya.',
 ])

@@ -5,7 +5,7 @@
     'steps' => [
         ['Tunggu hitungan mundur selesai.', 'Tombol Coba lagi aktif sendiri setelah itu.'],
         ['Jangan tekan tombol berulang.', 'Setiap tekanan dihitung sebagai permintaan baru.'],
-        ['Tetap terblokir?', 'Kirim kode referensi ke admin.'],
+        ['Tetap terblokir?', 'Hubungi admin dan sebutkan waktu kejadian.'],
     ],
     'actions' => ['retry', 'back'],
 ])

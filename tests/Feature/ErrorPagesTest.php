@@ -7,21 +7,22 @@ use Tests\TestCase;
 
 class ErrorPagesTest extends TestCase
 {
-    public function test_unknown_url_renders_the_404_page_with_a_reference_code(): void
+    public function test_unknown_url_renders_the_404_page_without_leaking_request_details(): void
     {
         $this->get('/halaman-yang-tidak-ada')
             ->assertStatus(404)
             ->assertSee('Halaman tidak ditemukan')
-            ->assertSee('Detail untuk dukungan')
-            ->assertSeeText('Ke halaman masuk');
+            ->assertSeeText('Ke halaman masuk')
+            ->assertDontSee('halaman-yang-tidak-ada') // path, time, account and contact are not echoed back
+            ->assertDontSee('Detail untuk dukungan');
     }
 
-    public function test_every_error_view_renders_standalone(): void
+    public function test_every_error_view_renders_standalone_and_hides_exception_text(): void
     {
         foreach ([403 => 'Akses ditolak', 419 => 'Sesi berakhir', 429 => 'Terlalu banyak permintaan', 500 => 'Terjadi kesalahan di server'] as $code => $title) {
             $this->view("errors.$code", ['exception' => new HttpException($code, 'rahasia', null, ['Retry-After' => 45])])
                 ->assertSee($title)
-                ->assertDontSee('rahasia'); // exception text is for admins with view-logging only
+                ->assertDontSee('rahasia');
         }
     }
 
@@ -29,18 +30,5 @@ class ErrorPagesTest extends TestCase
     {
         $this->view('errors.429', ['exception' => new HttpException(429, '', null, ['Retry-After' => 45])])
             ->assertSee('data-seconds="45"', false);
-    }
-
-    public function test_reference_code_is_stable_within_a_request_and_looks_right(): void
-    {
-        $first = \App\Support\ErrorRef::get();
-        $this->assertMatchesRegularExpression('/^DS-[A-HJKMNP-Z2-9]{4}-[A-HJKMNP-Z2-9]{4}$/', $first);
-        $this->assertSame($first, \App\Support\ErrorRef::get());
-    }
-
-    public function test_tokens_in_the_path_are_masked(): void
-    {
-        $token = '123e4567-e89b-12d3-a456-426614174000';
-        $this->get("/sign/publishing/$token/tidak-ada")->assertStatus(404)->assertDontSee($token);
     }
 }

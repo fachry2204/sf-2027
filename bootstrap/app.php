@@ -21,8 +21,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToPriorityList(\Illuminate\Session\Middleware\StartSession::class, \App\Http\Middleware\UseAccountGuard::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        // The same code is printed on the 500 page, so support can find the exact log entry.
-        $exceptions->context(fn () => ['ref' => \App\Support\ErrorRef::get()]);
         // Expired session/CSRF token on a normal page: go to login instead of a 419 page.
         $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, \Illuminate\Http\Request $request) {
             return $request->expectsJson() ? null : redirect()->guest(route('login'))->with('status', 'Sesi berakhir, silakan masuk kembali.');
