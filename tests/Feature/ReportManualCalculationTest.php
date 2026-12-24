@@ -37,7 +37,7 @@ class ReportManualCalculationTest extends TestCase
         Log::setDefaultDriver('null');
         Storage::fake('local');
         Schema::create('system_settings',function ($t) { $t->string('key')->primary(); $t->text('value'); $t->timestamps(); });
-        Schema::create('report_imports',function ($t) { $t->id(); $t->string('status'); $t->integer('idr_rate')->nullable(); $t->string('batch_id')->nullable(); $t->string('original_filename')->default('source.xlsx'); $t->timestamps(); });
+        Schema::create('report_imports',function ($t) { $t->id(); $t->string('status'); $t->integer('idr_rate')->nullable(); $t->string('currency',3)->default('EUR'); $t->string('batch_id')->nullable(); $t->string('original_filename')->default('source.xlsx'); $t->timestamps(); });
         // Deliberately omit cascade constraints to cover older imported databases.
         Schema::create('report_rows',function ($t) {
             $t->id(); $t->integer('report_import_id'); $t->string('status')->default('finalized');
@@ -149,9 +149,21 @@ class ReportManualCalculationTest extends TestCase
         $this->postJson(route('admin.releases.reporting.calculate',1))->assertOk();
         $this->assertEquals(0,ReportRow::find($row)->client_rupiah_exact);
         $this->assertEquals(10000,ReportRow::find($row)->aggregator_rupiah_exact);
-        $this->put(route('admin.releases.reporting.rate',1),['idr_rate'=>20000])->assertSessionHasErrors();
+        $this->put(route('admin.releases.reporting.rate',1),['currency'=>'USD','idr_rate'=>20000])->assertSessionHasErrors();
         $this->assertEquals(10000,ReportImport::find(1)->idr_rate);
     }
+    public function test_currency_choice_sets_the_rate(): void
+    {
+        $this->calculationRow();
+        DB::table('report_imports')->where('id',1)->update(['status'=>'pending_rate','idr_rate'=>null]);
+        $this->put(route('admin.releases.reporting.rate',1),['currency'=>'IDR','idr_rate'=>99])->assertSessionHasNoErrors();
+        $this->assertSame(['IDR',1],[ReportImport::find(1)->currency,(int) ReportImport::find(1)->idr_rate]);
+        $this->put(route('admin.releases.reporting.rate',1),['currency'=>'USD'])->assertSessionHasErrors('idr_rate');
+        $this->put(route('admin.releases.reporting.rate',1),['currency'=>'USD','idr_rate'=>16500])->assertSessionHasNoErrors();
+        $this->assertSame(['USD',16500],[ReportImport::find(1)->currency,(int) ReportImport::find(1)->idr_rate]);
+        $this->put(route('admin.releases.reporting.rate',1),['currency'=>'GBP','idr_rate'=>1])->assertSessionHasErrors('currency');
+    }
+
     public function test_button_is_shown_only_for_calculation_stage(): void
     {
         $report=ReportImport::find(1);

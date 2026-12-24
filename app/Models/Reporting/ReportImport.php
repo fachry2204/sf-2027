@@ -17,6 +17,7 @@ class ReportImport extends Model
         'original_filename',
         'sheet',
         'idr_rate',
+        'currency',
         'status',
         'batch_id',
         'total_rows',

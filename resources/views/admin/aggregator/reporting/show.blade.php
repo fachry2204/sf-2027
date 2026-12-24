@@ -47,36 +47,36 @@
     @endif
 
     <div class="row justify-content-center">
-        <div class="col-12 col-sm-6 col-lg-3 d-flex align-items-stretch">
+        <div class="col-12 col-md-6 col-xl-4 d-flex align-items-stretch">
             <div class="card rounded-4 flex-grow-1">
                 <div class="card-body">
-                    <div class="d-flex align-items-center justify-content-between gap-3">
-                        <div class="wh-48 d-flex bg-warning text-warning bg-opacity-10 align-items-center justify-content-center rounded-circle">
-                            <span class="material-icons-outlined">euro_symbol</span>
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="wh-48 flex-shrink-0 d-flex bg-warning text-warning bg-opacity-10 align-items-center justify-content-center rounded-circle">
+                            <span class="material-icons-outlined">currency_exchange</span>
                         </div>
-                        <div>
-                            @if ($report->status == 'completed')
-                                <h4 class="mb-0" style="height: 30px;">{{ number_format( $report->idr_rate , 0 , ',' , '.' ) }}</h4>
-                                <div class="d-flex flex-row align-items-center justify-content-between">
-                                    <p class="mb-0">EUR to IDR</p>
-                                </div>
+                        @php($cur = $report->currency ?? 'EUR')
+                        @php($curNames = ['IDR' => 'Rupiah (IDR)', 'USD' => 'Dollar (USD)', 'EUR' => 'Euro (EUR)'])
+                        <div class="flex-grow-1">
+                            <p class="text-muted small mb-1">Mata uang laporan</p>
+                            @if ($report->status == 'completed' || !auth()->user()->can('upload-reporting'))
+                                <h5 class="mb-0">{{ $curNames[$cur] ?? $cur }}</h5>
+                                <p class="mb-0 mt-1">{{ $cur === 'IDR' ? 'Tanpa kurs' : $cur.' ke IDR: '.number_format($report->idr_rate, 0, ',', '.') }}</p>
                             @else
-                                @can('upload-reporting')
-                                    <form action="{{ route('admin.releases.reporting.rate', $report->id) }}" method="POST">
-                                        @csrf
-                                        @method('PUT')
-                                        <input class="form-control mb-2" value="{{ old('idr_rate', $report->idr_rate) }}" name="idr_rate" id="idr_rate" style="height: 30px; font-weight: bold; font-size: 1.2rem; width: 150px">
-                                        <div class="d-flex flex-row align-items-center justify-content-between">
-                                            <p class="mb-0">EUR to IDR</p>
-                                            <button type="submit" class="badge text-dark border-0">Set Rate</button>
-                                        </div>
-                                    </form>
-                                @else
-                                    <h4 class="mb-0" style="height: 30px;">{{ number_format( $report->idr_rate , 0 , ',' , '.' ) }}</h4>
-                                    <div class="d-flex flex-row align-items-center justify-content-between">
-                                        <p class="mb-0">EUR to IDR</p>
+                                <form action="{{ route('admin.releases.reporting.rate', $report->id) }}" method="POST" id="rate-form">
+                                    @csrf
+                                    @method('PUT')
+                                    <select class="form-select form-select-sm mb-2" name="currency" id="currency" aria-label="Mata uang laporan">
+                                        @foreach ($curNames as $code => $name)
+                                            <option value="{{ $code }}" @selected(old('currency', $cur) === $code)>{{ $name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <div id="rate-field" class="mb-2">
+                                        <label for="idr_rate" class="small mb-1" id="rate-label">{{ $cur }} ke IDR</label>
+                                        <input class="form-control form-control-sm" inputmode="numeric" value="{{ old('idr_rate', $cur === 'IDR' ? '' : $report->idr_rate) }}" name="idr_rate" id="idr_rate" placeholder="Contoh: 16500">
                                     </div>
-                                @endcan
+                                    <p class="small text-muted mb-2 d-none" id="rate-none">Rupiah tidak perlu kurs.</p>
+                                    <button type="submit" class="btn btn-primary btn-sm w-100">Simpan</button>
+                                </form>
                             @endif
                         </div>
                     </div>
@@ -84,14 +84,14 @@
             </div>
         </div>
 
-        <div class="col-12 col-sm-6 col-lg-3 d-flex align-items-stretch">
+        <div class="col-12 col-md-6 col-xl-4 d-flex align-items-stretch">
             <div class="card rounded-4 flex-grow-1">
                 <div class="card-body">
-                    <div class="d-flex align-items-center justify-content-between gap-3">
-                        <div class="wh-48 d-flex bg-success text-success bg-opacity-10 align-items-center justify-content-center rounded-circle">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="wh-48 flex-shrink-0 d-flex bg-success text-success bg-opacity-10 align-items-center justify-content-center rounded-circle">
                             <span class="material-icons-outlined">payments</span>
                         </div>
-                        <div>
+                        <div class="flex-grow-1">
                             @if ($report->status == 'completed')
                                 <h4 class="mb-0" style="height: 30px;">{{ number_format( $total_revenue , 0 , ',' , '.' ) }}</h4>
                             @else
@@ -104,19 +104,21 @@
             </div>
         </div>
 
-        <div class="col-12 col-sm-6 col-lg-3 d-flex align-items-stretch">
+        <div class="col-12 col-md-6 col-xl-4 d-flex align-items-stretch">
             <div class="card rounded-4 flex-grow-1">
                 <div class="card-body">
-                    <div class="d-flex align-items-center justify-content-between gap-3">
-                        <div class="wh-48 d-flex bg-info text-info bg-opacity-10 align-items-center justify-content-center rounded-circle">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="wh-48 flex-shrink-0 d-flex bg-info text-info bg-opacity-10 align-items-center justify-content-center rounded-circle">
                             <span class="material-icons-outlined">play_circle</span>
                         </div>
-                        <div>
+                        <div class="flex-grow-1">
                             <h4 class="mb-0" style="height: 30px;" id="sum-earnings">{{ number_format( $total_views , 0 , ',' , '.' ) }}</h4>
                             <p class="mb-0">Total Stream</p>
-                            @foreach(\App\Services\ReportUsage::LABELS as $metric => $label)
-                                @if($metric !== 'streams')<p class="mb-0">{{ $label }}: {{ number_format($usageBreakdown[$metric] ?? 0, 0, ',', '.') }}</p>@endif
-                            @endforeach
+                            <dl class="small mb-0 mt-2">
+                                @foreach(\App\Services\ReportUsage::LABELS as $metric => $label)
+                                    @if($metric !== 'streams')<div class="d-flex justify-content-between gap-3"><dt class="fw-normal text-muted text-break">{{ $label }}</dt><dd class="mb-0 text-end">{{ number_format($usageBreakdown[$metric] ?? 0, 0, ',', '.') }}</dd></div>@endif
+                                @endforeach
+                            </dl>
                         </div>
                     </div>
                 </div>
@@ -236,6 +238,14 @@
                     dataType: 'json',
                 }
             });
+            function syncCurrency() {
+                var c = $('#currency').val(), idr = c === 'IDR';
+                $('#rate-field').toggleClass('d-none', idr);
+                $('#rate-none').toggleClass('d-none', !idr);
+                $('#idr_rate').prop('disabled', idr);
+                $('#rate-label').text(c + ' ke IDR');
+            }
+            $('#currency').on('change', syncCurrency); syncCurrency();
             // $('#idr_rate').on('keyup', function() {
             //     var idr_rate = $(this).val();
             //     var idr_rate_formatted = idr_rate.toString().replace(/\./g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ".");

@@ -272,7 +272,7 @@ class ReportService
                 return ['processed'=>$total, 'remaining'=>0, 'total'=>$total, 'done'=>true];
             }
             if (!is_numeric($report->idr_rate) || $report->idr_rate <= 0) {
-                throw new \DomainException('Isi kurs EUR ke IDR yang lebih besar dari 0 sebelum menjalankan Calculation Manual.');
+                throw new \DomainException('Pilih mata uang dan isi kurs yang lebih besar dari 0 (Rupiah tidak perlu kurs) sebelum menjalankan Calculation Manual.');
             }
             if ($report->rows()->where('status', 'pending')->exists()) {
                 throw new \DomainException('Masih ada baris Pending Import. Selesaikan pencocokan laporan terlebih dahulu.');
