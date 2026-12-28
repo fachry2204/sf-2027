@@ -5,7 +5,6 @@
     $hasCover = fn ($r) => $r && $r->cover && \Illuminate\Support\Facades\Storage::disk('local')->exists((string) $r->cover->identifier);
     $hasContact = $c['show_contact'] && ($email || $wa || $address);
     $platforms = \App\Services\LandingSettings::lines($c['platforms']);
-    $words = \App\Services\LandingSettings::lines($c['tape_words']);
 @endphp
 <!doctype html>
 <html lang="{{ app()->getLocale() }}">
@@ -104,8 +103,6 @@
             @endif
         </div>
     </div>
-
-    @include('partials.landing-tape')
 
     {{-- Real totals only; a card with nothing to show stays hidden. --}}
     @if ($stats && array_filter($stats))
