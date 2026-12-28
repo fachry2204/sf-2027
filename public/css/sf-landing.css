@@ -402,3 +402,10 @@ section.wrap[id]::before{content:"";position:absolute;z-index:-1;left:50%;top:40
 .deck [class^=card] img.is-loading{opacity:0}
 .post-tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
 .post-tools .btn{min-height:44px;cursor:pointer}
+
+/* Desktop: a smaller closing banner. */
+@media (min-width:901px){
+    .cta{margin-top:72px;padding:44px 24px;border-radius:32px}
+    .cta h2{font-size:clamp(28px,3vw,38px);margin-bottom:8px}
+    .cta p{margin-bottom:22px;font-size:15px}
+}
