@@ -19,12 +19,24 @@
             @if ($hasContact)<a href="{{ $base }}#kontak">{{ $c['nav_contact'] }}</a>@endif
         </nav>
         <div class="row">
-            <form class="lang" method="POST" action="{{ route('locale.update') }}" aria-label="{{ __('Language') }}">
-                @csrf
-                @foreach (['id' => 'Bahasa Indonesia', 'en' => 'English'] as $code => $name)
-                    <button type="submit" name="locale" value="{{ $code }}" lang="{{ $code }}" title="{{ $name }}" @if (app()->getLocale() === $code) aria-current="true" @endif>{{ strtoupper($code) }}</button>
-                @endforeach
-            </form>
+            @php
+                $flags = [
+                    'id' => '<path fill="#e70011" d="M0 0h30v10H0z"/><path fill="#fff" d="M0 10h30v10H0z"/>',
+                    'en' => '<path fill="#012169" d="M0 0h30v20H0z"/><path stroke="#fff" stroke-width="4" d="M0 0l30 20M30 0L0 20"/><path stroke="#c8102e" stroke-width="1.6" d="M0 0l30 20M30 0L0 20"/><path stroke="#fff" stroke-width="6.6" d="M15 0v20M0 10h30"/><path stroke="#c8102e" stroke-width="4" d="M15 0v20M0 10h30"/>',
+                ];
+                $langs = ['id' => 'Bahasa Indonesia', 'en' => 'English'];
+                $cur = array_key_exists(app()->getLocale(), $langs) ? app()->getLocale() : 'id';
+                $flag = fn ($code) => '<span class="sf-flag" aria-hidden="true"><svg viewBox="0 0 30 20" preserveAspectRatio="none" focusable="false">'.$flags[$code].'</svg></span>';
+            @endphp
+            <div class="lang">
+                <button type="button" class="lang-cur" aria-haspopup="true" aria-expanded="false" aria-label="{{ __('Language') }}: {{ $langs[$cur] }}">{!! $flag($cur) !!}<svg class="lang-arrow" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+                <form class="lang-menu" method="POST" action="{{ route('locale.update') }}" hidden>
+                    @csrf
+                    @foreach ($langs as $code => $name)
+                        <button type="submit" name="locale" value="{{ $code }}" lang="{{ $code }}" @if ($cur === $code) aria-current="true" @endif>{!! $flag($code) !!}<span>{{ $name }}</span></button>
+                    @endforeach
+                </form>
+            </div>
             @auth
                 {{-- The login route sends a signed-in user on to their home. --}}
                 <a class="btn main" href="{{ route('login') }}">Dashboard</a>
@@ -35,3 +47,14 @@
         </div>
     </header>
 </div>
+<script>
+(() => {
+    const box = document.currentScript.previousElementSibling.querySelector('.lang');
+    if (!box) return;
+    const cur = box.querySelector('.lang-cur'), menu = box.querySelector('.lang-menu');
+    const set = open => { menu.hidden = !open; cur.setAttribute('aria-expanded', open); };
+    cur.addEventListener('click', () => set(menu.hidden));
+    document.addEventListener('click', e => { if (!box.contains(e.target)) set(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { set(false); cur.focus(); } });
+})();
+</script>

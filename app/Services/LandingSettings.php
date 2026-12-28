@@ -148,6 +148,8 @@ class LandingSettings
             $out[$name] = match (true) {
                 $type === 'toggle' => $value === null ? $default : $value === '1',
                 $value === null || $value === '' => $default,
+                // Edited texts are translated too when en.json has them; otherwise they stay as typed.
+                in_array($type, ['text', 'textarea'], true) => __($value),
                 default => $value,
             };
         }
