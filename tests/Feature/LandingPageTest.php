@@ -63,7 +63,7 @@ class LandingPageTest extends TestCase
 
         auth()->logout();
         $this->get('/')
-            ->assertSee('Rilis unggulan')
+            ->assertDontSee('Rilis unggulan')
             ->assertSee('Jalan Uji 1')
             ->assertDontSee('2.450.000');
     }
