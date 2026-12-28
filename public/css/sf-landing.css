@@ -361,8 +361,10 @@ footer .ft-top:hover span{transform:translateY(-3px)}
 .hero.has-video{min-height:calc(100vh - 92px);min-height:calc(100svh - 92px)}
 .hero-video{position:absolute;z-index:-1;top:-92px;bottom:0;left:50%;width:100vw;transform:translateX(-50%);overflow:hidden;pointer-events:none;container-type:size}
 .hero-video iframe{position:absolute;top:50%;left:50%;width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw);transform:translate(-50%,-50%) scale(1.2);border:0}
+/* Orange wash: the "color" blend keeps the video's light and dark but forces one hue, so scene changes no longer shift the page's colour. */
+.hero-video::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(135deg,#c9241a,#ED3024 50%,#FF9629);mix-blend-mode:color;opacity:.75}
 /* Darkens the video so the text stays readable, and fades into the page below. */
-.hero-video::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,9,.35),rgba(10,8,9,0) 60%,var(--bg)),linear-gradient(90deg,rgba(10,8,9,.88),rgba(10,8,9,.45) 55%,rgba(10,8,9,.3))}
+.hero-video::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,rgba(10,8,9,.35),rgba(10,8,9,0) 60%,var(--bg)),linear-gradient(90deg,rgba(10,8,9,.88),rgba(10,8,9,.45) 55%,rgba(10,8,9,.3)),rgba(237,90,20,.16)}
 .hero.has-video p{color:#e6e1e3}
 @media (max-width:900px){.hero-video{top:-240px}}
 /* Each section gets its own full-width backdrop with a music motif, so they read as separate blocks. */
