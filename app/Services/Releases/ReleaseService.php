@@ -660,6 +660,29 @@ class ReleaseService
         return $release;
     }
 
+    // Only the wording changes: status and delete_by (the 5 day window) stay as they are.
+    public function adminUpdateRejectReason(Release $release, string $reason): Release
+    {
+        if ($release->status !== 'rejected') {
+            throw new \DomainException('The reason can only be edited while the release is rejected.');
+        }
+
+        return DB::transaction(function () use ($release, $reason) {
+            ReleaseHistory::create([
+                'release_id' => $release->id,
+                'action' => 'adminUpdateRejectReason',
+                'message' => 'Rejection reason edited by admin: ' . $reason,
+                'type' => 'rejected',
+                ...account_actor(auth()->user()),
+            ]);
+
+            $release->reason = $reason;
+            $release->save();
+
+            return $release;
+        });
+    }
+
 
     // Validate Status Transition
     private function validateStatusTransition(Release $release, string $targetStatus): void

@@ -619,6 +619,23 @@ class MainController extends Controller
         }
     }
 
+    public function updateRejectReason(Request $request, $id)
+    {
+        $release = Release::findOrFail($id);
+        $data = $request->validate(['reason' => 'required|string|max:2000']);
+
+        try {
+            $this->service->adminUpdateRejectReason($release, $data['reason']);
+            Log::info("Rejection reason of release '{$release->title}' edited.");
+
+            return redirect()->back()->with('success', 'Rejection reason updated.');
+        } catch (\Throwable $th) {
+            Log::error("Failed to edit rejection reason of release '{$release->title}'.", ['message' => $th->getMessage()]);
+
+            return redirect()->back()->withErrors($th->getMessage());
+        }
+    }
+
     /**
      * AJAX
      */

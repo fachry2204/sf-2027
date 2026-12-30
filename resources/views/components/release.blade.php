@@ -2,14 +2,19 @@
     $releaseArtists = \App\Support\ArtistCredits::normalize($release->primaryartists);
 @endphp
 <div class="row release-detail {{ ($type ?? '') === 'admin' ? 'admin-release-detail' : 'customer-release-detail' }}">
-    @if($release->reason && $release->status == 'rejected')
+    @if($release->status == 'rejected' && ($release->reason || ($type ?? '') === 'admin'))
         <div class="col-12 release-rejection-notice">
             <div class="alert alert-danger mb-4">
                 <div class="d-flex align-items-center">
                     <div class="ms-3">
                         <h6 class="mb-1 text-danger">Rejection Reason</h6>
                         <div>
-                            {{ $release->reason }}
+                            {{ $release->reason ?: 'No reason was given.' }}
+                            @if(($type ?? '') === 'admin' && auth()->user()->can('manage-releases-status'))
+                                <div class="mt-2">
+                                    <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#reject-reason-modal">Edit reason</button>
+                                </div>
+                            @endif
                             @if($release->previous_rejected_status)
                                 <div class="mt-3">
                                     Previous Status: @include('components.badge-release', ['status' => $release->previous_rejected_status])

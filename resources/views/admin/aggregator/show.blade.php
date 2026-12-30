@@ -169,6 +169,35 @@
         </div>
     @endif
 
+    @if($release->status === 'rejected')
+        @can('manage-releases-status')
+        <div class="modal fade" id="reject-reason-modal">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header border-bottom-0 py-2">
+                        <h5 class="modal-title">Edit Rejection Reason</h5>
+                        <a href="javascript:;" class="primaery-menu-close" data-bs-dismiss="modal">
+                            <i class="material-icons-outlined">close</i>
+                        </a>
+                    </div>
+                    <div class="modal-body">
+                        <form action="{{ route('admin.releases.reject-reason', $release->id) }}" method="POST" id="reject-reason-form">
+                            @csrf
+                            @method('PUT')
+                            <p>The new wording replaces what the user sees. The status and the 5 day revision window do not change, and no new email is sent.</p>
+                            <textarea class="form-control" name="reason" rows="4" maxlength="2000" required>{{ old('reason', $release->reason) }}</textarea>
+                        </form>
+                    </div>
+                    <div class="modal-footer border-top-0">
+                        <button type="button" class="btn btn-outline-danger" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger" form="reject-reason-form">Save Reason</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @endcan
+    @endif
+
     @if(in_array($release->status, ['pending', 'revision', 'review', 'uploading']))
         <div class="modal fade" id="reject-modal">
             <div class="modal-dialog modal-dialog-centered">

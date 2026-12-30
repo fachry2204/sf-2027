@@ -185,6 +185,7 @@ Route::middleware(['auth','verified'])->group(function () {
                     Route::put('/uploading',    [AggregatorController::class, 'uploading'])->name('admin.releases.uploading');
                     Route::put('/verify',       [AggregatorController::class, 'verify'])->name('admin.releases.verify');
                     Route::put('/reject',       [AggregatorController::class, 'reject'])->name('admin.releases.reject');
+                    Route::put('/reject-reason', [AggregatorController::class, 'updateRejectReason'])->name('admin.releases.reject-reason');
                 });
             });
         });
